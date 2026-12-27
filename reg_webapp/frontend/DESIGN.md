@@ -286,9 +286,11 @@ start page (see Layout, Home); steward names never appear in the SPA.
 **Type** is one list for every screen, the catalog's types in plain words: Whole number,
 Decimal number, Text, Date, Date and time, Yes or no, Geometry, UUID, Binary, Identifier
 (an identifier column is Identifier whatever it is stored as). It is shown as a pill
-with a glyph, with years only when the type changes by period; a column whose type the
-catalog does not state has no pill. The SPA never edits a project's type: a project
-states one only to override the catalog, by editing the file (#2071, G13).
+with a glyph; a column whose type the catalog does not state has no pill. On a variable
+or group page the head names a type only where the whole page has one, or "Number" where
+it holds only whole and decimal numbers, and the `Timeline`'s bars carry each column's
+glyph (Time → Timeline). The SPA never edits a project's type: a project states one only
+to override the catalog, by editing the file (#2071, G13).
 
 **Not shown at all:** role, coded, state, temporality, storage, unplaced releases,
 source and provenance, timeless, implicit, cadence, edition, primary, populations,
@@ -297,7 +299,7 @@ whose releases share years (SCB's CIS waves): its project card offers the releas
 that share the source's years, by the name `show` gives them, since an order must name
 them (new rule, proposed by the implementer). A fact that is not stated has
 no row. A yes/no fact (identifier, sensitive) shows only when yes: an identifier as
-its Type pill, a sensitive variable as its pill (Components → Sensitive).
+its Type, a sensitive variable as its pill (Components → Sensitive).
 
 ## Colors
 
@@ -668,7 +670,7 @@ The shell is a top bar and two browse columns beside a detail pane, not a rail.
   its address (new rule, proposed by the implementer). Then, on a register's,
   variable's, group's or classification's page one row of same-size pills under the
   breadcrumb: the kind ("Register", "Variable", "Variable group", each with its glyph),
-  then on a variable's or group's page its Type pills and its sensitive pill; a
+  then on a variable's or group's page its Type pill and its sensitive pill; a
   classification's page has no kind pill
   (#2317). Then the `h1`, with no member-of line: the breadcrumb names the register
   (#2317). Then facets as a labelled row, the actions row, then definitions, then the
@@ -729,10 +731,14 @@ The shell is a top bar and two browse columns beside a detail pane, not a rail.
   pills, and on a group only some of whose members are sensitive, a marker by their names
   in the `Timeline` (Components → Sensitive); how a date is written and its special values are in the
   Values panel (see Time). Role, coding, state, temporality, storage and period are not
-  shown. They sit in the page's head on both pages, never in a lane (#2319). Type is one
-  `TypePill` per type the columns are written as, with the years inside only where it
-  changes over time, in the pill row beside the kind pill rather than a definition row
-  (#2317). The other facts are what the columns state: one value where every column
+  shown. They sit in the page's head on both pages. Type is the one fact the drawing carries
+  too, as the glyph in its bars (Time → Timeline): where every period of every column has
+  one type the head says it, as one `TypePill` in the pill row beside the kind pill
+  rather than a definition row (#2317). Where each period is a whole or a decimal number
+  the pill is "Number". Where the types differ otherwise the head has no Type pill,
+  since the bars tell them. A period with no stated type differs from a stated one
+  (proposed by the implementer: one pill would read as the whole history). The
+  heading's pill has no years. The other facts are what the columns state: one value where every column
   states it alike, each value with its years where they differ, and no row where none
   states it, never "Not stated" down the list. Classification names the classification
   once, by its name, linking to its page, where the versions are; only a version the classifications list lacks is named by
@@ -1203,9 +1209,22 @@ are proposals approved through that instruction, rather than individual rulings.
   the rows they pack into and the axis; the years to add and the text keep the
   catalog's own periods (applying the catalog's cadence rule to the drawing is
   proposed by the implementer). A `/project` source card keeps the source's cut
-  (#2416). Abutting parts of one name in one state join into one part before the name is placed, so a
-  column delivered in a file a year reads as one run, across a value-set change too
-  (a marker for the change awaits a design trial, maintainer, #2661, 2026-11-25).
+  (#2416). Abutting parts of one name, state and type glyph join into one part before the name is
+  placed, so a column delivered in a file a year reads as one run, across a value-set
+  change too (a marker for the change awaits a design trial, maintainer, #2661,
+  2026-11-25).
+  **Type in the bar** (maintainer 2026-12-26: "icons in column pill sounds good", "it can
+  only be the icon not the full text right?"; in every timeline, maintainer ruling
+  2026-12-27, relayed in OPS's brief). In a `Timeline` the type's glyph (Components →
+  TypePill) takes the column glyph's place in every bar, with no words and no years; Identifier is a type here as in
+  the pill. A bar splits where the type changes to one with another glyph, a number to
+  text; whole to decimal number shares a glyph and does not split. The parts stay one
+  column and tick together. A part with no stated type, or where files of one column
+  state types of different glyphs, keeps the column glyph (the second proposed by the
+  implementer). Every timeline, not only those whose types differ, so the glyph beside a
+  bar's name always means the type, and on a page of one type the head's pill says which
+  word it stands for. The
+  `/project` source timeline and a classification's keep the column glyph.
   Every part carries its column name, cut as below where it is narrow (#2661: "Every chip shows
   its column name"). The spellings sharing the row say the rename; it has no mark and
   no sentence: "No renames on the same row are just explained by them being on the same
@@ -1225,12 +1244,13 @@ are proposals approved through that instruction, rather than individual rulings.
   left side, are new rules, proposed by the implementer: PAR's
   Anestesikod, Öppen vård 2001–2005, and a column that starts near the axis end were
   icons with no name). The box and its click target keep their true
-  years. A fully visible name has no tooltip; otherwise the tooltip still names it
+  years. A fully visible name is not repeated in the tooltip; a cut one is named there
   (design-detail proposal approved 2026-12-23). No list of the
   files a column is delivered in: the lane already names the table (maintainer, dogfood
   2026-11-05, #2321). A span is the column pill stretched over its years: the pill's height,
-  padding, font and column glyph, the column name only; the axis gives the years, which
-  stay in its accessible name (maintainer, #2399, approved 2026-11-11). Its 24 px slot
+  padding and font, its glyph the type's where the drawing states types, the column name
+  only; the axis gives the years, which stay in its accessible name (maintainer, #2399,
+  approved 2026-11-11). Its 24 px slot
   keeps the target height; the 21 px pill sits centred in it. Names stay inside their
   boxes except for the labels beside bare bars above. A staged change's "+" or "−", or a blocked span's ✕, leads it, in
   the gap before it. The graph is never wider than its column and never scrolls
@@ -1254,16 +1274,19 @@ are proposals approved through that instruction, rather than individual rulings.
   on one line, the years at the right and wrapping between runs, and the spans on a
   full-width track below, 16 px in, past the line. A lane's spans start just under its
   name. Hovering or focusing a span
-  shows a UI SDK `Tooltip` with no delay only where the span's own text is cut off
-  (maintainer, dogfood 2026-11-05, #2321; the strict reading, maintainer ruling,
-  2026-11-10): on a column span where the pill cuts a name, with the whole name and its
-  years. A whole name with only its years, which the axis already gives, opens none:
-  "hover still shows tooltip even though tooltip has no additional info" (maintainer,
-  2026-11-17). Under the pointer, only a part whose own name is cut
-  opens it, with that name and its years; focus opens it with every cut name of the
-  span. A read-only span is a tab stop only where it cuts a name, so a keyboard reaches
-  that tooltip; a whole name adds no tab stop (new rules, proposed by the
-  implementer). A classification version (a span with no column name, which carries its
+  shows a UI SDK `Tooltip` with no delay only where it says more than the span does
+  (maintainer, dogfood 2026-11-05, #2321; "hover still shows tooltip even though tooltip
+  has no additional info", maintainer, 2026-11-17): a name the pill cuts, with its years,
+  and the types behind the bar's glyphs in words, whole or decimal number included, also
+  for a bar too narrow for its glyph. Under the pointer it gives the
+  hovered part and sits over it: its name where cut, and its type, with each type's years
+  where the part holds two ("Whole number 1990–2000", "Decimal number 2001–2021"). Focus
+  opens it with every cut name and every type of the span, a type with its years unless it
+  holds them all. The accessible name has the same types after the years. A span that takes no press (every one
+  with no project open) is a tab stop where it has a tooltip and opens it on a press
+  too, so a keyboard and a touch screen reach it; a span a press
+  picks opens none on the press (new rules, proposed by the implementer).
+  A classification version (a span with no column name, which carries its
   years where they fit) shows it only where they do not. The pill's own hover text is
   off in a span, so one tooltip shows. No table name and no study-window note in a
   tooltip, and no table name on a span. A
@@ -1751,7 +1774,7 @@ grow new visual language meanwhile.
   - **EntityPill:** an entity by name. A table moss with the grid glyph; a register
     teal with two stacked sheets; a variable and a variable group indigo with one
     column in a frame; a column the white pill, mono, ink-outlined, the same glyph in
-    `text-muted`, in three states: outlined, in the project (`accent` fill), outside
+    `text-muted` (a `Timeline`'s bar draws the type's), in three states: outlined, in the project (`accent` fill), outside
     the years to add (`viz-span-out`, `text-muted`: `text-faint` fails AA). Where an
     entity is named: a table's row in a lane, a register's table filters, a project
     card, a value set's tables, a search row (a register's or variable's), a register's
@@ -1764,9 +1787,11 @@ grow new visual language meanwhile.
     (Register, Variable, Variable group), in the entity's hue and glyph. A variable and
     a variable group share both; only the word tells them apart (maintainer, #2399,
     2026-11-11). Never in a list: a list row's name is its entity pill.
-  - **TypePill:** a column's type, its glyph and the word at weight 400, with its years
-    only where the type changes over time. The words are the catalog types in plain
-    words ("Words"; #2071). An identifier takes `cat-id`, every other type `cat-type`
+  - **TypePill:** a column's type, its glyph and the word at weight 400. The words are
+    the catalog types in plain words ("Words"; #2071), and "Number", with the number
+    glyph, for a page of whole and decimal numbers (Detail pane). A `Timeline`'s bar
+    draws the glyph alone (Time → Timeline). An identifier takes `cat-id`, every other
+    type `cat-type`
     (maintainer ruling 2026-11-10, quoted in PR #2391).
 - **Sensitive (`ui/Sensitive`):** sensitive is a fact of the variable, never of a year
   or a table ("If a variable is sensitive all its years are sensitive", maintainer
@@ -1774,7 +1799,7 @@ grow new visual language meanwhile.
   Two forms of one glyph, a shield with an exclamation mark in `info`, the blue of the
   order's "Sensitive personal data" note, since `warn` means a warning elsewhere
   (maintainer ruling 2026-12-26, relayed in the COS's brief): the shape and the words
-  carry it, never the colour alone. The **pill** follows the Type pills in a variable's or
+  carry it, never the colour alone. The **pill** follows the Type pill in a variable's or
   group's head: "Sensitive" on a variable's page and where every member of a group is
   marked, "Some sensitive" where only some are, none where none is. The **marker** is the
   glyph alone in a 24 px target, after the name of each marked member in the `Timeline`

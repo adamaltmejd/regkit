@@ -7,7 +7,7 @@
   margin-bottom: var(--space-5);
 }
 
-/* The pill row over the title: the kind, then a variable's Type pills. */
+/* The pill row over the title: the kind, then a variable's Type pill. */
 .pills {
   display: flex;
   flex-wrap: wrap;
