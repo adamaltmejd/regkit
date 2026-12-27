@@ -32,6 +32,8 @@
   font: inherit;
   /* Again: `font: inherit` resets the shared weight above. */
   font-weight: var(--heading-weight);
+  /* Room between wrapped rows of column pills. */
+  line-height: 1.8;
   text-align: left;
   cursor: help;
 }
