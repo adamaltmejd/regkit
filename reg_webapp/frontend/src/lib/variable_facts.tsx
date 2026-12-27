@@ -1,13 +1,15 @@
 import type { JSX } from "@solidjs/web";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import type { FileOf } from "./add_columns";
-import type { CatalogPeriod, CatalogSegment } from "./api";
+import type { CatalogSegment } from "./api";
 import pageStyles from "./CatalogNodeView.module.css";
 import { catalogHref, svCollator } from "./catalog";
 import {
   catalogLastDate,
   catalogPeriodRuns,
+  claimed,
   periodDays,
+  periodsLess,
   segmentYears,
 } from "./catalog_period";
 import { distinct } from "./reactive";
@@ -96,6 +98,10 @@ function nameSays(name: string, years: string, latest: number): boolean {
   return first === start && Number(last) >= latest - 1;
 }
 
+/** `years` after other words: "from 1961". */
+const midSentence = (years: string) =>
+  years.replace(/From|Through/g, (word) => word.toLowerCase());
+
 /** The years of rows by where they are stated, first delivered first: each
  * table's by name where `all`, the variable's rows, lie in several, and each
  * parallel file's by name. Years stand alone only for a variable in one table
@@ -135,8 +141,7 @@ function placedYears(
         const years = segmentYears(rows) ?? "";
         const said = nameSays(tables.get(place) ?? "", years, latest);
         if (!place || said) return place || years;
-        // Mid-sentence after a name: "Födda from 1961".
-        return `${place} ${years.replace(/From|Through/g, (word) => word.toLowerCase())}`;
+        return `${place} ${midSentence(years)}`;
       })
       .join("; ")
   );
@@ -162,26 +167,17 @@ export function FactYears(props: {
 export const isSensitive = (segments: readonly CatalogSegment[]) =>
   segments.some((segment) => segment.sensitive === true);
 
-/** The days of `period` in the grain its years are told in: whole calendar years,
- * except a school year's, which read as one (`1999/2000`). */
-function toldDays(period: CatalogPeriod): readonly [string, string] {
-  const [first, last] = periodDays(period);
-  return first.endsWith("-07-01") && last.endsWith("-06-30")
-    ? [first, last]
-    : [`${first.slice(0, 4)}-01-01`, `${last.slice(0, 4)}-12-31`];
-}
-
 /** Whether SCB's marked and unmarked columns share years, so that "only for"
  * the marked ones would be false. */
 function sharesYears(
   stated: NonNullable<CatalogSegment["source_sensitive"]>,
 ): boolean {
-  const unmarked = stated.unmarked.map(toldDays);
-  return stated.marked
-    .map(toldDays)
-    .some(([first, last]) =>
-      unmarked.some(([from, to]) => first <= to && from <= last),
-    );
+  const told = (periods: typeof stated.marked) =>
+    periods.map((period) => periodDays(claimed(period)));
+  const unmarked = told(stated.unmarked);
+  return told(stated.marked).some(([first, last]) =>
+    unmarked.some(([from, to]) => first <= to && from <= last),
+  );
 }
 
 /** The sentence on SCB's own inconsistent marking of the variable these rows are
@@ -197,25 +193,44 @@ export function scbMarking(
   const years = catalogPeriodRuns(stated.marked);
   if (sharesYears(stated) || years === null)
     return `SCB marks ${name} in some columns and not in others, even for the same years.`;
-  const said = years.replace(/From|Through/g, (word) => word.toLowerCase());
+  const said = midSentence(years);
   return `SCB marks ${name} only ${/^(from|through)/.test(said) ? "" : "for "}${said}.`;
 }
 
 const listed = (names: readonly string[]) =>
   [...distinct(names)].sort(svCollator.compare).join(", ");
 
-/** A group member as its sentences name it. */
+/** A group member as the page's words name it. */
 interface Member {
   name: string;
   segments: readonly CatalogSegment[];
   lane?: { name: string };
 }
 
+/** `member`'s name, told apart where other members share it by the first of
+ * these that does: the lane's title, the column names, the table names, the
+ * years. Null where none does. */
+function memberName(member: Member, members: readonly Member[]): string | null {
+  const namesakes = members.filter((other) => other.name === member.name);
+  if (namesakes.length === 1) return member.name;
+  const tells: ((member: Member) => string | undefined)[] = [
+    ({ name, lane }) => (lane?.name === name ? undefined : lane?.name),
+    ({ segments }) => listed(segments.map((segment) => segment.column)),
+    ({ segments }) => listed(segments.map((segment) => segment.table_name)),
+    ({ segments }) => segmentYears(segments),
+  ];
+  for (const tell of tells) {
+    const told = tell(member);
+    if (told && namesakes.filter((other) => tell(other) === told).length === 1)
+      return `${member.name} (${told})`;
+  }
+  return null;
+}
+
 /** The sentence on SCB's marking of a group whose members are all sensitive, or
  * null where it is consistent for each. One member it marks inconsistently is
- * named; more are counted. A name other members share is told apart by the first
- * of these that does: the lane's title, the column names, the table names, the
- * years. Where none does, the sentence states no years. */
+ * named; more are counted. Where nothing tells the named one from its
+ * namesakes, the sentence states no years. */
 export function groupMarking(members: readonly Member[]): string | null {
   const marks = members.flatMap(({ segments }) => {
     const stated = segments[0]?.source_sensitive;
@@ -229,43 +244,94 @@ export function groupMarking(members: readonly Member[]): string | null {
   }
   const member = members.find(({ segments }) => segments[0]?.source_sensitive);
   if (!member) return null;
-  const namesakes = members.filter((other) => other.name === member.name);
-  if (namesakes.length === 1) return scbMarking(member.segments, member.name);
-  const tells: ((member: Member) => string | undefined)[] = [
-    ({ name, lane }) => (lane?.name === name ? undefined : lane?.name),
-    ({ segments }) => listed(segments.map((segment) => segment.column)),
-    ({ segments }) => listed(segments.map((segment) => segment.table_name)),
-    ({ segments }) => segmentYears(segments),
-  ];
-  for (const tell of tells) {
-    const told = tell(member);
-    if (told && namesakes.filter((other) => tell(other) === told).length === 1)
-      return scbMarking(member.segments, `${member.name} (${told})`);
+  const name = memberName(member, members);
+  return name
+    ? scbMarking(member.segments, name)
+    : `SCB marks ${member.name} inconsistently.`;
+}
+
+/** The lines saying which of a group's members state the value keyed `key`: up to
+ * three by name, each with its own years where it does not state it in all of
+ * them; more as one "N of M variables", with their pooled years where any of
+ * them does not. */
+function statedBy(
+  key: string,
+  of: (row: CatalogSegment) => SegmentFact<unknown>,
+  members: readonly Member[],
+): string[] {
+  const stating = members.flatMap((member) => {
+    const rows = member.segments.filter((row) => of(row)?.key === key);
+    if (rows.length === 0) return [];
+    const unstated = periodsLess(
+      member.segments.map((row) => claimed(row.period)),
+      rows.map((row) => claimed(row.period)),
+    );
+    return [{ member, rows, partly: unstated.length > 0 }];
+  });
+  const years = (rows: readonly CatalogSegment[]) =>
+    midSentence(segmentYears(rows));
+  if (stating.length > 3) {
+    const counted = `${stating.length} of ${members.length} variables`;
+    const pooled = stating.some(({ partly }) => partly)
+      ? years(stating.flatMap(({ rows }) => rows))
+      : "";
+    return [pooled ? `${counted}, ${pooled}` : counted];
   }
-  return `SCB marks ${member.name} inconsistently.`;
+  return stating.map(({ member, rows, partly }) => {
+    const name = memberName(member, members) ?? member.name;
+    const own = partly ? years(rows) : "";
+    return own ? `${name}, ${own}` : name;
+  });
 }
 
 /** The facts of a variable's or a group's segments (DESIGN.md → Detail pane):
  * a fact every segment states alike is one value; one that differs lists each
- * value with its years; a fact no segment states is left out. */
+ * value with its years; a fact no segment states is left out. Where a group's
+ * `members` do not all state one and the same value, each value says which of
+ * them state it instead. */
 export function segmentFacts(
   segments: readonly CatalogSegment[],
   families: ClassFamilies,
+  members?: readonly Member[],
 ): Definition[] {
   return facts(families).flatMap(({ term, of }) => {
     const { groups, unstated } = groupFact(segments, of);
     if (groups.length === 0) return [];
     if (groups.length === 1 && !unstated)
       return [{ term, value: groups[0][1].value() }];
+    const allStateOne =
+      groups.length === 1 &&
+      members?.every((member) => member.segments.some((row) => of(row)));
+    const tellWho = allStateOne ? undefined : members;
     return [
       {
         term,
         value: (
-          <ul class={pageStyles.plainList}>
+          <ul class={[pageStyles.plainList, tellWho && styles.byMember]}>
             <For each={groups}>
-              {([, group]) => (
+              {([key, group]) => (
                 <li>
-                  {group.value()} <FactYears segments={group.segments} />
+                  {group.value()}{" "}
+                  {/* The members take their own lines: a member's name often
+                      repeats the value's words. */}
+                  <Show
+                    when={tellWho}
+                    fallback={<FactYears segments={group.segments} />}
+                  >
+                    {(who) => (
+                      <ul
+                        class={[
+                          pageStyles.plainList,
+                          styles.years,
+                          styles.named,
+                        ]}
+                      >
+                        <For each={statedBy(key, of, who())}>
+                          {(line) => <li>{line}</li>}
+                        </For>
+                      </ul>
+                    )}
+                  </Show>
                 </li>
               )}
             </For>

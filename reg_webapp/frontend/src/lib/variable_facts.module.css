@@ -9,3 +9,9 @@
 .named {
   font-variant-numeric: normal;
 }
+
+/* A group's values, each over the members that state it. */
+.byMember {
+  display: grid;
+  gap: var(--space-1);
+}

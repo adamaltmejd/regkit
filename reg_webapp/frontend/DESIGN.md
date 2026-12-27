@@ -743,7 +743,16 @@ The shell is a top bar and two browse columns beside a detail pane, not a rail.
   states it, never "Not stated" down the list. Classification names the classification
   once, by its name, linking to its page, where the versions are; only a version the classifications list lacks is named by
   itself ("Family once", maintainer 2026-11-10, PR #2394 comment 6775423821: on the SWECOV Kommun group the members code
-  28 versions of one classification). The `Timeline` states the years and carries the
+  28 versions of one classification). On a group page whose members do not all code one and
+  the same classification, each classification is followed by who codes it, not by its
+  years, which read as a matter of period (approved 2026-12-27): up to three
+  members by name, a line each, told apart where members share a name as in the sentence
+  on SCB's marking (Components → Sensitive), more as "N of M variables". Years stay where
+  they limit the claim (new rule, proposed by the implementer, OPS 2026-12-27): where a
+  member does not code it in all the years it is delivered, its own years follow its
+  name after a comma (a name often ends on a version's year), and a count is followed
+  by the years of all who code it, pooled. These lines stand under the classification,
+  since a member's name often repeats its words, and a gap sets the classifications apart. The `Timeline` states the years and carries the
   columns, their tables and years, so there is no Years row, no tables list and no table
   of columns under it; values have their own panel, so the facts name only the
   classification. The Description is the curated description; on a variable page

@@ -26,6 +26,18 @@ export function periodDays(period: CatalogPeriod): Interval {
   ];
 }
 
+/** A period widened to what its years claim: whole calendar years, but a school
+ * year span (1 July to 30 June) reads as school years and stays. */
+export function claimed({ start, end }: CatalogPeriod): CatalogPeriod {
+  if (start?.endsWith("-07-01") && end?.endsWith("-07-01"))
+    return { start, end };
+  const last = catalogLastDate({ start, end });
+  return {
+    start: start && `${start.slice(0, 4)}-01-01`,
+    end: last && `${Number(last.slice(0, 4)) + 1}-01-01`,
+  };
+}
+
 /** The catalog period of inclusive `days`, `periodDays` undone. */
 function daysPeriod([first, last]: Interval): CatalogPeriod {
   return {
