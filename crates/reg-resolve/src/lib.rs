@@ -572,24 +572,6 @@ pub fn resolve(
     )
 }
 
-/// The value a `set` statement put on `row`'s flag `field`.
-// simplify: scans every claim, only for a variable whose occurrences disagree; index the
-// claims if the build report ever lists many such variables.
-fn replaced(claims: &[provenance::Claim], field: &str, row: &ResolvedOccurrence) -> Option<bool> {
-    let identity = OccurrenceIdentity::new(&row.occurrence, row.source_period());
-    claims
-        .iter()
-        .map(|claim| &claim.change)
-        .find(|change| {
-            change.field == field
-                && change.by_set
-                && change.identity.as_ref() == Some(&identity)
-                && row.occurrence.locators().any(|at| *at == change.locator)
-        })
-        .and_then(|change| change.value.as_deref())
-        .map(|value| value == "true")
-}
-
 /// Extend `prev` over `next`, the adjacent segment of the same form: the later spelling,
 /// the widest type and the longest length stand.
 fn join(prev: &mut Segment, next: Segment) {
@@ -1278,8 +1260,8 @@ fn resolve_pass(
                 ),
             });
         }
-        // Fields the key's merged source rows disagree on, and flags its covering
-        // occurrences state differently (the segment keeps the max): one F6 per key.
+        // The fields its sources disagree on, named in one F6: those its source rows
+        // conflict on, the date encodings and roles under one segment, and the flags.
         let mut conflicts: BTreeSet<String> = members
             .iter()
             .flat_map(|&i| resolved[i].occurrence.conflicts.iter().cloned())
@@ -1527,22 +1509,15 @@ fn resolve_pass(
                 segments.extend(runs);
             }
         }
-        // A flag holds if any occurrence states it: under-flagging is the dangerous
-        // direction. Where they disagree, a `var:` statement that changed a value
-        // settles it, also over a row it cannot reach: one a `spelling` statement rescues
-        // from the neighbouring-owner rule.
+        // A flag holds if any used occurrence states it: under-flagging is the dangerous
+        // direction. A `var:` statement reaches every used occurrence of its variable, so
+        // they disagree only where no statement states the flag.
         let mut flag = |name: &str, field: fn(&Occurrence) -> Option<bool>| {
             let stated: BTreeSet<bool> = used
                 .iter()
                 .filter_map(|&i| field(&resolved[i].occurrence))
                 .collect();
             if stated.len() > 1 {
-                let curated = used
-                    .iter()
-                    .find_map(|&i| replaced(claims, name, &resolved[i]));
-                if curated.is_some() {
-                    return curated;
-                }
                 conflicts.insert(name.to_owned());
             }
             stated.last().copied()

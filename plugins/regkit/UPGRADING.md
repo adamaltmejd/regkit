@@ -63,6 +63,7 @@ have their old meaning: leave the entry until that catalog moves.
 | a step staging statistics or coefficients, or a `describe_data.R`       | After 0.125.0: export gate 0.16.0        |
 | a steward's order to run, its `delivery.period` or period-column rules  | After 0.125.0: last year on every file   |
 | bindings under `scb/fou/` in `project_data.json`                        | After 0.125.0: FoU company form columns  |
+| bindings listed there, in `project_data.json`                           | After 0.125.0: check bindings            |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1685,6 +1686,32 @@ id keeps only the other years (2017, and 1999 for `v531`, `v551`, `v552` and `v5
 | `V555` | `v555` | `finansieringskalla-utlandska-enheter-foretag-inom-egen` |
 | `V561` | `v561` | `summa-fou-utgifter` |
 | `V565` | `v565` | `finansieringskalla-ovriga-internationella-organisationer` |
+
+## After 0.125.0: check bindings against their columns
+
+A 2018 column moved to another variable, and years with no delivery were taken off columns. A
+successful validation does not show that the project still requests the intended data.
+
+**FASIT 2018 `SREDSA`.** It was listed as the gift reduction. It is the reduction for sickness and
+activity compensation (skattereduktion för sjuk- och aktivitetsersättning).
+
+| Register | Retained suffix | Column (table) | New suffix | Years |
+| --- | --- | --- | --- | --- |
+| `scb/fasit` | `skattereduktion-gava` | `SREDSA` (`individregister`) | `skattereduktion-sjuk-aktivitet` | 2018 |
+
+The gift variable has no 2018 left. On a source that holds no other year of it, its binding is refused
+(`outside_availability`); on a wider one it is clipped (`period_clipped`, only an info finding) and no
+longer orders `SREDSA`. Bind `skattereduktion-sjuk-aktivitet` for 2018. An analysis run on the old binding
+used the sickness and activity compensation reduction as the gift reduction: tell the researcher.
+
+**Narrowed years.** Many columns stated one range of years, wider than what was delivered. Each now
+states its own years, most of them in `scb/fou` (`foretagssektorn`), `scb/innovation-foretag` (CIS)
+and `scb/it-anvandning`, and a few in `scb/agi`, `scb/aku`, `scb/fdb`, `scb/fek`,
+`scb/grundskola-elever`, `scb/gymnasieskola-betyg`, `scb/hreg`, `scb/ivp`, `scb/konkurser`,
+`scb/ksju`, `scb/rtb` and `scb/utrikeshandel`. Validate and order every source on these registers
+again. A source that holds only removed years of a binding's variable is refused
+(`outside_availability`): drop the binding or change the years. A wider one is clipped
+(`period_clipped`): check that `src/` does not expect the years it leaves out.
 
 ## Smaller plugin install (optional)
 
