@@ -922,7 +922,7 @@ function Span(props: {
   // The part last under the pointer: hovering a part opens only its own
   // tooltip, over that part; null under focus, which gives every part's. Kept
   // when the pointer leaves, so the tooltip neither moves nor changes while it
-  // fades or as the pointer crosses into it.
+  // fades or as the pointer crosses into it, and dropped once it has closed.
   const [hovered, setHovered] = createSignal<{
     i: number;
     node: HTMLElement;
@@ -1066,6 +1066,10 @@ function Span(props: {
         }
         if (open && details.reason === "trigger-focus") setHovered(null);
         setWanted(open);
+      }}
+      onOpenChangeComplete={(open) => {
+        // Not where it closed because the part under the pointer says nothing.
+        if (!open && !wanted()) setHovered(null);
       }}
     >
       <TooltipTrigger
