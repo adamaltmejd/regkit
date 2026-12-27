@@ -1719,8 +1719,10 @@ again. A source that holds only removed years of a binding's variable is refused
 
 The 1960 census coded the reason for absence or for not working, sickness included, where later
 censuses code status or hours. Its activity status is now three variables of its own, marked sensitive;
-the old ids keep the later censuses and are no longer marked. A binding to an old id over 1960 no longer
-validates: rename it for 1960, and split it by year if it also covers a later census.
+the old ids keep the later censuses and are no longer marked. On a source that holds only 1960, a
+binding to an old id is refused (`outside_availability`); on a wider one it is clipped
+(`period_clipped`, only an info finding) and no longer orders 1960. Bind the new id for 1960, and split
+the source by year if it also covers a later census.
 
 | Column | Old `binding.variable` suffix | New suffix for 1960 |
 | --- | --- | --- |
