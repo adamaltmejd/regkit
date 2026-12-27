@@ -20,6 +20,7 @@ import {
   retryTableShowRead,
   tableShowRead,
 } from "./catalog_names";
+import { headingType } from "./column_type";
 import type { CoverageSubject } from "./coverage_model";
 import { groupLanes } from "./group_lanes";
 import { Paragraphs } from "./Paragraphs";
@@ -33,6 +34,7 @@ import { Definitions } from "./ui/Definitions";
 import { EntityPill } from "./ui/EntityPill";
 import { Panel } from "./ui/Panel";
 import { SensitivePill } from "./ui/Sensitive";
+import { TypePill } from "./ui/TypePill";
 import { ValuesPanel } from "./ValuesPanel";
 import { createSuccession, VariableCoverage } from "./VariableCoverage";
 import variableStyles from "./VariableView.module.css";
@@ -44,7 +46,6 @@ import {
   isSensitive,
   scbMarking,
   segmentFacts,
-  TypePills,
 } from "./variable_facts";
 
 /** The curated description, else the provider's wording: once when every
@@ -226,7 +227,10 @@ function VariablePage(props: {
         kind={props.node.kind === "set" ? "group" : "variable"}
         pills={
           <>
-            <TypePills segments={rows()} />
+            {/* Where types differ, the timeline's bars say which is which. */}
+            <Show when={headingType(rows())}>
+              {(type) => <TypePill type={type()} />}
+            </Show>
             <Show when={sensitive() > 0}>
               <SensitivePill
                 some={sensitive() < props.subjects.length}

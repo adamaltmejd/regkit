@@ -21,7 +21,7 @@ export function Definitions(props: {
   /** The page's kind pill, with its glyph, first in the pill row. A
    * classification's page has none (maintainer, #2317). */
   kind?: NodeType;
-  /** More pills after the kind's on the same row: a variable's Type pills. */
+  /** More pills after the kind's on the same row: a variable's Type pill. */
   pills?: JSX.Element;
   title: string;
   /** Set where the title is a Swedish name, so that it hyphenates. */
