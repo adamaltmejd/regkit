@@ -65,6 +65,7 @@ have their old meaning: leave the entry until that catalog moves.
 | bindings under `scb/fou/` in `project_data.json`                        | After 0.125.0: FoU company form columns  |
 | bindings listed there, in `project_data.json`                           | After 0.125.0: check bindings            |
 | bindings under `scb/fob/` in `project_data.json`                        | After 0.125.0: FoB activity status 1960  |
+| `scb/it-anvandning/tillgang-dator-hemma` over 2015                      | After 0.125.0: computer access 2015      |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1726,6 +1727,14 @@ validates: rename it for 1960, and split it by year if it also covers a later ce
 | `Syss` | `syss` | `sysselsattning-syss` |
 | `BFSyss` | `sysselsattning-bostadsforestandare` | `sysselsattning-bostadsforestandare-bfsyss` |
 | `BFMakaSyss` | `sysselsattning-bostadsforestandarens-maka` | `sysselsattning-bostadsforestandarens-maka-bfmakasyss` |
+
+## After 0.125.0: computer access 2015
+
+The catalog listed main activity codes (`Anställd`, `Sjukskriven`, …) on
+`scb/it-anvandning/tillgang-dator-hemma` for 2015. It now lists the yes/no codes of the same question
+in 2013 and 2016. If a source binds it over 2015, run `reg-mock fetch`, `compile` and `generate`
+again, and remove activity codes from a `filter` on the binding and from `codes`, `map` and
+`weights` in `mock_rules.json`.
 
 ## Smaller plugin install (optional)
 
