@@ -211,7 +211,7 @@ function VariablePage(props: {
           },
         ]
       : []),
-    ...segmentFacts(rows(), families()),
+    ...segmentFacts(rows(), families(), group() ? props.subjects : undefined),
     ...(props.node.tags?.length
       ? [
           {

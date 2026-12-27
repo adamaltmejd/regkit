@@ -11,6 +11,7 @@ import { count, SMALL_VALUE_SET } from "./catalog";
 import {
   catalogLastDate,
   catalogPeriodRuns,
+  claimed,
   periodsLess,
   segmentYears,
 } from "./catalog_period";
@@ -219,18 +220,6 @@ const scopeKey = (uses: readonly Use[]) =>
       )
       .sort(),
   );
-
-/** A period widened to what its years claim: whole calendar years, but a school
- * year span (1 July to 30 June) reads as school years and stays. */
-function claimed({ start, end }: Use["period"]): Use["period"] {
-  if (start?.endsWith("-07-01") && end?.endsWith("-07-01"))
-    return { start, end };
-  const last = catalogLastDate({ start, end });
-  return {
-    start: start && `${start.slice(0, 4)}-01-01`,
-    end: last && `${Number(last.slice(0, 4)) + 1}-01-01`,
-  };
-}
 
 /** Whether a year of a use in `uses` is one of a use in `others`. */
 function shareYears(uses: readonly Use[], others: readonly Use[]): boolean {
