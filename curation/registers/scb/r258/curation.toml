@@ -20646,3 +20646,9 @@ kind = "set"
 subject = "var:tillgang-dator-hemma"
 fields = { "sensitive" = true }
 evidence = "COS answers 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. Labelled computer access at home, but the 2015 occurrence holds main-activity codes with \"Sjukskriven\". The whole variable is marked, by the under-marking rule, until it is split. Column label: \"Tillgång till dator hemma\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "befolkningens-it-anvandning: husni2002_4"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column HuSNI2002_4, labelled \"näringsgren SNI2002 (fyrsifferkod) i huvudsysslan\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 4)."

@@ -812,3 +812,15 @@ kind = "set"
 subject = "var:lopnummer-sektor"
 fields.identifier = true
 evidence = "Identifier: the serial number of a survey object. A serial number or id of a person, firm, case, spell or household is an identifier, flag-more only (audit for #2984 finding 2). Provider definition: \"Löpnumret identifierar undersökningsobjektet. Löpnumret är unikt.\""
+
+[[statement]]
+kind = "set"
+subject = "lonestrukturstatistik-hela-ekonomin: sun2000grp @2005"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column SUN2000Grp, labelled \"Utbildningsnivå (aggregat Old)\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 8 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "lonestrukturstatistik-hela-ekonomin: sun2000niva_old"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column SUN2000Niva_old, Sun2000Niva_old, labelled \"Utbildningsnivå (aggregat Old)\" and \"Utbildningsnivå (SUN 2000, ensiffrig enligt gamla SUN)\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 9 codes in its delivered value lists are codes of that version."

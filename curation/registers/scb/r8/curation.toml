@@ -4164,3 +4164,75 @@ kind = "set"
 subject = "traktorer: Kaross @1997-12-31..1998-12-31"
 fields = { type = "text" }
 evidence = "COS decision 2026-12-24 (numeric columns with category codes, #3097). The body codes are letter pairs (AA sedan, AB halvkombi, ...); SCB declares the column char(2) in the other years. Its integer Datatyp for 1997-1998 is wrong."
+
+[[statement]]
+kind = "set"
+subject = "bussar: sni2002 @2003..2014"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002, labelled \"Näringsgren (sni2002)\": Svensk standard för näringsgrensindelning 2002; 777 of the 778 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "lastbilar: sni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002, labelled \"Näringsgren (sni2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "lastbilar: sni2002_2"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002_2, labelled \"Näringsgren (sni2002_2)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "lastbilar: sni2002_3"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002_3, labelled \"Näringsgren (SNI 2002, nästföregående ägare)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "motorcyklar: sni2002_2"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002_2, labelled \"Näringsgren (sni2002_2)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "ovriga-fordonsslag: sni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002, labelled \"Näringsgren (sni2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "personbilar: sni2002 @2003..2014"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002, labelled \"Näringsgren (sni2002)\": Svensk standard för näringsgrensindelning 2002; 777 of the 777 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "personbilar: sni2002_2 @2003..2014"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002_2, labelled \"Näringsgren (sni2002_2)\": Svensk standard för näringsgrensindelning 2002; 777 of the 777 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "personbilar: sni2002_3 @2003..2013"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002_3, labelled \"Näringsgren (SNI 2002, nästföregående ägare)\": Svensk standard för näringsgrensindelning 2002; 777 of the 777 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "snoskotrar: sni2002 @2009..2013"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002, labelled \"Näringsgren (sni2002)\": Svensk standard för näringsgrensindelning 2002; 777 of the 778 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "terranghjulingar: sni2002 @2009..2013"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002, labelled \"Näringsgren (sni2002)\": Svensk standard för näringsgrensindelning 2002; 777 of the 778 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "terrangskotrar: sni2002 @2003..2013"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column SNI2002, labelled \"Näringsgren (sni2002)\": Svensk standard för näringsgrensindelning 2002; 777 of the 778 codes in its delivered value lists are codes of that version."

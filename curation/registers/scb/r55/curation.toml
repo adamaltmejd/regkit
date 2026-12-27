@@ -3243,3 +3243,39 @@ kind = "set"
 subject = "var:fortidpens"
 fields = { "sensitive" = true }
 evidence = "COS decision 2026-12-25 (what stays unmarked after #3112). Maintainer ruling 2026-12-22 (crates/DESIGN.md): `sensitive` marks personal data under GDPR articles 9 and 10, and a variable whose value itself says something sensitive keeps the mark. The value states a disability, or a benefit or pension granted for sickness or disability. SCB's UnikaRegisterVariabler states it not sensitive (neither KansligVariabel nor KansligVariabelIbland is set); that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "forvarvsarbetande: astsni02 @2002..2008"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column AstSni02, labelled \"Näringsgren, huvudsaklig sysselsättning (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "forvarvsarbetande: sun2000niva_old"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column Sun2000Niva_Old, labelled \"Utbildningsnivå (SUN 2000, 7 nivåer)\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 8 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "forvarvsarbetande: sun2020niva_old @2019"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column SUN2020Niva_Old, labelled \"Utbildningsnivå (SUN 2020, 7 nivåer)\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 8 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "grundregister-yrkesreg: astsni02 @2002..2008"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column AstSni02, labelled \"Näringsgren, huvudsaklig sysselsättning (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "grundregister-yrkesreg: sun2000niva_old"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column Sun2000Niva_Old, labelled \"Utbildningsnivå (SUN 2000, 7 nivåer)\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 8 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "yrkesverksamma: sun2000niva_old"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column Sun2000Niva_Old, labelled \"Utbildningsnivå (SUN 2000, 7 nivåer)\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 8 codes in its delivered value lists are codes of that version."

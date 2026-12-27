@@ -1218,3 +1218,39 @@ kind = "set"
 subject = "var:foretagsnamn-leverantorer-mottagare"
 fields.identifier = true
 evidence = "Identifier: Företagsnamn leverantörer/mottagare names a firm or other organisation (legal unit, employer, owner or respondent); a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Anger företagsnamn i klartext för leverantör eller mottagare som levererat respektive mottagit värme till / från arbetsstället\""
+
+[[statement]]
+kind = "set"
+subject = "industrins-bransleforbrukning: ng"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column Ng, labelled \"Näringsgren för arbetsställe (SNI 2002, Ng)\": Svensk standard för näringsgrensindelning 2002; 718 of the 794 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "industrins-bransleforbrukning: ng2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column Ng2002, labelled \"Näringsgren för arbetsställe (SNI 2002, Ng2002)\": Svensk standard för näringsgrensindelning 2002; 718 of the 794 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "industrins-bransleforbrukning: ng2007 @2012,2014,2019..2026"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column Ng2007, labelled \"Näringsgren för arbetsställe (SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 765 of the 839 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "varmeverkens-energi: ng"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column Ng, labelled \"Näringsgren för arbetsställe (SNI 2002, Ng)\": Svensk standard för näringsgrensindelning 2002; 718 of the 796 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "varmeverkens-energi: ng2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column Ng2002, labelled \"Näringsgren för arbetsställe (SNI 2002, Ng2002)\": Svensk standard för näringsgrensindelning 2002; 718 of the 794 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "varmeverkens-energi: ng2007 @2012,2014,2019..2026"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column Ng2007, labelled \"Näringsgren för arbetsställe (SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 765 of the 837 codes in its delivered value lists are codes of that version."

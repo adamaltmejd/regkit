@@ -6530,3 +6530,15 @@ kind = "set"
 subject = "var:sysselsattning-bostadsforestandarens-maka"
 fields = { "sensitive" = true }
 evidence = "COS answers 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The 1960 codes include interruption for sickness and invalidity; later censuses hold hours and status without them. The whole variable is marked, by the under-marking rule, until it is split. Column label: \"Sysselsättning - bostadsföreståndarens maka\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "individ: sni5"
+fields = { "classification" = "class/sni/sni1969" }
+evidence = "Column SNI5, labelled \"Näringsgren (SNI69, 5-siffernivå)\": Svensk standard för näringsgrensindelning 1969; 347 of the 395 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "vy-fob: sni5"
+fields = { "classification" = "class/sni/sni1969" }
+evidence = "Column SNI5, labelled \"Näringsgren (SNI69, 5-siffernivå)\": Svensk standard för näringsgrensindelning 1969; 347 of the 395 codes in its delivered value lists are codes of that version."

@@ -18588,3 +18588,15 @@ kind = "set"
 subject = "var:skalutb6"
 fields = { "sensitive" = true }
 evidence = "COS answers and review round 1, 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The value states a course, project or employment meant for persons with disabilities. Column label: \"Skäl för utbildning - anpassning till funktionshinder\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "lararforsorjningen: sun2000inr"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "Column SUN2000Inr, labelled \"Utbildningsinriktning\": Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning; 351 of the 352 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "lararforsorjningen: sun2000niva"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "Column SUN2000Niva, labelled \"Utbildningsnivå (SUN 2000, 3-siffernivå)\": Svensk utbildningsnomenklatur 2000 — Utbildningsnivå; 50 of the 51 codes in its delivered value lists are codes of that version."

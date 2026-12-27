@@ -26218,3 +26218,33 @@ kind = "set"
 subject = "var:karens-foretagare"
 fields = { "sensitive" = false }
 evidence = "Not sensitive: Waiting days are a term of insurance that a person chooses or holds; they state no sickness (COS answer of 2026-12-26). SCB's LISA variable list (lisa-variabellista-total-t-o-m-2024-2025.xlsx, Individ!A519) marks Karens_Foretagare \"Ja\" under Känslig1. SCB's UnikaRegisterVariabler states KansligVariabel = 1 on Karens_Foretagare. Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive means GDPR articles 9 and 10, being in a health register does not make a variable sensitive, and where a source states the flag otherwise a statement quotes it."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen: ast_sni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column Ast_Sni2002, labelled \"Näringsgren för statistiken, huvudsaklig (arbetsställe, SNI 92/2002, femsiffrig)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "individer: astsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column AstSNI2002, labelled \"Näringsgren för statistiken, huvudsaklig (individ, SNI 2002, femsiffrig)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "individer: ku1astsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column KU1AstSNI2002, labelled \"Näringsgren, största förvärvskälla (SNI 92/2002, femsiffrig)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "individer: ku2astsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column KU2AstSNI2002, labelled \"Näringsgren för statistiken, näst största förvärvskälla (SNI 92/2002, femsiffrig)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "individer: ku3astsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column KU3AstSNI2002, labelled \"Näringsgren för statistiken, tredje största förvärvskälla (SNI 92/2002, femsiffrig)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."

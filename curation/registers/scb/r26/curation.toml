@@ -5405,3 +5405,111 @@ kind = "set"
 subject = "var:klassificering-foretag-fad"
 fields = { "identifier" = false }
 evidence = "The values classify a firm as new, continuing or closed down (\"Företagen i FAD klassificeras som kvarvarande, nya eller nedlagda\"; codes 01-50), so the column holds no id (crates/DESIGN.md, \"Identifier flags\"). SCB's export flags it in the FAD-företag table (KvaR) and not in the closed-firm table (Kvar), same VarId 16038."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen: astsni02"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column AstSni02, labelled \"Näringsgren, huvudsaklig (SNI 2002)\" and \"Näringsgren för statistiken, huvudsaklig (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; 777 of the 779 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen: astsni07"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column AstSni07, labelled \"Näringsgren för statistiken, huvudsaklig (SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 821 of the 823 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen: astsni69"
+fields = { "classification" = "class/sni/sni1969" }
+evidence = "Column AstSni69, Astsni69, labelled \"Näringsgren, huvudsaklig (SNI 69)\": Svensk standard för näringsgrensindelning 1969; 344 of the 349 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen: astsni92"
+fields = { "classification" = "class/sni/sni1992" }
+evidence = "Column AstSni92, Astsni92, labelled \"Näringsgren, huvudsaklig (SNI 92)\": Svensk standard för näringsgrensindelning 1992; 755 of the 769 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen: ftgsni02"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column FtgSni02, labelled \"Näringsgren för företag (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; 777 of the 778 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen: ftgsni07"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column FtgSni07, labelled \"Näringsgren för företag (SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen: ftgsni69"
+fields = { "classification" = "class/sni/sni1969" }
+evidence = "Column FtgSni69, labelled \"Näringsgren för företag (SNI 69)\": Svensk standard för näringsgrensindelning 1969; 344 of the 349 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen: ftgsni92"
+fields = { "classification" = "class/sni/sni1992" }
+evidence = "Column FtgSni92, labelled \"Näringsgren för företag (SNI 92)\": Svensk standard för näringsgrensindelning 1992; 755 of the 769 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "fad-arbetsstallen: ast1ngs07"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column Ast1NgS07, labelled \"Näringsgren för statistiken föregående år, huvudsaklig\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "fad-arbetsstallen: ast1sni07"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column Ast1Sni07, labelled \"Näringsgren för statistiken föregående år, huvudsaklig\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "fad-arbetsstallen: ast2sni07"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column Ast2Sni07, labelled \"Näringsgren för statistiken, huvudsaklig (FAD, SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "fad-nedlagda-arbetsstallen: ast1sni07"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column Ast1Sni07, labelled \"Näringsgren för statistiken föregående år, huvudsaklig\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "fad-nedlagda-arbetsstallen: ast2sni07"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column Ast2Sni07, labelled \"Näringsgren, huvudsaklig (FAD, SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "foretag: ftgsni07 @2017..2021"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column FtgSni07, labelled \"Näringsgren (SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer: astsni02"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column AstSni02, labelled \"Näringsgren för statistiken, huvudsaklig (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; 777 of the 778 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer: astsni07"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column AstSni07, labelled \"Näringsgren för statistiken, huvudsaklig (SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer: astsni07c"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column Astsni07C, labelled \"Näringsgren för statistiken på cfarnr\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "jobbregistret: astsni02"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column AstSni02, labelled \"Näringsgren för statistiken, huvudsaklig (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."

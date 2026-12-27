@@ -9070,3 +9070,21 @@ kind = "set"
 subject = "var:tidigaste-invandringsdatum"
 fields = { "date_encoding" = "yyyymmdd" }
 evidence = "#2674 first pass (maintainer ruling 2026-12-21): the same variable from the same source as scb/komvux-sfi/tidigaste-invandringsdatum, whose text states the encoding: \"Datum består av årtal, månad och dag. ÅÅÅÅMMDD. Avser i sfiregistret det tidigaste datumet för invandring enligt RTB 2011-12-31.\". This variable's documentation names that source: SCB export VariabelRegister_Källa \"Befolkningsregistret (RTB) : Folkbokförda personer\"; Operationell definition: \"Beräknat från Befolkningsregistret.\""
+
+[[statement]]
+kind = "set"
+subject = "slutbetyg: sun2020niva_far @2025-07-01..2026-06-30"
+fields = { "classification" = "class/sun/sun2020-niva" }
+evidence = "Column SUN2020Niva_Far, labelled \"Faderns utbildningsnivå (SUN 2020, detaljerad)\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; 50 of the 52 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "slutbetyg: sun2020niva_for @2025-07-01..2026-06-30"
+fields = { "classification" = "class/sun/sun2020-niva" }
+evidence = "Column SUN2020Niva_For, labelled \"Föräldrarnas utbildningsnivå (SUN 2020, detaljerad)\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; 50 of the 52 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "slutbetyg: sun2020niva_mor @2025-07-01..2026-06-30"
+fields = { "classification" = "class/sun/sun2020-niva" }
+evidence = "Column SUN2020Niva_Mor, labelled \"Moderns utbildningsnivå (SUN 2020, detaljerad)\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; 50 of the 52 codes in its delivered value lists are codes of that version."

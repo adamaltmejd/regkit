@@ -8863,3 +8863,21 @@ kind = "set"
 subject = "var:kon-samhorighet"
 fields = { "sensitive" = true }
 evidence = "Delta check of the health sweep and OPS decisions, 2026-12-26 (sensitive marks). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning sexual orientation. For a married person the value is the sex of the spouse, which beside one's own sex states sexual orientation. Column label: \"Kön (samhörighetspersonens)\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "grund-bosattning-folkbokforda-31-12: ssyk"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK, labelled \"Yrke vid arbetstillstånd (SSYK 96)\": Standard för svensk yrkesklassificering 1996; 470 of the 471 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "grund-bosattning-folkbokforda-31-12: ssyk2012"
+fields = { "classification" = "class/ssyk/ssyk2012" }
+evidence = "Column SSYK2012, labelled \"Yrke vid arbetstillstånd (SSYK 2012)\": Standard för svensk yrkesklassificering 2012; 582 of the 583 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "grund-bosattning-folkbokforda-31-12: ssyk96"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK96, labelled \"Yrke vid arbetstillstånd (SSYK 96)\": Standard för svensk yrkesklassificering 1996; 470 of the 472 codes in its delivered value lists are codes of that version."

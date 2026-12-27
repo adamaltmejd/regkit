@@ -19550,3 +19550,93 @@ kind = "set"
 subject = "var:person-som-aku-intervjuare-kontaktade"
 fields = { "sensitive" = true }
 evidence = "Delta check of the health sweep and OPS decisions, 2026-12-26 (sensitive marks). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. A code of its own says a carer or care staff answered for the person, which states that the person receives care. Column label: \"Person som AKU-intervjuare kontaktade\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: bisni2025_1"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column BiSNI2025_1, labelled \"Näringsgren SNI2025 (enbokstavskod) i bisysslan\": Svensk standard för näringsgrensindelning 2025; 22 of the 22 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: bisni2025_2"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column BiSNI2025_2, labelled \"Näringsgren SNI2025 (tvåsifferkod) i bisysslan\": Svensk standard för näringsgrensindelning 2025; 87 of the 87 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: bisni2025_3"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column BiSNI2025_3, labelled \"Näringsgren SNI2025 (tresifferkod) i bisysslan\": Svensk standard för näringsgrensindelning 2025; 287 of the 287 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: bisni2025_4"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column BiSNI2025_4, labelled \"Näringsgren SNI2025 (fyrsifferkod) i bisysslan\": Svensk standard för näringsgrensindelning 2025; 651 of the 651 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: bisni2025_5"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column BiSNI2025_5, labelled \"Näringsgren SNI2025 (femsifferkod) i bisysslan\": Svensk standard för näringsgrensindelning 2025; 835 of the 835 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: hssni2025_1"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column HsSNI2025_1, labelled \"Näringsgren SNI2025 (enbokstavskod) i huvudsysslan\": Svensk standard för näringsgrensindelning 2025; 22 of the 22 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: hssni2025_2"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column HsSNI2025_2, labelled \"Näringsgren SNI2025 (tvåsifferkod) i huvudsysslan\": Svensk standard för näringsgrensindelning 2025; 87 of the 87 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: hssni2025_3"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column HsSNI2025_3, labelled \"Näringsgren SNI2025 (tresifferkod) i huvudsysslan\": Svensk standard för näringsgrensindelning 2025; 287 of the 287 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: hssni2025_4"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column HsSNI2025_4, labelled \"Näringsgren SNI2025 (fyrsifferkod) i huvudsysslan\": Svensk standard för näringsgrensindelning 2025; 651 of the 651 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: hssni2025_5"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column HsSNI2025_5, labelled \"Näringsgren SNI2025 (femsifferkod) i huvudsysslan\": Svensk standard för näringsgrensindelning 2025; 835 of the 835 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: uarbsni2025_1"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column UarbSNI2025_1, labelled \"Näringsgren SNI2025 (enbokstavskod) i senaste arbetet, personer utan arbete som haft arbete senaste 8 åren\": Svensk standard för näringsgrensindelning 2025; 22 of the 22 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: uarbsni2025_2"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column UarbSNI2025_2, labelled \"Näringsgren SNI2025 (tvåsifferkod) i senaste arbetet, personer utan arbete som haft arbete senaste 8 åren\": Svensk standard för näringsgrensindelning 2025; 87 of the 87 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: uarbsni2025_3"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column UarbSNI2025_3, labelled \"Näringsgren SNI2025 (tresifferkod) i senaste arbete, personer utan arbete som haft arbete senaste 8 åren\": Svensk standard för näringsgrensindelning 2025; 287 of the 287 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: uarbsni2025_4"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column UarbSNI2025_4, labelled \"Näringsgren SNI2025 (fyrsifferkod) i senaste arbetet, personer utan arbete som haft arbete senaste 8 åren\": Svensk standard för näringsgrensindelning 2025; 651 of the 651 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: uarbsni2025_5"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column UarbSNI2025_5, labelled \"Näringsgren SNI2025 (femsifferkod) i senaste arbetet, personer utan arbete som haft arbete senaste 8 åren\": Svensk standard för näringsgrensindelning 2025; 835 of the 835 codes in its delivered value lists are codes of that version."

@@ -4162,3 +4162,15 @@ kind = "set"
 subject = "var:tidigaste-invandringsdatum"
 fields = { "special_values" = [{ code = "0", label = "Har inte invandrat" }] }
 evidence = "Operationell definition: \"Anger elevens första datum för invandring till Sverige enligt Befolkningsregistret. Värdet \"0\" innebär att eleven inte har invandrat.\""
+
+[[statement]]
+kind = "set"
+subject = "bakgrund-elev-1994-2016: sun2000niva_1_far @2006"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "Column SUN2000Niva_1_Far, labelled \"Faderns utbildningsnivå (SUN 2000, 1-siffrig nivå)\": Svensk utbildningsnomenklatur 2000 — Utbildningsnivå; 4 of the 5 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "bakgrund-elev-1994-2016: sun2000niva_1_mor @2006"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "Column SUN2000Niva_1_Mor, labelled \"Moderns utbildningsnivå (SUN 2000, 1-siffrig nivå)\": Svensk utbildningsnomenklatur 2000 — Utbildningsnivå; 4 of the 5 codes in its delivered value lists are codes of that version."

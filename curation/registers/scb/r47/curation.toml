@@ -4519,3 +4519,147 @@ kind = "set"
 subject = "var:examensdatum-datum"
 fields = { "date_encoding" = "date" }
 evidence = "#2674 first pass (maintainer ruling 2026-12-21): the variable's own text states the encoding. Operationell definition: \"Datum (ÅÅÅÅ-MM-DD)  för examensbevisets utfärdande.\""
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-1993: sun2000inr3_amnegrupp"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "Column sun2000inr3_amnegrupp, labelled \"Ämnesgruppens suninriktning på 3-siffernivå (SUN2000)\": Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-1993: sun2000inr3_lprog"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "Column sun2000inr3_lprog, labelled \"Programmets suninriktning på 3-siffernivå (SUN2000)\": Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-1993: sun2000niva_lprog"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "Column sun2000niva_lprog, labelled \"Programmets sunnivå (SUN2000)\": Svensk utbildningsnomenklatur 2000 — Utbildningsnivå; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-1993: sun2020inr3_amnegrupp"
+fields = { "classification" = "class/sun/sun2020-inriktning" }
+evidence = "Column sun2020inr3_amnegrupp, labelled \"Ämnesgruppens suninriktning på 3-siffernivå (SUN2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-1993: sun2020inr3_lprog"
+fields = { "classification" = "class/sun/sun2020-inriktning" }
+evidence = "Column sun2020inr3_lprog, labelled \"Programmets suninriktning på 3-siffernivå (SUN2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-1993: sun2020niva_lprog"
+fields = { "classification" = "class/sun/sun2020-niva" }
+evidence = "Column sun2020niva_lprog, labelled \"Programmets sunnivå (SUN2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-examina: sun2000inr"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "Column sun2000inr, labelled \"SUN-inriktning, 2000-års nomenklatur\": Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-examina: sun2000niva"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "Column sun2000niva, labelled \"SUN-nivå, 2000-års nomenklatur\": Svensk utbildningsnomenklatur 2000 — Utbildningsnivå; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-examina: sun2020inr"
+fields = { "classification" = "class/sun/sun2020-inriktning" }
+evidence = "Column sun2020inr, labelled \"SUN-inriktning, 2020-års nomenklatur\": Svensk utbildningsnomenklatur 2020 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-examina: sun2020niva"
+fields = { "classification" = "class/sun/sun2020-niva" }
+evidence = "Column sun2020niva, labelled \"SUN-nivå, 2020-års nomenklatur\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-poang: sun2000inr3_amnegrupp"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "Column sun2000inr3_amnegrupp, labelled \"Ämnesgruppens suninriktning på 3-siffernivå (SUN2000)\": Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-poang: sun2000inr3_lprog"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "Column sun2000inr3_lprog, labelled \"Programmets suninriktning på 3-siffernivå (SUN2000)\": Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-poang: sun2000niva_lprog"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "Column sun2000niva_lprog, labelled \"Programmets sunnivå (SUN2000)\": Svensk utbildningsnomenklatur 2000 — Utbildningsnivå; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-poang: sun2020inr3_amnegrupp"
+fields = { "classification" = "class/sun/sun2020-inriktning" }
+evidence = "Column sun2020inr3_amnegrupp, labelled \"Ämnesgruppens suninriktning på 3-siffernivå (SUN2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-poang: sun2020inr3_lprog"
+fields = { "classification" = "class/sun/sun2020-inriktning" }
+evidence = "Column sun2020inr3_lprog, labelled \"Programmets suninriktning på 3-siffernivå (SUN2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "grundutbildning-poang: sun2020niva_lprog"
+fields = { "classification" = "class/sun/sun2020-niva" }
+evidence = "Column sun2020niva_lprog, labelled \"Programmets sunnivå (SUN2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "sokande-grund-avancerad: sun2000inr_lprog"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "Column sun2000inr_lprog, labelled \"Programmets suninriktning på 3-siffernivå (SUN2000)\": Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "sokande-grund-avancerad: sun2000inr3_amnegrupp"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "Column sun2000inr3_amnegrupp, labelled \"Ämnesgruppens suninriktning på 3-siffernivå (SUN2000)\": Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "sokande-grund-avancerad: sun2000niva_lprog"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "Column sun2000niva_lprog, labelled \"Programmets sunnivå (SUN2000)\": Svensk utbildningsnomenklatur 2000 — Utbildningsnivå; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "sokande-grund-avancerad: sun2020inr3_amnegrupp"
+fields = { "classification" = "class/sun/sun2020-inriktning" }
+evidence = "Column sun2020inr3_amnegrupp, labelled \"Ämnesgruppens suninriktning på 3-siffernivå (SUN2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "sokande-grund-avancerad: sun2020inr3_lprog"
+fields = { "classification" = "class/sun/sun2020-inriktning" }
+evidence = "Column sun2020inr3_lprog, labelled \"Programmets suninriktning på 3-siffernivå (SUN2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "sokande-grund-avancerad: sun2020niva3_lprog"
+fields = { "classification" = "class/sun/sun2020-niva" }
+evidence = "Column sun2020niva3_lprog, labelled \"Programmets sunnivå på 3-siffernivå (SUN2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "sokande-och-antagna-till-hogskoleutbildning-pa-grundniva-och-avancerad-niva-ht2025: suninr3"
+fields = { "classification" = "class/sun/sun2020-inriktning" }
+evidence = "Column suninr3, labelled \"Utbildningsinriktning (SUN 2020, 3 positioner)\": Svensk utbildningsnomenklatur 2020 — Utbildningsinriktning; 118 of the 118 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "sokande-och-antagna-till-hogskoleutbildning-pa-grundniva-och-avancerad-niva-ht2025: sunniva3"
+fields = { "classification" = "class/sun/sun2020-niva" }
+evidence = "Column sunniva3, labelled \"Utbildningsnivå (3 positioner, SUN 2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; 50 of the 50 codes in its delivered value lists are codes of that version."

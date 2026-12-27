@@ -9686,3 +9686,9 @@ kind = "set"
 subject = "var:lage-fardmedel"
 fields = { "sensitive" = true }
 evidence = "COS answers and review round 1, 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. Codes of their own state sickness, medical treatment, a care institution or a wheelchair. Column label: \"Läge/färdmedel\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "tidsanvandningsundersokningen: sun2000grp"
+fields = { "classification" = "class/sun/sun2000-grupp" }
+evidence = "Column sun2000grp, labelled \"Utbildningsinriktning för individen\": Svensk utbildningsnomenklatur 2000 — Utbildningsgrupper; 97 of the 97 codes in its delivered value lists are codes of that version."
