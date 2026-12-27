@@ -64,6 +64,8 @@ have their old meaning: leave the entry until that catalog moves.
 | a steward's order to run, its `delivery.period` or period-column rules  | After 0.125.0: last year on every file   |
 | bindings under `scb/fou/` in `project_data.json`                        | After 0.125.0: FoU company form columns  |
 | bindings listed there, in `project_data.json`                           | After 0.125.0: check bindings            |
+| bindings under `scb/fob/` in `project_data.json`                        | After 0.125.0: FoB activity status 1960  |
+| `scb/it-anvandning/tillgang-dator-hemma` over 2015                      | After 0.125.0: computer access 2015      |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1712,6 +1714,29 @@ and `scb/it-anvandning`, and a few in `scb/agi`, `scb/aku`, `scb/fdb`, `scb/fek`
 again. A source that holds only removed years of a binding's variable is refused
 (`outside_availability`): drop the binding or change the years. A wider one is clipped
 (`period_clipped`): check that `src/` does not expect the years it leaves out.
+
+## After 0.125.0: FoB activity status 1960
+
+The 1960 census coded the reason for absence or for not working, sickness included, where later
+censuses code status or hours. Its activity status is now three variables of its own, marked sensitive;
+the old ids keep the later censuses and are no longer marked. On a source that holds only 1960, a
+binding to an old id is refused (`outside_availability`); on a wider one it is clipped
+(`period_clipped`, only an info finding) and no longer orders 1960. Bind the new id for 1960, and split
+the source by year if it also covers a later census.
+
+| Column | Old `binding.variable` suffix | New suffix for 1960 |
+| --- | --- | --- |
+| `Syss` | `syss` | `sysselsattning-syss` |
+| `BFSyss` | `sysselsattning-bostadsforestandare` | `sysselsattning-bostadsforestandare-bfsyss` |
+| `BFMakaSyss` | `sysselsattning-bostadsforestandarens-maka` | `sysselsattning-bostadsforestandarens-maka-bfmakasyss` |
+
+## After 0.125.0: computer access 2015
+
+The catalog listed main activity codes (`Anställd`, `Sjukskriven`, …) on
+`scb/it-anvandning/tillgang-dator-hemma` for 2015. It now lists the yes/no codes of the same question
+in 2013 and 2016. If a source binds it over 2015, run `reg-mock fetch`, `compile` and `generate`
+again, and remove activity codes from a `filter` on the binding and from `codes`, `map` and
+`weights` in `mock_rules.json`.
 
 ## Smaller plugin install (optional)
 

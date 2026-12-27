@@ -160763,3 +160763,129 @@ kind = "set"
 subject = "var:intervjuperson-vid-indirekt-intervju-1984"
 fields = { "sensitive" = true }
 evidence = "Delta check of the health sweep and OPS decisions, 2026-12-26 (sensitive marks). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. A code of its own says a carer or care staff answered for the person, which states that the person receives care. Column label: \"Intervjuperson vid indirekt intervju (1984–2001, 2006)\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha0611m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA0611M, labelled \"Sjukdomsdiagnos 1, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2063 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha0612m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA0612M, labelled \"Sjukdomsdiagnos 2, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2059 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha0613m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA0613M, labelled \"Sjukdomsdiagnos 3, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha0614m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA0614M, labelled \"Sjukdomsdiagnos 4, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2058 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha0615m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA0615M, labelled \"Sjukdomsdiagnos 5, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha0616m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA0616M, labelled \"Sjukdomsdiagnos 6, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha0617m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA0617M, labelled \"Sjukdomsdiagnos 7, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha0618m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA0618M, labelled \"Sjukdomsdiagnos 8, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha0619m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA0619M, labelled \"Sjukdomsdiagnos 9, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha0620m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA0620M, labelled \"Sjukdomsdiagnos 10, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha2621m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA2621M, labelled \"Sjukdomsdiagnos 11, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2060 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha2622m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA2622M, labelled \"Sjukdomsdiagnos 12, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha2623m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA2623M, labelled \"Sjukdomsdiagnos 13, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha2624m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA2624M, labelled \"Sjukdomsdiagnos 14, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha2625m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA2625M, labelled \"Sjukdomsdiagnos 15, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha2626m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA2626M, labelled \"Sjukdomsdiagnos 16, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha2627m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA2627M, labelled \"Sjukdomsdiagnos 17, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha2628m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA2628M, labelled \"Sjukdomsdiagnos 18, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha2629m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA2629M, labelled \"Sjukdomsdiagnos 19, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ha2630m"
+fields = { "classification" = "class/icd/icd-10-se" }
+evidence = "Column HA2630M, labelled \"Sjukdomsdiagnos 20, ICD-10\": Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE); 2043 of the 2057 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "ulf-2021: plsni2007kod"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column PLSNI2007kod, labelled \"Näringsgren, nuvarande arbete (5-siffrig)\": Svensk standard för näringsgrensindelning 2007; 821 of the 854 codes in its delivered value lists are codes of that version."

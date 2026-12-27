@@ -33453,3 +33453,9 @@ kind = "set"
 subject = "individregister: SREDSA @2018 where key = 'v29587'"
 fields = { "label" = "Skattereduktion för sjuk- och aktivitetsersättning", "definition" = "Skattereduktion för personer med sjuk- och aktivitetsersättning." }
 evidence = "The 2018 column is the reduction SCB names so from 2019 (VarId 39337); its 2018 listing carries the gift reduction's texts."
+
+[[statement]]
+kind = "set"
+subject = "individregister: bkungr02 @2008"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BKUNGR02, labelled \"Näringsgrenskod, SNI 2002\": Svensk standard för näringsgrensindelning 2002; 777 of the 778 codes in its delivered value lists are codes of that version."

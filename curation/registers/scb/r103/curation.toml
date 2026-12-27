@@ -3138,3 +3138,9 @@ kind = "set"
 subject = "var:tilltalsnamn"
 fields.identifier = true
 evidence = "Identifier: Tilltalsnamn is part of a person's name (maintainer ruling 2026-11-28, #2677: partial person names (förnamn, efternamn, tilltalsnamn alone) are identifiers; flag-more only). Provider definition: \"Tilltalsnamn på folkbokförda personer\""
+
+[[statement]]
+kind = "set"
+subject = "befolkningens-studiedeltagande: sunnivaoldfarmormax @2025"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column SunNivaOldFarMorMax, labelled \"Föräldrarnas utbildningsnivå (inklusive adoptivföräldrar)\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 9 codes in its delivered value lists are codes of that version."

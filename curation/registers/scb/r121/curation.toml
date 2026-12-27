@@ -123538,3 +123538,75 @@ kind = "set"
 subject = "var:rehabpenning-och-aktivitetsstod"
 fields = { "sensitive" = false }
 evidence = "Not sensitive: A sum that joins a sickness, disability or work-injury payment with others tells no illness (COS answer of 2026-12-26 on sums such as TARBUT). SCB's UnikaRegisterVariabler states KansligVariabel = 1 on TREHAKT. Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive means GDPR articles 9 and 10, being in a health register does not make a variable sensitive, and where a source states the flag otherwise a statement quotes it."
+
+[[statement]]
+kind = "set"
+subject = "aktiebolag: bsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BSNI2002, bsni2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5/53)."
+
+[[statement]]
+kind = "set"
+subject = "aktiebolag: bsni92 @2001..2002"
+fields = { "classification" = "class/sni/sni1992" }
+evidence = "Column BSNI92, labelled \"Näringsgren, huvudsaklig (SNI 92)\": Svensk standard för näringsgrensindelning 1992; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "bolagsverket: bsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "deklarationsuppgifter: bsni2002 @2002..2007"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "deklarationsuppgifter: bsni2007 @2008..2009,2024"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column BSNI2007, labelled \"Näringsgren, huvudsaklig (SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "energi-tabell: bsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "fastigheter: bsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "forskning-och-utveckling: bsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "handelsbolag: bsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "individtabeller: bsunold"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column BSUNold, labelled \"Utbildningsnivå (aggregat Old)\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 8 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "korstrackor: bsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "punktskatter-for-energi: bsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."

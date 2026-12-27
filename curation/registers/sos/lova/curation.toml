@@ -2934,3 +2934,105 @@ kind = "set"
 subject = "var:yrkstalln"
 fields.identifier = false
 evidence = "catalog/source/Socialstyrelsen/Metadata_Förteckning legitimerade omsorgs- och vårdyrkesgruppers arbetsmarknadsstatus (LOVA)_web_klar.xlsx#Metadata - Variabelnivå!215, !216, !217. Provider definition: \"Om indivividen är anställd eller företagare aktullt år i november\"; \"delar upp i Sjöman, Anställda (exkl. sjöman), Företag, Företagare i eget AB, utan kontrolluppgift\". Kopplingsvariabel means a linking column, not an id: the column holds a position in employment."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: astsni2007"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column ASTSNI2007, labelled \"Arbetsställets näringsgren, SNI2007\": Svensk standard för näringsgrensindelning 2007; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ku2astsni2007"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column KU2ASTSNI2007, labelled \"Näst största förvärvskälla. Arbetsställets näringsgren, SNI2007\": Svensk standard för näringsgrensindelning 2007; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk3 where label = 'Yrke enligt SSYK, klassad enligt SSYK96, 3-siffernivå, för förvärvsarbetande'"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK3, labelled \"Yrke enligt SSYK, klassad enligt SSYK96, 3-siffernivå, för förvärvsarbetande\": Standard för svensk yrkesklassificering 1996; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk3 where label = 'Yrke enligt SSYK, 3-siffernivå, för förvärvsarbetande'"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK3, labelled \"Yrke enligt SSYK, 3-siffernivå, för förvärvsarbetande\", which this register relabels as the SSYK96 column it is: Standard för svensk yrkesklassificering 1996; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk3_2012"
+fields = { "classification" = "class/ssyk/ssyk2012" }
+evidence = "Column SSYK3_2012, labelled \"Ssyk3_2012\": Standard för svensk yrkesklassificering 2012; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk3_2012_j16"
+fields = { "classification" = "class/ssyk/ssyk2012" }
+evidence = "Column SSYK3_2012_J16, labelled \"Yrke enligt SSYK, klassad enligt SSYK2012, 3-siffernivå, för förvärvsarbetande och företagare\": Standard för svensk yrkesklassificering 2012; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk3_j16"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK3_J16, labelled \"Yrke enligt SSYK, klassad enligt SSYK96, 3-siffernivå, för förvärvsarbetande och företagare\": Standard för svensk yrkesklassificering 1996; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk4 where label = 'Yrke enligt SSYK, klassad enligt SSYK96, 4-siffernivå, för förvärvsarbetande'"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK4, labelled \"Yrke enligt SSYK, klassad enligt SSYK96, 4-siffernivå, för förvärvsarbetande\": Standard för svensk yrkesklassificering 1996; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk4 where label = 'Yrke enligt Standard för svensk yrkesklassificering - ett system för att gruppera individers yrken eller arbetsuppgifter, klassad enligt SSYK96, 4-siffernivå, för aktuellt år'"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK4, labelled \"Yrke enligt Standard för svensk yrkesklassificering - ett system för att gruppera individers yrken eller arbetsuppgifter, klassad enligt SSYK96, 4-siffernivå, för aktuellt år\": Standard för svensk yrkesklassificering 1996; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk4_2012"
+fields = { "classification" = "class/ssyk/ssyk2012" }
+evidence = "Column SSYK4_2012, labelled \"Yrke enligt SSYK, klassad enligt SSYK2012, 4-siffernivå, för förvärvsarbetande och företagare\": Standard för svensk yrkesklassificering 2012; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk4_2012_j16"
+fields = { "classification" = "class/ssyk/ssyk2012" }
+evidence = "Column SSYK4_2012_J16, labelled \"Yrke enligt SSYK, klassad enligt SSYK2012, 4-siffernivå, för förvärvsarbetande och företagare (SSYK4_2012_J16)\": Standard för svensk yrkesklassificering 2012; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk4_j16"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK4_J16, labelled \"Yrke enligt SSYK, klassad enligt SSYK96, 4-siffernivå, för förvärvsarbetande och företagare\": Standard för svensk yrkesklassificering 1996; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-examenskoder: sun2000inr"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "Column SUN2000INR, labelled \"Utbildningsinriktning, högsta avslutade, SUN2000\": Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-examen: sun2000inr"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "Column SUN2000INR, labelled \"Utbildningsinriktning, högsta avslutade, SUN2000\": Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-examen: sun2000niva"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "Column SUN2000NIVA, labelled \"Utbildningsnivå, högsta avslutade, SUN2000\": Svensk utbildningsnomenklatur 2000 — Utbildningsnivå; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-examen: sun2020inr"
+fields = { "classification" = "class/sun/sun2020-inriktning" }
+evidence = "Column SUN2020INR, labelled \"Utbildningsinriktning, högsta avslutade, SUN2020\": Svensk utbildningsnomenklatur 2020 — Utbildningsinriktning; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-examen: sun2020niva"
+fields = { "classification" = "class/sun/sun2020-niva" }
+evidence = "Column SUN2020NIVA, labelled \"Utbildningsnivå, högsta avslutade, SUN2020\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; it delivers no value list."

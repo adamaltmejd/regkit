@@ -20985,3 +20985,15 @@ kind = "set"
 subject = "var:rehabpenning-och-aktivitetsstod"
 fields = { "sensitive" = false }
 evidence = "Not sensitive: A sum that joins a sickness, disability or work-injury payment with others tells no illness (COS answer of 2026-12-26 on sums such as TARBUT). SCB's UnikaRegisterVariabler states KansligVariabel = 1 on TREHAKT. Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive means GDPR articles 9 and 10, being in a health register does not make a variable sensitive, and where a source states the flag otherwise a statement quotes it."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-befolkningen: bkungr02"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BKUNGR02, labelled \"Näringsgren från anställningen med störst inkomst enligt SNI2002\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "tillaggsurval-utrikesfodda: bkungr02"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column BKUNGR02, labelled \"Näringsgren från anställningen med störst inkomst enligt SNI2002\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."

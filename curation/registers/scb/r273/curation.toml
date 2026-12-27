@@ -6157,3 +6157,39 @@ kind = "set"
 subject = "var:aktivitetsstod-dagar"
 fields = { "sensitive" = false }
 evidence = "Not sensitive: Activity support at training or the activity guarantee is a labour-market programme; it states no illness. SCB's UnikaRegisterVariabler states KansligVariabel = 1 on AkStod_Dag. Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive means GDPR articles 9 and 10, being in a health register does not make a variable sensitive, and where a source states the flag otherwise a statement quotes it."
+
+[[statement]]
+kind = "set"
+subject = "stativ: astsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column AstSNI2002, AstSni2002, labelled \"Näringsgren för statistiken, huvudsaklig (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "stativ: astsni2002nymet"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column AstSNI2002NyMet, labelled \"Näringsgren för statistiken, huvudsaklig (SNI 2002, ny metod)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "stativ: sun2000niva_oldfar"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column SUN2000Niva_oldFar, Sun2000Niva_oldFar, labelled \"Faderns utbildningsnivå (1 position)\" and \"Faderns utbildningsnivå\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 8 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "stativ: sun2000niva_oldmor"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column SUN2000Niva_oldMor, Sun2000Niva_oldMor, labelled \"Moderns utbildningsnivå (1 position)\" and \"Moderns utbildningsnivå\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 8 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "stativ: sun2020niva_oldfar @2019..2021"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column SUN2020Niva_oldFar, labelled \"Faderns utbildningsnivå\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 8 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "stativ: sun2020niva_oldmor @2019..2021"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "Column SUN2020Niva_oldMor, labelled \"Moderns utbildningsnivå\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 8 codes in its delivered value lists are codes of that version."

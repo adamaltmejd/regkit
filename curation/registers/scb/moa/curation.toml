@@ -173,3 +173,9 @@ kind = "set"
 subject = "stocktabell: var:personnr"
 fields.row_key = true
 evidence = "Row key: personnr is the table's only identifier and names its unit (K1 exact-name list; maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "grundtabell: ssyk"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK, labelled \"Yrkeskod (SSYK 96)\": Standard för svensk yrkesklassificering 1996; it delivers no value list."

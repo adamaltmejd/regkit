@@ -492,3 +492,9 @@ kind = "set"
 subject = "konkurser-offentliga-ackord: lan @1996..2021"
 fields = { "operational_definition" = "hämtas från Bolagsverket" }
 evidence = "Maintainer ruling 2026-12-22 (#2431): where the texts of a column-year mean the same, state SCB's best wording; any doubt keeps all. One row adds only 'Uppgiften'; this is the wording of 2022-2024.\ncatalog:variable_text:42181:9496:18993\ncatalog:variable_text:42181:18993:20089"
+
+[[statement]]
+kind = "set"
+subject = "konkurser-offentliga-ackord: bransch @2022..2024"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column bransch, labelled \"Näringsgren SNI2007 (femsifferkod) i huvudsysslan\": Svensk standard för näringsgrensindelning 2007; it delivers no value list (length 5)."

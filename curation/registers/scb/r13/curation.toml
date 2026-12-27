@@ -1277,3 +1277,9 @@ kind = "set"
 subject = "set:varuforvarv-fran-eg"
 fields = { "description" = "Förvärv (import) av varor från annat EG-land, det vill säga länder inom EU." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nBåda medlemmarna har texten Import av varor från annat EG-land.\ncatalog:variable_text:46493:14245:19358\ncatalog:variable_text:46502:10592:13149"
+
+[[statement]]
+kind = "set"
+subject = "momsdeklarationsregistret: sni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column Sni2002, labelled \"Näringsgren (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; 777 of the 889 codes in its delivered value lists are codes of that version."

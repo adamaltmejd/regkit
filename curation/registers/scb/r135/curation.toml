@@ -1064,3 +1064,15 @@ kind = "set"
 subject = "var:namn"
 fields.identifier = true
 evidence = "Identifier: Namn names the reporting firm in the Returråvara table, beside its Person-/organisationsnummer (maintainer ruling 2026-11-28, #2677: a generic Namn that names a unit (firm, workplace, establishment, person) is an identifier, checked per register; flag-more only). Provider definition: \"Övergripande begrepp för namnsättning av olika objekt\""
+
+[[statement]]
+kind = "set"
+subject = "industrins-varuproduktion: asni_2025"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column Asni_2025, labelled \"Näringsgren\": Svensk standard för näringsgrensindelning 2025; 835 of the 835 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "industrins-varuproduktion: vsni_2025"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "Column Vsni_2025, labelled \"Näringsgren\": Svensk standard för näringsgrensindelning 2025; 835 of the 835 codes in its delivered value lists are codes of that version."

@@ -3768,3 +3768,57 @@ kind = "set"
 subject = "var:ersattningskod"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Codes name the social payment received, e.g. \"409=Sjukpenning respektive rehabiliteringspenning i särskilda fall\", \"403=Sjuk- och aktivitetsersättning i form av garantiersättning\", \"111=Vårdbidrag/Omvårdnadsbidrag\" and \"112 Arbetsskadelivränta, egen\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "anstallningar-dagbefolkning: astsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column AstSni2002, labelled \"Näringsgren för statistiken, huvudsaklig (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "anstallningar-dagbefolkning: astsni2007 @2025"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column AstSni2007, labelled \"Näringsgren för statistiken, huvudsaklig (SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "anstallningar-dagbefolkning: ftgsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column FtgSni2002, labelled \"Näringsgren för företag (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "anstallningar-dagbefolkning: ftgsni2007 @2025"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column FtgSni2007, labelled \"Näringsgren för företag (SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "anstallningar-nattbefolkning: ftgsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column FtgSni2002, Ftgsni2002, labelled \"Näringsgren för företag (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "anstallningar-nattbefolkning: ftgsni2007 @2025"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "Column Ftgsni2007, labelled \"Näringsgren för företag (SNI 2007)\": Svensk standard för näringsgrensindelning 2007; 821 of the 822 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen-uppgifter: astsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column AstSni2002, astsni2002, labelled \"Näringsgren för statistiken, huvudsaklig (SNI 2002)\" and \"Näringsgren för arbetsställe (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen-uppgifter: ftgsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column FtgSni2002, ftgsni2002, labelled \"Näringsgren för företag (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "foretag-kuagg: ftgsni2002"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "Column FtgSni2002, labelled \"Näringsgren, huvudsaklig (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
