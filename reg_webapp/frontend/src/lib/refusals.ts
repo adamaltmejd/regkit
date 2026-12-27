@@ -35,20 +35,48 @@ const OF_ONE_SOURCE: ReadonlySet<string> = new Set([
  * back a second), which the reader's own check, order and `materialize` draw on
  * too: at most `SHARE` requests at once and one back every `EARN_MS`, so that
  * browsing leaves them the rest. Kept in localStorage: reloads and tabs spend
- * one share. */
+ * one share. A tab whose storage cannot keep it counts its own. */
 const SHARE = 40;
 const EARN_MS = 2000;
 const SHARE_KEY = "reg_webapp:picker_requests";
 
+/** The share as last left: the requests left, and when. */
+type Bucket = [number, number];
+
+/** The bucket where storage did not take it: this tab's own count then. */
+let unsaved: Bucket | null = null;
+
+/** The stored bucket; a full share where there is none to read. */
+function stored(): Bucket {
+  try {
+    const value: unknown = JSON.parse(
+      localStorage.getItem(SHARE_KEY) ?? "null",
+    );
+    if (
+      Array.isArray(value) &&
+      value.length === 2 &&
+      value.every(Number.isFinite)
+    )
+      return value as Bucket;
+  } catch {
+    // Storage the browser refuses, or junk in it.
+  }
+  return [0, 0];
+}
+
 /** Take one request from the share; false when it is spent. */
 function spend(): boolean {
   const now = Date.now();
-  const [saved, at] = JSON.parse(
-    localStorage.getItem(SHARE_KEY) ?? "[0, 0]",
-  ) as [number, number];
+  const [saved, at] = unsaved ?? stored();
   const left = Math.min(SHARE, saved + Math.max(0, now - at) / EARN_MS);
   if (left < 1) return false;
-  localStorage.setItem(SHARE_KEY, JSON.stringify([left - 1, now]));
+  const next: Bucket = [left - 1, now];
+  try {
+    localStorage.setItem(SHARE_KEY, JSON.stringify(next));
+    unsaved = null;
+  } catch {
+    unsaved = next;
+  }
   return true;
 }
 

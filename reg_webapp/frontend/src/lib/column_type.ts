@@ -65,12 +65,17 @@ export function headingType(
     : null;
 }
 
-/** The glyph every one of `types` shares; none where they differ or none is
- * stated. */
+/** The glyph every stated type of `segments` shares; none where they differ or
+ * none is stated. */
 export function sharedGlyph(
-  types: readonly ColumnType[],
+  segments: readonly CatalogSegment[],
 ): TypeGlyph | undefined {
-  const glyphs = new Set(types.map((type) => COLUMN_TYPES[type].glyph));
+  const glyphs = new Set(
+    segments.flatMap((segment) => {
+      const type = segmentType(segment);
+      return type ? [COLUMN_TYPES[type].glyph] : [];
+    }),
+  );
   return glyphs.size === 1 ? [...glyphs][0] : undefined;
 }
 

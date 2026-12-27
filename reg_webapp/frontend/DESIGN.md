@@ -235,8 +235,7 @@ column covers the study years you set.
 The look is ink on neutral paper, with one colour for what is yours. The base is
 monochrome: near-black text and rules on a near-white sheet. Colour appears only where
 it carries meaning — pine for everything that belongs to the open project, the status
-set for verdicts, the node-type hues where types actually vary, the edge colours inside
-graphs. It never decorates.
+set for verdicts, the node-type hues where types actually vary. It never decorates.
 
 Personality: quiet, exact, archival. The nearest relatives are Linear and Observable,
 not a marketing site and not a broadsheet. The app-level identity is spent on the
@@ -728,7 +727,7 @@ The shell is a top bar and two browse columns beside a detail pane, not a rail.
   one that leaves the group is a link
   below the `Timeline` (see Time). The facts are Table (above), Type,
   Classification and Topics (maintainer 2026-11-04); sensitive is a pill beside the Type
-  pills, and on a group only some of whose members are sensitive, a marker by their names
+  pill, and on a group only some of whose members are sensitive, a marker by their names
   in the `Timeline` (Components → Sensitive); how a date is written and its special values are in the
   Values panel (see Time). Role, coding, state, temporality, storage and period are not
   shown. They sit in the page's head on both pages. Type is the one fact the drawing carries
@@ -1288,11 +1287,11 @@ are proposals approved through that instruction, rather than individual rulings.
   has no additional info", maintainer, 2026-11-17): a name the pill cuts, with its years,
   and the types behind the bar's glyphs in words, whole or decimal number included, also
   for a bar too narrow for its glyph. Under the pointer it gives the
-  hovered part and sits over it: its name where cut, and its type, with each type's years
-  where the part holds two ("Whole number 1990–2000", "Decimal number 2001–2021"). Focus
-  opens it with every cut name and every type of the span, a type with its years unless it
-  holds them all. The accessible name has the same types after the years. A span that takes no press (every one
-  with no project open) is a tab stop where it has a tooltip and opens it on a press
+  hovered part and sits over it: its name where cut, with that part's years, and its type,
+  with each type's years where the part holds two ("Whole number 1990–2000", "Decimal number
+  2001–2021"). Focus opens it with every cut name and every type of the span, a type with its
+  years unless it holds them all. The accessible name has the same types after the years. A
+  span that takes no press (every one with no project open) is a tab stop where it has a tooltip and opens it on a press
   too, so a keyboard and a touch screen reach it; a span a press
   picks opens none on the press (new rules, proposed by the implementer).
   A classification version (a span with no column name, which carries its

@@ -13,7 +13,7 @@ import {
 } from "./add_columns";
 import type { CatalogPeriod, CatalogSegment, VariableShow } from "./api";
 import { segmentYears, sourcePeriodLabel } from "./catalog_period";
-import { segmentType, spanTypes, typeWords } from "./column_type";
+import { spanTypes, typeWords } from "./column_type";
 import { inDatabase, type Space } from "./databases";
 import {
   type LaneSpanModel,
@@ -372,21 +372,21 @@ export function variableSpans({
               : !unknown && part.inside && (!source || (adds && selectable))
                 ? "default"
                 : "out";
-          // Apart by type, so a bar can split where the type changes.
-          return [...Map.groupBy(column.segments, segmentType)].flatMap(
-            ([type, segments]) =>
-              columnDateRuns(
-                segments.map((segment) => ({ period: displayed(segment) })),
-                catalogBounds,
-                axis[0],
-              ).map((run) => ({
-                name: column.spelling,
-                ...run,
-                state,
-                // The columns the staged change takes in or out.
-                staged: staged === "add" ? part.inside : part.taken,
-                types: type ? [type] : [],
-              })),
+          // A part per catalog segment, so each drawn part knows its own types
+          // and years; `joinParts` makes the runs.
+          return column.segments.flatMap((segment) =>
+            columnDateRuns(
+              [{ period: displayed(segment) }],
+              catalogBounds,
+              axis[0],
+            ).map((run) => ({
+              name: column.spelling,
+              ...run,
+              state,
+              // The columns the staged change takes in or out.
+              staged: staged === "add" ? part.inside : part.taken,
+              segments: [segment],
+            })),
           );
         });
       // Columns the database lacks draw their own years, over every database's,

@@ -1,4 +1,5 @@
-import { type ColumnType, type SpanType, sharedGlyph } from "./column_type";
+import type { CatalogSegment } from "./api";
+import { type SpanType, sharedGlyph } from "./column_type";
 import type { LaneRow, LaneSegment, LaneSpanGeometryInput } from "./lane_graph";
 import type { ProjectStudyWindow } from "./project_data";
 import { axisPosition } from "./study_window";
@@ -51,8 +52,9 @@ export interface LaneModel {
 export interface LaneSpanSegment extends LaneSegment {
   state?: ColumnState;
   staged?: boolean;
-  /** The types its bar draws; none where the bar keeps the column glyph. */
-  types?: ColumnType[];
+  /** The catalog segments it draws, whose types its bar draws and whose types
+   * and years its tooltip gives; none where the caller names no type. */
+  segments?: CatalogSegment[];
 }
 
 export interface LaneSpanModel extends LaneSpanGeometryInput {
@@ -62,7 +64,8 @@ export interface LaneSpanModel extends LaneSpanGeometryInput {
   /** A span over several columns: each one's name and years, for its
    * tooltip, in place of `name` and `years`. */
   columns?: { name: string; years: string }[];
-  /** The types its bars draw, each with its years, for the tooltip. */
+  /** The types its bars draw, each with its years: the tooltip under focus and
+   * the accessible name. */
   types?: SpanType[];
   state: ColumnState;
   /** A pending change to the project, shown until committed: the "+" of an
@@ -112,8 +115,8 @@ export const STATE_RANK: Record<ColumnState, number> = {
 
 /** A span's parts as the runs it draws. Parts lie over one another where a year
  * file and its term files hold one column: each stretch of days is drawn once,
- * as the strongest part over it (by state, then staged), with the types of
- * every part of its name there. Abutting parts that share a name, state,
+ * as the strongest part over it (by state, then staged), with the catalog
+ * segments of every part of its name there. Abutting parts that share a name, state,
  * staging and type glyph are then one: a column delivered in a file a year
  * (SCB's yearly releases) is one run, so its name sits once across the run,
  * not cut in every year, and splits only where the glyph changes. */
@@ -131,15 +134,11 @@ export function joinParts(span: LaneSpanModel): LaneSpanModel {
     const over = segments.filter((part) => part.from <= from && part.to >= to);
     const [top] = [...over].sort((a, b) => strength(b) - strength(a));
     if (!top) return;
-    const types = [
-      ...new Set(
-        over.flatMap((part) =>
-          (part.name ?? span.name) === (top.name ?? span.name)
-            ? (part.types ?? [])
-            : [],
-        ),
-      ),
-    ];
+    const drawn = over.flatMap((part) =>
+      (part.name ?? span.name) === (top.name ?? span.name)
+        ? (part.segments ?? [])
+        : [],
+    );
     const last = parts.at(-1);
     if (
       last &&
@@ -147,15 +146,15 @@ export function joinParts(span: LaneSpanModel): LaneSpanModel {
       (last.name ?? span.name) === (top.name ?? span.name) &&
       last.state === top.state &&
       last.staged === top.staged &&
-      sharedGlyph(last.types ?? []) === sharedGlyph(types)
+      sharedGlyph(last.segments ?? []) === sharedGlyph(drawn)
     ) {
       parts[parts.length - 1] = {
         ...last,
         to,
-        types: [...new Set([...(last.types ?? []), ...types])],
+        segments: [...new Set([...(last.segments ?? []), ...drawn])],
       };
     } else {
-      parts.push({ ...top, from, to, types });
+      parts.push({ ...top, from, to, segments: drawn });
     }
   });
   return { ...span, segments: parts };

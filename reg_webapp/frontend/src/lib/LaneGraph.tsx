@@ -14,7 +14,8 @@ import {
   Show,
   untrack,
 } from "solid-js";
-import { sharedGlyph, typeWords } from "./column_type";
+import { segmentYears } from "./catalog_period";
+import { sharedGlyph, spanTypes, typeWords } from "./column_type";
 import findingStyles from "./Finding.module.css";
 import styles from "./LaneGraph.module.css";
 import {
@@ -945,24 +946,24 @@ function Span(props: {
         segment.cut ? [segment.name ?? span.name] : [],
       ),
     );
-    const lines = (
-      span.columns ?? [{ name: span.name, years: span.years }]
-    ).filter((column) =>
-      under
-        ? under.cut && column.name === (under.name ?? span.name)
-        : cut.has(column.name),
-    );
-    // Under the pointer, the types of that part; under focus, all of them.
-    const part = i === undefined ? undefined : span.segments?.[i];
-    const types = (span.types ?? []).filter(
-      ({ type }) => !part || part.types?.includes(type),
-    );
-    // A part of one type needs no years: the axis gives them.
-    const words = types.map((type) =>
-      part && types.length === 1
-        ? typeWords(type, type.years)
-        : typeWords(type, span.years),
-    );
+    // Under the pointer, the types and years of that part; under focus, the
+    // whole span's.
+    const part = i === undefined ? undefined : span.segments?.[i]?.segments;
+    const lines = (span.columns ?? [{ name: span.name, years: span.years }])
+      .filter((column) =>
+        under
+          ? under.cut && column.name === (under.name ?? span.name)
+          : cut.has(column.name),
+      )
+      .map(({ name, years }) => ({
+        name,
+        years: part ? segmentYears(part) : years,
+      }));
+    const types = part ? spanTypes(part) : (span.types ?? []);
+    // A type needs no years where it holds all of them; a part of one type
+    // never does, the axis gives them.
+    const all = !part ? span.years : types.length === 1 ? types[0].years : "";
+    const words = types.map((type) => typeWords(type, all));
     const any = span.name
       ? cut.size > 0 || !!span.types?.length
       : (!!span.label || !!span.years) && !showYears();
@@ -975,7 +976,7 @@ function Span(props: {
   });
   /** A part's type glyph; the column glyph where it has no one glyph. */
   const icon = (i: number) => {
-    const glyph = sharedGlyph(props.span.segments?.[i]?.types ?? []);
+    const glyph = sharedGlyph(props.span.segments?.[i]?.segments ?? []);
     return glyph && typeGlyph(glyph);
   };
   const body = () => (
