@@ -53,7 +53,8 @@ export interface LaneSpanSegment extends LaneSegment {
   state?: ColumnState;
   staged?: boolean;
   /** The catalog segments it draws, whose types its bar draws and whose types
-   * and years its tooltip gives; none where the caller names no type. */
+   * and years its tooltip gives; absent, or empty once joined, where the caller
+   * gives none (/project). */
   segments?: CatalogSegment[];
 }
 

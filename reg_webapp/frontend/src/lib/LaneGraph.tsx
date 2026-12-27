@@ -948,7 +948,9 @@ function Span(props: {
     );
     // Under the pointer, the types and years of that part; under focus, the
     // whole span's.
-    const part = i === undefined ? undefined : span.segments?.[i]?.segments;
+    // Empty once joined where the caller gives no catalog segments (/project).
+    const drawn = i === undefined ? undefined : span.segments?.[i]?.segments;
+    const part = drawn?.length ? drawn : undefined;
     const lines = (span.columns ?? [{ name: span.name, years: span.years }])
       .filter((column) =>
         under
