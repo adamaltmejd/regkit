@@ -2949,9 +2949,15 @@ evidence = "Column KU2ASTSNI2007, labelled \"Näst största förvärvskälla. Ar
 
 [[statement]]
 kind = "set"
-subject = "lova-ekonomi-arbetsmarknad: ssyk3"
+subject = "lova-ekonomi-arbetsmarknad: ssyk3 where label = 'Yrke enligt SSYK, klassad enligt SSYK96, 3-siffernivå, för förvärvsarbetande'"
 fields = { "classification" = "class/ssyk/ssyk1996" }
 evidence = "Column SSYK3, labelled \"Yrke enligt SSYK, klassad enligt SSYK96, 3-siffernivå, för förvärvsarbetande\": Standard för svensk yrkesklassificering 1996; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk3 where label = 'Yrke enligt SSYK, 3-siffernivå, för förvärvsarbetande'"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK3, labelled \"Yrke enligt SSYK, 3-siffernivå, för förvärvsarbetande\", which this register relabels as the SSYK96 column it is: Standard för svensk yrkesklassificering 1996; it delivers no value list."
 
 [[statement]]
 kind = "set"
@@ -2973,9 +2979,15 @@ evidence = "Column SSYK3_J16, labelled \"Yrke enligt SSYK, klassad enligt SSYK96
 
 [[statement]]
 kind = "set"
-subject = "lova-ekonomi-arbetsmarknad: ssyk4"
+subject = "lova-ekonomi-arbetsmarknad: ssyk4 where label = 'Yrke enligt SSYK, klassad enligt SSYK96, 4-siffernivå, för förvärvsarbetande'"
 fields = { "classification" = "class/ssyk/ssyk1996" }
 evidence = "Column SSYK4, labelled \"Yrke enligt SSYK, klassad enligt SSYK96, 4-siffernivå, för förvärvsarbetande\": Standard för svensk yrkesklassificering 1996; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "lova-ekonomi-arbetsmarknad: ssyk4 where label = 'Yrke enligt Standard för svensk yrkesklassificering - ett system för att gruppera individers yrken eller arbetsuppgifter, klassad enligt SSYK96, 4-siffernivå, för aktuellt år'"
+fields = { "classification" = "class/ssyk/ssyk1996" }
+evidence = "Column SSYK4, labelled \"Yrke enligt Standard för svensk yrkesklassificering - ett system för att gruppera individers yrken eller arbetsuppgifter, klassad enligt SSYK96, 4-siffernivå, för aktuellt år\": Standard för svensk yrkesklassificering 1996; it delivers no value list."
 
 [[statement]]
 kind = "set"
