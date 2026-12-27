@@ -6515,24 +6515,6 @@ evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\")
 
 [[statement]]
 kind = "set"
-subject = "var:syss"
-fields = { "sensitive" = true }
-evidence = "COS answers 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The 1960 codes include interruption for sickness and invalidity; later censuses hold hours and status without them. The whole variable is marked, by the under-marking rule, until it is split. Column label: \"Sysselsättning\". SCB's export states it not sensitive; that flag answers a different question."
-
-[[statement]]
-kind = "set"
-subject = "var:sysselsattning-bostadsforestandare"
-fields = { "sensitive" = true }
-evidence = "COS answers 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The 1960 codes include interruption for sickness and invalidity; later censuses hold hours and status without them. The whole variable is marked, by the under-marking rule, until it is split. Column label: \"Sysselsättning - bostadsföreståndare\". SCB's export states it not sensitive; that flag answers a different question."
-
-[[statement]]
-kind = "set"
-subject = "var:sysselsattning-bostadsforestandarens-maka"
-fields = { "sensitive" = true }
-evidence = "COS answers 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The 1960 codes include interruption for sickness and invalidity; later censuses hold hours and status without them. The whole variable is marked, by the under-marking rule, until it is split. Column label: \"Sysselsättning - bostadsföreståndarens maka\". SCB's export states it not sensitive; that flag answers a different question."
-
-[[statement]]
-kind = "set"
 subject = "individ: sni5"
 fields = { "classification" = "class/sni/sni1969" }
 evidence = "Column SNI5, labelled \"Näringsgren (SNI69, 5-siffernivå)\": Svensk standard för näringsgrensindelning 1969; 347 of the 395 codes in its delivered value lists are codes of that version."
@@ -6542,3 +6524,93 @@ kind = "set"
 subject = "vy-fob: sni5"
 fields = { "classification" = "class/sni/sni1969" }
 evidence = "Column SNI5, labelled \"Näringsgren (SNI69, 5-siffernivå)\": Svensk standard för näringsgrensindelning 1969; 347 of the 395 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "individ: Syss @1960"
+fields = { "variable" = "sysselsattning-syss" }
+evidence = "The 1960 codes of Syss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; 1965, 1970 and later censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "vy-fob: Syss @1960"
+fields = { "variable" = "sysselsattning-syss" }
+evidence = "The 1960 codes of Syss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; 1965, 1970 and later censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "var:sysselsattning-syss"
+fields = { "sets" = ["sysselsattning"] }
+evidence = "The 1960 codes of Syss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; 1965, 1970 and later censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "var:sysselsattning-syss"
+fields = { "tags" = ["employment"] }
+evidence = "The 1960 codes of Syss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; 1965, 1970 and later censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "var:sysselsattning-syss"
+fields = { "sensitive" = true }
+evidence = "COS answer of 2026-12-26 (sensitive marks) and maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The 1960 codes include interruption for sickness and invalidity; the other censuses, now a variable of their own, are not marked. Column label: \"Sysselsättning\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "lagenhet-och-hushall: BFSyss @1960"
+fields = { "variable" = "sysselsattning-bostadsforestandare-bfsyss" }
+evidence = "The 1960 codes of BFSyss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; the 1965 and 1970 censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "vy-fob: BFSyss @1960"
+fields = { "variable" = "sysselsattning-bostadsforestandare-bfsyss" }
+evidence = "The 1960 codes of BFSyss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; the 1965 and 1970 censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "var:sysselsattning-bostadsforestandare-bfsyss"
+fields = { "sets" = ["sysselsattning"] }
+evidence = "The 1960 codes of BFSyss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; the 1965 and 1970 censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "var:sysselsattning-bostadsforestandare-bfsyss"
+fields = { "tags" = ["employment"] }
+evidence = "The 1960 codes of BFSyss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; the 1965 and 1970 censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "var:sysselsattning-bostadsforestandare-bfsyss"
+fields = { "sensitive" = true }
+evidence = "COS answer of 2026-12-26 (sensitive marks) and maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The 1960 codes include interruption for sickness and invalidity; the other censuses, now a variable of their own, are not marked. Column label: \"Sysselsättning - bostadsföreståndare\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "lagenhet-och-hushall: BFMakaSyss @1960"
+fields = { "variable" = "sysselsattning-bostadsforestandarens-maka-bfmakasyss" }
+evidence = "The 1960 codes of BFMakaSyss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; the 1965 and 1970 censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "vy-fob: BFMakaSyss @1960"
+fields = { "variable" = "sysselsattning-bostadsforestandarens-maka-bfmakasyss" }
+evidence = "The 1960 codes of BFMakaSyss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; the 1965 and 1970 censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "var:sysselsattning-bostadsforestandarens-maka-bfmakasyss"
+fields = { "sets" = ["sysselsattning"] }
+evidence = "The 1960 codes of BFMakaSyss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; the 1965 and 1970 censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "var:sysselsattning-bostadsforestandarens-maka-bfmakasyss"
+fields = { "tags" = ["employment"] }
+evidence = "The 1960 codes of BFMakaSyss state the reason for absence or for not working, with code 5 for temporary absence for sickness and childbirth or sickness and invalidity; the 1965 and 1970 censuses hold status or hours without it. COS answer of 2026-12-26 (sensitive marks): the two meanings are split."
+
+[[statement]]
+kind = "set"
+subject = "var:sysselsattning-bostadsforestandarens-maka-bfmakasyss"
+fields = { "sensitive" = true }
+evidence = "COS answer of 2026-12-26 (sensitive marks) and maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The 1960 codes include interruption for sickness and invalidity; the other censuses, now a variable of their own, are not marked. Column label: \"Sysselsättning - bostadsföreståndarens maka\". SCB's export states it not sensitive; that flag answers a different question."

@@ -64,6 +64,7 @@ have their old meaning: leave the entry until that catalog moves.
 | a steward's order to run, its `delivery.period` or period-column rules  | After 0.125.0: last year on every file   |
 | bindings under `scb/fou/` in `project_data.json`                        | After 0.125.0: FoU company form columns  |
 | bindings listed there, in `project_data.json`                           | After 0.125.0: check bindings            |
+| bindings under `scb/fob/` in `project_data.json`                        | After 0.125.0: FoB activity status 1960  |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1712,6 +1713,19 @@ and `scb/it-anvandning`, and a few in `scb/agi`, `scb/aku`, `scb/fdb`, `scb/fek`
 again. A source that holds only removed years of a binding's variable is refused
 (`outside_availability`): drop the binding or change the years. A wider one is clipped
 (`period_clipped`): check that `src/` does not expect the years it leaves out.
+
+## After 0.125.0: FoB activity status 1960
+
+The 1960 census coded the reason for absence or for not working, sickness included, where later
+censuses code status or hours. Its activity status is now three variables of its own, marked sensitive;
+the old ids keep the later censuses and are no longer marked. A binding to an old id over 1960 no longer
+validates: rename it for 1960, and split it by year if it also covers a later census.
+
+| Column | Old `binding.variable` suffix | New suffix for 1960 |
+| --- | --- | --- |
+| `Syss` | `syss` | `sysselsattning-syss` |
+| `BFSyss` | `sysselsattning-bostadsforestandare` | `sysselsattning-bostadsforestandare-bfsyss` |
+| `BFMakaSyss` | `sysselsattning-bostadsforestandarens-maka` | `sysselsattning-bostadsforestandarens-maka-bfmakasyss` |
 
 ## Smaller plugin install (optional)
 
