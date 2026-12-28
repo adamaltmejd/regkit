@@ -1,6 +1,6 @@
 {
   "gate_min": "0.16.0",
-  "description": "A published mean between 0 and 1 that reads as a share of under 10 persons on either side (value x n or (1 - value) x n below 10, n the true persons, or units where fewer) is flagged small_share and published: 0.5 of 15, 0.95 and 0.05 of 100, 0.5 of 12 schools. Not 0.2 of 100, a mean of exactly 0 or 1, or a standard deviation.",
+  "description": "A published mean between 0 and 1 that reads as a share of under 10 persons on either side (value x n or (1 - value) x n below 10, n the true persons, or units where fewer) is flagged small_share and published: 0.5 of 15, 0.95 and 0.05 of 100, 0.5 of 12 schools. Not (small_share) 0.2 of 100, a mean of exactly 0 or 1, or a standard deviation; the mean of 0, on no non-zero contributor, is flagged all_zero.",
   "schema": "../../../schemas/aggregates.schema.json",
   "policy": "../../../schemas/aggregates-min10.policy.json",
   "candidate": {
@@ -881,6 +881,12 @@
               "row": 4,
               "codes": [
                 "small_share"
+              ]
+            },
+            {
+              "row": 6,
+              "codes": [
+                "all_zero"
               ]
             },
             {

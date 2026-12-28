@@ -1,6 +1,6 @@
 {
   "gate_min": "0.16.0",
-  "description": "A project's own mean on cells names its non-zero contributors, and they are read on every row: a mean on 200 persons of whom 2 are not zero is suppressed, 3 and 0 publish (means.parquet, a file with no parameter count), and it goes too on a row whose params_true is null (model_means.parquet, row 1) or 2 (row 2). One figure is not read, the regression term: estimate on row 2 publishes beside the suppressed mean.",
+  "description": "A project's own mean on cells names its non-zero contributors, and they are read on every row: a mean on 200 persons of whom 2 are not zero is suppressed, 3 and 0 publish, the 0 flagged all_zero (means.parquet, a file with no parameter count), and it goes too on a row whose params_true is null (model_means.parquet, row 1) or 2 (row 2). One figure is not read, the regression term: estimate on row 2 publishes beside the suppressed mean.",
   "schema": "schema.json",
   "policy": "../../../schemas/aggregates-min10.policy.json",
   "candidate": {
@@ -227,6 +227,52 @@
             1,
             2
           ]
+        }
+      ]
+    },
+    "review": {
+      "files": [
+        {
+          "name": "means.parquet",
+          "status": "new",
+          "new": [
+            1,
+            2,
+            3
+          ],
+          "changed": [],
+          "removed": [],
+          "flags": [
+            {
+              "row": 3,
+              "codes": [
+                "all_zero"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "model_means.parquet",
+          "status": "new",
+          "new": [
+            1,
+            2
+          ],
+          "changed": [],
+          "removed": []
+        },
+        {
+          "name": "support.parquet",
+          "status": "new",
+          "new": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "changed": [],
+          "removed": []
         }
       ]
     }

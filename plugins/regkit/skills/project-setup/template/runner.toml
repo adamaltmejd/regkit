@@ -6,7 +6,7 @@
 # the SHA-256 of their bytes.
 [gate]
 schema = { name = "aggregates", version = 6, sha256 = "d5db5b13dc0b76f91a22c10e477c21acb348c5766d7482651a6c76c67855ac3a" }
-policy = { name = "aggregates-min10", version = 8, sha256 = "3ae1d9686b9b5ae8f3aa2b1164c86b195193fbaa845ce9d1f7518c702f2fa542" }
+policy = { name = "aggregates-min10", version = 8, sha256 = "a206f43141f91c4297ac7312496daf00992fecc5c88522a35fcb75b82019f299" }
 
 # The packages: the server builds them from the lockfile (reg-run packages, by a human)
 # and places the library at the project's own path, where rv's .Rprofile finds it.

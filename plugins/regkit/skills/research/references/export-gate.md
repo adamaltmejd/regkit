@@ -21,9 +21,9 @@ release instead, whose version can be newer than the R file's.
 
 | File                           | SHA-256                                                            |
 | ------------------------------ | ------------------------------------------------------------------ |
-| `export_gate.R` (0.16.0)       | `17d9bed857b3f744c9466c49b77acff92fa15a901c6f54b2c6b6424a62ab5768` |
+| `export_gate.R` (0.16.0)       | `79f26373649c6d56bc910b2aafdb1f42c02a798ffb474ebad9cca89c7cb5dbdb` |
 | `aggregates.schema.json` (6)   | `d5db5b13dc0b76f91a22c10e477c21acb348c5766d7482651a6c76c67855ac3a` |
-| `aggregates-min10.policy.json` (8) | `3ae1d9686b9b5ae8f3aa2b1164c86b195193fbaa845ce9d1f7518c702f2fa542` |
+| `aggregates-min10.policy.json` (8) | `a206f43141f91c4297ac7312496daf00992fecc5c88522a35fcb75b82019f299` |
 | `cell_key.R` (0.8.0)           | `fd376f6610a3722489b76e8c0f8cf746de763ed4e72058b2ac0c2ca9ff957d54` |
 
 ## What the project holds
@@ -95,7 +95,8 @@ every disclosure parameter is configurable per project. The default policy
   magnitude whose largest unit holds at least 50% of its total or whose two largest hold
   at least 70% (from the dominance shares the pipeline supplies); `balanced_panel` on
   a count of rows that divides back to its exact persons; `cell_key_zero`;
-  `zero_contributors` on a figure that is not 0 beside a `nonzero_true` of 0; `small_share`
+  `nonzero_without_contributors` on a figure that is not 0 beside a `nonzero_true` of 0;
+  `all_zero` on a 0 beside it (not again on the SD beside such a mean); `small_share`
   on a mean between 0 and 1 that reads as a share of under 10 persons; and
   `id_like_labels` on a table of 20 or more labelled rows with 90% of its counts
   suppressed, whose labels may be ids.
@@ -410,8 +411,13 @@ reviewer's checks:
 - **A regression's intercept, a difference beside its control mean, or a term of a model
   without an intercept,** can give a group's mean the gate would suppress (1 or 2 persons
   with a non-zero value): check the group.
-- **A row flagged `zero_contributors`:** a figure that is not 0 where no value is; check
-  that a missing value was not filled with 0.
+- **A row flagged `all_zero`:** everyone in the group has 0. Is that true by definition (for
+  example a benefit they are too young to receive), or does it reveal something about them?
+  If it reveals something, do not approve; have the pipeline merge the group with a larger
+  one, and run again.
+- **A row flagged `nonzero_without_contributors`:** it has a figure that is not 0 although
+  everyone in the group has 0; check that a missing value was not filled with 0. If the
+  figure is demeaned on purpose, ask as for `all_zero`.
 - **A weighted quantile.** The quantile floors count persons, not weight: where a few
   persons carry much of the weight, it can be one person's value.
 - **A total less its shown groups.** Where one group is suppressed or left out beside a

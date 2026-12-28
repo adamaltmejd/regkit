@@ -49,9 +49,15 @@ names; in a `describe` run they hold the delivery's file and column names, and o
 flagged `id_like_labels` the labels may be ids. Check also
 for what the export gate does not stop: a minimum, a maximum or a percentile outside
 `quantiles.parquet`; a small share or an exact count given as a statistic; a row flagged
-`zero_contributors`, a figure that is not 0 where no value is; a weighted quantile where a
-few persons carry much of the weight; and a Total row whose shown groups leave one out,
-which the difference gives back.
+`nonzero_without_contributors`, which has a figure that is not 0 although everyone in the
+group has 0 (check that a missing value was not filled with 0; if it is demeaned on purpose,
+ask as below); a weighted quantile where a few persons carry much of the weight; and a Total row whose shown groups leave one out, which
+the difference gives back.
+
+On a row flagged `all_zero` everyone in the group has 0. Is that true by definition (for
+example a benefit they are too young to receive), or does it reveal something about them?
+If it reveals something, do not approve it: have the group merged with a larger one, and
+run again.
 
 On a row flagged `dominance` one unit holds half the total or two hold 70%, so another
 contributor can estimate the largest one's value. About firms or other organisations, do

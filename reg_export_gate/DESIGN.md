@@ -633,8 +633,9 @@ other's. So each names `nonzero`: a check-only count of the protected units whos
 weighted sum of the raw variable is not zero (a weight of 0 does not count; where the row
 counts a second unit, the fewer of persons and units). On 1 to `min_contributors` less
 one (1 or 2 in the shipped policy) the gate nulls the figure
-(`contributors_too_small`); 0 publishes, a mean of 0 singling out no one, and so do 3 or
-more. A negative variable is the same rule, so no sign is declared.
+(`contributors_too_small`); 0 publishes, flagged for the reviewer where the figure is 0
+(below), and so do 3 or more. A negative variable is the same rule, so no sign is
+declared.
 
 With made-up numbers: two of 200 persons have a non-zero amount, 100,000 and 200,000. The
 mean, 1,500, takes no noise, only rounding, and N takes the count noise. With N published
@@ -651,8 +652,19 @@ both is 0, so the cell is at risk for every p. Ours are applying this to a mean,
 times N gives the total; applying a handbook written for statistics authorities' statistics
 to output from MONA; and removing the figure automatically where [O] advocates judging
 each result (p. 24, though p. 27 states no preference): the gate cannot weigh context, so
-it takes the safe side. Publishing a 0 is ours too: [S] holds a zero total of non-negative
-amounts risky unless the zero is structural (section 5.4, p. 46).
+it takes the safe side.
+
+**A 0 on no contributor is flagged `all_zero`** (maintainer, 2026-12-28). [S] holds a
+non-empty cell with a total of 0, of amounts that cannot be negative, risky unless the
+zero is structural, since it shows that everyone in the cell has 0 (section 5.4, p. 46).
+The gate cannot tell a structural zero (a benefit they are too young to receive) from a
+revealing one; the person approving the export can, so the figure publishes and they are
+asked. Where it reveals something they do not approve, and the group is merged with a
+larger one. The flag reads the figures that name `nonzero` on the rows where the rule
+above reads it, and no sign: no non-zero contributor says the same of a variable that can
+be negative. Only an integer or a `double` can be 0; a figure of another type there is not.
+The SD of 0 beside such a mean, in the same column on the same dimension values, says the
+same and is not flagged again.
 
 From 3 up the risk is one dominant contributor, which the `dominance` flag covers ("A
 dominance flag the gate computes"): every figure that names `nonzero` in the shipped schema
@@ -673,8 +685,8 @@ are floored as cells ("A binary outcome's ones and zeros"). A read figure staged
 count is `unsupported_statistic`, and more contributors than the row's persons or units
 is `truth_invalid`: a mock run meets both. A statistic naming `dominance` names `nonzero`
 too (`schema_invalid`). A non-zero figure beside a count of 0 contradicts it, as after a
-failed merge filled with 0; a demeaned mean can do it honestly, so it publishes and is
-flagged `zero_contributors`.
+failed merge filled with 0; a demeaned mean can do it honestly (and then everyone in the
+group has 0), so it publishes and is flagged `nonzero_without_contributors`.
 
 Not covered, and left to the reviewer: a weighted quantile whose weight sits on a few
 units; a total less the shown groups, which gives back the group left out (there is no
@@ -2100,9 +2112,10 @@ it changes (maintainer, 2026-12-09). The review shows it with a warning pill.
   resampling bound of a discrete outcome on a group of fewer than a few hundred) and
   `dominance` (a magnitude over units one of which may dominate), and the gate's
   `balanced_panel` (a count of rows that divides back to its exact persons). The gate
-  sets four more that need no code in the policy: `cell_key_zero` (above);
-  `zero_contributors`, a published figure that is not zero beside a `nonzero` count of 0
-  ("A mean rests on its contributors");
+  sets five more that need no code in the policy: `cell_key_zero` (above);
+  `nonzero_without_contributors`, a published figure that is not zero beside a `nonzero`
+  count of 0, and `all_zero`, a published 0 beside it ("A mean rests on its
+  contributors");
   `small_share`, a published `mean` between 0 and 1 where value × n or (1 − value) × n is
   under the floor (n the true persons, or units where fewer), which reads as a share of
   few (a share given as a percentage is missed); and `id_like_labels`, on every row of a
@@ -2112,9 +2125,9 @@ it changes (maintainer, 2026-12-09). The review shows it with a warning pill.
   pipeline writes one code per row: a row at more than one risk takes the one whose
   check is most at stake (the template's order), since a list would make the column a
   set the review must compare. The gate adds its own codes after it, each once, in a
-  fixed order (`dominance`, `balanced_panel`, `cell_key_zero`, `zero_contributors`,
-  `small_share`,
-  `id_like_labels`), so a row's flags are a list.
+  fixed order (`dominance`, `balanced_panel`, `cell_key_zero`,
+  `nonzero_without_contributors`, `all_zero`, `small_share`, `id_like_labels`), so a
+  row's flags are a list.
 - **Where it goes.** The gate checks the code and drops the column in the rewrite, like
   any check-only column: it is never exported, never in the receipt and not scanned by
   the backstop (its values are the policy's). The gate writes the flags into the review

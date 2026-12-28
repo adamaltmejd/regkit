@@ -24,8 +24,10 @@ pub(crate) const DOMINANCE: &str = "dominance";
 pub(crate) const BALANCED_PANEL: &str = "balanced_panel";
 /// The gate's flag on a row with a count whose cell key is 0 beside a truth.
 pub(crate) const CELL_KEY_ZERO: &str = "cell_key_zero";
-/// The gate's flag on a figure that is not zero beside no non-zero contributor.
-pub(crate) const ZERO_CONTRIBUTORS: &str = "zero_contributors";
+/// The gate's flags on a figure beside no non-zero contributor: one that is not
+/// zero, and a 0, which says everyone in the group has 0.
+pub(crate) const NONZERO_WITHOUT_CONTRIBUTORS: &str = "nonzero_without_contributors";
+pub(crate) const ALL_ZERO: &str = "all_zero";
 pub(crate) const SMALL_SHARE: &str = "small_share";
 pub(crate) const ID_LIKE_LABELS: &str = "id_like_labels";
 

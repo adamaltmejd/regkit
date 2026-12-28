@@ -115,7 +115,8 @@ export_gate <- local({
   DOMINANCE <- "dominance"
   BALANCED_PANEL <- "balanced_panel"
   CELL_KEY_ZERO <- "cell_key_zero"
-  ZERO_CONTRIBUTORS <- "zero_contributors"
+  NONZERO_WITHOUT_CONTRIBUTORS <- "nonzero_without_contributors"
+  ALL_ZERO <- "all_zero"
   SMALL_SHARE <- "small_share"
   ID_LIKE_LABELS <- "id_like_labels"
   # The model statistics the residual degrees-of-freedom rule suppresses.
@@ -1877,19 +1878,45 @@ export_gate <- local({
       flag(hit & !is_null(y) & is.na(rules[[col$name]]), BALANCED_PANEL)
     }
     flag(keyless, CELL_KEY_ZERO)
-    # A published figure that is not zero beside no non-zero contributor: the two
-    # contradict each other, as after a failed merge filled with 0 (a demeaned
-    # mean can do it honestly).
+    # A published figure beside no non-zero contributor. One that is not zero
+    # contradicts the count, as after a failed merge filled with 0 (a demeaned
+    # mean can do it honestly). A 0 says everyone in the group has 0, which may
+    # say something about them.
+    filled <- zero <- logical(n)
+    statistic <- model_column(cand, "statistic", role = "dimension", type = "string")
+    # A row's group is its dimension cells but statistic.
+    if (!is.null(statistic)) {
+      dims <- Filter(function(col) {
+        col$role == "dimension" && col$name != "statistic"
+      }, cand$spec$columns)
+      cells <- lapply(dims, function(col) tokens(columns[[col$name]]))
+      group <- do.call(paste, c(list(rep("", n)), cells, sep = "|"))
+      kind <- as.vector(statistic)
+    }
     for (col in cand$spec$columns) {
-      if (is.null(col$nonzero) || col$type != "double") next
+      if (is.null(col$nonzero)) next
       none <- compare("equal", columns[[col$nonzero]]$cast(arrow::int64()), int64(0)) %in% TRUE &
         contributor_rows(cand, col)
-      zero <- as.vector(columns[[col$name]]) == 0
-      flag(none & zero %in% FALSE & !is_null(columns[[col$name]]) & is.na(rules[[col$name]]), ZERO_CONTRIBUTORS)
+      shown <- none & !is_null(columns[[col$name]]) & is.na(rules[[col$name]])
+      # Only a number can be 0.
+      is_zero <- if (col$type %in% c("integer", "double")) {
+        as.vector(columns[[col$name]]$cast(arrow::float64(), safe = FALSE)) %in% 0
+      } else {
+        logical(n)
+      }
+      filled <- filled | (shown & !is_zero)
+      own <- shown & is_zero
+      # An SD beside a mean of 0 in the same column says the same, so only the
+      # mean is flagged.
+      if (!is.null(statistic)) {
+        own <- own & !(kind %in% "sd" & group %in% group[own & kind %in% "mean"])
+      }
+      zero <- zero | own
     }
+    flag(filled, NONZERO_WITHOUT_CONTRIBUTORS)
+    flag(zero, ALL_ZERO)
     # A published mean between 0 and 1 that reads as a share of under the floor's
     # persons (and units, where the row has them), on either side.
-    statistic <- model_column(cand, "statistic", role = "dimension", type = "string")
     value <- model_column(cand, "value", type = "double")
     if (!is.null(statistic) && !is.null(value)) {
       spec <- spec_of(cand, "value")

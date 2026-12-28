@@ -1,0 +1,61 @@
+{
+  "format": "reg-export-gate/schema",
+  "format_version": 1,
+  "name": "aggregates",
+  "version": 6,
+  "description": "A project's own two figures, one of them an integer total, in one file.",
+  "files": [
+    {
+      "name": "figures.parquet",
+      "description": "Figures.",
+      "columns": [
+        {
+          "name": "table",
+          "type": "string",
+          "role": "dimension"
+        },
+        {
+          "name": "statistic",
+          "type": "string",
+          "role": "dimension"
+        },
+        {
+          "name": "n_true",
+          "type": "integer",
+          "role": "check_only"
+        },
+        {
+          "name": "n_key",
+          "type": "integer",
+          "role": "check_only"
+        },
+        {
+          "name": "nonzero_true",
+          "type": "integer",
+          "role": "check_only"
+        },
+        {
+          "name": "n_persons",
+          "type": "integer",
+          "role": "person_count",
+          "units": "n_true",
+          "cell_key": "n_key"
+        },
+        {
+          "name": "value",
+          "type": "double",
+          "role": "statistic",
+          "support": "n_persons",
+          "nonzero": "nonzero_true"
+        },
+        {
+          "name": "total",
+          "type": "integer",
+          "role": "statistic",
+          "support": "n_persons",
+          "nonzero": "nonzero_true"
+        }
+      ]
+    }
+  ]
+}
