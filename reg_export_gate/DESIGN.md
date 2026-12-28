@@ -636,13 +636,28 @@ one (1 or 2 in the shipped policy) the gate nulls the figure
 (`contributors_too_small`); 0 publishes, a mean of 0 singling out no one, and so do 3 or
 more. A negative variable is the same rule, so no sign is declared.
 
+With made-up numbers: two of 200 persons have a non-zero amount, 100,000 and 200,000. The
+mean, 1,500, takes no noise, only rounding, and N takes the count noise. With N published
+as 203, the holder of the 100,000 reads the other's 200,000 as 1,500 × 203 − 100,000 =
+204,500, about 2 % off, and under 4 % off at the largest noise of 5. The noise is at most
+5 persons whatever the group's size, so the larger the group, the less it protects. What
+leaks is an amount, not an identity: the reader must know who the other contributor is.
+
 The 3 is SCB's [S], not the floor of 10: a threshold must be at least 3, since one of two
-contributors can work out the other's value (section 5.1, p. 40), and the p % rule
-implies the same 3 (section 5.2, p. 44). From 3 up the risk is one dominant
-contributor, which the `dominance` flag covers ("A dominance flag the gate computes"):
-every figure that names `nonzero` in the shipped schema names the shares too. [O]'s rule
-of thumb, at least 10 observations and a dominance check (p. 32), is met by the floor on
-the cell's persons and that flag.
+contributors can work out the other's value (section 5.1, p. 40), and the p % rule, for
+totals of non-negative amounts, implies 3 contributors to the value (section 5.2,
+pp. 42–44). A zero contributes nothing: with two amounts and the rest zero, the total less
+both is 0, so the cell is at risk for every p. Ours are applying this to a mean, which
+times N gives the total; applying a handbook written for statistics authorities' statistics
+to output from MONA; and removing the figure automatically where [O] advocates judging
+each result (p. 24, though p. 27 states no preference): the gate cannot weigh context, so
+it takes the safe side. Publishing a 0 is ours too: [S] holds a zero total of non-negative
+amounts risky unless the zero is structural (section 5.4, p. 46).
+
+From 3 up the risk is one dominant contributor, which the `dominance` flag covers ("A
+dominance flag the gate computes"): every figure that names `nonzero` in the shipped schema
+names the shares too. [O]'s rule of thumb, at least 10 observations and a dominance check
+(p. 32), is met by the floor on the cell's persons and that flag.
 
 One figure is not read: a regression term, the cell statistic `estimate` on a row of two or
 more parameters. It may be staged without the count, "generally, regression results can be
