@@ -1607,8 +1607,13 @@ const REVIEW_CHECKS: &str = "<p>Check before approving:</p>\n\
      gets no such flag from the gate, so read its means on small groups yourself.</li>\n\
      <li>A regression's intercept, a difference beside its control mean, or a term of a model \
      without an intercept, can give a group's mean the gate would suppress (1 or 2 persons with a non-zero value): check the group.</li>\n\
-     <li>A row flagged <code>zero_contributors</code> has a figure that is not 0 where no \
-     value is: check that a missing value was not filled with 0.</li>\n\
+     <li>On a row flagged <code>all_zero</code> everyone in the group has 0. Is that true by \
+     definition (for example a benefit they are too young to receive), or does it reveal \
+     something about them? If it reveals something, do not approve; have the pipeline merge \
+     the group with a larger one, and run again.</li>\n\
+     <li>A row flagged <code>nonzero_without_contributors</code> has a figure that is not 0 \
+     where no value is: check that a missing value was not filled with 0. If the figure is \
+     demeaned on purpose, everyone in the group has 0: ask as for <code>all_zero</code>.</li>\n\
      <li>Look for a minimum, a maximum or a percentile outside quantiles.parquet, and for a \
      small share or an exact count given as a statistic (<code>small_share</code> flags only a \
      mean between 0 and 1, so not a percentage).</li>\n\

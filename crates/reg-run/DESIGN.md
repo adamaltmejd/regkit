@@ -997,7 +997,8 @@ app in `reg_webapp/frontend` built at release and embedded, after it).
 - **Review flags.** A rendered row may carry `flags`, a list of closed codes: the
   pipeline's (`small_group`, `nested_sample`, `sensitive_outcome`, `few_clusters`,
   `discrete_outcome`, `dominance`), then the gate's own (`dominance`, `balanced_panel`,
-  `cell_key_zero`, `zero_contributors`, `small_share`, `id_like_labels`; gate 0.16.0). The
+  `cell_key_zero`, `nonzero_without_contributors`, `all_zero`, `small_share`,
+  `id_like_labels`; gate 0.16.0). The
   page shows a warning pill per code on a flagged row, a stronger one
   when a flagged row is `changed` or `new` against the baseline, and a "flagged only"
   filter. A removed row has no flag: flags are the current export's.
@@ -1009,7 +1010,9 @@ app in `reg_webapp/frontend` built at release and embedded, after it).
   other organisations (the pipeline merges the group or nulls it), and to approve one about
   persons only if someone who knows the group could not tell who the largest person is
   (small or local groups and sensitive outcomes are merged); that a variable that can be
-  negative gets no `dominance` flag, so the approver reads its means on small groups; that a
+  negative gets no `dominance` flag, so the approver reads its means on small groups; on a row
+  flagged `all_zero`, to ask whether it is true by definition that everyone in the group has
+  0, and not to approve where it reveals something about them; that a
   regression's intercept, a difference beside its control mean, or a term of a model without
   an intercept, can give a group's mean the gate would suppress; and check for what the gate
   does not stop: a minimum, a maximum or a percentile outside `quantiles.parquet`, a small

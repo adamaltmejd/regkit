@@ -35,12 +35,12 @@
 //! unambiguous.
 //! Every non-null `double` statistic is rounded to the policy's significant
 //! digits. Last, each row's review flags: the pipeline's, then the gate's
-//! (`dominance`, `balanced_panel`, `cell_key_zero`, `zero_contributors`,
-//! `small_share`,
+//! (`dominance`, `balanced_panel`, `cell_key_zero`,
+//! `nonzero_without_contributors`, `all_zero`, `small_share`,
 //! `id_like_labels`). Integer rules compare in `i128`, so no sum
 //! or difference of two `int64` values wraps.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
 use arrow_array::cast::AsArray;
@@ -49,10 +49,11 @@ use arrow_array::{Array, ArrayRef, BooleanArray, Float64Array, Int64Array};
 use arrow_schema::DataType;
 
 use crate::model::{self, Model};
+use crate::review::{Cell, cells};
 use crate::rules::{doubles, has_nan, integers, is_double_statistic, truth_of};
 use crate::schema::{
-    BALANCED_PANEL, CELL_KEY_ZERO, Column, DOMINANCE, ID_LIKE_LABELS, SMALL_SHARE,
-    ZERO_CONTRIBUTORS,
+    ALL_ZERO, BALANCED_PANEL, CELL_KEY_ZERO, Column, DOMINANCE, ID_LIKE_LABELS,
+    NONZERO_WITHOUT_CONTRIBUTORS, SMALL_SHARE,
 };
 use crate::structure::Candidate;
 use crate::{Code, ColumnType, File, Finding, Policy, Refusal, Role};
@@ -609,17 +610,10 @@ impl Pass<'_> {
                 }
             }
         }
-        for row in (0..cand.rows()).filter(|&row| self.keyless[row]) {
-            add(row, CELL_KEY_ZERO);
-        }
-        for row in self.zero_contributor_rows() {
-            add(row, ZERO_CONTRIBUTORS);
-        }
-        for row in self.small_shares() {
-            add(row, SMALL_SHARE);
-        }
-        for row in self.id_like_rows() {
-            add(row, ID_LIKE_LABELS);
+        for (rows, code) in self.row_flags() {
+            for row in rows {
+                add(row, code);
+            }
         }
         by_row
             .into_iter()
@@ -629,10 +623,28 @@ impl Pass<'_> {
             .collect()
     }
 
-    /// The rows with a published figure that is not zero beside no non-zero
-    /// contributor: the two contradict each other, as after a failed merge
-    /// filled with 0 (a demeaned mean can do it honestly).
-    fn zero_contributor_rows(&self) -> Vec<usize> {
+    /// The gate's flags after the dominance and balanced-panel ones, in order,
+    /// each with its rows.
+    fn row_flags(&self) -> [(Vec<usize>, &'static str); 5] {
+        let keyless = (0..self.cand.rows())
+            .filter(|&row| self.keyless[row])
+            .collect();
+        [
+            (keyless, CELL_KEY_ZERO),
+            (
+                self.without_contributors(|v| v != 0.0),
+                NONZERO_WITHOUT_CONTRIBUTORS,
+            ),
+            (self.all_zero_rows(), ALL_ZERO),
+            (self.small_shares(), SMALL_SHARE),
+            (self.id_like_rows(), ID_LIKE_LABELS),
+        ]
+    }
+
+    /// The rows with a published figure that `picks` chooses beside no non-zero
+    /// contributor. One that is not zero contradicts the count, as after a
+    /// failed merge filled with 0 (a demeaned mean can do it honestly).
+    fn without_contributors(&self, picks: impl Fn(f64) -> bool) -> Vec<usize> {
         let cand = self.cand;
         let regression = regression_rows(cand);
         let mut rows = Vec::new();
@@ -650,12 +662,39 @@ impl Pass<'_> {
                 if *k == Some(0)
                     && reads_contributors(col, regression[row])
                     && !self.suppressed(&col.name, row)
-                    && values[row].is_some_and(|v| v != 0.0)
+                    && values[row].is_some_and(&picks)
                 {
                     rows.push(row);
                 }
             }
         }
+        rows
+    }
+
+    /// The rows with a published 0 beside no non-zero contributor: everyone in
+    /// the group has 0, which may say something about them. An SD beside such a
+    /// mean says the same, so only the mean is flagged.
+    fn all_zero_rows(&self) -> Vec<usize> {
+        let cand = self.cand;
+        let mut rows = self.without_contributors(|v| v == 0.0);
+        let Some(statistic) = Model::of(cand).strings(model::STATISTIC) else {
+            return rows;
+        };
+        // A row's group is its dimension cells but `statistic`.
+        let keys: Vec<Vec<Cell>> = cand
+            .spec
+            .columns
+            .iter()
+            .filter(|c| c.role == Role::Dimension && c.name != model::STATISTIC)
+            .map(|c| cells(cand.array(&c.name)).expect("a dimension's type"))
+            .collect();
+        let group = |row: usize| keys.iter().map(|k| &k[row]).collect::<Vec<_>>();
+        let means: HashSet<_> = rows
+            .iter()
+            .filter(|&&row| statistic[row] == Some("mean"))
+            .map(|&row| group(row))
+            .collect();
+        rows.retain(|&row| statistic[row] != Some("sd") || !means.contains(&group(row)));
         rows
     }
 

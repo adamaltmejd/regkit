@@ -1620,8 +1620,9 @@ it does not stop on them.
 
 Gate 0.16.0 reads `aggregates` schema 6 and policy `aggregates-min10` version 8. It suppresses
 a mean, a standard deviation or a control mean on 1 or 2 units with a non-zero value
-(`contributors_too_small`), and a count whose cell key is 0. Change the pipeline when the
-project takes that gate ("Re-pin the gate files"), with the helpers the plugin ships with
+(`contributors_too_small`), and a count whose cell key is 0. A published 0 on no non-zero
+contributor is flagged `all_zero` for the person approving the export. Change the pipeline
+when the project takes that gate ("Re-pin the gate files"), with the helpers the plugin ships with
 it; a runner server gets the gate with `reg-run update`, and a run awaiting review under
 the old gate is submitted again.
 

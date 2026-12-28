@@ -1,6 +1,6 @@
 {
   "gate_min": "0.16.0",
-  "description": "A mean, a standard deviation or an intercept-only estimate on 1 or 2 units whose value is not zero is suppressed (contributors_too_small): times the published N it is their total, and one of two takes their own value from it. Zero contributors publish (a mean of 0 singles out no one) and 3 publish (min_contributors), and a negative variable is the same rule. A row counting a second unit counts the fewer of its persons and units. An intercept-only estimate loses every figure on its cells with it (standard error, interval); its rank stays. A regression term is not read: it publishes on 2 or with no count at all. A figure that is not zero beside a count of 0 publishes and is flagged zero_contributors.",
+  "description": "A mean, a standard deviation or an intercept-only estimate on 1 or 2 units whose value is not zero is suppressed (contributors_too_small): times the published N it is their total, and one of two takes their own value from it. Zero contributors publish (a mean of 0 singles out no one) and 3 publish (min_contributors), and a negative variable is the same rule. A row counting a second unit counts the fewer of its persons and units. An intercept-only estimate loses every figure on its cells with it (standard error, interval); its rank stays. A regression term is not read: it publishes on 2 or with no count at all. A figure that is not zero beside a count of 0 publishes and is flagged nonzero_without_contributors; a published 0 there is flagged all_zero.",
   "schema": "../../../schemas/aggregates.schema.json",
   "policy": "../../../schemas/aggregates-min10.policy.json",
   "candidate": {
@@ -1247,9 +1247,15 @@
           "removed": [],
           "flags": [
             {
+              "row": 1,
+              "codes": [
+                "all_zero"
+              ]
+            },
+            {
               "row": 7,
               "codes": [
-                "zero_contributors"
+                "nonzero_without_contributors"
               ]
             }
           ]
@@ -1276,9 +1282,15 @@
           "removed": [],
           "flags": [
             {
+              "row": 2,
+              "codes": [
+                "all_zero"
+              ]
+            },
+            {
               "row": 6,
               "codes": [
-                "zero_contributors"
+                "nonzero_without_contributors"
               ]
             }
           ]

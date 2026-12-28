@@ -195,8 +195,10 @@ control"):
   only: flagged unless the published persons count N, unsuppressed, gives a window
   [N − D, N + D] that misses 1 to y − 1, the persons an unperturbed y rows can give
   back, compared in `i128` with no scan of the window), `cell_key_zero` (a count whose key
-  is 0 beside a truth, suppressed by whichever rule), `zero_contributors` (a published
-  non-zero `double` beside a `nonzero` count of 0), `small_share` (a `mean` between 0 and 1
+  is 0 beside a truth, suppressed by whichever rule), `nonzero_without_contributors` (a
+  published non-zero `double` beside a `nonzero` count of 0), `all_zero` (a published 0
+  there; not on an `sd` row whose `mean` row, the other dimensions equal, has it),
+  `small_share` (a `mean` between 0 and 1
   whose share, or its complement, is under 10 persons) and `id_like_labels` (a labelled
   table of 20 or more rows with 90% or more of its counts suppressed), each once.
 
