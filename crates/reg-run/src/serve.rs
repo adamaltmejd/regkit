@@ -1612,8 +1612,8 @@ const REVIEW_CHECKS: &str = "<p>Check before approving:</p>\n\
      something about them? If it reveals something, do not approve; have the pipeline merge \
      the group with a larger one, and run again.</li>\n\
      <li>A row flagged <code>nonzero_without_contributors</code> has a figure that is not 0 \
-     where no value is: check that a missing value was not filled with 0. If the figure is \
-     demeaned on purpose, everyone in the group has 0: ask as for <code>all_zero</code>.</li>\n\
+     although everyone in the group has 0: check that a missing value was not filled with 0. \
+     If the figure is demeaned on purpose, ask as for <code>all_zero</code>.</li>\n\
      <li>Look for a minimum, a maximum or a percentile outside quantiles.parquet, and for a \
      small share or an exact count given as a statistic (<code>small_share</code> flags only a \
      mean between 0 and 1, so not a percentage).</li>\n\

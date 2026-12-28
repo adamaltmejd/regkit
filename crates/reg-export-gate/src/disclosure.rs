@@ -632,7 +632,7 @@ impl Pass<'_> {
         [
             (keyless, CELL_KEY_ZERO),
             (
-                self.without_contributors(|v| v != 0.0),
+                self.without_contributors(false).concat(),
                 NONZERO_WITHOUT_CONTRIBUTORS,
             ),
             (self.all_zero_rows(), ALL_ZERO),
@@ -641,44 +641,41 @@ impl Pass<'_> {
         ]
     }
 
-    /// The rows with a published figure that `picks` chooses beside no non-zero
-    /// contributor. One that is not zero contradicts the count, as after a
-    /// failed merge filled with 0 (a demeaned mean can do it honestly).
-    fn without_contributors(&self, picks: impl Fn(f64) -> bool) -> Vec<usize> {
+    /// Per figure that names `nonzero`, the rows where it is published beside no
+    /// non-zero contributor and is 0 (`zero`) or is not; only a number can be 0.
+    /// One that is not contradicts the count, as after a failed merge filled
+    /// with 0 (a demeaned mean can do it honestly).
+    fn without_contributors(&self, zero: bool) -> Vec<Vec<usize>> {
         let cand = self.cand;
         let regression = regression_rows(cand);
-        let mut rows = Vec::new();
-        for col in cand
-            .spec
-            .columns
-            .iter()
-            .filter(|c| c.ty == ColumnType::Double)
-        {
-            let Some(nonzero) = col.nonzero.as_deref() else {
-                continue;
-            };
-            let values = doubles(cand.array(&col.name));
-            for (row, k) in integers(cand.array(nonzero)).iter().enumerate() {
-                if *k == Some(0)
-                    && reads_contributors(col, regression[row])
-                    && !self.suppressed(&col.name, row)
-                    && values[row].is_some_and(&picks)
-                {
-                    rows.push(row);
-                }
-            }
-        }
-        rows
+        let figure = |col: &Column| {
+            let nonzero = col.nonzero.as_deref()?;
+            let values = cells(cand.array(&col.name)).expect("a figure's type");
+            let rows = integers(cand.array(nonzero))
+                .iter()
+                .enumerate()
+                .filter(|&(row, k)| {
+                    *k == Some(0)
+                        && reads_contributors(col, regression[row])
+                        && !self.suppressed(&col.name, row)
+                        && values[row] != Cell::Null
+                        && matches!(values[row], Cell::Int(0) | Cell::Float(0)) == zero
+                })
+                .map(|(row, _)| row)
+                .collect();
+            Some(rows)
+        };
+        cand.spec.columns.iter().filter_map(figure).collect()
     }
 
     /// The rows with a published 0 beside no non-zero contributor: everyone in
     /// the group has 0, which may say something about them. An SD beside such a
-    /// mean says the same, so only the mean is flagged.
+    /// mean, in the same column, says the same, so only the mean is flagged.
     fn all_zero_rows(&self) -> Vec<usize> {
         let cand = self.cand;
-        let mut rows = self.without_contributors(|v| v == 0.0);
+        let figures = self.without_contributors(true);
         let Some(statistic) = Model::of(cand).strings(model::STATISTIC) else {
-            return rows;
+            return figures.concat();
         };
         // A row's group is its dimension cells but `statistic`.
         let keys: Vec<Vec<Cell>> = cand
@@ -689,13 +686,16 @@ impl Pass<'_> {
             .map(|c| cells(cand.array(&c.name)).expect("a dimension's type"))
             .collect();
         let group = |row: usize| keys.iter().map(|k| &k[row]).collect::<Vec<_>>();
-        let means: HashSet<_> = rows
-            .iter()
-            .filter(|&&row| statistic[row] == Some("mean"))
-            .map(|&row| group(row))
-            .collect();
-        rows.retain(|&row| statistic[row] != Some("sd") || !means.contains(&group(row)));
-        rows
+        let asked_once = |mut rows: Vec<usize>| {
+            let means: HashSet<_> = rows
+                .iter()
+                .filter(|&&row| statistic[row] == Some("mean"))
+                .map(|&row| group(row))
+                .collect();
+            rows.retain(|&row| statistic[row] != Some("sd") || !means.contains(&group(row)));
+            rows
+        };
+        figures.into_iter().flat_map(asked_once).collect()
     }
 
     /// The rows with a published mean between 0 and 1 that reads as a share of

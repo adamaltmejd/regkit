@@ -1883,26 +1883,35 @@ export_gate <- local({
     # mean can do it honestly). A 0 says everyone in the group has 0, which may
     # say something about them.
     filled <- zero <- logical(n)
-    for (col in cand$spec$columns) {
-      if (is.null(col$nonzero) || col$type != "double") next
-      none <- compare("equal", columns[[col$nonzero]]$cast(arrow::int64()), int64(0)) %in% TRUE &
-        contributor_rows(cand, col)
-      shown <- none & !is_null(columns[[col$name]]) & is.na(rules[[col$name]])
-      is_zero <- as.vector(columns[[col$name]]) == 0
-      filled <- filled | (shown & is_zero %in% FALSE)
-      zero <- zero | (shown & is_zero %in% TRUE)
-    }
     statistic <- model_column(cand, "statistic", role = "dimension", type = "string")
-    # An SD beside a mean of 0 says the same, so only the mean is flagged. A row's
-    # group is its dimension cells but statistic.
-    if (!is.null(statistic) && any(zero)) {
+    # A row's group is its dimension cells but statistic.
+    if (!is.null(statistic)) {
       dims <- Filter(function(col) {
         col$role == "dimension" && col$name != "statistic"
       }, cand$spec$columns)
       cells <- lapply(dims, function(col) tokens(columns[[col$name]]))
       group <- do.call(paste, c(list(rep("", n)), cells, sep = "|"))
       kind <- as.vector(statistic)
-      zero <- zero & !(kind %in% "sd" & group %in% group[zero & kind %in% "mean"])
+    }
+    for (col in cand$spec$columns) {
+      if (is.null(col$nonzero)) next
+      none <- compare("equal", columns[[col$nonzero]]$cast(arrow::int64()), int64(0)) %in% TRUE &
+        contributor_rows(cand, col)
+      shown <- none & !is_null(columns[[col$name]]) & is.na(rules[[col$name]])
+      # Only a number can be 0.
+      is_zero <- if (col$type %in% c("integer", "double")) {
+        as.vector(columns[[col$name]]$cast(arrow::float64(), safe = FALSE)) %in% 0
+      } else {
+        logical(n)
+      }
+      filled <- filled | (shown & !is_zero)
+      own <- shown & is_zero
+      # An SD beside a mean of 0 in the same column says the same, so only the
+      # mean is flagged.
+      if (!is.null(statistic)) {
+        own <- own & !(kind %in% "sd" & group %in% group[own & kind %in% "mean"])
+      }
+      zero <- zero | own
     }
     flag(filled, NONZERO_WITHOUT_CONTRIBUTORS)
     flag(zero, ALL_ZERO)

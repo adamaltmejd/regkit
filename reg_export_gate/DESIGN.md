@@ -662,8 +662,9 @@ revealing one; the person approving the export can, so the figure publishes and 
 asked. Where it reveals something they do not approve, and the group is merged with a
 larger one. The flag reads the figures that name `nonzero` on the rows where the rule
 above reads it, and no sign: no non-zero contributor says the same of a variable that can
-be negative. The SD of 0 beside such a mean, on the same dimension values, says the same
-and is not flagged again.
+be negative. Only an integer or a `double` can be 0; a figure of another type there is not.
+The SD of 0 beside such a mean, in the same column on the same dimension values, says the
+same and is not flagged again.
 
 From 3 up the risk is one dominant contributor, which the `dominance` flag covers ("A
 dominance flag the gate computes"): every figure that names `nonzero` in the shipped schema

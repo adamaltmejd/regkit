@@ -21,7 +21,7 @@ release instead, whose version can be newer than the R file's.
 
 | File                           | SHA-256                                                            |
 | ------------------------------ | ------------------------------------------------------------------ |
-| `export_gate.R` (0.16.0)       | `d637a6111c2d403fdbeb90613bd74c042f0192e34cef328ef9ad382cb68483bf` |
+| `export_gate.R` (0.16.0)       | `79f26373649c6d56bc910b2aafdb1f42c02a798ffb474ebad9cca89c7cb5dbdb` |
 | `aggregates.schema.json` (6)   | `d5db5b13dc0b76f91a22c10e477c21acb348c5766d7482651a6c76c67855ac3a` |
 | `aggregates-min10.policy.json` (8) | `a206f43141f91c4297ac7312496daf00992fecc5c88522a35fcb75b82019f299` |
 | `cell_key.R` (0.8.0)           | `fd376f6610a3722489b76e8c0f8cf746de763ed4e72058b2ac0c2ca9ff957d54` |
@@ -415,9 +415,9 @@ reviewer's checks:
   example a benefit they are too young to receive), or does it reveal something about them?
   If it reveals something, do not approve; have the pipeline merge the group with a larger
   one, and run again.
-- **A row flagged `nonzero_without_contributors`:** a figure that is not 0 where no value
-  is; check that a missing value was not filled with 0. If the figure is demeaned on
-  purpose, everyone in the group has 0: ask as for `all_zero`.
+- **A row flagged `nonzero_without_contributors`:** it has a figure that is not 0 although
+  everyone in the group has 0; check that a missing value was not filled with 0. If the
+  figure is demeaned on purpose, ask as for `all_zero`.
 - **A weighted quantile.** The quantile floors count persons, not weight: where a few
   persons carry much of the weight, it can be one person's value.
 - **A total less its shown groups.** Where one group is suppressed or left out beside a

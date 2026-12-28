@@ -125,9 +125,9 @@ Everything the project writes on MONA stays inside it.
      `all_zero`, where everyone in the group has 0: is that true by definition (for example a
      benefit they are too young to receive), or does it reveal something about them (then
      they do not approve it; merge the group with a larger one and run again); a row flagged
-     `nonzero_without_contributors`, a figure that is not 0 where no value is (if it is
-     demeaned on purpose, everyone in the group has 0: ask as for `all_zero`); a weighted
-     quantile where
+     `nonzero_without_contributors`, which has a figure that is not 0 although everyone in
+     the group has 0 (check that a missing value was not filled with 0; if it is demeaned on
+     purpose, ask as for `all_zero`); a weighted quantile where
      a few persons carry much of the weight; a Total row whose shown groups leave one out,
      which the difference gives back; and a regression's intercept, a difference beside its
      control mean, or a term of a model without an intercept, which can give a
