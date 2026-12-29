@@ -54,10 +54,11 @@ register metadata catalog operated by the plugin author: the global catalog at
     whole in the same way if it was made for another catalog than the site's. On the page
     of a variable or a group, the browser also sends, when the page opens, when the
     project changes, when you change "Years to add" and when you press "Retry", the
-    project's name, study years and settings with that page's variables and everything
-    the project holds for the tables on that page except their other variables: their
-    years, deliveries, unit and unit key, the folder, file names and file layout entered
-    for them, and those variables' own settings. This is to see which can be added. Each request is recorded only as a usage entry
+    project's study years and settings (not its name) with that page's variables and
+    everything the project holds for the tables on that page except their other variables:
+    their years, deliveries, unit and unit key, the folder, file names and file layout
+    entered for them, and those variables' own settings. This is to see which can be added.
+    Each request is recorded only as a usage entry
     (above) with the request statistics: none of the draft's variables or other content,
     and the draft itself is not stored. Keep personal data and confidential material out
     of a draft you open in the hosted browser.

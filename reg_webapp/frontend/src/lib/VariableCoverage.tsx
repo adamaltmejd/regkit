@@ -189,9 +189,10 @@ export function VariableCoverage(props: {
     const open = coverageModel({ ...inputs(), selected: new Set() });
     const probes = open.live ? open.probes(draft) : [];
     // The probes carry their sources, so an edit elsewhere asks nothing.
+    // Without the project's name, which no refusal turns on: it is not sent.
     return probes.length
       ? JSON.stringify([
-          { ...draft, sources: [], panels: undefined },
+          { ...draft, name: "", sources: [], panels: undefined },
           probes,
           attempt(),
         ])

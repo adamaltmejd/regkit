@@ -82,9 +82,9 @@ ruling 2026-12-25: "columns the order would refuse in the study years are shown 
 the reason and cannot be added. One rule with the server's refusal, not a second copy").
 It holds no rule of its own: for each add a press can make it builds the sources that
 press would write, with the added variable alone, and asks `validate` about all of them in
-one project (`lib/refusals.ts`); `validate` answers 200, so the question is not counted as
-a blocked order. A column the press takes nothing of is asked over the study years, and a
-parallel file with nothing there over its own. Every error on a table or column of that
+one project (`lib/refusals.ts`), without the project's name; `validate` answers 200, so the
+question is not counted as a blocked order. A column the press takes nothing of is asked
+over the study years, and a parallel file with nothing there over its own. Every error on a table or column of that
 project refuses its add, except `release_ambiguous`, which the table's card resolves after
 the add. A column the chosen database lacks, or of a table whose deliveries did not load,
 is not asked about: it takes no press and says so already. Nothing is greyed that the
