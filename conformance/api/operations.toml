@@ -170,9 +170,10 @@ errors = ["invalid_parameter", "invalid_ref", "not_found", "retired_ref", "ambig
 note = """Four modes. By variable: `ref`, narrowed by `period` and `table` (which only go \
 with it), answers as families, as `value_sets` does below, the lists of the rows `segments` \
 serves there (on a steward, the held rows), ordered by the last use, and the families \
-newest first. A family's `period` and a row's are calendar years cut to the request's \
-`period`: a school year stays one, and a row has none when they are the family's. A list's \
-`used` states per table and column name its years; `table` is left out when the rows are in \
+newest first. A family's `period` and a row's are the delivered intervals cut to the request's \
+`period`, a one-day snapshot standing for its calendar year, and a row has none when they \
+are the family's. A list's `used` states per table and column name its periods; `table` is \
+left out when the rows are in \
 one table and `column` when under one name. `unlisted` groups the rows with no value set by \
 their classification version, on the first page only. A family's `next_cursor` continues \
 the same `ref` request and answers that family alone. By content: one value set's items, by its hash or by a \
