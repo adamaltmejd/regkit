@@ -17,6 +17,14 @@ use crate::fsx;
 use crate::gate::{COMPLETED, STOPPED};
 use crate::status::{MAX_MESSAGE, is_message};
 
+/// Where the guide for a server's owner is, a literal for `concat!`.
+#[macro_export]
+macro_rules! setup_guide {
+    () => {
+        "https://github.com/adamaltmejd/regkit/blob/main/plugins/regkit/skills/research/references/runner-server.md"
+    };
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
@@ -230,7 +238,18 @@ impl Config {
     /// Why it cannot be read or is not a valid config.
     pub fn load_unpinned(path: &Path) -> Result<Config, String> {
         let shown = |e: String| format!("{}: {e}", path.display());
-        let text = std::fs::read_to_string(path).map_err(|e| shown(e.to_string()))?;
+        let text = std::fs::read_to_string(path).map_err(|e| {
+            shown(if e.kind() == std::io::ErrorKind::NotFound {
+                concat!(
+                    "there is no server config here. This command runs on the server; how to set \
+                     one up: ",
+                    crate::setup_guide!()
+                )
+                .to_owned()
+            } else {
+                e.to_string()
+            })
+        })?;
         let config = Config::from_text(&text).map_err(shown)?;
         crate::folders::plain_on_disk("state", &config.state).map_err(shown)?;
         Ok(config)

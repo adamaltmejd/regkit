@@ -11,7 +11,8 @@ failed and where, never a value. Rationale and formats: [DESIGN.md](DESIGN.md).
 
 These steps are a MONA trial with the toolkit's default schema, `aggregates`: persons
 by year and group, and a mean per year. A real project gets its pipeline, key store and
-gate files from the plugin's `project-setup` skill.
+gate files from the plugin's `project-setup` skill. If you review an export, follow
+[mona-review.md](../plugins/regkit/skills/research/references/mona-review.md).
 
 ## 1. Files to bring
 

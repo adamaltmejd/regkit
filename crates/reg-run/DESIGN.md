@@ -1243,7 +1243,8 @@ git and CLI ("Sessions" below; maintainer ruling 2026-12-18). There is no runner
 `Accept`; the CLI gets the status there): the run's job, project, commit, branch and
 submitter, the job's message and an exit code other than 0, its cache ("Caches") with
 its path on the server, which nothing on the agent socket gives, a link to the project's
-stores (the run list links them too), each status it has had
+stores (the run list links them too), one line with a link to the decision the run waits
+for (its start, or its review unless another gate gated it), each status it has had
 with its time (UTC), links to the start's diff, the
 review, a refusal's gate findings, the note to the agent as one section (on a final
 run that is not approved), and a link to the logs (the raw-log route, plain text) with
@@ -1519,8 +1520,9 @@ so. It prints one line when it starts retrying.
 (which file, where the server takes it from, both SHA-256s or both versions, which side is
 behind and what to do: re-pin `runner.toml` `[gate]`, or `reg-run update <server>`); for `env_missing`, that the lockfile
 changed or no environment is built yet, and `reg-run packages <server> <project> <ref>`
-then a new submission (#2953). One function, `project::explain`, gives both texts to all
-three, each printed as a `<status>:` line (`wait` has no project or ref in the status
+then a new submission (#2953); for `ref_not_found`, to push the branch to the runner; for
+`job_not_found`, to fix `runner.toml` at that commit and push. One function,
+`project::explain`, gives the four texts to all three, each printed as a `<status>:` line (`wait` has no project or ref in the status
 answer, so it prints them as placeholders).
 
 **`reg-run connect <server>`** reads the ssh host from the laptop's own config, never

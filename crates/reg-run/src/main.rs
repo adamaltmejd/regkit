@@ -1,5 +1,5 @@
 //! The `reg-run` binary: DESIGN.md, "Commands" and "The config folder"; each
-//! command's usage line is in [`COMMANDS`].
+//! command's usage is in [`COMMANDS`].
 //!
 //! Exit statuses:
 //! - `local`: 0 when the run would await review or end `finished`, 10 for any other
@@ -24,66 +24,120 @@ use reg_run::config::{self, Config};
 use reg_run::status::Status;
 use reg_run::store::Store;
 
-/// Each subcommand's usage line; `-h`/`--help` and the usage errors print from here.
-const COMMANDS: &[(&str, &str)] = &[
+/// Each subcommand's name, usage line and what it is for, with the machine it runs on;
+/// `-h`/`--help` and the usage errors print from here.
+const COMMANDS: &[(&str, &str, &str)] = &[
     (
         "local",
-        "reg-run local <job> [--keep-cache]\n    --keep-cache keeps the job's cache in .regkit/mock-cache/ between mock runs, to test \
-         that a second run skips finished steps",
-    ),
-    ("serve", "reg-run serve [--config FILE]"),
-    (
-        "session",
-        "reg-run session [--config FILE] list\n  reg-run session [--config FILE] revoke --all\n    on the server (over ssh from any machine): the laptop sessions; revoke ends them all, \
-         every connect and browser logged out",
+        "reg-run local <job> [--keep-cache]",
+        "on the laptop or in the agent's sandbox, in the project folder: runs the job on mock \
+         data as the server would,\n    then the export gate;\n    --keep-cache keeps the job's cache in .regkit/mock-cache/ between mock runs, \
+         to test that a second run skips finished steps",
     ),
     (
-        "tunnel",
-        "reg-run tunnel [--config FILE]\n    internal: what reg-run connect and packages run over ssh",
+        "submit",
+        "reg-run submit <project> <ref> <job> [--cache <name>]",
+        "on the laptop or in the agent's sandbox: starts a run of a pushed branch on the \
+         server and prints its number;\n    --cache: the cache this run alone uses as $REG_CACHE, in place of the job's; \
+         a new name is empty",
     ),
-    ("keys", "reg-run keys [--config FILE] new-epoch <project>"),
-    ("gate", "reg-run gate [--config FILE] [pin <binary>]"),
+    (
+        "wait",
+        "reg-run wait <run>",
+        "on the laptop or in the agent's sandbox, in the project folder: waits for a run,\n    \
+         and installs its package in results/<run>/ once it is approved",
+    ),
+    (
+        "cancel",
+        "reg-run cancel <run>",
+        "on the laptop or in the agent's sandbox: stops a run you submitted there, before its \
+         review",
+    ),
     (
         "connect",
         "reg-run connect <server> [--port <number>] [--agent <address>] [--no-open]",
+        "on the laptop: keeps the connection to the server open and logs the browser in; leave \
+         it running;\n    --port and --agent change the browser's and the agent's local address, \
+         --no-open opens no browser",
     ),
     (
         "open",
-        "reg-run open <server> [--no-open]\n    while reg-run connect runs: logs a browser in (a second browser, or one that lost its \
-         login); --no-open prints the login page instead",
-    ),
-    (
-        "packages",
-        "reg-run packages <server> <project> <ref> [--git-source <package>=<path>]...\n    \
-         builds the commit's environment on the server; a git source's pinned commit the server \
-         lacks is pushed from the clone at <path>, or one found beside the project",
+        "reg-run open <server> [--no-open]",
+        "on the laptop, while reg-run connect runs: logs a browser in (a second browser, or one \
+         that lost its login);\n    --no-open prints the login page instead",
     ),
     (
         "remote",
-        "reg-run remote <server> <project>\n    adds a git remote named after the server, whose credential helper is reg-run, \
-         so `git push <server>` works while `reg-run connect` runs",
+        "reg-run remote <server> <project>",
+        "on the laptop, in the project folder: adds a git remote named after the server, whose \
+         credential helper is reg-run,\n    so `git push <server>` works while `reg-run connect` \
+         runs",
     ),
-    ("update", "reg-run update <server> [--rollback]"),
+    (
+        "packages",
+        "reg-run packages <server> <project> <ref> [--git-source <package>=<path>]...",
+        "on the laptop: builds the commit's environment on the server; a git source's pinned \
+         commit the server lacks\n    is pushed from the clone at <path>, or one found beside the \
+         project",
+    ),
+    (
+        "update",
+        "reg-run update <server> [--rollback]",
+        "on the laptop: updates the server's reg-run and export gate to the latest release; \
+         --rollback undoes the last update",
+    ),
+    (
+        "serve",
+        "reg-run serve [--config FILE]",
+        concat!(
+            "on the server: the runner itself; how to set up a server:\n    ",
+            reg_run::setup_guide!()
+        ),
+    ),
+    (
+        "gate",
+        "reg-run gate [--config FILE] [pin <binary>]",
+        "on the server: shows the export gate the runner uses; pin changes it",
+    ),
+    (
+        "log",
+        "reg-run log [--config FILE] [-f] <run>",
+        "on the server: prints a run's log; -f follows it",
+    ),
+    (
+        "keys",
+        "reg-run keys [--config FILE] new-epoch <project>",
+        "on the server: the project's next exporting run starts a new key epoch, so every count \
+         gets new noise",
+    ),
+    (
+        "session",
+        "reg-run session [--config FILE] list\n  reg-run session [--config FILE] revoke --all",
+        "on the server (over ssh from any machine): the laptop sessions; revoke ends them all, \
+         every connect and browser logged out",
+    ),
     (
         "config-dir",
-        "reg-run config-dir\n    prints reg-run's folder (the laptop's session tokens and connection, the server's config), \
-         then its real path when a symlink leads there",
+        "reg-run config-dir",
+        "on the laptop or the server: prints reg-run's folder (the laptop's session tokens and connection, the \
+         server's config),\n    then its real path when a symlink leads there",
     ),
-    ("log", "reg-run log [--config FILE] [-f] <run>"),
     (
-        "submit",
-        "reg-run submit <project> <ref> <job> [--cache <name>]\n    --cache: the store this \
-         run alone uses as $REG_CACHE, in place of the job's; a new name is empty",
+        "tunnel",
+        "reg-run tunnel [--config FILE]",
+        "internal: what reg-run connect and packages run over ssh",
     ),
-    ("wait", "reg-run wait <run>"),
-    ("cancel", "reg-run cancel <run>"),
 ];
+
+fn known(command: &str) -> bool {
+    COMMANDS.iter().any(|(name, ..)| *name == command)
+}
 
 fn usage_text(command: Option<&str>) -> String {
     let lines: String = COMMANDS
         .iter()
-        .filter(|(name, _)| command.is_none() || command == Some(name))
-        .flat_map(|(_, line)| ["  ", line, "\n"])
+        .filter(|(name, ..)| command.is_none() || command == Some(name))
+        .flat_map(|(_, line, what)| ["  ", line, "\n    ", what, "\n"])
         .collect();
     let version = if command.is_none() {
         "  reg-run --version\n"
@@ -93,9 +147,29 @@ fn usage_text(command: Option<&str>) -> String {
     format!("usage:\n{lines}{version}")
 }
 
-fn usage() -> ExitCode {
-    eprint!("{}", usage_text(None));
+/// A command's arguments that name no form of it: the mistake, then its usage alone.
+fn misuse(command: &str, mistake: &str) -> ExitCode {
+    eprint!(
+        "reg-run {command}: {mistake}\n{}",
+        usage_text(Some(command))
+    );
     ExitCode::from(2)
+}
+
+/// [`misuse`] of `command` with the arguments `rest`, or that there is no such command.
+fn usage_error(command: &str, rest: &[&str]) -> ExitCode {
+    if !known(command) {
+        eprintln!("reg-run: unknown command {command}: reg-run --help lists the commands");
+        return ExitCode::from(2);
+    }
+    if rest.is_empty() {
+        misuse(command, "missing arguments")
+    } else {
+        misuse(
+            command,
+            &format!("wrong or missing arguments: {}", rest.join(" ")),
+        )
+    }
 }
 
 /// Only the explicit forms: `help`, `help <command>`, `-h`/`--help` alone, and
@@ -103,7 +177,6 @@ fn usage() -> ExitCode {
 /// (a git branch can be named `--help`), so they are never scanned. The usage goes to
 /// stdout and nothing runs.
 fn help(args: &[&str]) -> Option<ExitCode> {
-    let known = |c: &str| COMMANDS.iter().any(|(name, _)| *name == c);
     let command = match args {
         ["help" | "-h" | "--help"] => None,
         ["help", c] | [c, "-h" | "--help", ..] if known(c) => Some(*c),
@@ -120,10 +193,12 @@ fn main() -> ExitCode {
         return code;
     }
     // `--config FILE` may follow the command.
-    let (command, rest) = match args.split_first() {
-        Some((c, rest)) => (*c, rest),
-        None => return usage(),
+    let Some((&command, rest)) = args.split_first() else {
+        eprint!("{}", usage_text(None));
+        return ExitCode::from(2);
     };
+    let wrong = || usage_error(command, args.get(1..).unwrap_or_default());
+    let no_number = |run: &str| misuse(command, &format!("not a run number: {run}"));
     let (config_flag, rest) = match rest {
         ["--config", file, rest @ ..] => (Some(PathBuf::from(file)), rest),
         rest => (None, rest),
@@ -169,17 +244,17 @@ fn main() -> ExitCode {
         ("gate", ["pin", binary]) => done(server_config().and_then(|p| pin(&p, Path::new(binary)))),
         ("packages", [server, project, branch, flags @ ..]) => match git_source_flags(flags) {
             Some(clones) => packages(server, project, branch, &clones),
-            None => usage(),
+            None => wrong(),
         },
         ("connect", [server, flags @ ..]) => match connect_flags(flags) {
             Some((port, agent, open)) => {
                 done(config_path().and_then(|p| connect(server, port, agent, open, &p)))
             }
-            None => usage(),
+            None => wrong(),
         },
         ("remote", [server, project]) => done(reg_run::client::remote(server, project)),
         ("update", [server, flags @ ..]) if !has_config => {
-            update(server, flags).map_or_else(usage, done)
+            update(server, flags).map_or_else(wrong, done)
         }
         ("credential", [server, operation]) => done(reg_run::client::credential(server, operation)),
         ("log", [run] | ["-f", run]) => match run.parse() {
@@ -190,7 +265,7 @@ fn main() -> ExitCode {
                     log(&p, id)
                 }
             })),
-            Err(_) => usage(),
+            Err(_) => no_number(run),
         },
         ("supervise", [dir]) if args.len() == 2 => {
             done(reg_run::backend::run_supervisor(Path::new(dir)).map_err(|e| e.to_string()))
@@ -201,14 +276,15 @@ fn main() -> ExitCode {
         }
         ("wait", [run]) if !has_config => match run.parse() {
             Ok(id) => wait(id),
-            Err(_) => usage(),
+            Err(_) => no_number(run),
         },
         ("cancel", [run]) if !has_config => match run.parse() {
             Ok(id) => done(reg_run::client::cancel(id)),
-            Err(_) => usage(),
+            Err(_) => no_number(run),
         },
         ("hook", ["pre-receive"]) if args.len() == 2 => reg_run::repo::pre_receive(),
-        _ => usage(),
+        ("help", [unknown, ..]) => usage_error(unknown, &[]),
+        _ => wrong(),
     }
 }
 
@@ -323,11 +399,20 @@ fn session(config_path: &Path, revoke: bool) -> Result<(), String> {
     reg_run::sessions::command(&config.state, revoke)
 }
 
+/// Why run `id` cannot be read: most often that there is none.
+fn run_error(id: u64, e: &std::io::Error) -> String {
+    if e.kind() == std::io::ErrorKind::NotFound {
+        format!("no run {id}")
+    } else {
+        format!("run {id}: {e}")
+    }
+}
+
 /// A run's logs: `validate`'s stderr, the job's output and each gate run's.
 fn log(config_path: &Path, id: u64) -> Result<(), String> {
     let logs = store(config_path)?
         .logs(id)
-        .map_err(|e| format!("run {id}: {e}"))?;
+        .map_err(|e| run_error(id, &e))?;
     print!("{logs}");
     Ok(())
 }
@@ -344,13 +429,10 @@ fn follow(config_path: &Path, id: u64) -> Result<(), String> {
         // Read before the logs: the last pass after the run leaves these
         // statuses has everything its steps wrote.
         let live = matches!(
-            store
-                .load_run(id)
-                .map_err(|e| format!("run {id}: {e}"))?
-                .status,
+            store.load_run(id).map_err(|e| run_error(id, &e))?.status,
             Status::Queued | Status::Running | Status::AwaitingStartApproval
         );
-        for (name, path) in store.log_files(id).map_err(|e| format!("run {id}: {e}"))? {
+        for (name, path) in store.log_files(id).map_err(|e| run_error(id, &e))? {
             if !offsets.contains_key(&name) {
                 writeln!(out, "== {name}").map_err(|e| e.to_string())?;
                 offsets.insert(name.clone(), 0);

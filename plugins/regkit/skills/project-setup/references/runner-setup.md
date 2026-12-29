@@ -19,7 +19,7 @@ and "A project whose product is row-level files" before item 3 when the project 
   config's `path` must include rv's folder. Set the job's `cpus` and `memory` in
   `runner.toml` from question 3: the template's are refused `over_budget` by a
   smaller server. The server's human also installs the system libraries the packages
-  need (the `research` skill's `references/runner.md`).
+  need (the `research` skill's `references/runner-server.md`).
 
 ## The runner session
 

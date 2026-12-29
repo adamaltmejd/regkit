@@ -1,21 +1,17 @@
 # The human's side of a runner project
 
 For the researcher and the server's human. The agent tells them what applies; it never
-runs these commands itself. The rest of the runner is in [runner.md](runner.md).
+runs these commands itself. The rest of the runner is in [runner.md](runner.md), and how
+to set up a server in [runner-server.md](runner-server.md).
 
 ## Connecting
 
-`reg-run connect <server>` keeps one plain ssh session to the server (one login a
-session) running `reg-run tunnel` there, and relays the two local addresses through it:
-the agent address and the human one. There is no master and no socket another process
-could use for a shell. It names the token's file, never prints the token, and opens the
-UI logged in (`--no-open` does not). Approvals take a logged-in browser only.
+`reg-run connect <server>` keeps one ssh connection to the server open and logs your
+browser in (`--no-open` opens no browser). Leave it running while you or the agent work
+with the server. Only a logged-in browser can approve.
 
-While `connect` runs, reg-run's folder (`reg-run config-dir` prints it) holds the
-session's tokens: one opens the human socket (the pages and logs, and a browser's
-login), the other the human git remote. It also holds the laptop's id, the address files
-and `connect`'s locks, not a connection to the server. Do not sync it to another
-machine.
+While it runs, reg-run's folder (`reg-run config-dir` prints it) holds the keys to the
+run pages, the logs and your git remote. Do not sync it to another machine.
 
 The login must be one ssh completes without typing: a key in the ssh agent, a security
 key, or a Secure Enclave / Touch ID agent key. A server that asks for a password or code
@@ -44,32 +40,8 @@ while the human browses. `connect` opens the default browser, so for that profil
 `reg-run connect <server> --no-open`, then `reg-run open <server> --no-open`, and open
 the login page it prints in that profile, within a minute.
 
-Before approving a run there, read the text columns of its tables for ids and personal
-names; in a `describe` run they hold the delivery's file and column names, and on rows
-flagged `id_like_labels` the labels may be ids. Check also
-for what the export gate does not stop: a minimum, a maximum or a percentile outside
-`quantiles.parquet`; a small share or an exact count given as a statistic; a row flagged
-`nonzero_without_contributors`, which has a figure that is not 0 although everyone in the
-group has 0 (check that a missing value was not filled with 0; if it is demeaned on purpose,
-ask as below); a weighted quantile where a few persons carry much of the weight; and a Total row whose shown groups leave one out, which
-the difference gives back.
-
-On a row flagged `all_zero` everyone in the group has 0. Is that true by definition (for
-example a benefit they are too young to receive), or does it reveal something about them?
-If it reveals something, do not approve it: have the group merged with a larger one, and
-run again.
-
-On a row flagged `dominance` one unit holds half the total or two hold 70%, so another
-contributor can estimate the largest one's value. About firms or other organisations, do
-not approve it: have the group merged or the figure left null, and run again. About
-persons it is a prompt to look, not a stop: approve only if someone who knows the group
-could not tell who the largest person is, and have small or local groups and sensitive
-outcomes merged. A variable that can be negative gets no such flag from the gate, so read
-its means on small groups yourself.
-
-A regression's intercept, a difference beside its control mean, or a term of a model without
-an intercept, can give a group's mean the gate would suppress (1 or 2 persons with a
-non-zero value): check the group.
+Before you approve a run, open each of its tables and go through the checks listed on the
+review page.
 
 ## The git remote
 
@@ -79,6 +51,7 @@ remote, named after the server, whose credential comes from reg-run. A push to i
 
 ## Packages
 
+Run it after `env_missing`, or for a commit that adds or changes `rv.lock`.
 `reg-run packages <server> <project> <ref>` shows its preview through `connect` when it
 runs, then opens its own session for the install (one login after the yes); without
 `connect` it opens that session first (`submit`, `wait` and `cancel` need `connect`
@@ -108,7 +81,8 @@ A dated package-manager snapshot (a repository URL with a date, such as
 ## Updating the server
 
 `reg-run update <server>` moves the server's reg-run and gate to the latest release,
-after one y/N at a terminal (an agent cannot run it). It pins the new gate on the server
+after one y/N at a terminal (an agent cannot run it). It needs the GitHub CLI (`gh`),
+signed in, on the laptop. It pins the new gate on the server
 and restarts or reloads the runner, checks which reg-run runs, then prints the undo
 command (`reg-run update <server> --rollback`, which puts back the reg-run and gate that
 update replaced) and `connect`. A run awaiting review under the old gate can then not be
@@ -118,29 +92,23 @@ the new gate, unless its `[gate]` no longer matches the server's files: it then 
 `reg-run gate pin <binary>` on the server, never in its config; `reg-run gate` there
 prints the pin. A server human who installs a gate by hand uses the same command.
 
-## Stores
+## Caches
 
-A job's `$REG_CACHE` is
-`<state>/stores/<project>/<cache name>`, one folder for every branch, `main` included;
-`<state>` is the server config's `state`. The run page gives each run's path.
+A job's cache (`$REG_CACHE`) is the folder `<state>/stores/<project>/<cache name>` on the
+server, one for every branch, `main` included; `<state>` is the server config's `state`.
+The run page gives each run's path. Which cache a run uses, and when a trial's is removed
+on its own, is in [runner.md](runner.md), "The cache".
 
-The run list and each run page link to the project's stores page: each store's size
-(measured when a run ends), last run, branch and date, the free disk space, and Delete.
-Delete asks you to confirm, is refused while a queued, awaiting-start or running run
-names the store, and cannot be undone.
+**Deleting:** the run list and each run page link to the project's caches page: each
+cache's size (measured when a run ends), last run, branch and date, when it is removed,
+the free disk space, and Delete. Delete asks you to confirm, is refused while a queued,
+awaiting-start or running run names the cache, and cannot be undone.
 
-A store that only runs submitted with `--cache` have used is removed on its own once none
-has used it for the server's `retention_days`; the page shows the date. Every other store
-stays until you delete it: one a job used through `runner.toml` or its own name, one you
-copied or moved in, and one you renamed or moved (also one you renamed for a run and then
-renamed back). To keep a trial's results, name its store in the job (`cache = "<name>"`
-in `runner.toml`) and run the job before that date.
-
-A store is a folder, never a link: a run whose `stores/<project>` or
+A cache is a folder, never a link: a run whose `stores/<project>` or
 `stores/<project>/<cache>` is a symlink ends `runner_error`, and the job's log says so. To
-keep a project's stores on another disk, mount it at `stores/<project>`.
+keep a project's caches on another disk, mount it at `stores/<project>`.
 
-If you put another folder at a store's name just as it is removed, the runner does not
+If you put another folder at a cache's name just as it is removed, the runner does not
 delete yours: it stays under `stores/<project>/.gone-…`, and the server's log says where.
 Move it back yourself.
 

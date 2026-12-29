@@ -212,7 +212,10 @@ fn an_agent_cancels_its_own_run_only_before_review() {
     assert_eq!(server.settle(reviewed).last().unwrap(), "awaiting_review");
     assert_eq!(
         cancel(reviewed),
-        (Some(1), "reg-run: refused: not_cancellable\n".to_owned())
+        (
+            Some(1),
+            "reg-run: refused: not_cancellable: the run has ended or awaits review\n".to_owned()
+        )
     );
     assert_eq!(server.status(reviewed), "awaiting_review");
 }

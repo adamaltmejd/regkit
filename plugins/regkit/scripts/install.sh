@@ -21,6 +21,15 @@ REPO=adamaltmejd/regkit
 API=${REG_INSTALL_API:-https://api.github.com/repos/$REPO}
 TOOLS="reg-mock reg-run reg-export-gate"
 
+usage() {
+	cat <<'EOT'
+usage: sh install.sh [--dir DIR] [--no-modify-path]
+           installs or updates reg-mock, reg-run and reg-export-gate in DIR (default ~/.local/bin)
+       sh install.sh --check
+           prints whether the tools and the plugin are at the latest release (exit 1 if not)
+EOT
+}
+
 dir=
 check=0
 hook=0
@@ -36,7 +45,8 @@ while [ $# -gt 0 ]; do
 	--check) check=1 ;;
 	--hook) hook=1; check=1 ;;
 	--no-modify-path) modify_path=0 ;;
-	*) printf 'install.sh: unknown argument %s\n' "$1" >&2; exit 2 ;;
+	-h | --help) usage; exit 0 ;;
+	*) printf 'install.sh: unknown argument %s\n' "$1" >&2; usage >&2; exit 2 ;;
 	esac
 	shift
 done
@@ -299,7 +309,9 @@ if [ "$check" = 1 ]; then
 		# plugin from a branch can be ahead of the latest release.
 		if older "$plugin" "$version"; then
 			plugin_behind=1
-			say "regkit plugin $plugin, latest $version: behind; update it from its marketplace"
+			say "regkit plugin $plugin, latest $version: behind; update it:"
+			say "  Claude Code: claude plugin marketplace update regkit && claude plugin update regkit@regkit"
+			say "  Codex: codex plugin marketplace upgrade && codex plugin add regkit@regkit"
 		else
 			[ "$hook" = 1 ] || say "regkit plugin $plugin, latest $version: current"
 		fi

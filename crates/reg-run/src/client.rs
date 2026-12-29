@@ -352,6 +352,47 @@ fn refused_protocol(status: u16, body: &Value) -> Result<(), ClientError> {
     Ok(())
 }
 
+/// What to do when the runner does not answer.
+const START_CONNECT: &str = "is `reg-run connect <server>` running on the laptop? If not, ask \
+                             the researcher to start it";
+
+/// A command's transport failure, with what to do when the runner does not answer.
+fn failed(e: ClientError) -> String {
+    match e {
+        ClientError::Unreachable(e) => format!("{e}: {START_CONNECT}"),
+        e => e.into(),
+    }
+}
+
+/// The runner's refusal for stderr: its code, and a fixed sentence on what to do.
+fn refused(reply: &Value) -> String {
+    let code = reply["error"].as_str().unwrap_or("runner_error");
+    let what = match code {
+        "unauthorized" => format!(
+            "REG_RUN_URL must be the agent address (http://{}), not the browser's",
+            crate::connect::AGENT_ADDRESS
+        ),
+        "bad_host" => "the host in REG_RUN_URL must be 127.0.0.1 or localhost".to_owned(),
+        "unknown_project" => {
+            "the server has no project of that name: ask the researcher for its name there".into()
+        }
+        "bad_cache" => "a cache name is lowercase letters, digits and single hyphens, and \
+                        starts with a letter"
+            .into(),
+        "over_budget" => "the job's cpus or memory in runner.toml are above what the server \
+                          allows: lower them, or ask the researcher"
+            .into(),
+        "unknown_run" => "the server has no run of that number".into(),
+        "not_your_run" => "it was not submitted from here: ask the researcher to cancel it in \
+                           the run list"
+            .into(),
+        "not_cancellable" => "the run has ended or awaits review".into(),
+        "runner_error" => "something failed on the server: tell the researcher".into(),
+        _ => return format!("refused: {code}"),
+    };
+    format!("refused: {code}: {what}")
+}
+
 /// A submitted run: its id, its page's address for a human (never with a token), and
 /// its status and details when it is already final.
 #[derive(Debug)]
@@ -377,17 +418,14 @@ pub fn submit(
     // A small read-only request first (run 0 is never a run: its `unknown_run`
     // answer is stamped): a runner of another protocol never records a run this
     // client would then refuse to read.
-    client.get("/runs/0")?;
+    client.get("/runs/0").map_err(failed)?;
     let mut body = serde_json::json!({ "project": project, "ref": branch, "job": job });
     if let Some(cache) = cache {
         body["cache"] = cache.into();
     }
-    let (status, reply) = client.post("/runs", &body)?;
+    let (status, reply) = client.post("/runs", &body).map_err(failed)?;
     let (200, Some(id)) = (status, reply["id"].as_u64()) else {
-        return Err(format!(
-            "refused: {}",
-            reply["error"].as_str().unwrap_or("runner_error")
-        ));
+        return Err(refused(&reply));
     };
     // A run can end at submission (`gate_config_mismatch`): say so, so nobody waits on it.
     let ended = client
@@ -407,12 +445,13 @@ pub fn submit(
 /// The runner's refusal code, or the transport failure, for stderr.
 pub fn cancel(id: u64) -> Result<(), String> {
     let client = Client::from_env()?;
-    match client.post(&format!("/runs/{id}/cancel"), &Value::Null)? {
-        (204, _) => Ok(()),
-        (_, reply) => Err(format!(
-            "refused: {}",
-            reply["error"].as_str().unwrap_or("runner_error")
-        )),
+    let (status, reply) = client
+        .post(&format!("/runs/{id}/cancel"), &Value::Null)
+        .map_err(failed)?;
+    if status == 204 {
+        Ok(())
+    } else {
+        Err(refused(&reply))
     }
 }
 
@@ -706,7 +745,10 @@ pub fn wait(id: u64) -> Result<Waited, String> {
             }
             if !told_no_answer {
                 let left = NO_ANSWER.saturating_sub(answered.elapsed()).as_secs();
-                eprintln!("no answer from {}, retrying for up to {left} s", client.url);
+                eprintln!(
+                    "no answer from {}, retrying for up to {left} s: {START_CONNECT}",
+                    client.url
+                );
                 told_no_answer = true;
             }
             std::thread::sleep(RETRY);

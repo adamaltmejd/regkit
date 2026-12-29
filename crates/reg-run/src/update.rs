@@ -592,9 +592,8 @@ fn unit_ok(argv: &[&str], kill_mode: Option<&str>, home: &str, server: &str) -> 
     if kill_mode != "process" {
         return Err(format!(
             "the {UNIT} unit on {server} has KillMode={kill_mode}: a restart would kill \
-             the running jobs. Set KillMode=process in its [Service] section \
-             (DESIGN.md, \"Hosting on the trial server\"), run `systemctl --user daemon-reload`, \
-             then update again"
+             the running jobs. Set KillMode=process in its [Service] section, run \
+             `systemctl --user daemon-reload`, then update again"
         ));
     }
     Ok(())
