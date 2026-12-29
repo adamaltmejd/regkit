@@ -411,9 +411,10 @@ export function registerSubjectNames(
 }
 
 /** Resolve display names through the same register read used by the browser.
- * Only a catalog id is asked about, here and in `catalogNameRead`: a rejected
- * project file's `table`, `variable` and `classification` arrive as written, and
- * the catalog records what it is asked (plugins/regkit/PRIVACY.md). */
+ * `api.ts` holds back a ref with a `/` that is no id. Here and in
+ * `catalogNameRead` the whole value must be an id before its register part is
+ * asked about: a rejected project file's `table`, `variable` and
+ * `classification` arrive as written (plugins/regkit/PRIVACY.md). */
 export function catalogNames(
   refs: readonly string[],
 ): ReadonlyMap<string, string> {

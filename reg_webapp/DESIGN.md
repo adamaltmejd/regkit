@@ -17,12 +17,20 @@ pages use the current API. The earlier SPA is archived on
 The browser keeps one working `project_data.json` in localStorage, opened from a file
 (there is no paste field). WASM checks every opened file and edit before it becomes a
 typed draft. Rejected input stays unchanged for download or discard; no migration is
-attempted, and its structural issues are listed in full under the verdict. Its values
-are unchecked text, and the catalog records what it is asked, so the name reads
-(`catalog_names.ts`) send only what reg-core's FQID grammar reads as a register, table
-or variable id; anything else is not sent. Opening a
+attempted, and its structural issues are listed in full under the verdict. Opening a
 replacement or discarding the working copy asks first. Download remains available if
 browser persistence fails.
+
+A project file's values can be any text, an opened file's included (the structure check
+takes capitals and underscores in an id), and the catalog records what it is asked. So
+every catalog read that names a ref passes one check (`checkedRef` in `lib/api.ts`): text
+with a `/` that reg-core's FQID grammar does not read is not sent, and the read fails as
+the server's `invalid_ref` would, so the page shows the value as written beside its
+findings. Text without a `/` is sent, since `show` also resolves a name typed in the
+address. A rejected file's values need not hold a `/`, so the name reads
+(`catalog_names.ts`) also require a register, table or variable id. An address leaves the
+browser when a link is opened or reloaded, past that check, so a table card links its
+table and its columns only where the catalog names them.
 
 Every tab of a site works on that one copy and every edit writes it whole, so a tab takes
 the stored copy whenever another tab writes it (the `storage` event), without writing it
