@@ -48,6 +48,11 @@ before writing the analysis.
   and the check, never a value.
 - A mock run shows that the code runs. It is never a result, and never stands in for a real
   one that is missing.
+- An unreadable directory, invalid input or failed assertion stops the run. Never retry in
+  the other mode.
+- Before reading mock inputs, check that they are invented: `mock_manifest.json` lists what
+  `reg-mock` wrote, and its Parquet and `.dta` files carry its mark. A mode flag, folder or
+  file name is not enough.
 - reg-run's folder (`reg-run config-dir` prints it; `~/.config/reg-run/` by default)
   is the human's alone: while `reg-run connect` runs it holds the session's tokens.
   Never read, list or use anything in it, even to get past a 401: `submit`, `wait` and
