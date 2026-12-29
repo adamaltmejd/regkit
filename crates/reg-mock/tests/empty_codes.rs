@@ -37,7 +37,7 @@ fn compile(fixture: &Path, project: &str, dir: &Path) -> Output {
             "school_year_tables": [],
             "row_keys": []
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
     });
     std::fs::write(dir.join("answers/order.json"), order.to_string()).expect("order");
     reg_mock(&[

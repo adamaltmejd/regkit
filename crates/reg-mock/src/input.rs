@@ -1,12 +1,17 @@
 //! The saved catalog answers `compile` reads: HTTP API response documents (`{data,
 //! meta}`) saved verbatim by `fetch`. Only the fields compile uses are read, and unknown
 //! fields are ignored, since these are another contract's documents
-//! (conformance/api/operations.toml), not this crate's.
+//! (conformance/api/operations.toml), not this crate's; [`check_api`] refuses another
+//! API major's, whose fields could be dropped unread.
 
-use reg_core::SpecialValue;
+use std::cmp::Ordering;
+
 use reg_core::issue::Period;
 use reg_core::manifest::{CodeSpelling, Encoding};
+use reg_core::{API_VERSION, SpecialValue};
 use serde::Deserialize;
+
+use crate::Refusal;
 
 #[derive(Deserialize)]
 pub struct Envelope<T> {
@@ -16,7 +21,31 @@ pub struct Envelope<T> {
 
 #[derive(Deserialize)]
 pub struct Meta {
+    pub api_version: String,
     pub generation: String,
+}
+
+/// Refuse an answer of another API major than this build's, saying which side to update.
+/// `older_server` is what to do when the answer's is the lower one.
+///
+/// # Errors
+///
+/// `api_version` at `at`.
+pub(crate) fn check_api(theirs: &str, at: &str, older_server: &str) -> Result<(), Refusal> {
+    let major = |v: &str| v.split('.').next().and_then(|m| m.parse::<u32>().ok());
+    let remedy = match major(theirs).cmp(&major(API_VERSION)) {
+        Ordering::Equal => return Ok(()),
+        Ordering::Less => format!("The answer is from an older catalog server: {older_server}"),
+        Ordering::Greater => "This reg-mock is older than the catalog server: update it (`brew \
+                              upgrade regkit`, or the plugin's `scripts/install.sh`)"
+            .to_owned(),
+    };
+    let (ours, _) = API_VERSION.split_once('.').expect("a version");
+    Err(Refusal::new(
+        "api_version",
+        at,
+        format!("catalog API {theirs}, and this reg-mock reads API {ours}. {remedy}"),
+    ))
 }
 
 /// `POST /api/project/order`.

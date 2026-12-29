@@ -4649,10 +4649,14 @@ and not FQID kinds.
   On a PR it only warns and skips the image build. So merge, then release when the
   maintainer runs it; a gap is allowed, with deployments blocked until the matching
   release publishes.
-- **API version.** `API_VERSION` versions the operation set and its JSON shapes, apart
-  from the `project_data.json` schema (`reg_core::project::SCHEMA_VERSION`); `meta`
-  reports both on every response, as `api_version` and `project_schema_version`, so a
-  client reads the project version the server admits instead of copying it.
+- **API version.** `reg_core::API_VERSION` versions the operation set and its JSON
+  shapes, apart from the `project_data.json` schema
+  (`reg_core::project::SCHEMA_VERSION`); `meta` reports both on every response, as
+  `api_version` and `project_schema_version`, so a client reads the project version the
+  server admits instead of copying it. `reg-mock` refuses answers of another major
+  (`reg-mock/DESIGN.md`), so raise the major when a reader of an older server's answers
+  would misread them or miss something it needs: a field renamed or dropped, or an
+  operation or parameter it starts to use.
 - **Releases** are tagged `vX.Y.Z`: one tag names the toolkit release. Each release
   carries the `reg_meta.db.zst` catalog asset (documents included) and the binaries.
   Steward holdings are released in each steward's repository. `project_data.json`

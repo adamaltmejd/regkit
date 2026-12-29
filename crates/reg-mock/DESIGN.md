@@ -44,7 +44,12 @@ Both are closed and versioned (`deny_unknown_fields`). They live here, not in
 `reg-core`, because this crate is their only reader and writer, and `reg-core` is also
 the SPA's WebAssembly build, which has no use for them. The saved answers are
 another contract's documents (conformance/api/operations.toml): `input.rs` reads only
-the fields it uses and ignores the rest.
+the fields it uses and ignores the rest. So it reads answers of one API major only, the
+one it is built with (`reg_core::API_VERSION`): another's `meta.api_version` is refused
+as `api_version`, saying which side to update, before any field of `data` is read,
+`fetch` on its first answer and `compile` (with `describe` and `calibrate`) on every
+saved one. This is `api_version`'s first reader. `order` reads nothing of the answer it
+prints and checks no version.
 
 ## Invariants
 
@@ -149,12 +154,16 @@ the fetch with the server's `catalog_mismatch`; fetch has no check of its own.
 
 - **Calls** (`fetch.rs`): the order answer; `segments` once per table with up to 200 of
   the variables the order reads there, and once per row-key (materialize: unbound)
-  variable, whose table may hold no segment of it; then `values` for each value set
-  those segments name; then each classification version whole, once, for the segments
-  that link one and name no value set holding a code for a value (none, or missing-value
-  codes alone), saved as `classifications/<version, / written _>.json`. A segment the
-  catalog marks not coded or an identifier asks for none. Every listing is followed to
-  its last page, 200 items a page.
+  variable, whose table may hold no segment of it, each with the `period` `compile`
+  reads there: the first to the last calendar year of the order's periods, or with a
+  manifest of the years of the files that read it (every reference's, and a one-year
+  delivery's), and none where a reference has no period; then `values` for each value set
+  a segment names in one of its variable's own years, which that range can exceed; then
+  each classification version whole, once, for the segments that link one and name no
+  value set holding a code for a value (none, or missing-value codes alone), saved as
+  `classifications/<version, / written _>.json`. A segment the catalog marks not coded or
+  an identifier asks for none. Every listing is followed to its last page, 200 items a
+  page.
   The hosted rate limit (200 calls, then one a second) answers 429 with `Retry-After`,
   which fetch waits out, up to 30 times a call. A successful fetch ends by stating its
   calls, the time it waited on the limit and its total time.

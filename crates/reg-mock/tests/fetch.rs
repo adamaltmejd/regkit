@@ -3,10 +3,11 @@
 //! page, and replace the answers saved before with exactly the layout `compile` reads
 //! (DESIGN.md, "Compile"), with the whole code list of each classification linked without
 //! a code for a value and no other, then not ask again for a value set or a code list it
-//! holds from the same catalog. A regression that gives up on a 429, saves only a first
+//! holds from the same catalog. It asks `segments` for the ordered years and no value set a
+//! variable has only outside them. A regression that gives up on a 429, saves only a first
 //! page, names pages otherwise, leaves a stale page behind, asks for held answers again,
-//! or keeps a held one of another generation or one that is not its whole answer fails
-//! here.
+//! keeps a held one of another generation or one that is not its whole answer, or asks for
+//! years nobody ordered fails here.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -169,6 +170,64 @@ fn fetch_saves_every_page_after_a_rate_limit() {
         std::fs::write(&held, text.replace(from, to)).expect("a list changed");
         assert_eq!(fetch(answers.clone()), expected, "{from}");
     }
+}
+
+/// A catalog one API major behind is refused before its fields are read: by `fetch` on
+/// its first answer, leaving the saved answers as they were, and by `compile` on an answer
+/// saved from it. The `data` here is one neither could decode. A regression that drops
+/// either check, and so reads what another major names differently, or that replaces the
+/// answers before the check, fails here.
+#[test]
+fn an_answer_of_another_api_major_is_refused() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-api-major");
+    std::fs::create_dir_all(&dir).expect("a directory");
+    let older = json!({"data": {}, "meta": {"api_version": "11.0.0", "generation": "g1"}});
+    let project = dir.join("project.json");
+    std::fs::write(&project, "{}").expect("the project");
+    let rules = dir.join("rules.json");
+    std::fs::write(&rules, r#"{"version": 3, "sources": {}}"#).expect("the rules");
+    let saved = dir.join("order.json");
+    std::fs::write(&saved, older.to_string()).expect("a saved answer");
+    let url = serve(vec![(
+        json!(["order", {"operation": "order", "project": {}}]),
+        older.clone(),
+    )]);
+    let run = |args: &[&str]| {
+        let run = Command::new(env!("CARGO_BIN_EXE_reg-mock"))
+            .env("HOME", &dir)
+            .env_remove("XDG_CONFIG_HOME")
+            .args(args)
+            .arg("--project")
+            .arg(&project)
+            .output()
+            .expect("runs");
+        assert_eq!(run.status.code(), Some(2), "{args:?}");
+        let stderr = String::from_utf8_lossy(&run.stderr);
+        assert!(stderr.contains("\"code\":\"api_version\""), "{stderr}");
+    };
+    let path = |p: &Path| p.to_str().expect("a UTF-8 path").to_owned();
+    run(&[
+        "fetch",
+        "--catalog",
+        &url,
+        "--mode",
+        "order",
+        "--out",
+        &path(&dir),
+    ]);
+    assert_eq!(
+        std::fs::read_to_string(&saved).expect("kept"),
+        older.to_string()
+    );
+    run(&[
+        "compile",
+        "--rules",
+        &path(&rules),
+        "--answers",
+        &path(&dir),
+        "--out",
+        &path(&dir.join("spec.json")),
+    ]);
 }
 
 /// Answers `calls` calls: the login redirect, or an echo of the credential headers for a

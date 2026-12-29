@@ -23,12 +23,12 @@
               "columns": [ { "variable": "scb/lisa/personnr", "spelling": "PersonNr" } ] }
           ]
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
       }
     },
     {
       "tool": "segments",
-      "arguments": { "ref": "scb/lisa/individer", "variable": ["scb/lisa/kod", "scb/lisa/personnr", "scb/lisa/sun2000inr"], "limit": 200 },
+      "arguments": { "ref": "scb/lisa/individer", "variable": ["scb/lisa/kod", "scb/lisa/personnr", "scb/lisa/sun2000inr"], "period": "2018", "limit": 200 },
       "saved_as": "segments/0001-table-0001.json",
       "document": {
         "data": {
@@ -38,18 +38,21 @@
             { "variable": "scb/lisa/sun2000inr", "table": "scb/lisa/individer",
               "period": { "start": "2018-01-01", "end": "2019-01-01" }, "type": "text",
               "value_set": { "hash": "v1" }, "classification": "class/sun/sun2000-inriktning" },
+            { "variable": "scb/lisa/sun2000inr", "table": "scb/lisa/individer",
+              "period": { "start": "2000-01-01", "end": "2001-01-01" }, "type": "text",
+              "value_set": { "hash": "v0" } },
             { "variable": "scb/lisa/kod", "table": "scb/lisa/individer",
               "period": { "start": "2018-01-01", "end": "2019-01-01" }, "type": "text",
               "classification": "class/icd/icd-10-se" }
           ],
           "next_cursor": null
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
       }
     },
     {
       "tool": "segments",
-      "arguments": { "ref": "scb/lisa/personnr", "limit": 200 },
+      "arguments": { "ref": "scb/lisa/personnr", "period": "2018", "limit": 200 },
       "saved_as": "segments/0002-variable-0001.json",
       "document": {
         "data": {
@@ -59,7 +62,7 @@
           ],
           "next_cursor": null
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
       }
     },
     {
@@ -72,7 +75,7 @@
           "value_set": { "hash": "v1", "n_items": 2 },
           "next_cursor": "c1"
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
       }
     },
     {
@@ -85,7 +88,7 @@
           "value_set": { "hash": "v1", "n_items": 2 },
           "next_cursor": null
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
       }
     },
     {
@@ -96,7 +99,7 @@
           "classification": "class/icd/icd-10-se",
           "groups": [ { "parent": "F32", "codes": ["F32.1"] } ]
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
       }
     }
   ]
