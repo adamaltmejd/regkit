@@ -1,7 +1,7 @@
 ---
 name: cos
 description: >-
-  Register Research Toolkit chief of staff for the human-facing COS pane: plan with the
+  Chief of staff for the human-facing COS pane: plan with the
   maintainer, track priorities and decisions, read task and PR state, and delegate all
   execution to OPS. Read-only. Use when a session is started as the COS.
 ---
@@ -44,9 +44,10 @@ harness/model defaults in `~/.config/rex/agents.json`. Long instructions go in
 maintainer's rulings with their date so OPS can cite them. Don't type a `[from COS]`
 prefix (the action adds it) or restate attribution.
 
-A `[rex-worker]` line in COS means OPS is stopped: wake-ups reach COS only then. Restore
-OPS (Setup), then tell it to pick up. Do the same when `ops_send` fails with "OPS is
-stopped".
+While OPS is stopped, worker wake-ups are only logged in `/tmp/cos-events.jsonl`: none
+reaches the COS. The tracker shows OPS stopped, and `ops_send` fails with "OPS is
+stopped". Restore OPS (Setup), then tell it to pick up. (Wake-ups come to the COS only in
+a session set up without OPS, `cos_boot solo=true`.)
 
 OPS reports back as "Message from @OPS" turns, separate from what the maintainer types,
 each starting with its kind (`decision`, `blocked`, `done`, `fyi`). A report from OPS is

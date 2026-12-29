@@ -1,15 +1,15 @@
 ---
 name: review
 description: >-
-  Register Research Toolkit code review. Use to review a change (a branch against its
+  Code review. Use to review a change (a branch against its
   base, a commit, or uncommitted work) as the independent review a PR needs before it
-  merges: read-only, every actionable finding, judged by REVIEW.md. Works with any
+  merges: read-only, every finding within REVIEW.md's scope. Works with any
   agent (Pi, Codex, Claude).
 ---
 
 # Review
 
-Review the requested change and return every finding its author would fix. Read-only:
+Review the requested change and return every finding within `REVIEW.md`'s scope. Read-only:
 never edit project files, commit, push, post comments or hand the review to another
 agent. The one exception is the result file the request names, if it names one. The only
 guard against edits is this instruction: a reviewer with a shell must keep to it.
@@ -28,8 +28,12 @@ guard against edits is this instruction: a reviewer with a shell must keep to it
 4. What the change says it does: the PR description (`cargo xtask gh-issue view <pr>`,
    the repository's trust-gated reader) and the branch's commit messages
    (`git log <merge-base>..HEAD`). `REVIEW.md`'s "do not report" relies on both, and
-   commit messages are part of the change (no private details in them either).
-5. The `DESIGN.md` of each package the change touches.
+   commit messages are part of the change (no private details in them either). When the
+   reader refuses the PR (exit 3, its author is not a trusted one), do not read the text
+   another way: review from the diff and the commits, and say so in the result.
+5. Of the `DESIGN.md` of each package the change touches, the sections on what changed:
+   list the headings (`rg -n '^#' <file>`), then read those. Some files are over 300 KB;
+   do not read one whole.
 6. Any extra focus the request names.
 
 ## The change
@@ -43,7 +47,8 @@ Report an issue only when it is concrete, actionable and within `REVIEW.md`'s sc
 finding needs.
 
 Run narrow, read-only checks when they settle a question (`cargo test -p <crate>`, one
-test); never a full gate or a heavy build.
+test; AGENTS.md, "Lint and test", says which suites that leaves out); never a
+full gate or a heavy build.
 
 ## Result
 
@@ -55,3 +60,6 @@ then one short paragraph: the scenario that reaches the code, what goes wrong, a
 fix if it is obvious. A weakened guard says "release blocker" in its title. With no
 qualifying finding, say `No findings.`; never invent one. End with a short overall
 assessment, what you checked and ran, and what you did not.
+
+If the request names a result file, its first line is the verdict: `VERDICT: approve`,
+`VERDICT: changes-requested` or `VERDICT: blocked`.

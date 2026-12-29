@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # gate — the full verification gate and the regenerate command.
 #
-#     bash scripts/gate.sh all            # before opening a PR
+#     bash scripts/gate.sh all            # everything CI runs; heavy (AGENTS.md, "Working")
 #     bash scripts/gate.sh g0 rust
 #     bash scripts/gate.sh regen          # then commit the diff
 #
