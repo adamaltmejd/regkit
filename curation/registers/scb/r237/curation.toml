@@ -16152,6 +16152,30 @@ evidence = "python-builder-pre-cutover:curation/classifications/SSYK2012.toml:5\
 
 [[statement]]
 kind = "set"
+subject = "individer-16plus-ulf: ut3013"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "COS brief 2026-12-29: an unknown-value marker does not unbind a list, and code 0 is treated alike in ulf/sun2000niva and the three ULF links that stayed.\nSCB's operational definition of UT3013: 'Utbildningsnivå, tvåsiffrig kod enligt SUN2000'. Codes 10-64 are SUN 2000's two-digit level."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ut3013 @2002..2009"
+fields = { sentinels = ["0","5","21"] }
+evidence = "COS brief 2026-12-29: an unknown-value marker does not unbind a list, and code 0 is treated alike in ulf/sun2000niva and the three ULF links that stayed.\nThe column's list labels 5 and 21 'Okänt värde' and 0 'Ej gått i skolan'; none of the three is a SUN 2000 level."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ut3013 @2010..2012"
+fields = { sentinels = ["0","21"] }
+evidence = "COS brief 2026-12-29: an unknown-value marker does not unbind a list, and code 0 is treated alike in ulf/sun2000niva and the three ULF links that stayed.\nThe column's list labels 21 'Okänt värde' and 0 'Ej gått i skolan'; neither is a SUN 2000 level."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ut3014"
+fields = { sentinels = ["0"] }
+evidence = "COS brief 2026-12-29: an unknown-value marker does not unbind a list, and code 0 is treated alike in ulf/sun2000niva and the three ULF links that stayed.\nThe column's list labels 0 'Ej gått i skolan', which is not a SUN 2000 level."
+
+[[statement]]
+kind = "set"
 subject = "individer-16plus-ulf: ut3014"
 fields = { "classification" = "class/sun/sun2000-niva" }
 evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:46\n\nLegacy exact value-set label: Utbildningsnivå (SUN 2000)"

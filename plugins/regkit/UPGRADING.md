@@ -52,6 +52,8 @@ have their old meaning: leave the entry until that catalog moves.
 | bindings listed there, in `project_data.json`                           | After 0.125.0: classification links that did not fit |
 | bindings listed there, in `project_data.json`                           | After 0.125.0: SUN 2000 levels and SNI 2025 `00000` |
 | a binding with `"type"` on a column listed there, or code reading it    | After 0.125.0: amounts typed as numbers  |
+| a binding of an ATC column listed there                                 | After 0.125.0: veterinary ATC codes      |
+| a binding of a ULF or Barn-ULF education level column listed there      | After 0.125.0: never attended school     |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -851,7 +853,6 @@ meanings. The columns keep their own code lists; only the link is gone, or chang
 | `rpu/grov-sektorindelning`                                             | 1998             | `class/sektor/sektorkod` |
 | `rams/sektorkod`                                                       | 2002             | `class/sektor/sektorkod` |
 | `yrkesreg/sektorkod-2`                                                 | 2024             | `class/sektor/sektorkod` |
-| `ulf/sun2000niva`                                                      | 2002–2004, 2006, 2008–2012 | `class/sun/sun2000-niva` |
 | `it-anvandning/naringsgren-for-statistiken-huvudsaklig`                | 2026             | `class/sni/sni2007` (now `class/sni/sni2025`) |
 
 1. A binding here pinned to the classification named no longer covers those years: a wider source is
@@ -898,6 +899,35 @@ SNI 2025 columns that list it. Apply where a source holds one of these:
    `scb/nystartade-foretag-kvartal/ngs-sni2025` over 2026: run the same commands. `compile` refuses
    `weights` that name `00000` (`weights_code_sentinel`): remove it there, and use `null_rate` for the
    share of missing values. Change analysis code that counts `00000` as an industry.
+
+## After 0.125.0: veterinary ATC codes
+
+`class/atc/atc` held the veterinary classification ATCvet (codes on `Q`) beside the human one. It
+now holds the human codes alone, and ATCvet is `class/atcvet/atcvet`, which no column is linked to.
+The columns linked to `class/atc/atc` are `sos/lmed/atc`, `sos/mfr/atc`, `sos/par/atc-koder-atgard`,
+`sos/par/atc-koder-diagnos-yttre-orsak`, `sos/par/lt-atc`, `fohm/nvr/vaccin` and
+`lakemedelsverket/biverkningar/atc-kod-4-pos`.
+
+1. `validate` now refuses a `filter` code or prefix on `Q` on these (`filter_code_unknown`,
+   `filter_prefix_unknown`): remove it.
+2. If a source binds one, run `reg-mock fetch`, `compile` and `generate` again: mock data no longer
+   draws veterinary codes. Commit `.regkit/mock/answers/classifications/` with the spec, and remove
+   a `Q` code from `codes` and `weights` in `mock_rules.json`.
+
+## After 0.125.0: never attended school
+
+Some codes in the ULF education level columns are no SUN 2000 level and are now missing-value codes:
+
+- `0` (never attended school) in `scb/ulf/sun2000niva`, `scb/ulf/utbildningsniva-sun2000-ut3014`,
+  and to 2014 in `scb/barn-ulf/bakgrund-utbildningsniva-foralder-ulf` and
+  `scb/barn-ulf/bakgrund-utbildningsniva-foralderns-make`;
+- `21` (unknown) in `scb/ulf/sun2000niva`, and `5` (unknown) there through 2009.
+
+1. If a source binds one, run `reg-mock fetch`, `compile` and `generate` again. `compile` refuses
+   `weights` that name such a code (`weights_code_sentinel`): remove it there, and use `null_rate`
+   for the share of missing values. A `filter` may still list the codes.
+2. An analysis that reads `0` as a level of its own keeps doing so on the real data. Tell the
+   researcher that the mock data holds these codes only as its missing values.
 
 ## Smaller plugin install (optional)
 
