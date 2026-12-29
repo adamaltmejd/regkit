@@ -984,7 +984,7 @@ function Span(props: {
         any,
         shown: true,
         lines: [],
-        words: [`No delivery ${span.gaps?.[gap]?.words}`],
+        words: [`No delivery in ${span.gaps?.[gap]?.words}`],
       };
     const missing = under
       ? []
@@ -995,7 +995,7 @@ function Span(props: {
         ? lines.length > 0 || words.length > 0 || missing.length > 0
         : any,
       lines,
-      words: missing.length ? [...words, `No delivery ${missing}`] : words,
+      words: missing.length ? [...words, `No delivery in ${missing}`] : words,
     };
   });
   /** A part's type glyph; the column glyph where it has no one glyph. */

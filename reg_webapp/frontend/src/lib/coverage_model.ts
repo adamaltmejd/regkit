@@ -371,7 +371,7 @@ export function coverageModel({
           lane: ownLane.get(span.lane) ?? span.lane,
           gaps,
           accessibleName: missing
-            ? `${span.accessibleName}, no delivery ${missing}`
+            ? `${span.accessibleName}, no delivery in ${missing}`
             : span.accessibleName,
         };
       }),

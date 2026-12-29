@@ -1071,7 +1071,7 @@ are proposals approved through that instruction, rather than individual rulings.
   deliveries read as delivered years with space between, which is all the catalog knows.
   On a variable's or group's `Timeline` a term, quarter or month without a delivery is
   empty space too, and words say why: a stretch inside a lane's span that its table
-  delivers nothing in has the tooltip "No delivery spring 2020" over it; the span's
+  delivers nothing in has the tooltip "No delivery in spring 2020" over it; the span's
   focus tooltip and accessible name, and the drawing's accessible text, list every such
   stretch. A stretch the table delivers without this variable says nothing (#2484; new
   rule, proposed by the implementer).

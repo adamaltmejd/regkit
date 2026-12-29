@@ -313,7 +313,7 @@ export function VariableCoverage(props: {
           <span class="visually-hidden">
             {model().delivered ? `Years ${model().delivered}.` : ""}
             {model().gaps.length > 0
-              ? ` No delivery ${model().gaps.join(", ")}.`
+              ? ` No delivery in ${model().gaps.join(", ")}.`
               : ""}
             {model().live
               ? ` Years to add ${yearWindowLabel(model().active)}.`
