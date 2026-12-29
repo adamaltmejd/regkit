@@ -197,7 +197,7 @@ function RelatedVariables(props: {
   // Variables of several registers can share a name, so each register's are
   // then listed under its own.
   const lines = () => {
-    const name = (ref: string) => props.names.get(ref) ?? "Name unavailable";
+    const name = (ref: string) => props.names.get(ref) ?? ref;
     const registers = [...new Set(props.refs.map(registerOf))];
     return registers.map((register) => {
       const list = props.refs

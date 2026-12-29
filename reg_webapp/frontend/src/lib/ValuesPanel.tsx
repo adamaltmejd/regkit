@@ -603,9 +603,7 @@ function Tables(props: {
       const own = scopeKey(uses);
       return own === whole ? "" : own;
     }).map(([own, same]) => ({
-      names: same
-        .map(([table]) => props.names.get(table) ?? "Table name unavailable")
-        .join("; "),
+      names: same.map(([table]) => props.names.get(table) ?? table).join("; "),
       uses: own ? same[0][1] : null,
     }));
   };
@@ -724,8 +722,7 @@ function FamilyBody(
     scopeDetails?: boolean;
   },
 ) {
-  const tableName = (table: string) =>
-    props.names.get(table) ?? "Table name unavailable";
+  const tableName = (table: string) => props.names.get(table) ?? table;
   const differs = () => {
     const { differing, codes } = props.family;
     return differing === codes

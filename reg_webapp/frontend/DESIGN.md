@@ -1611,7 +1611,7 @@ grow new visual language meanwhile.
   no period, and neither its card nor its link states years: the source's would claim
   the ones between, which its message leaves out. A finding that covers several of a table's columns
   names them ("Variable:" for one), more than four behind an "N variables" disclosure;
-  until the names land it shows a `Skeleton`, then "Name unavailable" for one still
+  until the names land it shows a `Skeleton`, then the id of one still
   missing (new rule, proposed by the implementer). A finding the server gives `columns`
   (a quality note, an unconfirmed end of coverage, the sensitive data note) names them in
   column pills, in its title after a colon and in its link between the table and the
@@ -1665,7 +1665,9 @@ grow new visual language meanwhile.
   `/api/context` as sent (its own line breaks, no markdown, never text from code), then
   the verdict, "Tables" (one card per table) and "What will be delivered". On regkit.se,
   which orders nothing, a line in that place says so and what the file is for, and the
-  last section is headed "Data in this project". A card's
+  last section is headed "Data in this project", with a note under a row identifier that is a
+  personal identity number (a variable named `personnr`, or `personnr-` and whose it is):
+  these are normally delivered as serial numbers. A card's
   column years load with its own table, not with other cards: a column the catalog does
   not know shows its own error and leaves the card's other columns their years, and
   adding or removing a column reloads no other (#2232). There is one check and no button
@@ -1906,7 +1908,7 @@ grow new visual language meanwhile.
   no "Loading…" line beside it. A name still loading inside a heading or link is a
   `NameSkeleton`: the inline line plus visually hidden text ("Loading table name"), so
   the heading keeps a name. Loading is not failure: only a settled miss shows the
-  fallback (a table's join key, "Variable name unavailable"), and only after the names
+  fallback (a table's join key, a variable's id), and only after the names
   the project check gives: a variable this steward does not offer has no page to read a
   name from, so its finding and the order name it (#2220). A source card's timeline
   region shows one info `StatusRow`, "Loading years…", in place of the graph while it

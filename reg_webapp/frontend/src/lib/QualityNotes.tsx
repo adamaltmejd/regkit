@@ -50,7 +50,7 @@ function where(rows: readonly Place[], tables: RegisterShow["tables"] | null) {
   // An implicit table is its register, which the page already names.
   const name = table?.implicit
     ? null
-    : (table?.name ?? (tables ? "Table name unavailable" : null));
+    : (table?.name ?? (tables ? rows[0].table : null));
   // Open-ended years read "From 1960": "listed from 1960", not "for From 1960".
   const years = segmentYears(
     rows.map((row) => ({ period: inGrain(row.period, table?.cadence) })),

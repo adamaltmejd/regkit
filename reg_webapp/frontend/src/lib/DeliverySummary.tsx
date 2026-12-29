@@ -5,7 +5,11 @@ import { catalogHref, registerOf } from "./catalog";
 import { catalogNameRead, registerRead } from "./catalog_names";
 import type { ColumnType } from "./column_type";
 import styles from "./DeliverySummary.module.css";
-import { type DeliveryColumn, deliveryTables } from "./delivery_model";
+import {
+  type DeliveryColumn,
+  deliveryTables,
+  isPersonNumber,
+} from "./delivery_model";
 import { MANUAL_LABEL } from "./manual_items";
 import { createCatalogNames, createCatalogRead, distinct } from "./reactive";
 import { REGKIT_SITE } from "./site";
@@ -80,7 +84,7 @@ export function DeliverySummary(props: {
       when={!loadingName(own.fqid)}
       fallback={<NameSkeleton label="Loading variable name" />}
     >
-      {names().get(own.fqid) ?? "Variable name unavailable"}
+      {names().get(own.fqid) ?? own.fqid}
     </Show>
   );
   /** A catalog column under its delivered spelling, linked to its variable. */
@@ -184,7 +188,7 @@ export function DeliverySummary(props: {
                 label="Row identifier"
                 rows={table().rowKeys}
                 note={
-                  REGKIT_SITE
+                  REGKIT_SITE && table().rowKeys.some(isPersonNumber)
                     ? "Personal identity numbers are normally delivered as serial numbers (löpnummer)."
                     : undefined
                 }

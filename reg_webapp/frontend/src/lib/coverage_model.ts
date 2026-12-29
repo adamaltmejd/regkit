@@ -795,7 +795,7 @@ export function coverageModel({
         if (ownLane.has(id)) return files;
         const tableLane: LaneModel = {
           id,
-          name: names.get(table) ?? "Table name unavailable",
+          name: names.get(table) ?? table,
           years: yearsOf(unnamed.length ? unnamed : onTable),
           // Which databases have the table's rows (#2344): the line wraps,
           // since a name cut off would hide a database.
