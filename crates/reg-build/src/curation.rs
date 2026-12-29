@@ -1038,7 +1038,8 @@ pub(super) struct Sentinels {
 }
 
 /// Give each column-year of a declared variable the version its list names choose, as a
-/// claim of the declaring statement. A period statement's version or window stands.
+/// claim of the declaring statement. A period statement's version or window stands; a claim
+/// on a windowed column-year would overlap it, so what lies outside the window is unlinked.
 fn bind_declared_versions(records: &mut [Record], applied: &mut Applied) -> Result<()> {
     let (declared, mut overrides): (Vec<_>, Vec<_>) = std::mem::take(&mut applied.overrides)
         .into_iter()
@@ -2822,10 +2823,12 @@ pub(super) fn complete_findings(
     }
     crate::timing::done("findings: curate links", t);
     let t = std::time::Instant::now();
+    // What the version was chosen with: the exemptions bound for one version since say
+    // nothing about another.
     let versions = crate::versions::Versions::new(
         &applied.classifications,
         &sets,
-        sentinel_codes(&applied.sentinels),
+        sentinel_codes(applied.sentinels.iter().filter(|s| s.inventory.is_none())),
     );
     crate::proposals::generate(
         &mut resolved,

@@ -65,7 +65,9 @@ pub(super) fn declarations(
                     "V1:classification-unlinked",
                     "review",
                     match choice.version {
-                        _ if !row.classification_windows.is_empty() => {
+                        // Only a window cuts an occurrence whose choice succeeded: resolve
+                        // has cleared the window itself from the parts.
+                        Ok(_) if occurrence.whole.is_some() => {
                             "a period statement binds only part of it".to_owned()
                         }
                         Err(reason) => reason,
