@@ -353,7 +353,7 @@ fn origin_for_ref(origins: &[Connection], value: &str) -> Result<usize, Error> {
     match (first, second) {
         (Ok(a), Ok(b)) => Err(Error::new(
             Code::AmbiguousRef,
-            "The name is used in both the catalog and the holder's data; use an id.",
+            "The name is used in both the catalog and the data steward's data; use an id.",
             vec![
                 value.into(),
                 serde_json::json!([
@@ -479,7 +479,10 @@ impl Catalog {
             return Ok(catalog);
         }
         if !reg_core::is_slug(selected) {
-            return Err(Error::invalid_parameter("--catalog"));
+            return Err(Error::invalid_parameter(
+                "--catalog",
+                "must be \"global\" or a data steward's id",
+            ));
         }
         let path = dir.join(format!("reg_meta_{selected}.db"));
         if !path.is_file() {

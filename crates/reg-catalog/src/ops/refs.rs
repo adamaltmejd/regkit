@@ -254,6 +254,11 @@ fn candidate(conn: &Connection, e: &Entity) -> rusqlite::Result<serde_json::Valu
 /// `"{value} is a {kind}, {expected}."`.
 #[must_use]
 pub fn wrong_kind(value: &str, kind: &str, expected: &str) -> Error {
+    let kind = match kind {
+        "class_family" => "classification",
+        "class_version" => "classification version",
+        kind => kind,
+    };
     Error::invalid_ref(value, format!("{value:?} is a {kind}, {expected}."))
 }
 

@@ -58,11 +58,11 @@ pub const OPERATIONS: &[Operation] = &[
         name: "validate",
         paths: &["/api/project/validate"],
         tool: Some("order"),
-        description: "Check a project_data.json: its problems with their levels. Always 200; `ok` \
-            is true when `order` would succeed. On a data holder's catalog its tables are \
-            checked only when nothing else blocks, so fixing the errors can show more. \
-            `coverage_end_unstated` is one finding per \
-            table and period, its variables in `related_fqids`; `quality_note` (a warning) is \
+        description: "Check a project_data.json: its problems with their levels. `ok` \
+            is true when `order` would succeed. On a data steward's catalog its tables are \
+            checked only when nothing else blocks, so fixing the errors can show more. Here \
+            and in `order` and `materialize_order`, `coverage_end_unstated` is one finding per \
+            table and period, its variables in `related_fqids`, and `quality_note` (a warning) \
             one per provider note and table.",
         params: &[Param::required("project", Type::Project)],
         cache: Cache::Revalidate,
@@ -75,10 +75,8 @@ pub const OPERATIONS: &[Operation] = &[
         tool: Some("order"),
         description: "What a project_data.json would order: per requested variable, the table, \
             period and column name, the periods that cannot be delivered, the row keys and any \
-            warnings (`coverage_end_unstated` is one per table and period, its variables in \
-            `related_fqids`; `quality_note` is one per provider note and table); or \
-            `order_blocked` listing what blocks it (on a data holder's catalog its tables are \
-            checked only once nothing else blocks).",
+            warnings; or `order_blocked` listing what blocks it (on a data steward's catalog \
+            its tables are checked only once nothing else blocks).",
         params: &[Param::required("project", Type::Project)],
         cache: Cache::Revalidate,
         run: order,
@@ -88,11 +86,10 @@ pub const OPERATIONS: &[Operation] = &[
         name: "materialize_order",
         paths: &["/api/project/materialize"],
         tool: Some("order"),
-        description: "The MONA order file for a project_data.json on this data holder's tables: \
+        description: "The MONA order file for a project_data.json on this data steward's tables: \
             one file per table and delivery, with its columns, row keys, row filter, \
-            undeliverable periods and warnings (`coverage_end_unstated` is one per table and \
-            period, its variables in `related_fqids`; `quality_note` is one per provider note and \
-            table); or `order_blocked` listing what blocks it: the holder's tables are checked \
+            undeliverable periods and warnings; or `order_blocked` listing what blocks it: the \
+            steward's tables are checked \
             only when nothing else blocks, so fixing those findings can show more.",
         params: &[Param::required("project", Type::Project)],
         cache: Cache::Revalidate,
@@ -113,7 +110,7 @@ fn project(params: &Params) -> Result<Value, Error> {
     serde_json::from_str::<Value>(params["project"])
         .ok()
         .filter(Value::is_object)
-        .ok_or_else(|| Error::invalid_parameter("project"))
+        .ok_or_else(|| Error::invalid_parameter("project", super::must_be(Type::Project)))
 }
 
 /// The structural issues, then (when none is an error) the order check's findings.

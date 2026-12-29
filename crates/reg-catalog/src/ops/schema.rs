@@ -28,8 +28,8 @@ pub const OPERATIONS: &[Operation] = &[
             the types.",
         params: &[
             Param::required("ref", Type::Ref),
-            Param::optional("period", Type::Period),
-            Param::optional("table", Type::Ref),
+            Param::optional("period", Type::Period).describe(super::PERIOD),
+            Param::optional("table", Type::Ref).describe(super::TABLE),
             Param::optional("limit", Type::Limit),
             Param::optional("cursor", Type::Cursor),
         ],
@@ -45,9 +45,9 @@ pub const OPERATIONS: &[Operation] = &[
             and changed (name, type, length, value set).",
         params: &[
             Param::required("ref", Type::Ref),
-            Param::required("from", Type::Period),
-            Param::required("to", Type::Period),
-            Param::optional("table", Type::Ref),
+            Param::required("from", Type::Period).describe(super::PERIOD),
+            Param::required("to", Type::Period).describe(super::PERIOD),
+            Param::optional("table", Type::Ref).describe(super::TABLE),
         ],
         cache: Cache::Minute,
         run: diff,
