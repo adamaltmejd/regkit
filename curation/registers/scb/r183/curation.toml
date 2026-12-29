@@ -7,12 +7,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/investeringsenkate
 
 [[statement]]
 kind = "set"
-subject = "investeringsenkaten-resultat: {bkbyggm,bkelinst} @2009..2010 where key = 'v19052'"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:33\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning 2007, Branscher"
-
-[[statement]]
-kind = "set"
 subject = "var:aktuellt-antal-anstallda"
 fields = { "sets" = ["antal-anstallda"] }
 evidence = "Samma storleksklassbegrepp som anstallda-storleksklass-stat, fördelat på perioder.\ncatalog:occurrence:250846\ncatalog:occurrence:250880\ncatalog:valueset:2478"
@@ -2633,18 +2627,6 @@ kind = "set"
 subject = "var:lopnummer-urvalsenheter"
 fields.identifier = true
 evidence = "Identifier: Löpnummer, urvalsenheter is the löpnummer of a firm or authority; a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Löpnummer är identifikationen för företagen i urvalet.\""
-
-[[statement]]
-kind = "set"
-subject = "var:bkbyggm"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2007, lkf/lkf2008)."
-
-[[statement]]
-kind = "set"
-subject = "var:bkelinst"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2007, lkf/lkf2008)."
 
 [[statement]]
 kind = "set"
