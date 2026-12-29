@@ -512,11 +512,11 @@ a.nameText {
   min-height: 24px;
 }
 
-/* The pill takes its own width and wraps only as far as the longest run of
-   years beside it needs; the years go under it only where even the wrapped
-   pill leaves no room. */
+/* Pill and years share the line 3 to 2, each taking what the other leaves: the
+   pill wraps further where the longest run of years needs it, and the years go
+   under it only where even then there is no room. */
 .graph[data-stacked] .tableHead > :first-child {
-  flex: 1000 1 0;
+  flex: 3 1 0;
   min-width: min-content;
   max-width: max-content;
 }
@@ -524,7 +524,7 @@ a.nameText {
 /* Runs wrap between them, never inside one. */
 .graph[data-stacked] .laneYears {
   display: block;
-  flex: 1 1 0;
+  flex: 2 1 0;
   min-width: min-content;
   text-align: right;
   color: var(--text-muted);
