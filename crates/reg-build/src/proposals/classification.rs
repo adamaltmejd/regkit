@@ -77,10 +77,7 @@ pub(super) fn declarations(
                 Some(bound) if choice.declared && choice.version.as_ref() == Ok(bound) => report(
                     "V1:classification-from-declaration",
                     "notice",
-                    format!(
-                        "no list name chose {bound}; the declaration states it (names {:?})",
-                        row.value_set_names
-                    ),
+                    format!("no list name; the declaration states {bound}"),
                 ),
                 Some(_) => {}
             }

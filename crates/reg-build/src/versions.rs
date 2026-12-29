@@ -75,17 +75,26 @@ impl<'a> Versions<'a> {
             .iter()
             .filter(|c| c.list_names.iter().any(|n| row.value_set_names.contains(n)))
             .collect();
-        let (class, declared) = match (&named[..], &own) {
+        let own = own.and_then(|own| versions.iter().find(|c| c.version == own).copied());
+        // The declaration's version speaks only for a column-year the source gives no list
+        // name: codes alone would link a different list that happens to use them.
+        let (class, declared) = match (&named[..], own) {
             ([class], _) => (Some(**class), false),
-            ([], Some(own)) => (versions.iter().find(|c| c.version == *own).copied(), true),
+            ([], Some(own)) if row.value_set_names.is_empty() => (Some(own), true),
             _ => (None, false),
         };
         let version = match class {
             Some(class) => self.check(class, row),
-            None if named.is_empty() => Err(format!(
-                "no version of class/{family} records a name of its lists {:?}",
-                row.value_set_names
-            )),
+            None if named.is_empty() => {
+                let fits = own.map_or_else(String::new, |own| match self.check(own, row) {
+                    Ok(fqid) => format!("; the codes fit the declared {fqid}"),
+                    Err(reason) => format!("; {reason}"),
+                });
+                Err(format!(
+                    "no version of class/{family} records a name of its lists {:?}{fits}",
+                    row.value_set_names
+                ))
+            }
             None => Err(format!(
                 "its list names {:?} name several versions of class/{family}",
                 row.value_set_names
