@@ -18,7 +18,7 @@ const TYPES: &[&str] = &["register", "table", "variable", "code", "document"];
 /// How deep a ranked list pages (`operations.toml`).
 const DEPTH: usize = 1000;
 
-/// The rows named `q` (`?9`, rule 3) first, then the rank (rule 2) and its ties (rule 3).
+/// The rows named `q` (`?9`) first, then the rank (rule 2) and its ties (rule 3).
 const ORDER: &str =
     "i.id IN (SELECT value FROM json_each(?9)) DESC, m.tier, m.rank, i.kind, i.sort_key";
 
