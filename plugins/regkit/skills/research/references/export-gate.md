@@ -112,7 +112,7 @@ rows. A figure several rules reach is listed under the first.
 | `statistic_support_too_small` | Fewer than 10 persons (or units, where the row counts them); for quantiles fewer than 100 for p10 and p90, 40 for p25 and p75, 20 for p50 | merge groups, or leave out the outer quantiles |
 | `cell_too_small` | A support cell of the row has 1 to 9 persons; `cell` names it (the first in `support.parquet`) | widen that comparison or pool it; never drop the cell from the declaration |
 | `contributors_too_small` | A mean, SD or control mean on 1 or 2 persons (or units) with a non-zero value: times its count it is their total | merge groups |
-| `cell_key_zero` | The count's key is 0: a key was lost on the way (an honest key sum is 0 once in 67 million) | a table of them is a bug: take the key from `cell_counts()` |
+| `cell_key_zero` | The count's key is 0: a key was lost on the way (an honest key sum is 0 once in 67 million, so one row can be chance) | take the key from `cell_counts()` |
 | `residual_df_too_small` | The published `n_obs` less `params_true` is below 15 | fewer parameters, or a larger sample |
 | `cluster_count_too_small` | Fewer than 10 clusters, or a published count of clusters less than 10 below the published persons. Clustering by person always is. The row's supplied p-value and interval go too | nothing: report the estimate and its standard error ([regression.md](regression.md), the item "Clusters") |
 | `clustered_inference` | A supplied p-value on a clustered model, or an interval not labelled `normal` | do not supply it |

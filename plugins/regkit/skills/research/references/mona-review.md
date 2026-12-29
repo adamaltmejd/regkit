@@ -77,7 +77,9 @@ difference.
   the estimate compares is among them.
 - [ ] **A household's, family's, workplace's or school's value.** Everyone in such a group
   shares it, so its mean needs the number of groups beside the number of persons (`unit` and
-  `n_units`). Where `unit` is empty, only persons were counted: have the code changed.
+  `n_units`). Where `unit` is empty or the column is not there, only persons were counted: have
+  the code changed. A package from `describe_data.R` never has it: there, have the figures of
+  that variable's source left out.
 - [ ] **One small group in many tables.** Each table that shows it with other neighbours
   gives a difference, and the average of many comes close to the group's true figure.
 - [ ] **Every flagged row**, by the list below.
@@ -103,8 +105,8 @@ Set by the gate:
   labels: they may be ids.
 - **`balanced_panel`**: a count of rows (person-years, say) from which the exact number of
   persons can be worked out by division. You decide whether that number may be known.
-- **`cell_key_zero`**: a count was removed because its key was 0. On a single row that can be
-  chance. On many it is an error in the code: tell the agent.
+- **`cell_key_zero`**: a count was removed because its key was 0. Tell the agent. On many rows it
+  is an error in the code. On one it can, very rarely, be chance.
 
 Set by the project's code, for a row to check with extra care:
 
