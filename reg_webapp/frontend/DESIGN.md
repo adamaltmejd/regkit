@@ -323,8 +323,8 @@ pure role remaps.
   both columns (maintainer review of the classification pages, 2026-11-05, point 1).
 - **Pine, the ownership colour (`accent` and its stops):** used for exactly one idea —
   this is yours, or this is where you are. Primary button fill (`accent-fg` text), the
-  bar and count on a column item or group that has something in the project, the
-  selected row's bar, the focus ring, the banner's study-window bounds. `accent-bg` is
+  bar and count on a column item or group that has something in the project (not built),
+  the selected row's bar, the focus ring, the banner's study-window bounds. `accent-bg` is
   the wash: selected variable rows, the banner's study-window band, the active segment,
   and on a `LaneGraph` an add window that differs from the study window (see Time).
   `accent-band` is one stop stronger: a ticked span. `accent-soft` is the project

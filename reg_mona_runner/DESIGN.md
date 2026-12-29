@@ -293,8 +293,8 @@ day. A fractional number (`20180101.5`, tested exactly in the column's own type 
 `col = ROUND(col, 0, 1)`) reads as NULL under any integer encoding. A NULL or unparseable period value
 matches no range and is left out of a filtered file, unless the filter has `keep_undated`
 (a request for the whole delivery,
-[../crates/DESIGN.md](../crates/DESIGN.md), "Order file"): the `WHERE` then also takes a
-NULL value, and `filter` in `run_log.csv` says `OR no period`. A second query counts those
+[../crates/DESIGN.md](../crates/DESIGN.md), "MONA order file"): the `WHERE` then also
+takes a NULL value, and `filter` in `run_log.csv` says `OR no period`. A second query counts those
 rows, left out or kept, for `run_log.csv` (`rows_without_period`, an aggregate, empty for
 an unfiltered file). The filter and the count read the same value. Another type for
 an encoding (a date column read as `year`) is refused before any query rather than

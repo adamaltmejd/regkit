@@ -745,8 +745,9 @@ is not a real-corpus or deployment claim.
 
 ## Project operations (the Rust server)
 
-Clients POST a project document to `/api/project/validate` or `/api/project/order`, the
-two operations of the `order` MCP tool. The body is parsed strictly: one UTF-8 JSON
+Clients POST a project document to `/api/project/validate`, `/api/project/order` or, on
+a steward's server, `/api/project/materialize`: the three operations of the `order` MCP
+tool. The body is parsed strictly: one UTF-8 JSON
 object, no byte-order mark or duplicate keys, within the JSON depth limit. Malformed
 bodies are refused before the operation runs. Unknown project fields are reported by
 structural validation.

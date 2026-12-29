@@ -112,9 +112,9 @@ reg-meta serve: HTTP API + /mcp (hosted)
   early `ETag` revalidation, body-size limit and rate limit as tower layers) plus the
   remote MCP endpoint over streamable HTTP. There is no query CLI and no stdio MCP.
   It bounds concurrent operations in two lanes (`lanes.rs`): `show` of a provider or a
-  classification, and `rows` of a provider, whose answers grow with the catalog, run one
-  at a time, and every other operation shares a few places, so a quick read does not
-  queue behind a large one.
+  classification, `rows` of a provider and `codes` of a classification, whose answers
+  grow with the catalog, run one at a time, and every other operation shares a few
+  places, so a quick read does not queue behind a large one.
 - `reg-export-gate`: the export gate, the disclosure control on aggregates leaving the
   data side. It reads no catalog, and of the workspace it depends only on `reg-base`. Its
   design is
@@ -195,8 +195,9 @@ Ubuntu 24.04-era distribution or newer. A steward's holdings
 (`reg_meta_<steward>.db.zst`, pinning the base's `catalog_sha256`) are released by its
 own repository against the toolkit release it pins. There is no PyPI package, no
 `fetch` run mode and no local stdio MCP: agents use hosted MCP. The `regkit`
-plugin declares one hosted MCP server whose URL is a user setting: the global catalog by
-default, a hosted steward catalog (`https://data.swecov.se/mcp`) instead.
+plugin declares one hosted MCP server at a fixed address, the global catalog
+(`https://regkit.se/mcp`); a project adds its steward's catalog
+(such as `https://data.swecov.se/mcp`) as a second server, `steward-catalog`.
 
 **Catalog candidates.** The catalog is built after the merge that changes it, not at
 release. A main push runs `candidate.yml` when, since the newest release and since the
@@ -1812,8 +1813,8 @@ with `--catalog <steward>` ("Holdings").
 `order` runs the order check on an 11.0.0 project and returns the logical order as
 `data`, or the error `order_blocked`. `validate` runs the same check and returns the
 same findings as issues. Both transports call the one implementation in `reg-catalog`,
-which is what makes their results identical, except for one note only a successful
-`order` adds: `sensitive_variables` (below).
+which is what makes their results identical, except for two notes only a successful
+`order` adds: `row_key_undeclared` and `sensitive_variables` (below).
 
 The logical order says what is ordered, never in which files. It stops at the catalog:
 physical files, partitions, row filters, file names, the manifest download and the
@@ -3198,11 +3199,12 @@ by iteration order. simplify: no authored `file_name` override; add one when the
 real collision appears.
 
 The runner keeps its operational contract ([runner
-design](../reg_mona_runner/DESIGN.md), "The run", "SQL", "Types per format", "No row
-values in logs"): named `orders/<project>.json` (a name the coordinator chooses, e.g. `P1234`), hand-run by a data manager, one
+design](../reg_mona_runner/DESIGN.md), "The run", "SQL", "Types per format", "Row values"):
+named `orders/<project>.json` (a name the coordinator chooses, e.g. `P1234`), hand-run by a data manager, one
 file per physical table/delivery, all identifiers/types resolved before rows are read,
 parameterized filters, atomic per-order failure cleanup, success archive and
-metadata-only logs. Encodings remain `year`, `yyyymm`, `yyyymmdd`, `date`; finer bounds
+a metadata-only `run_log.csv` (the console and a batch run's `.Rout` can hold row values
+and stay on MONA). Encodings remain `year`, `yyyymm`, `yyyymmdd`, `date`; finer bounds
 widen to the encoded grain and are reported. `row_filter = {column, end_column?, encoding,
 ranges[], keep_undated?}` keeps sorted disjoint ranges joined with OR (with `end_column`,
 by spell overlap: "Spell overlap"); each range has optional inclusive `from`/`to` bounds.

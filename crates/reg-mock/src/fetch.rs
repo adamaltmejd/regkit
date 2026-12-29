@@ -274,7 +274,7 @@ fn is_loopback(host: &str) -> bool {
     matches!(host, "127.0.0.1" | "localhost" | "[::1]")
 }
 
-/// A catalog's MCP endpoint: the plugin's `catalog_url`.
+/// A catalog's MCP endpoint.
 pub struct Catalog {
     agent: ureq::Agent,
     url: String,
