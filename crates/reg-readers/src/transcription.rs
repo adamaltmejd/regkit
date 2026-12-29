@@ -13,7 +13,7 @@
 //! `codes/<name>.csv` (`code,label`) in the same directory. `code_system` names a code
 //! system the transcription does not spell out; it stays evidence.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use reg_frame::{Frame, Item, Locator, Occurrence, Record, Register, Table, ValueSet};
@@ -147,7 +147,7 @@ pub fn read(
                     length: None,
                     date_encoding: None,
                     valueset: valueset.clone(),
-                    value_set_names: Default::default(),
+                    value_set_names: BTreeSet::new(),
                     classification_declared: None,
                     classification: None,
                     classification_windows: Vec::new(),

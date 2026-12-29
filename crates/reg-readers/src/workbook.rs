@@ -540,7 +540,7 @@ impl Context<'_> {
                 length: None,
                 date_encoding,
                 valueset: None,
-                value_set_names: Default::default(),
+                value_set_names: BTreeSet::new(),
                 classification_declared: None,
                 classification: None,
                 classification_windows: Vec::new(),
@@ -567,7 +567,7 @@ impl Context<'_> {
                     from: if i == 0 { lo.clone() } else { Some(start) },
                     to: if i == last { hi.clone() } else { Some(end) },
                     valueset,
-                    value_set_names: Default::default(),
+                    value_set_names: BTreeSet::new(),
                     classification_declared: None,
                     code_system,
                     ..occurrence.clone()

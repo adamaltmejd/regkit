@@ -73,11 +73,7 @@ impl<'a> Versions<'a> {
             .collect();
         let named: Vec<_> = versions
             .iter()
-            .filter(|c| {
-                c.list_names
-                    .iter()
-                    .any(|n| row.value_set_names.contains(n))
-            })
+            .filter(|c| c.list_names.iter().any(|n| row.value_set_names.contains(n)))
             .collect();
         let (class, declared) = match (&named[..], &own) {
             ([class], _) => (Some(**class), false),
@@ -102,15 +98,17 @@ impl<'a> Versions<'a> {
         })
     }
 
-    /// Every code of the column-year's lists is the version's, sentinels aside.
+    /// Every code of the column-year's lists is the version's, sentinels aside. Dots are
+    /// not compared, and a code with no letter and no digit but zero is not checked.
     fn check(&self, class: &Classification, row: &Occurrence) -> Result<String, String> {
         let fqid = format!("class/{}/{}", class.family, class.version);
-        let canonical: BTreeSet<&str> = self
+        let canonical: BTreeSet<String> = self
             .sets
             .get(class.valueset.as_str())
             .into_iter()
             .flat_map(|set| &set.items)
-            .map(|item| item.code.as_str())
+            .map(|item| undotted(&item.code))
+            .chain(class.sentinel_codes.iter().flatten().map(|c| undotted(c)))
             .collect();
         let outside: BTreeSet<&str> = row
             .valueset
@@ -125,10 +123,7 @@ impl<'a> Versions<'a> {
                     .map(|item| item.code.as_str())
                     .filter(move |code| !curated.is_some_and(|s| s.contains(*code)))
             })
-            .filter(|code| {
-                !canonical.contains(code)
-                    && !class.sentinel_codes.iter().flatten().any(|s| s == code)
-            })
+            .filter(|code| marks_a_class(code) && !canonical.contains(&undotted(code)))
             .collect();
         if outside.is_empty() {
             return Ok(fqid);
@@ -139,6 +134,15 @@ impl<'a> Versions<'a> {
             outside.iter().take(5).collect::<Vec<_>>()
         ))
     }
+}
+
+fn undotted(code: &str) -> String {
+    code.replace('.', "")
+}
+
+/// `false` of a missing-value mark (`.`, `*`) and a zero placeholder (`00000`).
+fn marks_a_class(code: &str) -> bool {
+    code.chars().any(|c| c.is_alphanumeric() && c != '0')
 }
 
 fn unresolved(reference: &str) -> String {

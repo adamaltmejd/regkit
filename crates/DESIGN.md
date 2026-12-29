@@ -405,8 +405,10 @@ column-year takes the version of that family that records one of the names the s
 gives its code lists (`list_names` in `classifications.toml`, exact; SCB's
 `Värdemängdsversion`), else the declaration's own version. A name chooses only among the
 declared family's versions, and one family records a name once. The version is linked
-only where every code of the column-year's lists is in it, sentinels aside. A period
-statement wins. Nothing is linked by name for an undeclared variable, for which V1
+only where every code of the column-year's lists is in it, sentinels aside. That check
+compares codes without their dots (SCB writes SNI both ways) and does not check a code
+with no letter and no digit but zero, which marks a missing value or is a placeholder
+(`.`, `*`, `00000`). A period statement wins. Nothing is linked by name for an undeclared variable, for which V1
 proposes a declaration where a list name is recorded. A declared column-year left
 unlinked, a list name no version of the family records and a version no name chose are
 findings. Which of two differently labelled occurrences a declaration means is no

@@ -1365,7 +1365,7 @@ fn without_codes(
     Ok((hash.clone(), set))
 }
 
-#[allow(clippy::too_many_lines)]
+#[allow(clippy::too_many_lines, clippy::too_many_arguments)]
 fn apply_fields(
     records: &[Record],
     fields: &reg_frame::statement::SetFields,

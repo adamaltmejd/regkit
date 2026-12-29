@@ -206,8 +206,8 @@ pub struct Occurrence {
     pub date_encoding: Option<reg_core::manifest::Encoding>,
     /// The content hash of a value set stated in the same frame.
     pub valueset: Option<String>,
-    /// The names the source gives this column-year's code lists (SCB's
-    /// `Värdemängdsversion`), which choose the version of a declared classification
+    /// The names the source gives this column-year's code lists, which choose the
+    /// version of a declared classification
     /// (`crates/DESIGN.md`, "Classifications by variable").
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub value_set_names: BTreeSet<String>,

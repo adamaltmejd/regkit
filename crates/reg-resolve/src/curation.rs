@@ -942,9 +942,7 @@ fn effects(statement: &Statement) -> BTreeSet<String> {
         } => stated_fields(fields)
             .into_keys()
             .map(|field| match field.as_str() {
-                "classification" if matches!(subject, Address::Variable(_)) => {
-                    DECLARED.to_owned()
-                }
+                "classification" if matches!(subject, Address::Variable(_)) => DECLARED.to_owned(),
                 _ => field,
             })
             .collect(),
