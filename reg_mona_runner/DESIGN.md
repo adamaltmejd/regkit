@@ -876,6 +876,8 @@ before the database (2 to 6) and needs no SQL Server. `census.R`'s two cases are
 described under "Census", and `test-facts-dialect.R` checks `facts.R`'s DuckDB shims
 against `facts-dialect-corpus.json`.
 
-Extraction is not in the automated suite: no test requires a SQL Server. It is verified
-by a manual run on MONA with real code and real orders, covering the formats, the
-filters and file topology, and refusals 7 and 8.
+Extraction is not in the automated suite: no test requires a SQL Server. Before a MONA
+visit, `rehearsal/rehearsal.R` runs both scripts by hand against a throwaway SQL Server on
+invented tables ([rehearsal/README.md](rehearsal/README.md)). Extraction is verified by
+a manual run on MONA with real code and real orders, covering the formats, the filters
+and file topology, and refusals 7 and 8.

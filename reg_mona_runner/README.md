@@ -11,6 +11,7 @@ MONA. Use the copy at the release tag the steward pins:
 `https://raw.githubusercontent.com/adamaltmejd/regkit/vX.Y.Z/reg_mona_runner/extract.R`.
 `census.R` ("Census" below) collects the database facts the steward's holdings build
 reads, once per delivery.
+Before uploading a changed script, run the [rehearsal](rehearsal/README.md) off MONA.
 
 ## Steward configuration
 
