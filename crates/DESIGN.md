@@ -1940,8 +1940,8 @@ the order check's to state in its own tests; the rules that shape them:
   not the request's. A table is a **school-year table** when every primary release runs
   from a 1 July to a 1 July (a steward's own releases included); one with no releases is
   judged by its own bounds, both of which must be 1 Julys, and every other table, a mixed
-  one or one with an open bound included, is a calendar one. A source is judged in school years only when every table serving it is a
-  school-year one, so a source that runs into a calendar successor table is judged by
+  one or one with an open bound included, is a calendar one. A source is judged in school
+  years only when every table serving it is a school-year one, so a source that runs into a calendar successor table is judged by
   calendar years. The order check derives this from the releases, not the catalog build,
   and answers `school_year_tables`, the school-year tables among those the order reads:
   the project page takes its grain from it and `reg-mock` splits those tables' files at
