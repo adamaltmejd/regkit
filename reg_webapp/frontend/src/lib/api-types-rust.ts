@@ -299,7 +299,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The columns of a table, a register or a variable's tables over a period, with type, length, value set, role and row key. A line's value set is named in `value_set_names`, by hash. */
+        /** @description The columns of a table, a register or a variable's tables over a period, with type, length, value set, role and row key. A line's value set is named in `value_set_names`, by hash. A line states the type, length and value set of the latest years in its period, and `varies` which of them differ earlier: `values` with `ref`, `period` and `table` then gives the codes with their years, `segments` the types. */
         get: operations["schema"];
         put?: never;
         post?: never;
@@ -350,7 +350,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The codes and labels of a value set, by `value_set` hash or `classification`. `parent` steps through a hierarchy one level at a time; `q` searches it. Or give `value_sets` (up to 200 hashes) to read many lists at once, for example all of one variable's: lists that are versions of one another come as one family with one table of (code, label) rows, each row naming the lists that hold it. Or give `code` (and `label`) to find the value sets that contain it. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version. */
+        /** @description Codes and labels. For a variable's codes give `ref` (the variable), with `period` and `table` to narrow: the (code, label) rows of every list it uses there, as one table per family of lists that are versions of one another, newest first, each with its years. A row applies through its family's `period`, or through its own where it has one. `used` says which table and column use a list where there are several, and `unlisted` the years with no code list (where it names a `classification`, read that one). A family pages on its own: repeat the request with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one list's items: `parent` steps through a hierarchy one level at a time. `q` searches codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without years. Or give `code` (and `label`) to find the value sets that contain it. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version. */
         get: operations["values"];
         put?: never;
         post?: never;
@@ -602,12 +602,22 @@ export interface components {
             kind: string;
             spelling: string;
         };
+        /** @description A list of a family. */
+        FamilyList: components["schemas"]["ValueSet"] & {
+            /** @description With `ref`: where the variable uses the list. */
+            used?: components["schemas"]["ListUse"][];
+        };
         /** @description A row of a family's merged table: one (code, label) pair, or a run of numbers. */
         FamilyRow: {
             /** @description May be `""`: a real code. On a run, its first code. */
             code: string;
             /** @description The label of `code`. */
             label: string | null;
+            /**
+             * @description With `ref`: the years the row applies in, in the period grammar; absent when they
+             *     are the family's `period`.
+             */
+            period?: string;
             /**
              * @description Present when the row stands for a run: five or more consecutive whole numbers,
              *     held by the same lists, each labelled with nothing but its number and, on all of
@@ -699,6 +709,15 @@ export interface components {
             name: string;
             /** @description The last segment of the variable's fqid. */
             slug: string;
+        };
+        /** @description One table and column of a variable, over the years asked for. */
+        ListUse: {
+            /** @description The column name; absent when the variable has one column name here. */
+            column?: string;
+            /** @description The years, in the period grammar. */
+            period: string;
+            /** @description The table's fqid; absent when the variable is in one table here. */
+            table?: string;
         };
         /** @description Columns a quality note is listed for, and the ordered days it meets on them. */
         ListedColumns: {
@@ -1446,10 +1465,17 @@ export interface components {
             type: string | null;
             value_set: components["schemas"]["ValueSetRef"] | null;
             variable: string;
+            /**
+             * @description Which of `type`, `length` and `value_set` differ within `period`; the line states
+             *     those of its latest years.
+             */
+            varies?: string[];
         };
         SchemaPage: {
             items: components["schemas"]["SchemaLine"][];
             next_cursor: string | null;
+            /** @description How to read what a line with `varies` leaves out; present when a line has one. */
+            note?: string;
             /** @description The names of the value sets the page's lines refer to, by hash. */
             value_set_names?: components["schemas"]["ValueSetNames"];
         };
@@ -2130,6 +2156,15 @@ export interface components {
             scale: number | null;
             type: string | null;
         };
+        /** @description Where a variable's column has no code list. */
+        Unlisted: {
+            /**
+             * @description A classification version's ref: `values` with `classification` reads its codes.
+             *     Absent where it names none.
+             */
+            classification?: string;
+            used: components["schemas"]["ListUse"][];
+        };
         /** @description `validate`'s result: `ok` exactly when no issue is an `error`. */
         Validation: {
             issues: components["schemas"]["NamedIssue"][];
@@ -2184,14 +2219,22 @@ export interface components {
              */
             items: components["schemas"]["FamilyRow"][];
             /**
-             * @description The rows after `items`: the same request with `value_sets` set to this family's
-             *     hashes, in this order, and this as `cursor`.
+             * @description The rows after `items`: the same request with this as `cursor`, and with
+             *     `value_sets` (not `ref`) set to this family's hashes, in this order.
              */
             next_cursor: string | null;
+            /**
+             * @description With `ref`: the years the variable uses the family's lists, within the request's
+             *     `period`, in the period grammar.
+             */
+            period?: string;
             /** @description The rows in the whole table, or those matching `q`. */
             total: number;
-            /** @description The family's lists, in the order they were asked for. */
-            value_sets: components["schemas"]["ValueSet"][];
+            /**
+             * @description The family's lists, in the order they were asked for; with `ref`, the one used
+             *     last last.
+             */
+            value_sets: components["schemas"]["FamilyList"][];
         };
         ValueItem: {
             /**
@@ -2252,6 +2295,21 @@ export interface components {
             spellings: components["schemas"]["EvidenceSpelling"][];
             statements: components["schemas"]["CurationStatement"][];
             texts: components["schemas"]["ProviderText"][];
+        };
+        /** @description A variable's codes over the years asked for. */
+        VariableValues: {
+            /**
+             * @description The families of the lists it uses, the one used last first; a request with a
+             *     family's `next_cursor` answers that family alone.
+             */
+            families: components["schemas"]["ValueFamily"][];
+            /**
+             * @description The years some column of the variable has no code list, by the classification it
+             *     is in there, if any. On the first page only.
+             */
+            unlisted?: components["schemas"]["Unlisted"][];
+            /** @description The variable's fqid. */
+            variable: string;
         };
     };
     responses: never;
@@ -2934,6 +2992,9 @@ export interface operations {
     values: {
         parameters: {
             query?: {
+                ref?: string;
+                period?: string;
+                table?: string;
                 value_set?: string;
                 value_sets?: string[];
                 classification?: string;
@@ -2959,7 +3020,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["ValueItemsPage"] | components["schemas"]["ValueFamilies"] | components["schemas"]["ValueSetsPage"] | components["schemas"]["ValueChangesPage"];
+                        data: components["schemas"]["VariableValues"] | components["schemas"]["ValueItemsPage"] | components["schemas"]["ValueFamilies"] | components["schemas"]["ValueSetsPage"] | components["schemas"]["ValueChangesPage"];
                         meta: components["schemas"]["Meta"];
                     };
                 };

@@ -317,6 +317,39 @@ pub(super) fn classified(
         .collect())
 }
 
+/// What `values` reads of one row of a variable's list: where it is, over which
+/// `[start, end)` days, and what codes it.
+pub(super) struct Stretch {
+    /// Index of the database origin `valueset_id` belongs to.
+    pub(super) origin: usize,
+    pub(super) valueset_id: Option<i64>,
+    pub(super) classification: Option<String>,
+    pub(super) table: String,
+    pub(super) column: String,
+    pub(super) start: i64,
+    pub(super) end: i64,
+}
+
+/// The rows of `variable`'s list as `segments` places them, in `table` when given.
+pub(super) fn stretches(
+    origins: &[Connection],
+    variable: &str,
+    table: Option<&str>,
+) -> Result<Vec<Stretch>, Error> {
+    Ok(listed(origins, variable, table, None)?
+        .into_iter()
+        .map(|row| Stretch {
+            origin: row.origin,
+            valueset_id: row.valueset_id,
+            classification: row.segment.classification,
+            table: row.segment.table,
+            column: row.segment.column,
+            start: row.start,
+            end: row.end,
+        })
+        .collect())
+}
+
 /// The variables `values` names, each resolved in its own origin (as a ref is), in
 /// pid order without repeats.
 /// On a steward catalog a variable must be one a request about `table` may name
@@ -582,7 +615,7 @@ pub(super) fn flags(
 }
 
 /// The public id of the `table` narrowing, checked to be in the variable's register.
-fn table_pid(
+pub(super) fn table_pid(
     conn: &Connection,
     params: &Params,
     variable: &refs::Entity,

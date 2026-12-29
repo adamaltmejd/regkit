@@ -4186,6 +4186,20 @@ It is computed per request, not built into the catalog: on the 101 lists (291,00
 items) the server answers in about 0.1 s. A reader that asks for more than 200 lists is
 refused (`Type::Strings`); the most on one page today is 101.
 
+**A variable's codes (maintainer, 2026-12-29).** `values` with a variable `ref`, narrowed by
+`period` and `table`, answers the codes of every list `segments` places there in one call,
+through the same families. Each family states the years the variable uses its lists and a
+row states its own only where they are fewer, in the period grammar. They are calendar
+years, as the site reads them, not the days `segments` states: a list stated for one day a
+year holds that year, and a school year stays one. A list says which table and column use it
+only where there are several. Years with no code list are listed apart (`unlisted`) with the
+classification named there, so the union never passes for the whole period; a
+classification's own codes are not merged in. Families come newest first, and each pages on
+its own.
+
+**`schema` states the latest.** A line's type, length and value set are those of its latest
+segment in the period, and `varies` names those that differ between its segments.
+
 <!-- 31,611 served evidence lines cite crates/DESIGN.md, "Sets and tags": keep the path and this heading. -->
 ## Sets and tags
 

@@ -3347,7 +3347,7 @@
   },
   {
     "name": "values",
-    "description": "The codes and labels of a value set, by `value_set` hash or `classification`. `parent` steps through a hierarchy one level at a time; `q` searches it. Or give `value_sets` (up to 200 hashes) to read many lists at once, for example all of one variable's: lists that are versions of one another come as one family with one table of (code, label) rows, each row naming the lists that hold it. Or give `code` (and `label`) to find the value sets that contain it. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version.",
+    "description": "Codes and labels. For a variable's codes give `ref` (the variable), with `period` and `table` to narrow: the (code, label) rows of every list it uses there, as one table per family of lists that are versions of one another, newest first, each with its years. A row applies through its family's `period`, or through its own where it has one. `used` says which table and column use a list where there are several, and `unlisted` the years with no code list (where it names a `classification`, read that one). A family pages on its own: repeat the request with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one list's items: `parent` steps through a hierarchy one level at a time. `q` searches codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without years. Or give `code` (and `label`) to find the value sets that contain it. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version.",
     "inputSchema": {
       "properties": {
         "classification": {
@@ -3376,7 +3376,16 @@
         "parent": {
           "type": "string"
         },
+        "period": {
+          "type": "string"
+        },
         "q": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "table": {
           "type": "string"
         },
         "value_set": {
@@ -3474,6 +3483,26 @@
           ],
           "type": "object"
         },
+        "FamilyList": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ValueSet"
+            },
+            {
+              "properties": {
+                "used": {
+                  "description": "With `ref`: where the variable uses the list.",
+                  "items": {
+                    "$ref": "#/$defs/ListUse"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          ],
+          "description": "A list of a family."
+        },
         "FamilyRow": {
           "description": "A row of a family's merged table: one (code, label) pair, or a run of numbers.",
           "properties": {
@@ -3487,6 +3516,10 @@
                 "string",
                 "null"
               ]
+            },
+            "period": {
+              "description": "With `ref`: the years the row applies in, in the period grammar; absent when they\nare the family's `period`.",
+              "type": "string"
             },
             "run": {
               "$ref": "#/$defs/CodeRun",
@@ -3510,6 +3543,27 @@
             "label",
             "sentinel",
             "value_sets"
+          ],
+          "type": "object"
+        },
+        "ListUse": {
+          "description": "One table and column of a variable, over the years asked for.",
+          "properties": {
+            "column": {
+              "description": "The column name; absent when the variable has one column name here.",
+              "type": "string"
+            },
+            "period": {
+              "description": "The years, in the period grammar.",
+              "type": "string"
+            },
+            "table": {
+              "description": "The table's fqid; absent when the variable is in one table here.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "period"
           ],
           "type": "object"
         },
@@ -3568,6 +3622,25 @@
             "catalog_generation",
             "holdings_generation",
             "schema_version"
+          ],
+          "type": "object"
+        },
+        "Unlisted": {
+          "description": "Where a variable's column has no code list.",
+          "properties": {
+            "classification": {
+              "description": "A classification version's ref: `values` with `classification` reads its codes.\nAbsent where it names none.",
+              "type": "string"
+            },
+            "used": {
+              "items": {
+                "$ref": "#/$defs/ListUse"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "used"
           ],
           "type": "object"
         },
@@ -3699,11 +3772,15 @@
               "type": "array"
             },
             "next_cursor": {
-              "description": "The rows after `items`: the same request with `value_sets` set to this family's\nhashes, in this order, and this as `cursor`.",
+              "description": "The rows after `items`: the same request with this as `cursor`, and with\n`value_sets` (not `ref`) set to this family's hashes, in this order.",
               "type": [
                 "string",
                 "null"
               ]
+            },
+            "period": {
+              "description": "With `ref`: the years the variable uses the family's lists, within the request's\n`period`, in the period grammar.",
+              "type": "string"
             },
             "total": {
               "description": "The rows in the whole table, or those matching `q`.",
@@ -3711,9 +3788,9 @@
               "type": "integer"
             },
             "value_sets": {
-              "description": "The family's lists, in the order they were asked for.",
+              "description": "The family's lists, in the order they were asked for; with `ref`, the one used\nlast last.",
               "items": {
-                "$ref": "#/$defs/ValueSet"
+                "$ref": "#/$defs/FamilyList"
               },
               "type": "array"
             }
@@ -3875,6 +3952,34 @@
             "next_cursor"
           ],
           "type": "object"
+        },
+        "VariableValues": {
+          "description": "A variable's codes over the years asked for.",
+          "properties": {
+            "families": {
+              "description": "The families of the lists it uses, the one used last first; a request with a\nfamily's `next_cursor` answers that family alone.",
+              "items": {
+                "$ref": "#/$defs/ValueFamily"
+              },
+              "type": "array"
+            },
+            "unlisted": {
+              "description": "The years some column of the variable has no code list, by the classification it\nis in there, if any. On the first page only.",
+              "items": {
+                "$ref": "#/$defs/Unlisted"
+              },
+              "type": "array"
+            },
+            "variable": {
+              "description": "The variable's fqid.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "variable",
+            "families"
+          ],
+          "type": "object"
         }
       },
       "anyOf": [
@@ -3882,6 +3987,9 @@
           "properties": {
             "data": {
               "anyOf": [
+                {
+                  "$ref": "#/$defs/VariableValues"
+                },
                 {
                   "$ref": "#/$defs/ValueItemsPage"
                 },
@@ -4521,7 +4629,7 @@
   },
   {
     "name": "schema",
-    "description": "Set `operation` to one of these; `?` marks an optional argument.\n- `schema` (ref, period?, table?, limit?, cursor?): The columns of a table, a register or a variable's tables over a period, with type, length, value set, role and row key. A line's value set is named in `value_set_names`, by hash.\n- `diff` (ref, from, to, table?): Compare a table's or register's columns at two periods: added, removed and changed (name, type, length, value set).",
+    "description": "Set `operation` to one of these; `?` marks an optional argument.\n- `schema` (ref, period?, table?, limit?, cursor?): The columns of a table, a register or a variable's tables over a period, with type, length, value set, role and row key. A line's value set is named in `value_set_names`, by hash. A line states the type, length and value set of the latest years in its period, and `varies` which of them differ earlier: `values` with `ref`, `period` and `table` then gives the codes with their years, `segments` the types.\n- `diff` (ref, from, to, table?): Compare a table's or register's columns at two periods: added, removed and changed (name, type, length, value set).",
     "inputSchema": {
       "properties": {
         "cursor": {
@@ -4832,6 +4940,13 @@
             },
             "variable": {
               "type": "string"
+            },
+            "varies": {
+              "description": "Which of `type`, `length` and `value_set` differ within `period`; the line states\nthose of its latest years.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           "required": [
@@ -4862,6 +4977,10 @@
                 "string",
                 "null"
               ]
+            },
+            "note": {
+              "description": "How to read what a line with `varies` leaves out; present when a line has one.",
+              "type": "string"
             },
             "value_set_names": {
               "$ref": "#/$defs/ValueSetNames",

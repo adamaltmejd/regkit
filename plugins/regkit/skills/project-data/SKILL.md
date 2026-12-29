@@ -146,7 +146,9 @@ the `catalog-search` skill. `reg-mock`, used below, is a local tool at the lates
 way to keep an extract small.
 
 - One filtered binding per source, codes or prefixes only (no ranges, no exclusions),
-  printable ASCII, at most 64 characters each. Find the codes with `values`.
+  printable ASCII, at most 64 characters each. Find the codes with `values` (`ref` = the
+  variable, `period` = the source's): a list that changed over the years has codes a
+  single year's list leaves out.
 - A prefix on an integer variable is refused, as is a filter on a variable that is not
   coded or is an identifier.
 - `values` lists ICD-10 codes with a dot (`I21.9`), and a delivery may write them
@@ -256,5 +258,5 @@ server: everything comes through the gated package, the catalog, or documentatio
    `validate` lists the same issues. A window only a preliminary release covers does not
    block; it is warned (`preliminary_data`), so tell the user. There are no physical files yet; give the user the logical order and the
    project file. Answer what will be delivered from the order, not from the document.
-3. For what a variable means or how it changed, use `show`, `segments` and `values` over
-   the project's period.
+3. For what a variable means or how it changed, use `show`, `segments` and `values` (`ref` =
+   the variable) over the project's period.

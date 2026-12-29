@@ -1,0 +1,72 @@
+[
+  {
+    "status": 200,
+    "json": {
+      "/data/variable": "demo/sg/poang",
+      "/data/families/*/period": ["2018..2021"],
+      "/data/families/0/value_sets/*/used": [
+        [{ "period": "2018..2019" }],
+        [{ "period": "2020..2021" }]
+      ],
+      "/data/families/0/items/*/code": ["0", "06", "007", "7", "77", "99", "999"],
+      "/data/families/0/items/1/period": "2018..2019",
+      "/data/families/0/items/4/period": "2020..2021",
+      "/data/families/0/items/6/period": "2018..2019",
+      "/data/families/0/items/5": {
+        "code": "99",
+        "label": "99 poäng",
+        "sentinel": false,
+        "value_sets": [0, 1]
+      }
+    }
+  },
+  {
+    "status": 200,
+    "json": {
+      "/data/families/0/period": "2019..2020",
+      "/data/families/0/items/*/code": ["0", "06", "007"],
+      "/data/families/0/items/1/period": "2019",
+      "/data/families/0/total": 7
+    }
+  },
+  {
+    "status": 200,
+    "json": {
+      "/data/families/*/period": ["2019..2020"],
+      "/data/families/0/items/*/code": ["7", "77", "99"],
+      "/data/families/0/items/1/period": "2020"
+    }
+  },
+  {
+    "status": 200,
+    "json": {
+      "/data/families": [],
+      "/data/unlisted": [{ "used": [{ "period": "2018..2021" }] }]
+    }
+  },
+  {
+    "status": 200,
+    "json": {
+      "/data/items/*/varies": [["value_set"]]
+    }
+  },
+  {
+    "status": 422,
+    "json": {
+      "/error/code": "invalid_period"
+    }
+  },
+  {
+    "status": 422,
+    "json": {
+      "/error/code": "invalid_ref"
+    }
+  },
+  {
+    "status": 422,
+    "json": {
+      "/error/code": "invalid_parameter",
+      "/error/fields/parameter": "period"
+    }
+  }
+]

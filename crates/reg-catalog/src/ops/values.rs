@@ -1,8 +1,11 @@
-//! `values`: a value set's items by content, several value sets as merged tables, or
-//! the value sets that hold a (code, label) pair.
+//! `values`: a value set's items by content, a variable's codes over a period or several
+//! value sets as merged tables, or the value sets that hold a (code, label) pair.
 
+use std::cmp::Reverse;
+use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use reg_core::days::{self, Span};
 use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
 use serde_json::Value;
@@ -10,9 +13,11 @@ use utoipa::ToSchema;
 use utoipa::openapi::{RefOr, Schema, schema::AnyOfBuilder};
 
 use super::families::{self, FamilyRow};
+use super::segments::{self, Stretch};
 use super::shape::{self, ValueSet};
 use super::{
-    Cache, Components, Operation, Param, Params, Server, Type, component, cursor, hash, limit, refs,
+    Cache, Components, Operation, Param, Params, Server, Type, component, cursor, hash, iso_day,
+    limit, refs,
 };
 use crate::{Code, Error, rows};
 
@@ -20,15 +25,24 @@ pub const OPERATIONS: &[Operation] = &[Operation {
     name: "values",
     paths: &["/api/values"],
     tool: Some("values"),
-    description: "The codes and labels of a value set, by `value_set` hash or `classification`. \
-        `parent` steps through a hierarchy one level at a time; `q` searches it. Or give \
-        `value_sets` (up to 200 hashes) to read many lists at once, for example all of one \
-        variable's: lists that are versions of one another come as one family with one table \
-        of (code, label) rows, each row naming the lists that hold it. Or give `code` (and \
-        `label`) to find the value sets that contain it. The blank code is a code like any \
-        other. `compare` with `classification` lists the codes added, removed and \
-        relabelled from the `compare` version to the `classification` version.",
+    description: "Codes and labels. For a variable's codes give `ref` (the variable), with \
+        `period` and `table` to narrow: the (code, label) rows of every list it uses there, \
+        as one table per family of lists that are versions of one another, newest first, \
+        each with its years. A row applies through its family's `period`, or through its \
+        own where it has one. `used` says which table and column use a list where there \
+        are several, and `unlisted` the years with no code list (where it names a \
+        `classification`, read that one). A family pages on its own: repeat the request \
+        with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one \
+        list's items: `parent` steps through a hierarchy one level at a time. `q` searches \
+        codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without \
+        years. Or give `code` (and `label`) to find the value sets that contain it. The \
+        blank code is a code like any other. `compare` with `classification` lists the \
+        codes added, removed and relabelled from the `compare` version to the \
+        `classification` version.",
     params: &[
+        Param::optional("ref", Type::Ref),
+        Param::optional("period", Type::Period),
+        Param::optional("table", Type::Ref),
         Param::optional("value_set", Type::Hash),
         Param::optional("value_sets", Type::Strings),
         Param::optional("classification", Type::Ref),
@@ -46,22 +60,74 @@ pub const OPERATIONS: &[Operation] = &[Operation {
     result,
 }];
 
-/// One value set's items, several value sets' families, the value sets that hold a pair,
-/// or two versions' code changes. `anyOf`, not `oneOf`: an empty page (`items: []`) fits
-/// more than one.
+/// A variable's codes, one value set's items, several value sets' families, the value sets
+/// that hold a pair, or two versions' code changes. `anyOf`, not `oneOf`: an empty page
+/// (`items: []`) fits more than one.
 fn result(components: &mut Components) -> RefOr<Schema> {
+    let variable = component::<VariableValues>(components);
     let items = component::<ValueItemsPage>(components);
     let families = component::<ValueFamilies>(components);
     let sets = component::<ValueSetsPage>(components);
     let changes = component::<ValueChangesPage>(components);
     RefOr::T(Schema::AnyOf(
         AnyOfBuilder::new()
+            .item(variable)
             .item(items)
             .item(families)
             .item(sets)
             .item(changes)
             .build(),
     ))
+}
+
+/// A variable's codes over the years asked for.
+#[derive(Serialize, ToSchema)]
+pub struct VariableValues {
+    /// The variable's fqid.
+    variable: String,
+    /// The families of the lists it uses, the one used last first; a request with a
+    /// family's `next_cursor` answers that family alone.
+    families: Vec<ValueFamily>,
+    /// The years some column of the variable has no code list, by the classification it
+    /// is in there, if any. On the first page only.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    unlisted: Vec<Unlisted>,
+}
+
+/// Where a variable's column has no code list.
+#[derive(Serialize, ToSchema)]
+pub struct Unlisted {
+    /// A classification version's ref: `values` with `classification` reads its codes.
+    /// Absent where it names none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    classification: Option<String>,
+    used: Vec<ListUse>,
+}
+
+/// One table and column of a variable, over the years asked for.
+#[derive(Clone, Serialize, ToSchema)]
+pub struct ListUse {
+    /// The table's fqid; absent when the variable is in one table here.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    table: Option<String>,
+    /// The column name; absent when the variable has one column name here.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    column: Option<String>,
+    /// The years, in the period grammar.
+    period: String,
+}
+
+/// A list of a family.
+#[derive(Clone, Serialize, ToSchema)]
+pub struct FamilyList {
+    #[serde(flatten)]
+    set: ValueSet,
+    /// With `ref`: where the variable uses the list.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    used: Vec<ListUse>,
 }
 
 /// The code changes from the `compare` version to the `classification` version.
@@ -129,8 +195,14 @@ pub struct ValueFamilies {
 /// is a family of its own with no rows: read it by `value_set`.
 #[derive(Serialize, ToSchema)]
 pub struct ValueFamily {
-    /// The family's lists, in the order they were asked for.
-    value_sets: Vec<ValueSet>,
+    /// The family's lists, in the order they were asked for; with `ref`, the one used
+    /// last last.
+    value_sets: Vec<FamilyList>,
+    /// With `ref`: the years the variable uses the family's lists, within the request's
+    /// `period`, in the period grammar.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    period: Option<String>,
     /// The distinct codes over the family's lists, or among the rows matching `q`.
     codes: i64,
     /// The codes with a row that not every list of the family holds.
@@ -140,8 +212,8 @@ pub struct ValueFamily {
     items: Vec<FamilyRow>,
     /// The rows in the whole table, or those matching `q`.
     total: usize,
-    /// The rows after `items`: the same request with `value_sets` set to this family's
-    /// hashes, in this order, and this as `cursor`.
+    /// The rows after `items`: the same request with this as `cursor`, and with
+    /// `value_sets` (not `ref`) set to this family's hashes, in this order.
     #[schema(required = true)]
     next_cursor: Option<String>,
 }
@@ -170,7 +242,7 @@ pub struct ValueItem {
 }
 
 /// The mode parameters, in the order a conflict names the later one.
-const MODES: [&str; 4] = ["value_set", "value_sets", "classification", "code"];
+const MODES: [&str; 5] = ["value_set", "value_sets", "classification", "code", "ref"];
 
 fn values(server: &Server, params: &Params) -> Result<Value, Error> {
     let present = |name: &str| params.get(name).is_some();
@@ -180,6 +252,9 @@ fn values(server: &Server, params: &Params) -> Result<Value, Error> {
             || [
                 "value_set",
                 "value_sets",
+                "ref",
+                "period",
+                "table",
                 "code",
                 "label",
                 "level",
@@ -205,11 +280,20 @@ fn values(server: &Server, params: &Params) -> Result<Value, Error> {
     {
         return Err(Error::invalid_parameter(applied));
     }
-    if present("value_sets") {
+    if !present("ref")
+        && let Some(applied) = ["period", "table"].into_iter().find(|p| present(p))
+    {
+        return Err(Error::invalid_parameter(applied));
+    }
+    if present("value_sets") || present("ref") {
         if let Some(applied) = ["level", "parent"].into_iter().find(|p| present(p)) {
             return Err(Error::invalid_parameter(applied));
         }
-        return merged(server, params);
+        return if present("ref") {
+            by_variable(server, params)
+        } else {
+            merged(server, params)
+        };
     }
     let by_hash = hash(params, "value_set")?;
     let level = params
@@ -527,18 +611,18 @@ struct Listed {
     items: Option<Vec<(u64, bool)>>,
 }
 
-/// The value sets `value_sets` as families, each with a page of its merged table.
-fn merged(server: &Server, params: &Params) -> Result<Value, Error> {
-    let limit = limit(params)?;
-    let after = after_index(server, params)?;
-    let mut hashes = params.list("value_sets").to_vec();
-    if hashes.iter().any(|hash| !reg_core::is_sha256_hex(hash)) {
-        return Err(Error::invalid_parameter("value_sets"));
-    }
-    let mut seen = HashSet::new();
-    hashes.retain(|hash| seen.insert(*hash));
-    let mut texts = Texts::default();
-    let lists = listed(server, &hashes, &mut texts)?;
+/// One family's merged table.
+struct Table {
+    /// Its lists, as indices into the request's.
+    members: Vec<usize>,
+    /// The whole table's rows, or those matching `q`.
+    rows: Vec<FamilyRow>,
+    codes: i64,
+    differing: usize,
+}
+
+/// `lists` as families, each with its table, searched by the request's `q`.
+fn tables(params: &Params, lists: &[Listed], texts: &Texts) -> Vec<Table> {
     let keys: Vec<Option<Vec<u64>>> = lists
         .iter()
         .map(|list| {
@@ -551,14 +635,14 @@ fn merged(server: &Server, params: &Params) -> Result<Value, Error> {
         .get("q")
         .filter(|q| !q.is_empty())
         .map(|q| reg_core::fold_identity(q));
-    let families = families::families(&keys)
+    families::families(&keys)
         .into_iter()
         .map(|members| {
-            let (items, codes, differing) = table(&lists, &members, &texts);
-            let (items, codes) = match &query {
+            let (rows, codes, differing) = table(lists, &members, texts);
+            let (rows, codes) = match &query {
                 // A search finds single codes; only the whole table reads runs.
                 Some(needle) => {
-                    let found: Vec<FamilyRow> = items
+                    let found: Vec<FamilyRow> = rows
                         .into_iter()
                         .filter(|row| matches(needle, &row.code, row.label.as_deref()))
                         .collect();
@@ -566,42 +650,295 @@ fn merged(server: &Server, params: &Params) -> Result<Value, Error> {
                     let codes = codes.collect::<HashSet<_>>().len();
                     (found, codes)
                 }
-                None => (families::collapse(items), codes),
+                None => (families::collapse(rows), codes),
             };
-            let total = items.len();
-            let start = after.map_or(0, |after| after + 1);
-            let mut page: Vec<(usize, FamilyRow)> = items
-                .into_iter()
-                .enumerate()
-                .skip(start)
-                .take(limit + 1)
-                .collect();
-            // A cursor continues one family's request, so it is issued for that one.
-            let mut own = Params {
-                values: params.values.clone(),
-                cursors: params.cursors.clone(),
-            };
-            own.values
-                .insert("value_sets", members.iter().map(|&m| hashes[m]).collect());
-            let next_cursor = cursor::next(&mut page, limit, |(last, _)| {
-                Some(cursor::token(server, &own, "", limit, &last.to_string()))
-            });
             // A hierarchical set has its size and no rows.
             let codes = match lists[members[0]].items {
                 Some(_) => i64::try_from(codes).expect("a count fits i64"),
                 None => lists[members[0]].set.set.n_items,
             };
-            ValueFamily {
-                value_sets: members.iter().map(|&m| lists[m].set.clone()).collect(),
+            Table {
+                members,
+                rows,
                 codes,
                 differing,
-                items: page.into_iter().map(|(_, row)| row).collect(),
+            }
+        })
+        .collect()
+}
+
+/// The page of `rows` after the one at `after`, and the index of its last row when more
+/// follow.
+fn family_page(
+    rows: Vec<FamilyRow>,
+    after: Option<usize>,
+    limit: usize,
+) -> (Vec<FamilyRow>, Option<usize>) {
+    let mut page: Vec<(usize, FamilyRow)> = rows
+        .into_iter()
+        .enumerate()
+        .skip(after.map_or(0, |after| after + 1))
+        .take(limit + 1)
+        .collect();
+    let more = page.len() > limit;
+    page.truncate(limit);
+    let last = page.last().filter(|_| more).map(|(at, _)| *at);
+    (page.into_iter().map(|(_, row)| row).collect(), last)
+}
+
+/// The value sets `value_sets` as families, each with a page of its merged table.
+fn merged(server: &Server, params: &Params) -> Result<Value, Error> {
+    let limit = limit(params)?;
+    let after = after_index(server, params)?;
+    let mut hashes = params.list("value_sets").to_vec();
+    if hashes.iter().any(|hash| !reg_core::is_sha256_hex(hash)) {
+        return Err(Error::invalid_parameter("value_sets"));
+    }
+    let mut seen = HashSet::new();
+    hashes.retain(|hash| seen.insert(*hash));
+    let mut texts = Texts::default();
+    let lists = listed(server, &hashes, &mut texts)?;
+    let families = tables(params, &lists, &texts)
+        .into_iter()
+        .map(|table| {
+            let total = table.rows.len();
+            let (items, last) = family_page(table.rows, after, limit);
+            // A cursor continues one family's request, so it is issued for that one.
+            let mut own = Params {
+                values: params.values.clone(),
+                cursors: params.cursors.clone(),
+            };
+            own.values.insert(
+                "value_sets",
+                table.members.iter().map(|&m| hashes[m]).collect(),
+            );
+            ValueFamily {
+                value_sets: table
+                    .members
+                    .iter()
+                    .map(|&m| FamilyList {
+                        set: lists[m].set.clone(),
+                        used: Vec::new(),
+                    })
+                    .collect(),
+                period: None,
+                codes: table.codes,
+                differing: table.differing,
+                items,
                 total,
-                next_cursor,
+                next_cursor: last
+                    .map(|last| cursor::token(server, &own, "", limit, &last.to_string())),
             }
         })
         .collect();
     Ok(serde_json::to_value(ValueFamilies { families }).expect("a page serializes"))
+}
+
+/// The rows of a variable's list that have a value set, by its hash.
+type Listing<'s> = Vec<(String, Vec<&'s Stretch>)>;
+
+/// The rows of a variable's list that have no value set, by their classification version.
+type Unlisting<'s> = BTreeMap<Option<&'s str>, Vec<&'s Stretch>>;
+
+/// `stretches` by their value set's hash (by content, since a steward's origins number one
+/// list apart), the list used last last, so a code with two labels reads them in the order
+/// they held; and those with no value set.
+fn by_list<'s>(
+    origins: &[Connection],
+    stretches: &'s [Stretch],
+) -> Result<(Listing<'s>, Unlisting<'s>), Error> {
+    let mut coded: BTreeMap<String, Vec<&Stretch>> = BTreeMap::new();
+    let mut unlisting = Unlisting::new();
+    let mut hash_of: HashMap<(usize, i64), String> = HashMap::new();
+    for stretch in stretches {
+        let Some(id) = stretch.valueset_id else {
+            let classification = stretch.classification.as_deref();
+            unlisting.entry(classification).or_default().push(stretch);
+            continue;
+        };
+        let hash = match hash_of.entry((stretch.origin, id)) {
+            Entry::Occupied(read) => read.into_mut(),
+            Entry::Vacant(unread) => {
+                unread.insert(shape::value_set(&origins[stretch.origin], id)?.set.hash)
+            }
+        };
+        coded.entry(hash.clone()).or_default().push(stretch);
+    }
+    let mut coded: Vec<_> = coded.into_iter().collect();
+    coded.sort_by_key(|(_, used)| {
+        (
+            used.iter().map(|s| s.end).max(),
+            used.iter().map(|s| s.start).max(),
+        )
+    });
+    Ok((coded, unlisting))
+}
+
+/// What a variable request asks about: its days, and whether its rows are in more than one
+/// table or under more than one column name.
+struct Asked<'a> {
+    server: &'a Server,
+    days: Span,
+    several_tables: bool,
+    several_columns: bool,
+}
+
+impl<'a> Asked<'a> {
+    fn new(server: &'a Server, days: Span, stretches: &[Stretch]) -> Self {
+        let columns: HashSet<String> = stretches
+            .iter()
+            .map(|s| reg_core::fold_identity(&s.column))
+            .collect();
+        Self {
+            server,
+            days,
+            several_tables: stretches.iter().any(|s| s.table != stretches[0].table),
+            several_columns: columns.len() > 1,
+        }
+    }
+
+    /// The years `stretches` fall in, cut to the days asked for, in the period grammar:
+    /// what the site says of them. A school year (1 July to 1 July) stays one, an open
+    /// end open.
+    fn years<'s>(&self, stretches: impl IntoIterator<Item = &'s Stretch>) -> String {
+        let open = self.server.open;
+        let year = |day: i64| -> i32 { iso_day(day)[..4].parse().expect("an ISO year") };
+        let first_day = |year: i32| {
+            reg_core::iso_day_number(&format!("{year:04}-01-01")).expect("a year's first day")
+        };
+        let claimed = stretches
+            .into_iter()
+            .map(|s| {
+                let (start, end) = (s.start, s.end);
+                if [start, end]
+                    .iter()
+                    .all(|&day| iso_day(day).ends_with("-07-01"))
+                {
+                    return (start, end);
+                }
+                (
+                    if start == open.0 {
+                        start
+                    } else {
+                        first_day(year(start))
+                    },
+                    if end == open.1 {
+                        end
+                    } else {
+                        first_day(year(end - 1) + 1)
+                    },
+                )
+            })
+            .collect();
+        self.server
+            .period_text(&days::overlap(&days::merge(claimed), &[self.days]))
+    }
+
+    /// The years of `stretches` by table and column name, the name as last written.
+    fn uses(&self, stretches: &[&Stretch]) -> Vec<ListUse> {
+        let mut by: BTreeMap<(&str, String), Vec<&Stretch>> = BTreeMap::new();
+        for &stretch in stretches {
+            let column = reg_core::fold_identity(&stretch.column);
+            by.entry((&stretch.table, column))
+                .or_default()
+                .push(stretch);
+        }
+        by.into_values()
+            .map(|own| {
+                let last = own.iter().max_by_key(|s| s.end).expect("a row");
+                ListUse {
+                    table: self.several_tables.then(|| last.table.clone()),
+                    column: self.several_columns.then(|| last.column.clone()),
+                    period: self.years(own.iter().copied()),
+                }
+            })
+            .collect()
+    }
+}
+
+/// A variable's lists over the years asked for, as families, each row with its years.
+fn by_variable(server: &Server, params: &Params) -> Result<Value, Error> {
+    let limit = limit(params)?;
+    // The cursor is read before the ref: one from another generation is stale whatever
+    // its ref now resolves to. It names a family and that family's last row.
+    let at = position(server, params)?
+        .map(|position| {
+            position
+                .split_once(':')
+                .and_then(|(family, row)| {
+                    Some((family.parse::<usize>().ok()?, row.parse::<usize>().ok()?))
+                })
+                .ok_or_else(|| cursor::invalid("Cursor is malformed."))
+        })
+        .transpose()?;
+    let days = super::days(params, "period")?.unwrap_or((i64::MIN, i64::MAX));
+    let given = params["ref"];
+    let conn = server.catalog.connect_for_shown_ref(given)?;
+    let hit = refs::resolve(&conn, given)?;
+    if hit.kind != "variable" {
+        return Err(refs::wrong_kind(given, &hit.kind, "not a variable"));
+    }
+    let table = segments::table_pid(&conn, params, &hit)?;
+    let origins = server.catalog.origins()?;
+    let mut stretches = segments::stretches(&origins, &hit.pid, table.as_deref())?;
+    stretches.retain(|s| s.start < days.1 && days.0 < s.end);
+    let asked = Asked::new(server, days, &stretches);
+    let (coded, unlisting) = by_list(&origins, &stretches)?;
+    let hashes: Vec<&str> = coded.iter().map(|(hash, _)| hash.as_str()).collect();
+    let mut texts = Texts::default();
+    let lists = listed(server, &hashes, &mut texts)?;
+    let mut tables = tables(params, &lists, &texts);
+    // The family of the list used last first.
+    tables.sort_by_key(|table| Reverse(table.members.last().copied()));
+    if at.is_some_and(|(family, _)| family >= tables.len()) {
+        return Err(cursor::invalid("Cursor is malformed."));
+    }
+    let families = tables
+        .into_iter()
+        .enumerate()
+        .filter(|&(index, _)| at.is_none_or(|(family, _)| family == index))
+        .map(|(index, table)| {
+            let used = |list: usize| coded[table.members[list]].1.iter().copied();
+            let period = asked.years((0..table.members.len()).flat_map(used));
+            let total = table.rows.len();
+            let (mut items, last) = family_page(table.rows, at.map(|(_, row)| row), limit);
+            for row in &mut items {
+                let own = asked.years(row.value_sets.iter().copied().flat_map(used));
+                row.period = (own != period).then_some(own);
+            }
+            ValueFamily {
+                value_sets: table
+                    .members
+                    .iter()
+                    .map(|&m| FamilyList {
+                        set: lists[m].set.clone(),
+                        used: asked.uses(&coded[m].1),
+                    })
+                    .collect(),
+                period: Some(period),
+                codes: table.codes,
+                differing: table.differing,
+                items,
+                total,
+                next_cursor: last
+                    .map(|row| cursor::token(server, params, "", limit, &format!("{index}:{row}"))),
+            }
+        })
+        .collect();
+    let unlisted = unlisting
+        .into_iter()
+        .filter(|_| at.is_none())
+        .map(|(classification, stretches)| Unlisted {
+            classification: classification.map(str::to_owned),
+            used: asked.uses(&stretches),
+        })
+        .collect();
+    Ok(serde_json::to_value(VariableValues {
+        variable: hit.pid,
+        families,
+        unlisted,
+    })
+    .expect("a page serializes"))
 }
 
 /// The value sets with `hashes`, in order, each from the origin that has it.
@@ -698,6 +1035,7 @@ fn table(lists: &[Listed], members: &[usize], texts: &Texts) -> (Vec<FamilyRow>,
                 label: (label != NO_TEXT).then(|| body(label)),
                 sentinel,
                 value_sets,
+                period: None,
                 run: None,
             }
         })
