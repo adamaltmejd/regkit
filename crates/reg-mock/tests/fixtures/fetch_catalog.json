@@ -37,7 +37,7 @@
               "period": { "start": "2018-01-01", "end": "2019-01-01" }, "type": "text", "identifier": true },
             { "variable": "scb/lisa/sun2000inr", "table": "scb/lisa/individer",
               "period": { "start": "2018-01-01", "end": "2019-01-01" }, "type": "text",
-              "value_set": { "hash": "v1" } },
+              "value_set": { "hash": "v1" }, "classification": "class/sun/sun2000-inriktning" },
             { "variable": "scb/lisa/kod", "table": "scb/lisa/individer",
               "period": { "start": "2018-01-01", "end": "2019-01-01" }, "type": "text",
               "classification": "class/icd/icd-10-se" }
@@ -89,14 +89,12 @@
       }
     },
     {
-      "tool": "values",
-      "arguments": { "classification": "class/icd/icd-10-se", "q": "F3", "limit": 200 },
-      "saved_as": "prefixes/0001-0001.json",
+      "get": "/api/codes/class/icd/icd-10-se",
+      "saved_as": "classifications/class_icd_icd-10-se.json",
       "document": {
         "data": {
-          "items": [ { "code": "F32.1", "label": "Medelsvår", "sentinel": false, "parent": "F32" } ],
-          "value_set": { "hash": "c1", "n_items": 9, "classification": "class/icd/icd-10-se" },
-          "next_cursor": null
+          "classification": "class/icd/icd-10-se",
+          "groups": [ { "parent": "F32", "codes": ["F32.1"] } ]
         },
         "meta": { "generation": "g1" }
       }

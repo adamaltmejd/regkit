@@ -74,7 +74,16 @@ pub fn calibrate(
     covers: Option<Covers>,
 ) -> Result<Calibrated, Vec<Refusal>> {
     let package = Package::load(package).map_err(|r| vec![r])?;
-    let (spec, _, built, checked) = compile_built(project, rules, rules_dir, answers)?;
+    let (mut spec, _, built, checked) = compile_built(project, rules, rules_dir, answers)?;
+    // A classification drawn for want of a list (#2675) is the mock's choice, not the
+    // column's list: the draft's codes are the delivery's own.
+    for (file, built) in spec.files.iter_mut().zip(&built) {
+        for (column, meta) in file.columns.iter_mut().zip(&built.column_meta) {
+            if meta.drawn {
+                column.codes.to_mut().retain(|c| c.sentinel);
+            }
+        }
+    }
     let mut draft = rules.clone();
     let mut notes = Vec::new();
     columns(&spec, &built, &checked, &package, &mut draft, &mut notes);

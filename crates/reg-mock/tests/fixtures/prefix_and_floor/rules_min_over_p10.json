@@ -4,6 +4,7 @@
     "par": {
       "rows_per_unit": { "mean": 1, "reason": "one visit a year" },
       "columns": {
+        "EKOD": { "weights": { "F329": 1 } },
         "DAYS": {
           "min": 5,
           "quantiles": { "p10": 3, "p25": 10, "p50": 30, "p75": 90, "p90": 200 }

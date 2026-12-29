@@ -1572,7 +1572,9 @@ Rules:
   next call can be exact.
 - **`show` plus facet operations.** `show(ref)` returns a summary for any kind; separate
   operations fetch the heavy parts: `segments`, `values`, `graph`, `coverage` and
-  `schema`/`diff`.
+  `schema`/`diff`. `codes` is a classification version's whole code list without labels,
+  for `reg-mock fetch`, over HTTP only: a list of 39,000 codes must not reach an agent's
+  context, so agents page `values`.
 - **One time filter, `period`**, in `reg-core`'s grammar (`2019`, `2015..2019`,
   `LA2019`, `2019-03`, `2019-01-01..2019-06-30`). `diff` takes `from` and `to` in the
   same grammar.

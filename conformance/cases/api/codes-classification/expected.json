@@ -1,0 +1,13 @@
+[
+  {
+    "status": 200,
+    "json": {
+      "/data": {
+        "classification": "class/demo-utb/v2000-inr",
+        "groups": [{"codes": ["0", "1", "2", "5"]}, {"parent": "5", "codes": ["52"]}]
+      }
+    }
+  },
+  {"status": 422, "json": {"/error/code": "invalid_ref"}},
+  {"status": 404, "json": {"/error/code": "not_found"}}
+]

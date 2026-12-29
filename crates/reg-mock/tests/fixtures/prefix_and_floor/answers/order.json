@@ -1,6 +1,6 @@
 {
   "data": {
-    "project": { "project_hash": "d2ee26049f7e5a99f5345ce58500fc10c986ec8eef0312619bfd50f1f5106740" },
+    "project": { "project_hash": "261725fc56e076edc2ff41ed21c49d72b141da85e269d62102d39b694272025f" },
     "entries": [
       {
         "source": "par",
@@ -10,6 +10,24 @@
         "variable": "sos/par/huvuddiagnoskod",
         "period": { "start": "2020-01-01", "end": "2021-01-01" },
         "spelling": "HDIA"
+      },
+      {
+        "source": "par",
+        "binding": 3,
+        "table": "sos/par/par-ov",
+        "release": null,
+        "variable": "sos/par/bidiagnoskod",
+        "period": { "start": "2020-01-01", "end": "2021-01-01" },
+        "spelling": "BDIA"
+      },
+      {
+        "source": "par",
+        "binding": 4,
+        "table": "sos/par/par-ov",
+        "release": null,
+        "variable": "sos/par/yttre-orsakskod",
+        "period": { "start": "2020-01-01", "end": "2021-01-01" },
+        "spelling": "EKOD"
       }
     ],
     "school_year_tables": [],

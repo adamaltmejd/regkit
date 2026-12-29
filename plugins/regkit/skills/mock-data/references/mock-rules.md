@@ -86,7 +86,7 @@ Rules for one column must not conflict.
 A column under a binding's code `filter` draws only codes the filter keeps. Where the
 catalog lists no codes for the column, it draws the filter's `codes` as written and,
 under each prefix, the codes of the classification the catalog links, which `reg-mock
-fetch` saves (`prefixes/` in the answers):
+fetch` saves (`classifications/` in the answers):
 
 - the most specific ones: `F320`, not the level `F32` over it;
 - as the delivery writes them: without the dot where the catalog says the column is
@@ -115,11 +115,14 @@ Column rules for what the catalog alone does not give. Names and codes are examp
 "DODSDAT": { "null_rate": 0.05 }
 ```
 
-- **Diagnosis and ATC codes.** Write the codes the analysis selects and a few others,
-  spelled as the delivery writes them: some deliveries write ICD codes without the dot
-  (`I219`, not `I21.9`), and a mock spelled the other way hides a filter that finds
-  nothing in the real data. Check the described package or the provider's documentation.
-  A long list goes in a `codes_from` file.
+- **Diagnosis and ATC codes.** Without a rule, a column linked to a classification draws
+  all of it evenly (`codes_drawn`), so a selected diagnosis is rare. Either give the
+  selected codes a share of the whole (`weights` with `"(other)"`), or replace the list
+  with the codes the analysis selects and a few others, as above. Spell them as the
+  delivery writes them: some deliveries write ICD codes without the dot (`I219`, not
+  `I21.9`), and a mock spelled the other way hides a filter that finds nothing in the
+  real data. Check the described package or the provider's documentation. A long list
+  goes in a `codes_from` file.
 - **Sex.** The `map` gives the delivered codes, with or without a code list, and follows
   the simulated person; `null_rate` 0 leaves none missing.
 - **Rare outcomes.** A code's weight is its share of the rows that are not missing

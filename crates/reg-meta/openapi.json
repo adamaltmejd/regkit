@@ -173,6 +173,68 @@
         }
       }
     },
+    "/api/codes/{ref}": {
+      "get": {
+        "description": "A classification version's codes, whole and without labels, grouped by the code one level up: what a program draws or checks codes with. `values` with `classification` pages them with their labels.",
+        "operationId": "codes",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ClassificationCodes"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error in `api/errors.toml`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "meta"
+                  ],
+                  "properties": {
+                    "error": {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/context": {
       "get": {
         "description": "The catalog's period span, the server version and the steward's presentation.",
@@ -1604,6 +1666,34 @@
           "relabelled"
         ]
       },
+      "ClassificationCodes": {
+        "type": "object",
+        "description": "A classification version's codes without labels, in the order `values` lists them.",
+        "required": [
+          "classification",
+          "groups"
+        ],
+        "properties": {
+          "classification": {
+            "type": "string",
+            "description": "The version's fqid."
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeGroup"
+            },
+            "description": "One group per code one level up, so that a parent is named once; a flat\nclassification is one group."
+          },
+          "sentinels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The codes among them that mark a missing value."
+          }
+        }
+      },
       "CodeFilter": {
         "type": "object",
         "description": "Keep a row whose `column` equals one of `codes` or starts with one of `prefixes`\n(crates/DESIGN.md, \"Row filters by code\"). Built by [`CodeFilter::new`]: both lists\nsorted, each once, without a prefix another kept prefix covers.",
@@ -1630,6 +1720,25 @@
           }
         },
         "additionalProperties": false
+      },
+      "CodeGroup": {
+        "type": "object",
+        "description": "The codes one level below one code.",
+        "required": [
+          "codes"
+        ],
+        "properties": {
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parent": {
+            "type": "string",
+            "description": "The code one level up; absent for the codes with none."
+          }
+        }
       },
       "CodeRun": {
         "type": "object",

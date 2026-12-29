@@ -1,10 +1,12 @@
 //! `reg-mock fetch` against a stub catalog on a local port (the network is the process
 //! boundary). It must wait out the rate limit's 429, follow `next_cursor` to the last
 //! page, and replace the answers saved before with exactly the layout `compile` reads
-//! (DESIGN.md, "Compile"), with the classification codes under a filter prefix, then not ask again for a value set it holds from the same
-//! catalog. A regression that gives up on a 429, saves only a first page, names pages
-//! otherwise, leaves a stale page behind, asks for held values again, or keeps a held page
-//! of another generation or one that is not its set's whole answer fails here.
+//! (DESIGN.md, "Compile"), with the whole code list of each classification linked without
+//! a code for a value and no other, then not ask again for a value set or a code list it
+//! holds from the same catalog. A regression that gives up on a 429, saves only a first
+//! page, names pages otherwise, leaves a stale page behind, asks for held answers again,
+//! or keeps a held one of another generation or one that is not its whole answer fails
+//! here.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -14,8 +16,8 @@ use std::process::Command;
 
 use serde_json::{Value, json};
 
-/// Each call the stub answers: (tool, arguments) → the document, as
-/// `tests/fixtures/fetch_catalog.json` states them.
+/// Each call the stub answers, as `tests/fixtures/fetch_catalog.json` states them: (tool,
+/// arguments) over `/mcp`, or ("GET", path) → the document.
 fn serve(answers: Vec<(Value, Value)>) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").expect("a local port");
     let url = format!("http://{}/mcp", listener.local_addr().expect("bound"));
@@ -25,6 +27,8 @@ fn serve(answers: Vec<(Value, Value)>) -> String {
             let mut stream = stream.expect("a connection");
             let mut reader = BufReader::new(stream.try_clone().expect("a stream"));
             let mut length = 0;
+            let mut start = String::new();
+            reader.read_line(&mut start).expect("a request line");
             loop {
                 let mut line = String::new();
                 reader.read_line(&mut line).expect("a header");
@@ -39,8 +43,14 @@ fn serve(answers: Vec<(Value, Value)>) -> String {
             }
             let mut body = vec![0; length];
             reader.read_exact(&mut body).expect("the body");
-            let request: Value = serde_json::from_slice(&body).expect("JSON-RPC");
-            let called = json!([request["params"]["name"], request["params"]["arguments"]]);
+            let get = start.strip_prefix("GET ").and_then(|s| s.split(' ').next());
+            let called = get.map_or_else(
+                || {
+                    let request: Value = serde_json::from_slice(&body).expect("JSON-RPC");
+                    json!([request["params"]["name"], request["params"]["arguments"]])
+                },
+                |path| json!(["GET", path]),
+            );
             let (status, reply) = if limited {
                 let document = answers
                     .iter()
@@ -49,11 +59,13 @@ fn serve(answers: Vec<(Value, Value)>) -> String {
                         || panic!("unexpected call {called}"),
                         |(_, document)| document.clone(),
                     );
-                let result = json!({"isError": false, "structuredContent": document});
-                (
-                    "200 OK",
-                    json!({"jsonrpc": "2.0", "id": 1, "result": result}).to_string(),
-                )
+                let reply = if get.is_some() {
+                    document
+                } else {
+                    let result = json!({"isError": false, "structuredContent": document});
+                    json!({"jsonrpc": "2.0", "id": 1, "result": result})
+                };
+                ("200 OK", reply.to_string())
             } else {
                 limited = true;
                 ("429 Too Many Requests\r\nretry-after: 0", String::new())
@@ -80,10 +92,11 @@ fn fetch_saves_every_page_after_a_rate_limit() {
     for call in fixture["calls"].as_array().expect("calls") {
         let saved_as = call["saved_as"].as_str().expect("a file name");
         expected.insert(saved_as.to_owned(), call["document"].clone());
-        answers.push((
-            json!([call["tool"], call["arguments"]]),
-            call["document"].clone(),
-        ));
+        let called = call.get("get").map_or_else(
+            || json!([call["tool"], call["arguments"]]),
+            |path| json!(["GET", path]),
+        );
+        answers.push((called, call["document"].clone()));
     }
     expected.insert(
         "fetched_project.json".to_owned(),
@@ -115,7 +128,7 @@ fn fetch_saves_every_page_after_a_rate_limit() {
             String::from_utf8_lossy(&run.stderr)
         );
         let mut saved = BTreeMap::new();
-        for sub in ["", "segments", "values", "prefixes"] {
+        for sub in ["", "segments", "values", "classifications"] {
             let dir = out.join(sub);
             for entry in std::fs::read_dir(&dir).expect("written") {
                 let path = entry.expect("an entry").path();
@@ -132,20 +145,28 @@ fn fetch_saves_every_page_after_a_rate_limit() {
     };
 
     assert_eq!(fetch(answers.clone()), expected);
-    // The value pages are held: a catalog that would not answer for them is not asked.
-    // A prefix search is asked again.
-    let without_values = answers
+    // The value pages and the code list are held: a catalog that would not answer for them
+    // is not asked.
+    let without_held = answers
         .iter()
-        .filter(|(call, _)| call[1].get("value_set").is_none())
+        .filter(|(call, _)| call[0] != "GET" && call[1].get("value_set").is_none())
         .cloned()
         .collect();
-    assert_eq!(fetch(without_values), expected);
+    assert_eq!(fetch(without_held), expected);
     // A held page of another generation, or of another set, is asked for again.
     let held = out.join("values/v1-0002.json");
     for (from, to) in [("\"g1\"", "\"g0\""), ("\"v1\"", "\"v2\"")] {
         let text = std::fs::read_to_string(&held).expect("a page");
         assert!(text.contains(from), "{from}");
         std::fs::write(&held, text.replace(from, to)).expect("a page changed");
+        assert_eq!(fetch(answers.clone()), expected, "{from}");
+    }
+    // A held list of another generation, or of another version, is asked for again.
+    let held = out.join("classifications/class_icd_icd-10-se.json");
+    for (from, to) in [("\"g1\"", "\"g0\""), ("icd-10-se", "icd-9")] {
+        let text = std::fs::read_to_string(&held).expect("a list");
+        assert!(text.contains(from), "{from}");
+        std::fs::write(&held, text.replace(from, to)).expect("a list changed");
         assert_eq!(fetch(answers.clone()), expected, "{from}");
     }
 }
