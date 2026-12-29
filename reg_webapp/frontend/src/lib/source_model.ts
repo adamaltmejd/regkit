@@ -14,6 +14,7 @@ import { catalogHref } from "./catalog";
 import {
   catalogPeriodRuns,
   catalogPeriodWithin,
+  inGrain,
   inTableGrain,
   sourcePeriodLabel,
 } from "./catalog_period";
@@ -126,7 +127,7 @@ export function sourceModel({
       inTableGrain(
         pieces.map((piece) => piece.period),
         schoolYears,
-      ),
+      ).map((period) => inGrain(period, table?.cadence)),
     ) ?? "";
   const spans: LaneSpanModel[] = [];
   const lanes: LaneModel[] = [];

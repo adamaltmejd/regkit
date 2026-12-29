@@ -60,6 +60,9 @@ export interface LaneSpanSegment extends LaneSegment {
 
 export interface LaneSpanModel extends LaneSpanGeometryInput {
   segments?: LaneSpanSegment[];
+  /** The stretches inside the span that the table delivers nothing for, as
+   * axis positions, each with its time in words. */
+  gaps?: { from: number; to: number; words: string }[];
   /** "2015–2019", "2020–", or "year-independent". */
   years: string;
   /** A span over several columns: each one's name and years, for its
@@ -90,10 +93,10 @@ export interface LaneSpanModel extends LaneSpanGeometryInput {
  * between the axis and the lanes. */
 
 export interface LaneCoverage {
-  /** The coverage edges, open ends resolved; null when unknown. */
-  covered: ProjectStudyWindow | null;
-  /** The delivered years, or null to draw coverage as one bar. */
-  years: readonly number[] | null;
+  /** The delivered runs as axis positions, as the lanes draw them. */
+  runs: readonly { from: number; to: number }[];
+  /** Cut the runs into one box per calendar year. */
+  yearly?: boolean;
   /** The band's years outside coverage, in `info-bg` on this row. */
   outside: readonly ProjectStudyWindow[];
   /** What the row is the coverage of, in place of "Years": the variable on

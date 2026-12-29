@@ -16,7 +16,7 @@ import {
   registerSubjectNames,
   retryCoverageRead,
 } from "./catalog_names";
-import { deliveredPeriods } from "./catalog_period";
+import { deliveredPeriods, inGrain } from "./catalog_period";
 import { type BrowseRow, foldRows, matchRows } from "./column_items";
 import { type Space, stewardDatabases } from "./databases";
 import { FilterInput } from "./FilterInput";
@@ -28,6 +28,7 @@ import {
   createCatalogRead,
   createProject,
   createRegisterLens,
+  distinct,
 } from "./reactive";
 import { lensKeyId, lensTables, publishRegisterLens } from "./register_lens";
 import { router } from "./router";
@@ -215,11 +216,21 @@ export function RegisterView(props: {
   const rowBar = (row: BrowseRow<Variable>) => {
     const at = lens();
     return periodBar(
-      variablesOf(row).flatMap((variable) =>
-        at.state === "on"
-          ? (at.years.get(variable.fqid) ?? [])
-          : variablePeriods(variable, props.node.tables, delivered()),
-      ),
+      variablesOf(row).flatMap((variable) => {
+        // In the grain its tables share; several read as years.
+        const cadences = distinct(
+          props.node.tables
+            .filter((table) => variable.tables.includes(table.fqid))
+            .map((table) => table.cadence ?? ""),
+        );
+        const periods =
+          at.state === "on"
+            ? (at.years.get(variable.fqid) ?? [])
+            : variablePeriods(variable, props.node.tables, delivered());
+        return periods.map((period) =>
+          inGrain(period, cadences.length === 1 ? cadences[0] : null),
+        );
+      }),
       bounds(),
     );
   };
@@ -362,7 +373,12 @@ export function RegisterView(props: {
                                     </Show>
                                   </span>
                                 }
-                                {...periodBar(row().spans, bounds())}
+                                {...periodBar(
+                                  row().spans.map((span) =>
+                                    inGrain(span, row().table.cadence),
+                                  ),
+                                  bounds(),
+                                )}
                                 axis={axis()}
                                 window={studyBlock()}
                               />
@@ -394,7 +410,12 @@ export function RegisterView(props: {
                                           </Chip>
                                         </span>
                                       }
-                                      {...periodBar(held().spans, bounds())}
+                                      {...periodBar(
+                                        held().spans.map((span) =>
+                                          inGrain(span, row().table.cadence),
+                                        ),
+                                        bounds(),
+                                      )}
                                       axis={axis()}
                                       window={studyBlock()}
                                     />

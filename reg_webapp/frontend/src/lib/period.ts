@@ -162,36 +162,6 @@ export function dataAxis(
   return to >= catalog[1] ? [from - 1, to] : [from, to + 1];
 }
 
-/** What a coverage drawing marks (DESIGN.md → Time): the delivered runs inside
- * `covered` (one run when `years` is null) and an edition tick at every year
- * boundary inside a run. A year between runs is empty space, not a mark
- * (#1832). */
-export function coverageMarks(
-  covered: ProjectStudyWindow | null,
-  years: readonly number[] | null,
-): {
-  delivered: ProjectStudyWindow[];
-  ticks: number[];
-} {
-  const delivered: ProjectStudyWindow[] = [];
-  if (covered !== null && years === null) delivered.push({ ...covered });
-  if (covered !== null && years !== null) {
-    for (const y of years) {
-      if (y < covered.from || y > covered.to) continue;
-      const last = delivered.at(-1);
-      if (last && y === last.to + 1) last.to = y;
-      else delivered.push({ from: y, to: y });
-    }
-  }
-  const ticks =
-    years === null
-      ? []
-      : delivered.flatMap((r) =>
-          Array.from({ length: r.to - r.from }, (_, i) => r.from + i + 1),
-        );
-  return { delivered, ticks };
-}
-
 /** The calendar years a source period's days fall in, one window per stretch,
  * joined where the years meet: a date period draws on the years its first and
  * last days fall in (`2005..2024-06-30` is 2005–2024, #2409). Null when it

@@ -314,8 +314,9 @@ export function SourceCard(props: {
           axis={props.axis}
           window={yearSpan(model().selection)}
           coverage={{
-            covered: model().covered,
-            years: null,
+            runs: [model().covered].flatMap((covered) =>
+              covered ? [{ from: covered.from, to: covered.to + 1 }] : [],
+            ),
             outside: outside(model()),
           }}
           overlay={

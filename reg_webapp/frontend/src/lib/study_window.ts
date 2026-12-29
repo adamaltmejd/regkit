@@ -123,8 +123,35 @@ export function columnDateRuns(
   return joinRuns(eras);
 }
 
+/** The day at an axis position, `axisPosition` undone. */
+export function axisDate(position: number): string {
+  const year = Math.floor(position);
+  const start = Date.UTC(year, 0, 1);
+  const length = Date.UTC(year + 1, 0, 1) - start;
+  const days = Math.round(((position - year) * length) / DAY);
+  return new Date(start + days * DAY).toISOString().slice(0, 10);
+}
+
+/** What a coverage row marks: its runs, and with `yearly` an edition tick at
+ * every new year inside one, so each calendar year is its own box. */
+export function coverageMarks(
+  runs: readonly { from: number; to: number }[],
+  yearly: boolean,
+) {
+  const ticks = yearly
+    ? runs.flatMap(({ from, to }) => {
+        const first = Math.floor(from) + 1;
+        return Array.from(
+          { length: Math.max(Math.ceil(to) - first, 0) },
+          (_, i) => first + i,
+        );
+      })
+    : [];
+  return { delivered: runs, ticks };
+}
+
 /** Spans of axis positions, joined where they overlap or touch. */
-function joinRuns(
+export function joinRuns(
   spans: readonly { from: number; to: number }[],
 ): { from: number; to: number }[] {
   const runs: { from: number; to: number }[] = [];
@@ -145,6 +172,12 @@ const CADENCE_MONTHS: Record<string, number> = {
   month: 1,
 };
 
+/** What `displayedPeriods` reads of a delivery. */
+type Delivery = Pick<
+  CatalogSegment,
+  "table" | "variable" | "period" | "file" | "release"
+>;
+
 /**
  * The period a lane draws each segment over: the one place a drawing reads
  * a segment's extent (its rows, its spans, its axis), so every lane shows a
@@ -162,11 +195,11 @@ const CADENCE_MONTHS: Record<string, number> = {
  * open end. Tables with no step (`day`, `irregular`) are drawn at their
  * dates. Text and the years to add keep the catalog's own periods.
  */
-export function displayedPeriods(
-  segments: readonly CatalogSegment[],
+export function displayedPeriods<S extends Delivery>(
+  segments: readonly S[],
   cadenceOf: (table: string) => string | null | undefined,
-): (segment: CatalogSegment) => CatalogPeriod {
-  const shown = new Map<CatalogSegment, CatalogPeriod>();
+): (segment: S) => CatalogPeriod {
+  const shown = new Map<S, CatalogPeriod>();
   const groups = Map.groupBy(segments, (segment) =>
     JSON.stringify([
       segment.table,
@@ -202,41 +235,34 @@ export function displayedPeriods(
   return (segment) => shown.get(segment) ?? segment.period;
 }
 
-/** A row's drawn parts at year scale (#2562, maintainer 2026-11-18): where the
- * table delivers once in a calendar year and the parts cover that delivery,
- * they cover the whole year, so a spring-only year of a half-year table leaves
- * no autumn gap. `delivered` is the table's, as `columnDateRuns` draws it.
- * Once is one stretch no longer than the cadence's step; without a step, one
- * stretch inside the year, so a school year is never widened. A yearly
- * delivery already covers its step (`displayedPeriods`). */
+/** A row's drawn parts at year scale (#2562, maintainer 2026-11-18): where a
+ * table with no cadence delivers once in a calendar year and the parts cover
+ * that delivery, they cover the whole year. `delivered` is the table's, as
+ * `columnDateRuns` draws it. Once means one stretch inside the year, so a
+ * school year is never widened. A table with a cadence is drawn at it
+ * (`displayedPeriods`): a term, quarter or month it lacks stays a gap. */
 export function wholeYears<T extends { from: number; to: number }>(
   parts: readonly T[],
   delivered: readonly { from: number; to: number }[],
   cadence: string | null | undefined,
 ): T[] {
-  const step = CADENCE_MONTHS[cadence ?? ""];
   const out = parts.map((part) => ({ ...part }));
-  if (step !== undefined && step >= 12) return out;
+  if (CADENCE_MONTHS[cadence ?? ""] !== undefined) return out;
   const held = joinRuns(parts);
   for (const run of delivered) {
-    for (let year = Math.floor(run.from); year < run.to; year++) {
-      const from = Math.max(run.from, year);
-      const to = Math.min(run.to, year + 1);
-      const once =
-        !delivered.some(
-          (other) => other !== run && other.from < year + 1 && other.to > year,
-        ) &&
-        (step === undefined
-          ? run.from >= year && run.to <= year + 1
-          : // A half year is 181 to 184 days.
-            to - from <= step / 12 + 0.01);
-      if (!once || !held.some((h) => h.from <= from && to <= h.to)) continue;
-      for (const part of out) {
-        if (part.from <= from && part.to > from)
-          part.from = Math.min(part.from, year);
-        if (part.from < to && part.to >= to)
-          part.to = Math.max(part.to, year + 1);
-      }
+    const year = Math.floor(run.from);
+    const once =
+      run.to <= year + 1 &&
+      !delivered.some(
+        (other) => other !== run && other.from < year + 1 && other.to > year,
+      );
+    if (!once || !held.some((h) => h.from <= run.from && run.to <= h.to))
+      continue;
+    for (const part of out) {
+      if (part.from <= run.from && part.to > run.from)
+        part.from = Math.min(part.from, year);
+      if (part.from < run.to && part.to >= run.to)
+        part.to = Math.max(part.to, year + 1);
     }
   }
   return out;

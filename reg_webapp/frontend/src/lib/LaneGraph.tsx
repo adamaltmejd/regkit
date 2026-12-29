@@ -34,8 +34,8 @@ import {
   type LaneModel,
   type LaneSpanModel,
 } from "./lane_model";
-import { coverageMarks } from "./period";
 import type { ProjectStudyWindow } from "./project_data";
+import { coverageMarks } from "./study_window";
 import { EntityPill } from "./ui/EntityPill";
 import { rise } from "./ui/rise";
 import { SensitiveMark } from "./ui/Sensitive";
@@ -401,6 +401,11 @@ function Marks(props: {
     x: x(r.from),
     width: x(r.to + 1) - x(r.from),
   });
+  /** A span of axis positions, as a drawn run is. */
+  const dated = (r: { from: number; to: number }) => ({
+    x: x(r.from),
+    width: x(r.to) - x(r.from),
+  });
   /** A window's shade: its part on the axis, 8 px past its bounds, or null when
    * wholly off it. */
   const shade = (w: Axis | null) => {
@@ -419,7 +424,7 @@ function Marks(props: {
     const { coverage, geometry } = props;
     return coverage && geometry.coverageY !== null
       ? {
-          ...coverageMarks(coverage.covered, coverage.years),
+          ...coverageMarks(coverage.runs, !!coverage.yearly),
           outside: coverage.outside,
           y: geometry.coverageY,
         }
@@ -495,8 +500,8 @@ function Marks(props: {
                   y={m().y + 14}
                   height={12}
                   rx={1}
-                  x={run(r()).x}
-                  width={Math.max(run(r()).width, 2)}
+                  x={dated(r()).x}
+                  width={Math.max(dated(r()).width, 2)}
                 />
               )}
             </For>
@@ -924,8 +929,10 @@ function Span(props: {
   // tooltip, over that part; null under focus, which gives every part's. Kept
   // when the pointer leaves, so the tooltip neither moves nor changes while it
   // fades or as the pointer crosses into it, and dropped once it has closed.
+  // A gap under the pointer says only its own time.
   const [hovered, setHovered] = createSignal<{
-    i: number;
+    i?: number;
+    gap?: number;
     node: HTMLElement;
   } | null>(null);
   // A span with no column name (a classification version) carries its years
@@ -966,14 +973,29 @@ function Span(props: {
     // never does, the axis gives them.
     const all = !part ? span.years : types.length === 1 ? types[0].years : "";
     const words = types.map((type) => typeWords(type, all));
-    const any = span.name
-      ? cut.size > 0 || !!span.types?.length
-      : (!!span.label || !!span.years) && !showYears();
+    const any =
+      !!span.gaps?.length ||
+      (span.name
+        ? cut.size > 0 || !!span.types?.length
+        : (!!span.label || !!span.years) && !showYears());
+    const gap = hovered()?.gap;
+    if (gap !== undefined)
+      return {
+        any,
+        shown: true,
+        lines: [],
+        words: [`No delivery ${span.gaps?.[gap]?.words}`],
+      };
+    const missing = under
+      ? []
+      : (span.gaps ?? []).map((each) => each.words).join(", ");
     return {
       any,
-      shown: span.name ? lines.length > 0 || words.length > 0 : any,
+      shown: span.name
+        ? lines.length > 0 || words.length > 0 || missing.length > 0
+        : any,
       lines,
-      words,
+      words: missing.length ? [...words, `No delivery ${missing}`] : words,
     };
   });
   /** A part's type glyph; the column glyph where it has no one glyph. */
@@ -1026,6 +1048,20 @@ function Span(props: {
               )}
             </Show>
           </span>
+        )}
+      </For>
+      <For each={props.span.gaps ?? []} keyed={false}>
+        {(gap, i) => (
+          <span
+            class={styles.gap}
+            style={{
+              left: `${(100 * (gap().from - props.span.from)) / (props.span.to - props.span.from)}%`,
+              width: `${(100 * (gap().to - gap().from)) / (props.span.to - props.span.from)}%`,
+            }}
+            onPointerEnter={(event) =>
+              setHovered({ gap: i, node: event.currentTarget })
+            }
+          />
         )}
       </For>
       <Show when={props.span.staged || props.span.blocked}>
@@ -1124,7 +1160,10 @@ function Span(props: {
         <span>
           <Show
             when={props.span.name}
-            fallback={props.span.label ?? props.span.years}
+            fallback={
+              hovered()?.gap === undefined &&
+              (props.span.label ?? props.span.years)
+            }
           >
             <For each={tip().lines} keyed={false}>
               {(column) => (

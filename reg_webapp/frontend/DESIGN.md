@@ -877,9 +877,14 @@ are proposals approved through that instruction, rather than individual rulings.
   whole school years (1 July to 30 June) read as school years, `1999/2000` for one and
   `1984/1985–2023/2024` for a range (maintainer, #2315, dogfood 2026-11-05); anything
   else reads as the calendar years its first and last days fall in, so a 31 December
-  snapshot is its year (`1968–2025`, not `1968-12-31–2025`; #2315, 2026-11-06). Stretches
+  snapshot is its year (`1968–2025`, not `1968-12-31–2025`; #2315, 2026-11-06). Where a
+  table's releases come in terms, quarters or months (its cadence), its years read in
+  them, `autumn 2011–autumn 2019, autumn 2020`, `2019 Q3`, `February 2020`, the same
+  in a label, a tooltip and an accessible name; a one-day snapshot is still its year,
+  and periods of tables with different grains, read together, are years (#2484; new
+  rule, proposed by the implementer). Stretches
   that meet at that grain read as one range (yearly snapshots `2010–2020`); stretches of
-  different grains stay apart (`2018, 2019/2020`). A gap the
+  different grains stay apart (`2018, 2019/2020`). In a yearly table, a gap the
   server reports inside a year reads as that year too; a gap no whole year fills is the
   server's to stop reporting (maintainer, PR #2389, 2026-11-10), except whole delivered
   files a variable is missing from, which an info names by their periods (#2603). Text
@@ -1064,6 +1069,12 @@ are proposals approved through that instruction, rather than individual rulings.
   and the `VariableRow`, for every register (#1832, maintainer ruling 2026-10-23): no
   hatch, no gap mark and no legend entry. Elections, censuses and other periodic
   deliveries read as delivered years with space between, which is all the catalog knows.
+  On a variable's or group's `Timeline` a term, quarter or month without a delivery is
+  empty space too, and words say why: a stretch inside a lane's span that its table
+  delivers nothing in has the tooltip "No delivery spring 2020" over it; the span's
+  focus tooltip and accessible name, and the drawing's accessible text, list every such
+  stretch. A stretch the table delivers without this variable says nothing (#2484; new
+  rule, proposed by the implementer).
 
 - The **axis** spans the data a page draws, not the catalog: from the first to the last
   year of that data, joined with the study window when one is set. A variable or group
@@ -1101,9 +1112,9 @@ are proposals approved through that instruction, rather than individual rulings.
   the variable's name sits over the drawing ("Caption + phone line", maintainer 2026-11-10, PR #2394 comment
   6775423821). No
   header, no "Variable" column header and no legend (maintainer 2026-11-04); a screen
-  reader hears the covered years and the years to add. Coverage is one ink box per
-  delivered year, a `surface` hairline between boxes, empty where a year has no
-  delivery. On a variable page it is one drawing with the columns (#1833, maintainer
+  reader hears the covered years and the years to add. Coverage is the lanes' own
+  runs joined, at their dates, so both show the same gaps (#2484), cut into one ink box
+  per calendar year by a `surface` hairline. On a variable page it is one drawing with the columns (#1833, maintainer
   ruling 2026-10-23): it is drawn as a `LaneGraph` headed by the coverage row (axis,
   then coverage with the period thumbs, then lanes), so the band runs through every
   lane. The variable's columns are its lanes, one per table, a 36 px row headed by the
@@ -1205,14 +1216,14 @@ are proposals approved through that instruction, rather than individual rulings.
   July. Only the end of a delivery's last segment moves, so a split inside it (a
   changed wording, a rename) keeps its boundary, two files that touch stay two
   deliveries, and an open end stays open; a one-day snapshot takes its calendar year,
-  and a table with no step (`day`, `irregular`) is drawn at its dates. Where a table delivers once in a calendar
-  year and a row's columns cover that delivery, they cover the whole year, so a spring-only year
-  of a half-year table draws full, while beside an autumn delivery they lack the gap stays
-  (#2562, maintainer 2026-11-18). The table's deliveries are its `coverage`, in the project's
+  and a table with no step (`day`, `irregular`) is drawn at its dates. Where a table with no cadence delivers once in a
+  calendar year and a row's columns cover that delivery, they cover the whole year
+  (#2562, maintainer 2026-11-18). A table with a cadence is drawn at it, so a half-year
+  table's year with an autumn delivery only leaves the spring a gap (#2484, for the
+  school-term tests of gymnasieskolan; narrows #2562, proposed by the implementer). The table's deliveries are its `coverage`, in the project's
   database where one is named: its spans and releases that document no column, less the
-  stretches with no release. Once means one stretch no longer than a cadence step, so two
-  quarters of one year are not once; without a step it is one stretch inside the year, so a
-  school year is never widened (the counting is proposed by the implementer). The drawn period is computed
+  stretches with no release. Once means one stretch inside the year, so a school year is
+  never widened (the counting is proposed by the implementer). The drawn period is computed
   once per page and read by every lane,
   the rows they pack into and the axis; the years to add and the text keep the
   catalog's own periods (applying the catalog's cadence rule to the drawing is

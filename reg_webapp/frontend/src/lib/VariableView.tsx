@@ -20,6 +20,7 @@ import {
   retryTableShowRead,
   tableShowRead,
 } from "./catalog_names";
+import { inGrain } from "./catalog_period";
 import { headingType } from "./column_type";
 import type { CoverageSubject } from "./coverage_model";
 import { groupLanes } from "./group_lanes";
@@ -138,6 +139,28 @@ function VariablePage(props: {
     () => `${props.node.register}:${props.attempt}`,
     (signal) => loadRegister(props.node.register, signal),
   );
+  /** Each row's period as its table's cadence reads it, one copy per row, so
+   * the facts, the drawing and the values say the same time. */
+  const timed = createMemo(() => {
+    const cadences = new Map(
+      register().data?.tables.map((table) => [table.fqid, table.cadence]),
+    );
+    const made = new Map<CatalogSegment, CatalogSegment>();
+    return (row: CatalogSegment) => {
+      const copy = made.get(row) ?? {
+        ...row,
+        period: inGrain(row.period, cadences.get(row.table)),
+      };
+      made.set(row, copy);
+      return copy;
+    };
+  });
+  const subjects = createMemo(() =>
+    props.subjects.map((subject) => ({
+      ...subject,
+      segments: subject.segments.map(timed()),
+    })),
+  );
   const fqids = createMemo(() => props.subjects.map((subject) => subject.fqid));
   const succession = createSuccession(fqids, () => props.node.register, group);
   const coverage = createCatalogRead(() => coverageRead(props.node.register));
@@ -149,19 +172,18 @@ function VariablePage(props: {
     return providers().value?.find((own) => own.fqid === fqid)?.name;
   };
   const names = createMemo(() => registerSubjectNames(register().data));
-  const rows = () => props.segments ?? [];
+  const rows = createMemo(() => (props.segments ?? []).map(timed()));
   // A variable is served its flag with the page, so the pill does not wait for
   // its years. A group's members carry theirs on their rows, served with it.
   const sensitive = () =>
     props.node.kind === "variable"
       ? Number(props.node.sensitive === true)
-      : props.subjects.filter((subject) => isSensitive(subject.segments))
-          .length;
+      : subjects().filter((subject) => isSensitive(subject.segments)).length;
   // Where every member is sensitive no marker shows, so the pill says what SCB
   // marks of each.
   const pillMarking = () => {
-    if (sensitive() < props.subjects.length) return null;
-    return group() ? groupMarking(props.subjects) : scbMarking(rows());
+    if (sensitive() < subjects().length) return null;
+    return group() ? groupMarking(subjects()) : scbMarking(rows());
   };
   // Where a table's releases share days, its parallel files are told apart by
   // the releases in its `show`. An implicit table's address is its register's,
@@ -211,7 +233,7 @@ function VariablePage(props: {
           },
         ]
       : []),
-    ...segmentFacts(rows(), families(), group() ? props.subjects : undefined),
+    ...segmentFacts(rows(), families(), group() ? subjects() : undefined),
     ...(props.node.tags?.length
       ? [
           {
@@ -262,7 +284,7 @@ function VariablePage(props: {
         tables={register().data?.tables ?? null}
       />
       <VariableCoverage
-        subjects={props.subjects}
+        subjects={subjects()}
         label={group() ? "Group members" : "Variable columns"}
         group={group() !== null}
         succession={succession()}
@@ -295,18 +317,14 @@ function VariablePage(props: {
         }}
       >
         <Replacements
-          subjects={props.subjects}
+          subjects={subjects()}
           graphs={succession().graphs}
           register={props.node.register}
           registerNames={succession().registerNames}
           variables={register().data?.variables ?? []}
         />
         <Show when={props.segments}>
-          <ValuesPanel
-            columns={props.subjects}
-            names={names()}
-            fileOf={fileOf()}
-          />
+          <ValuesPanel columns={subjects()} names={names()} fileOf={fileOf()} />
         </Show>
         <RelatedDocumentsPanel
           fqid={props.node.fqid}

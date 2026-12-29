@@ -330,6 +330,13 @@ a.nameText {
   align-items: center;
 }
 
+/* Empty, as a gap is (#1832): only the pointer's target for its words. */
+.gap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
 /* The column pill stretched over its years: the span and the pill are one
    object (#2399). */
 .face {
@@ -507,6 +514,7 @@ a.nameText {
 }
 
 .graph[data-stacked] .tableHead {
+  flex-wrap: wrap;
   justify-content: space-between;
   min-height: 24px;
 }
@@ -516,11 +524,12 @@ a.nameText {
   max-width: 60%;
 }
 
-/* Runs wrap between them, never inside one. */
+/* Runs wrap between them, never inside one; where a run (`autumn 2011–autumn
+   2019`) has no room beside the pill, the years take the line under it. */
 .graph[data-stacked] .laneYears {
   display: block;
   flex: 1 1 0;
-  min-width: 0;
+  min-width: min-content;
   text-align: right;
   color: var(--text-muted);
   font-family: var(--font-mono);

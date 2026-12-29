@@ -25,6 +25,9 @@ import type {
 import { count, svCollator } from "./catalog";
 import {
   deliveredPeriods,
+  inGrain,
+  periodsLess,
+  periodText,
   segmentYears,
   sourcePeriodLabel,
 } from "./catalog_period";
@@ -55,10 +58,12 @@ import {
 import type { Probe } from "./refusals";
 import { studyWindowInterval } from "./reg_core";
 import {
+  axisDate,
   columnDateRuns,
   columnYearRuns,
   datedYearRuns,
   displayedPeriods,
+  joinRuns,
   wholeYears,
 } from "./study_window";
 import {
@@ -236,6 +241,39 @@ export function coverageModel({
       ),
       cadences.get(table),
     );
+  /** The stretches between the drawn `parts` that none of `tables` delivers
+   * anything in, in their grain where they share one. */
+  const gapsIn = (
+    tables: readonly string[],
+    parts: readonly { from: number; to: number }[],
+  ) => {
+    const delivered = tables.flatMap((table) => {
+      const periods = deliveredPeriods(
+        inDatabase(coverage, database).filter((row) => row.fqid === table),
+        true,
+      ).map((period) => ({ table, variable: "", period }));
+      // Covered as a lane covers a delivery, so a yearly snapshot is its year.
+      return periods.map(displayedPeriods(periods, () => cadences.get(table)));
+    });
+    // Unread coverage says nothing.
+    if (!delivered.length) return [];
+    const grains = unique(tables.map((table) => cadences.get(table) ?? ""));
+    const grain = grains.length === 1 ? grains[0] : null;
+    const runs = joinRuns(parts);
+    return runs.slice(1).flatMap((next, i) =>
+      periodsLess(
+        [{ start: axisDate(runs[i].to), end: axisDate(next.from) }],
+        delivered,
+      ).map(({ start, end }) => {
+        const [from, to] = columnDateRuns(
+          [{ period: { start, end } }],
+          catalogBounds,
+        ).flatMap((run) => [run.from, run.to]);
+        const words = periodText(inGrain({ start, end }, grain)) ?? "";
+        return { from, to, words };
+      }),
+    );
+  };
   // Every member of a group in one table: the page's head names it, and a
   // member is its own lane, with no table row (#2561).
   const oneTable =
@@ -320,13 +358,32 @@ export function coverageModel({
               : [],
           ),
         ),
-      }).map((span) => ({
-        ...span,
-        lane: ownLane.get(span.lane) ?? span.lane,
-      })),
+      }).map((span) => {
+        const gaps = gapsIn(
+          bindings.flatMap((binding) =>
+            binding.key === span.binding ? [binding.table] : [],
+          ),
+          span.segments ?? [],
+        );
+        const missing = gaps.map((gap) => gap.words).join(", ");
+        return {
+          ...span,
+          lane: ownLane.get(span.lane) ?? span.lane,
+          gaps,
+          accessibleName: missing
+            ? `${span.accessibleName}, no delivery ${missing}`
+            : span.accessibleName,
+        };
+      }),
     ]),
   );
   const spans = [...spansOf.values()].flat();
+  // The coverage row: the lanes' own runs, so both show the same gaps.
+  const drawnRuns = joinRuns(spans.flatMap((span) => span.segments ?? []));
+  const gaps = gapsIn(
+    unique(bindings.map((binding) => binding.table)),
+    drawnRuns,
+  ).map((gap) => gap.words);
   /** The columns an add of `files` takes of `binding` inside `window`: the
    * pressed files' rows and, for a variable new to the table, the rows of no
    * named file. Never a file that was not pressed. */
@@ -391,9 +448,6 @@ export function coverageModel({
       fileOf,
     );
   const links = memberLinks(subjects, successions);
-  const years = runs.flatMap((run) =>
-    Array.from({ length: run.to - run.from + 1 }, (_, i) => run.from + i),
-  );
   const outside = study ? uncoveredYears(study, available) : [];
   // A source whose every variable is staged to go leaves the project with
   // them; the bar says so before the press (Operator, #2408).
@@ -881,7 +935,8 @@ export function coverageModel({
     differs,
     available,
     axis,
-    years,
+    drawnRuns,
+    gaps,
     outside,
     delivered,
     lanes: lanes.map((lane) =>

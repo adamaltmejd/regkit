@@ -79,6 +79,29 @@ export function deliveredPeriods(
   });
 }
 
+// A cadence under a year, in months: such a table's releases are terms,
+// quarters or months, and its time reads and draws in them.
+const GRAIN_MONTHS = { half: 6, quarter: 3, month: 1 };
+type Grain = keyof typeof GRAIN_MONTHS;
+
+/** A period that knows its table's grain under a year (`inGrain`). */
+type TimedPeriod = CatalogPeriod & { grain?: Grain };
+
+/** `period` as its table's `cadence` reads it (DESIGN.md → Time). A yearly
+ * table, or one with no step, reads by the period's own days, and so does a
+ * one-day snapshot, which is its year (#2315). */
+export function inGrain(
+  period: CatalogPeriod,
+  cadence: string | null | undefined,
+): TimedPeriod {
+  const snapshot =
+    period.start !== null && catalogLastDate(period) === period.start;
+  return !snapshot &&
+    (cadence === "half" || cadence === "quarter" || cadence === "month")
+    ? { ...period, grain: cadence }
+    : period;
+}
+
 /** Inclusive ISO days, null for an open end. */
 type Days = readonly [string | null, string | null];
 
@@ -88,16 +111,35 @@ type Days = readonly [string | null, string | null];
  * years its first and last days fall in, so a 31 December snapshot is its year
  * (`1968–2025`). Spans of one grain join where they meet at it; spans of
  * different grains stay apart (`2018, 2019/2020`). Null when they join into
- * one with no dated bound: there are no years to state. This is display only;
+ * one with no dated bound: there are no years to state. With a `grain`, the
+ * spans read in the terms, quarters or months their days fall in
+ * (`autumn 2019`, `2019 Q3`, `February 2020`). This is display only;
  * `renderIntervals` writes the project file. */
-function daysLabel(intervals: readonly Days[]): string | null {
+function daysLabel(intervals: readonly Days[], grain?: Grain): string | null {
   if (intervals.length === 0) return null;
   const year = (day: string | null) =>
     day === null ? null : Number(day.slice(0, 4));
+  // A day's unit of the grain, counted from year 0.
+  const step = grain ? GRAIN_MONTHS[grain] : 12;
+  const unit = (day: string | null) =>
+    day === null
+      ? null
+      : Math.floor(
+          (Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7)) - 1) / step,
+        );
+  const unitName = (at: number) => {
+    const from = at * step;
+    const y = Math.floor(from / 12);
+    const month = (from % 12) + 1;
+    if (grain === "half") return `${month === 1 ? "spring" : "autumn"} ${y}`;
+    if (grain === "quarter") return `${y} Q${(month + 2) / 3}`;
+    return monthText(`${y}-${String(month).padStart(2, "0")}-01`);
+  };
   type Run = { from: number | null; to: number | null; school: boolean };
   // A school year is numbered by the year it starts in.
   const spans: Run[] = intervals
     .map(([first, last]) => {
+      if (grain) return { from: unit(first), to: unit(last), school: false };
       const school = !!first?.endsWith("-07-01") && !!last?.endsWith("-06-30");
       return {
         from: year(first),
@@ -121,7 +163,8 @@ function daysLabel(intervals: readonly Days[]): string | null {
   if (runs.some(({ from, to }) => from === null && to === null)) return null;
   return runs
     .map(({ from, to, school }) => {
-      const name = (y: number) => (school ? `${y}/${y + 1}` : String(y));
+      const name = (at: number) =>
+        grain ? unitName(at) : school ? `${at}/${at + 1}` : String(at);
       if (from === null) return `Through ${name(to as number)}`;
       if (to === null) return `From ${name(from)}`;
       return from === to ? name(from) : `${name(from)}–${name(to)}`;
@@ -135,8 +178,8 @@ const catalogDays = (period: CatalogPeriod): Days => [
 ];
 
 /** A catalog period's years, or null for one with no dated bound. */
-export function catalogPeriodLabel(period: CatalogPeriod): string | null {
-  return daysLabel([catalogDays(period)]);
+export function catalogPeriodLabel(period: TimedPeriod): string | null {
+  return daysLabel([catalogDays(period)], period.grain);
 }
 
 function dateFormat(options: Intl.DateTimeFormatOptions) {
@@ -213,6 +256,15 @@ export function sourcePeriodLabel(period: unknown): string | null {
   return whole ? daysLabel(intervals) : intervals.map(exactText).join(", ");
 }
 
+/** One period as its own days say it: its table's terms, quarters or months,
+ * else the coarsest form its days fill exactly. */
+export function periodText(period: TimedPeriod): string | null {
+  const last = catalogLastDate(period);
+  return period.grain || period.start === null || last === null
+    ? catalogPeriodLabel(period)
+    : exactText([period.start, last]);
+}
+
 /** The periods of a table's `show` as the days they state: a `yearly` one is its
  * `start`'s day in each year, the last the day before `end`. */
 export function daysOf(periods: readonly DayPeriod[]): CatalogPeriod[] {
@@ -233,8 +285,12 @@ export function daysOf(periods: readonly DayPeriod[]): CatalogPeriod[] {
  * split at a metadata boundary are coalesced first, so a school year cut in
  * January still reads as a school year. */
 export function catalogPeriodRuns(
-  periods: readonly CatalogPeriod[],
+  periods: readonly TimedPeriod[],
 ): string | null {
+  // One form for the line: periods of several grains read as years.
+  const grain = periods.every((period) => period.grain === periods[0].grain)
+    ? periods[0]?.grain
+    : undefined;
   const sorted = [...periods].sort((a, b) =>
     a.start === b.start
       ? 0
@@ -261,7 +317,7 @@ export function catalogPeriodRuns(
             : period.end;
     else runs.push({ ...period });
   }
-  return daysLabel(runs.map(catalogDays));
+  return daysLabel(runs.map(catalogDays), grain);
 }
 
 /** `pieces` of a table, cut to a project's days, in the table's own grain

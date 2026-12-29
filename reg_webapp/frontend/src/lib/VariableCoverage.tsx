@@ -312,6 +312,9 @@ export function VariableCoverage(props: {
         >
           <span class="visually-hidden">
             {model().delivered ? `Years ${model().delivered}.` : ""}
+            {model().gaps.length > 0
+              ? ` No delivery ${model().gaps.join(", ")}.`
+              : ""}
             {model().live
               ? ` Years to add ${yearWindowLabel(model().active)}.`
               : ""}
@@ -331,8 +334,8 @@ export function VariableCoverage(props: {
                 : null
             }
             coverage={{
-              covered: model().available,
-              years: model().years,
+              runs: model().drawnRuns,
+              yearly: true,
               outside: model().outside,
               // A variable page heads its drawing with the variable: its lanes
               // are its tables.
