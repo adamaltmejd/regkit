@@ -739,18 +739,7 @@ fn fetch_answers(
         .filter(|(_, set)| set.as_ref().is_none_or(|hash| !listed.contains(hash)))
         .map(|(classification, _)| classification)
         .collect();
-    for version in wanted {
-        let name = PathBuf::from(format!(
-            "classifications/{}.json",
-            version.replace('/', "_")
-        ));
-        if let Some(held) = saved_codes(out, &name, &version, &meta) {
-            kept += 1;
-            saved.push((name, held));
-        } else {
-            saved.push((name, catalog.codes(&version)?));
-        }
-    }
+    kept += save_codes(catalog, out, wanted, &meta, &mut saved)?;
 
     // The order file is no answer: inside `out` it could replace one (the saved
     // `manifest.json`), or be read as a stray answer later. Refused before any write.
@@ -779,6 +768,31 @@ fn fetch_answers(
         std::fs::write(path, text).map_err(|e| io(path, &e))?;
     }
     Ok(Fetched { answers, kept })
+}
+
+/// Add each classification version's code list to `saved`, the one `out` holds where it is
+/// still current, and count those kept.
+fn save_codes(
+    catalog: &Catalog,
+    out: &Path,
+    versions: BTreeSet<String>,
+    meta: &Value,
+    saved: &mut Vec<(PathBuf, Value)>,
+) -> Result<usize, Vec<Refusal>> {
+    let mut kept = 0;
+    for version in versions {
+        let name = PathBuf::from(format!(
+            "classifications/{}.json",
+            version.replace('/', "_")
+        ));
+        if let Some(held) = saved_codes(out, &name, &version, meta) {
+            kept += 1;
+            saved.push((name, held));
+        } else {
+            saved.push((name, catalog.codes(&version)?));
+        }
+    }
+    Ok(kept)
 }
 
 fn io(path: &Path, e: &std::io::Error) -> Vec<Refusal> {

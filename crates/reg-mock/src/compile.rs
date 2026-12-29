@@ -4323,23 +4323,9 @@ fn draw_warnings(built: &[Built], format: ExtractFormat, warnings: &mut Vec<Warn
             .zip(&b.column_meta)
         {
             if meta.drawn {
-                let name = &column.name;
-                let n = crate::spec::non_sentinel_codes(&column.codes).count();
-                let links: Vec<&str> = meta.coded.iter().flatten().map(String::as_str).collect();
                 for source in sources {
-                    if seen.insert(("codes_drawn", source, name)) {
-                        warnings.push(Warning {
-                            code: "codes_drawn",
-                            at: format!("/sources/{source}/columns/{name}"),
-                            message: format!(
-                                "{name} has no code list in the catalog, so the mock draws from \
-                                 the {n} codes of {} (first in {file}), each as often as the \
-                                 next without `weights`: any one code is rare, so where the \
-                                 analysis selects codes, state them in mock_rules.json \
-                                 (`codes`, `codes_from` or `weights`)",
-                                links.join(", ")
-                            ),
-                        });
+                    if seen.insert(("codes_drawn", source, &column.name)) {
+                        warnings.push(drawn_warning(source, column, meta, &file));
                     }
                 }
                 continue;
@@ -5679,10 +5665,10 @@ fn draw_classified(
         lists.push((narrowed, codes.clone()));
         codes
     };
-    if drawn.first().is_none() {
+    if drawn.is_empty() {
         return;
     }
-    column.codes = if column.codes.first().is_none() {
+    column.codes = if column.codes.is_empty() {
         drawn
     } else {
         let own: BTreeSet<&str> = column.codes.iter().map(|c| c.code.as_str()).collect();
@@ -5768,6 +5754,24 @@ fn codes_under(
             sentinel: false,
         })
         .collect()
+}
+
+/// The warning on a column drawn from its classification ([`draw_classified`]).
+fn drawn_warning(source: &str, column: &SpecColumn, meta: &BuiltColumnMeta, file: &str) -> Warning {
+    let name = &column.name;
+    let n = crate::spec::non_sentinel_codes(&column.codes).count();
+    let links: Vec<&str> = meta.coded.iter().flatten().map(String::as_str).collect();
+    Warning {
+        code: "codes_drawn",
+        at: format!("/sources/{source}/columns/{name}"),
+        message: format!(
+            "{name} has no code list in the catalog, so the mock draws from the {n} codes of {} \
+             (first in {file}), each as often as the next without `weights`: any one code is \
+             rare, so where the analysis selects codes, state them in mock_rules.json (`codes`, \
+             `codes_from` or `weights`)",
+            links.join(", ")
+        ),
+    }
 }
 
 /// The warning on a filtered column drawn as the prefixes themselves.
