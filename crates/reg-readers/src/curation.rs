@@ -52,6 +52,19 @@ pub struct Classification {
     /// The exact names the source gives code lists of this version.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub list_names: Vec<String>,
+    /// Codes the source delivers in place of the version's own.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub delivered_codes: Vec<DeliveredCode>,
+}
+
+/// One code delivered in another form than the version's (`01250` for `0125`) or
+/// coarser than it (`KL` for `K` and `L`). It counts as a code of the version.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeliveredCode {
+    pub delivered: String,
+    /// The version's code or codes it stands for.
+    pub book: Vec<String>,
 }
 
 pub struct LocatedClassification {
@@ -133,6 +146,7 @@ pub fn load_classifications(root: &Path) -> Result<Vec<LocatedClassification>, R
             codes.sort();
             codes.dedup();
         }
+        sort_delivered_codes(&mut c).map_err(|e| error(&at, e))?;
         for predecessor in &c.succeeds {
             if !matches!(
                 predecessor.parse::<reg_core::Fqid>(),
@@ -150,6 +164,33 @@ pub fn load_classifications(root: &Path) -> Result<Vec<LocatedClassification>, R
         });
     }
     Ok(out)
+}
+
+/// Order an entry's delivered codes, so the order they are written in changes nothing.
+fn sort_delivered_codes(c: &mut Classification) -> Result<(), String> {
+    c.delivered_codes
+        .sort_by(|a, b| a.delivered.cmp(&b.delivered));
+    for code in &c.delivered_codes {
+        if code.delivered.trim().is_empty()
+            || code.book.is_empty()
+            || code.book.iter().any(|b| b.trim().is_empty())
+        {
+            return Err(
+                "classification delivered_codes need a delivered code and its book codes".into(),
+            );
+        }
+    }
+    match c
+        .delivered_codes
+        .windows(2)
+        .find(|w| w[0].delivered == w[1].delivered)
+    {
+        Some(twice) => Err(format!(
+            "classification delivered_codes names {:?} twice",
+            twice[0].delivered
+        )),
+        None => Ok(()),
+    }
 }
 
 /// Load every `registers/<provider>/<register>/curation.toml`, in path order.

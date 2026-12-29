@@ -411,7 +411,12 @@ only where every code of the column-year's lists is in it, that version's `senti
 and curated `set sentinels` aside. That check
 compares codes without their dots (SCB writes SNI both ways) and does not check a code
 with no letter and no digit but zero, which marks a missing value or is a placeholder
-(`.`, `*`, `00000`). A period statement wins; what its window leaves of a column-year
+(`.`, `*`, `00000`). A version's `delivered_codes` name, one by one, codes delivered in
+place of its own, in another form (`01250` for `0125`) or coarser (`KL` for `K` and
+`L`), each with the version's code or codes it stands for; they count as its codes. There
+is no padding rule, so no code is accepted that no entry names. An entry changes no code
+or label, and a value set holding one takes no classification link of its own, as a list
+written without dots takes none. A period statement wins; what its window leaves of a column-year
 stays unlinked. Nothing is linked by name for an undeclared variable, for which V1
 proposes a declaration where a list name is recorded. A declared column-year left
 unlinked, a list name no version of the family records and a version no name chose are

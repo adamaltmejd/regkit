@@ -57,6 +57,8 @@ pub struct Classification {
     pub sentinel_codes: Option<BTreeSet<String>>,
     /// The exact source names of this version's code lists. Not a catalog fact.
     pub list_names: Vec<String>,
+    /// Delivered codes accepted as this version's. Not a catalog fact.
+    pub delivered_codes: BTreeSet<String>,
 }
 
 impl Classification {
@@ -139,6 +141,7 @@ pub fn classification(statement: &Statement, at: &Locator) -> Result<Classificat
         succeeds: Vec::new(),
         sentinel_codes: None,
         list_names: Vec::new(),
+        delivered_codes: BTreeSet::new(),
     })
 }
 

@@ -107,8 +107,8 @@ impl<'a> Versions<'a> {
         })
     }
 
-    /// Every code of the column-year's lists is the version's, sentinels aside. Dots are
-    /// not compared, and a code with no letter and no digit but zero is not checked.
+    /// Every code of the column-year's lists is the version's or one of its delivered
+    /// codes, sentinels aside. Dots are not compared, and a code with no letter and no digit but zero is not checked.
     fn check(&self, class: &Classification, row: &Occurrence) -> Result<String, String> {
         let fqid = format!("class/{}/{}", class.family, class.version);
         let canonical: BTreeSet<String> = self
@@ -118,6 +118,7 @@ impl<'a> Versions<'a> {
             .flat_map(|set| &set.items)
             .map(|item| undotted(&item.code))
             .chain(class.sentinel_codes.iter().flatten().map(|c| undotted(c)))
+            .chain(class.delivered_codes.iter().map(|c| undotted(c)))
             .collect();
         let outside: BTreeSet<&str> = row
             .valueset
@@ -145,7 +146,7 @@ impl<'a> Versions<'a> {
     }
 }
 
-fn undotted(code: &str) -> String {
+pub(crate) fn undotted(code: &str) -> String {
     code.replace('.', "")
 }
 

@@ -801,6 +801,7 @@ fn inventory(root: &Path, records: &[Record]) -> Result<Applied> {
         class.publisher.clone_from(&c.publisher);
         class.succeeds.clone_from(&c.succeeds);
         class.list_names.clone_from(&c.list_names);
+        class.delivered_codes = delivered_codes(c, set).map_err(located)?;
         class.sentinel_codes = c
             .sentinel_codes
             .as_ref()
@@ -1110,6 +1111,33 @@ fn value_sets(records: &[Record]) -> BTreeMap<&str, &reg_frame::ValueSet> {
         .collect()
 }
 
+/// The delivered codes of an inventory entry, each standing for codes the version has.
+fn delivered_codes(
+    class: &reg_readers::curation::Classification,
+    set: &reg_frame::ValueSet,
+) -> std::result::Result<BTreeSet<String>, String> {
+    let book: BTreeSet<&str> = set.items.iter().map(|i| i.code.as_str()).collect();
+    let plain: BTreeSet<String> = book.iter().map(|c| crate::versions::undotted(c)).collect();
+    class
+        .delivered_codes
+        .iter()
+        .map(|code| {
+            let delivered = &code.delivered;
+            if let Some(absent) = code.book.iter().find(|b| !book.contains(b.as_str())) {
+                Err(format!(
+                    "classification-delivered-code: {delivered:?} stands for {absent:?}, which is not a code of the version"
+                ))
+            } else if plain.contains(&crate::versions::undotted(delivered)) {
+                Err(format!(
+                    "classification-delivered-code: {delivered:?} is already a code of the version"
+                ))
+            } else {
+                Ok(delivered.clone())
+            }
+        })
+        .collect()
+}
+
 /// Classification exemptions describe observed column sets, never the canonical book.
 fn bound_sentinels(records: &[Record], applied: &mut Applied) -> Result<Vec<String>> {
     let sets = value_sets(records);
@@ -1232,11 +1260,13 @@ fn sentinel_conflicts(
                 ),
             )
         })?;
+        // An accepted delivered code is a category too, so no version may mark it.
         canonical.insert(
             *at,
             set.items
                 .iter()
                 .map(|item| item.code.as_str())
+                .chain(class.delivered_codes.iter().map(String::as_str))
                 .collect::<BTreeSet<_>>(),
         );
     }
