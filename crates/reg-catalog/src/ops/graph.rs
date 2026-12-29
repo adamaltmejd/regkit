@@ -22,7 +22,10 @@ pub const OPERATIONS: &[Operation] = &[Operation {
         A set ref answers for all its member variables at once.",
     params: &[
         Param::required("ref", Type::Ref),
-        Param::optional("kind", Type::Enum(KINDS)),
+        Param::optional("kind", Type::Enum(KINDS)).describe(
+            "Keep one kind: `continues` (takes over from an earlier one), `derived_from` (is \
+             made from) or `label_of` (holds the names for another variable's codes)",
+        ),
     ],
     cache: Cache::Minute,
     run: graph,
@@ -131,7 +134,10 @@ fn graph(server: &Server, params: &Params) -> Result<Value, Error> {
     let value = params["ref"];
     let kind = params.get("kind").copied();
     if kind.is_some_and(|k| !KINDS.contains(&k)) {
-        return Err(Error::invalid_parameter("kind"));
+        return Err(Error::invalid_parameter(
+            "kind",
+            super::must_be(Type::Enum(KINDS)),
+        ));
     }
     let entity = refs::resolve(&conn, value)?;
     let focuses = focuses(server, &conn, value, &entity)?;

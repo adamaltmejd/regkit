@@ -43,14 +43,15 @@ pub const OPERATIONS: &[Operation] = &[
         params: &[
             Param::optional("ref", Type::Ref),
             Param::optional("period", Type::Period),
-            Param::optional("table", Type::Ref),
+            Param::optional("table", Type::Ref).describe(super::TABLE),
             Param::optional("value_set", Type::Hash),
             Param::optional("value_sets", Type::Strings),
             Param::optional("classification", Type::Ref),
             Param::optional("compare", Type::Ref),
             Param::optional("code", Type::String),
             Param::optional("label", Type::String),
-            Param::optional("level", Type::String),
+            Param::optional("level", Type::String)
+                .describe("Keep one level of a hierarchical list, by its number: a code's `level`"),
             Param::optional("parent", Type::String),
             Param::optional("q", Type::String),
             Param::optional("limit", Type::Limit),
@@ -281,6 +282,9 @@ pub struct ValueItem {
 /// The mode parameters, in the order a conflict names the later one.
 const MODES: [&str; 5] = ["value_set", "value_sets", "classification", "code", "ref"];
 
+/// The mode parameters, as a refusal lists them.
+const CHOICES: &str = "ref, value_set, value_sets, classification or code";
+
 fn values(server: &Server, params: &Params) -> Result<Value, Error> {
     let present = |name: &str| params.get(name).is_some();
     // `compare` goes with `classification` alone, so it names itself first.
@@ -301,30 +305,53 @@ fn values(server: &Server, params: &Params) -> Result<Value, Error> {
             .into_iter()
             .any(present))
     {
-        return Err(Error::invalid_parameter("compare"));
+        return Err(Error::invalid_parameter(
+            "compare",
+            "goes with \"classification\" only (and \"limit\" and \"cursor\")",
+        ));
     }
     let modes: Vec<&str> = MODES.into_iter().filter(|m| present(m)).collect();
     match modes.as_slice() {
-        [] => return Err(Error::invalid_parameter("value_set")),
+        [] => {
+            return Err(Error::new(
+                Code::InvalidParameter,
+                format!("Give one of {CHOICES}."),
+                vec!["value_set".into()],
+            ));
+        }
         [_] => {}
-        [.., later] => return Err(Error::invalid_parameter(later)),
+        [first, .., later] => {
+            return Err(Error::invalid_parameter(
+                later,
+                format!("does not go with {first:?}: give one of {CHOICES}"),
+            ));
+        }
     }
     if present("label") && !present("code") {
-        return Err(Error::invalid_parameter("label"));
+        return Err(Error::invalid_parameter("label", "goes with \"code\" only"));
     }
     if present("code")
         && let Some(applied) = ["level", "parent", "q"].into_iter().find(|p| present(p))
     {
-        return Err(Error::invalid_parameter(applied));
+        return Err(Error::invalid_parameter(
+            applied,
+            "does not go with \"code\"",
+        ));
     }
     if !present("ref")
         && let Some(applied) = ["period", "table"].into_iter().find(|p| present(p))
     {
-        return Err(Error::invalid_parameter(applied));
+        return Err(Error::invalid_parameter(
+            applied,
+            "goes with \"ref\" (a variable) only",
+        ));
     }
     if present("value_sets") || present("ref") {
         if let Some(applied) = ["level", "parent"].into_iter().find(|p| present(p)) {
-            return Err(Error::invalid_parameter(applied));
+            return Err(Error::invalid_parameter(
+                applied,
+                "goes with \"value_set\" or \"classification\" only",
+            ));
         }
         return if present("ref") {
             by_variable(server, params)
@@ -338,7 +365,7 @@ fn values(server: &Server, params: &Params) -> Result<Value, Error> {
         .map(|level| {
             level
                 .parse::<i64>()
-                .map_err(|_| Error::invalid_parameter("level"))
+                .map_err(|_| Error::invalid_parameter("level", "must be a whole number"))
         })
         .transpose()?;
     let conn = if let Some(hash) = by_hash {
@@ -757,7 +784,10 @@ fn merged(server: &Server, params: &Params) -> Result<Value, Error> {
     let after = after_index(server, params)?;
     let mut hashes = params.list("value_sets").to_vec();
     if hashes.iter().any(|hash| !reg_core::is_sha256_hex(hash)) {
-        return Err(Error::invalid_parameter("value_sets"));
+        return Err(Error::invalid_parameter(
+            "value_sets",
+            "must be a list of hashes: 64 lowercase hexadecimal digits each",
+        ));
     }
     let mut seen = HashSet::new();
     hashes.retain(|hash| seen.insert(*hash));

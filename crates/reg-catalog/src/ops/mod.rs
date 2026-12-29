@@ -280,6 +280,9 @@ pub struct Param {
     /// (`show`'s `limit`: the SPA reads a register's whole variable list). The tool
     /// schema publishes it as the argument's `default`.
     pub mcp_default: Option<&'static str>,
+    /// What both transports publish about a parameter whose name and type do not say how
+    /// to use it.
+    pub description: Option<&'static str>,
 }
 
 impl Param {
@@ -290,6 +293,7 @@ impl Param {
             ty,
             required: true,
             mcp_default: None,
+            description: None,
         }
     }
 
@@ -300,6 +304,7 @@ impl Param {
             ty,
             required: false,
             mcp_default: None,
+            description: None,
         }
     }
 
@@ -310,7 +315,20 @@ impl Param {
             ..self
         }
     }
+
+    #[must_use]
+    pub const fn describe(self, description: &'static str) -> Self {
+        Self {
+            description: Some(description),
+            ..self
+        }
+    }
 }
+
+/// The description of a [`Type::Period`] parameter.
+const PERIOD: &str = "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year)";
+/// The description of a `table` that narrows an answer.
+const TABLE: &str = "Keep only this table: its id, or its name";
 
 /// A parameter type of `operations.toml`, which fixes its schema.
 #[derive(Clone, Copy)]
@@ -522,7 +540,7 @@ pub fn call<T>(
         // Unknown and repeated parameters are errors, never ignored; a repeat is an
         // array's next value.
         let Some(param) = declared.iter().find(|p| p.name == name) else {
-            return Err(Error::invalid_parameter(name));
+            return Err(unknown_parameter(name, declared.iter().copied()));
         };
         let values = params.values.entry(param.name).or_default();
         values.push(value.as_str());
@@ -532,16 +550,49 @@ pub fn call<T>(
             1
         };
         if values.len() > most {
-            return Err(Error::invalid_parameter(name));
+            let reason = if most == 1 {
+                "takes one value".to_owned()
+            } else {
+                format!("takes at most {most} values")
+            };
+            return Err(Error::invalid_parameter(name, reason));
         }
     }
     if let Some(missing) = declared
         .iter()
         .find(|p| p.required && !params.values.contains_key(p.name))
     {
-        return Err(Error::invalid_parameter(missing.name));
+        return Err(Error::invalid_parameter(missing.name, "is required"));
     }
     run(server, &params)
+}
+
+/// `invalid_parameter` for `name`, which is none of the `declared` parameters.
+pub fn unknown_parameter<'a>(name: &str, declared: impl Iterator<Item = &'a Param>) -> Error {
+    let names: Vec<&str> = declared.map(|p| p.name).collect();
+    let reason = if names.is_empty() {
+        "is not a parameter here; there are none".to_owned()
+    } else {
+        format!(
+            "is not a parameter here; the parameters are {}",
+            names.join(", ")
+        )
+    };
+    Error::invalid_parameter(name, reason)
+}
+
+/// What a parameter of type `ty` must be, as a refusal says it.
+#[must_use]
+pub fn must_be(ty: Type) -> String {
+    match ty {
+        Type::String | Type::Ref | Type::Period | Type::Cursor => "must be a string".to_owned(),
+        Type::Limit => format!("must be 1 to {MAX_LIMIT}"),
+        Type::Hash => "must be a hash: 64 lowercase hexadecimal digits".to_owned(),
+        Type::Boolean => "must be true or false".to_owned(),
+        Type::Enum(members) => format!("must be one of {}", members.join(", ")),
+        Type::Strings => "must be a list of one or more strings".to_owned(),
+        Type::Project => "must be a JSON object, the project_data.json document".to_owned(),
+    }
 }
 
 /// A page's `limit` when unset, and its largest accepted value (`Type::Limit`).
@@ -560,7 +611,7 @@ pub fn limit(params: &Params) -> Result<usize, Error> {
         v.parse()
             .ok()
             .filter(|n| (1..=MAX_LIMIT).contains(n))
-            .ok_or_else(|| Error::invalid_parameter("limit"))
+            .ok_or_else(|| Error::invalid_parameter("limit", must_be(Type::Limit)))
     })
 }
 
@@ -611,7 +662,7 @@ pub fn flag(params: &Params, name: &str) -> Result<bool, Error> {
     match params.get(name).copied() {
         None | Some("false") => Ok(false),
         Some("true") => Ok(true),
-        Some(_) => Err(Error::invalid_parameter(name)),
+        Some(_) => Err(Error::invalid_parameter(name, must_be(Type::Boolean))),
     }
 }
 
@@ -624,7 +675,7 @@ pub fn hash<'a>(params: &Params<'a>, name: &str) -> Result<Option<&'a str>, Erro
     match params.get(name).copied() {
         None => Ok(None),
         Some(h) if reg_core::is_sha256_hex(h) => Ok(Some(h)),
-        Some(_) => Err(Error::invalid_parameter(name)),
+        Some(_) => Err(Error::invalid_parameter(name, must_be(Type::Hash))),
     }
 }
 
@@ -713,6 +764,7 @@ fn parameters(mut operation: OperationBuilder, route: &str, params: &[&Param]) -
                 } else {
                     Required::False
                 })
+                .description(param.description)
                 .schema(Some(param_schema(param.ty))),
         );
     }

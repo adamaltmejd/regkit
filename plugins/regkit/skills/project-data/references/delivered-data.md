@@ -74,10 +74,6 @@ project have no manifest files and keep their `delivery` and `stored`.
 
 ## Delivered data
 
-Run `describe_data.R` on **each delivery**: when the first delivery arrives, and again
-whenever a new or updated delivery arrives. Prompt the user to run it whenever they
-mention a new delivery or ask to reconcile `project_data.json` with what was delivered.
-
 `describe_data.R` is an ordinary gated job in a `project-setup` project: `reg-mock
 describe` writes it at the project root (beside `run.R` or `runner.toml`, never in
 `src/`) with the project's spec baked in from `project_data.json` and the saved catalog
@@ -180,7 +176,7 @@ export gate (`aggregates` schema 6, one policy, same key store as research runs)
      and release.
    - **MONA:** first set `DATA_DIR` in `run.R` if it is empty or the files have moved: ask
      the user for the folder (`project-setup` skill, question 4). The user uploads as for a
-     batch ([mona.md](../../research/references/mona.md), "A batch on MONA", step 3), moves
+     batch ([mona.md](../../research/references/mona.md), "The order of work", step 3), moves
      `describe_data.R` beside `run.R` too (never into `src\`, which `run.R` checks), and
      submits `describe_data.R` to the batch runner. It checks `run.R`'s `PINS`,
      takes the source hash of itself and `src/`, runs the pinned export gate into

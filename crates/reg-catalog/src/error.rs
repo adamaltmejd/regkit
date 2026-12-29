@@ -45,10 +45,10 @@ pub struct Spec {
 
 codes! {
     InvalidParameter "invalid_parameter" "usage" 422 0 ["parameter"]
-        "Correct the named parameter; see /openapi.json for the accepted parameters.";
+        "Correct the named parameter.";
     InvalidRef "invalid_ref" "usage" 422 0 ["ref"]
-        "Pass an FQID or a name of a kind this operation takes (case-insensitive; a slug \
-         only where it is also the name).";
+        "Pass an id or a name of a kind this operation takes. `show` gives the ids of a \
+         register's tables and variables and of a classification's versions.";
     InvalidPeriod "invalid_period" "usage" 422 0 ["parameter"]
         "Use the period grammar, for example 2019, 2015..2019 or 2019-03.";
     InvalidCursor "invalid_cursor" "usage" 422 0 []
@@ -61,15 +61,17 @@ codes! {
         "Every column is entered by hand, so the runner has nothing to extract; send the \
          order's `manual` list to the data manager.";
     HoldingsUnavailable "holdings_unavailable" "usage" 400 0 []
-        "This server has no data holder's tables; use `order`, or the holder's own server.";
+        "Use `order` here, or make the call on the data steward's catalog.";
     NotFound "not_found" "not_found" 404 0 ["ref"]
-        "Search for the entity and use its FQID.";
+        "Use an id or hash as an answer gives it: `search` finds registers, tables, variables \
+         and documents, `segments` gives a variable's value sets, `show` its tags, and `show` \
+         of `class` the classifications.";
     RetiredRef "retired_ref" "not_found" 404 0 ["ref", "kind", "retired_in", "reason"]
         "The id was retired and is not redirected; search for the entity that holds its data now.";
     TableIsRegister "table_is_register" "usage" 422 0 ["ref", "tables"]
         "Pass one of the listed table ids.";
     DocsUnavailable "docs_unavailable" "not_found" 404 0 []
-        "On a data holder's server, `docs_search` without `register` searches the reference \
+        "On a data steward's catalog, `docs_search` without `register` searches the reference \
          catalog's documents.";
     AmbiguousRef "ambiguous_ref" "conflict" 409 0 ["ref", "candidates"]
         "Repeat the call with one of the candidates' FQIDs.";
@@ -159,11 +161,13 @@ impl Error {
         Self::new(Code::InternalError, message, vec![])
     }
 
+    /// `invalid_parameter` for `name`: `"{name}" {reason}.`, so `reason` says what is wrong
+    /// (`is required`, `must be 1 to 200`).
     #[must_use]
-    pub fn invalid_parameter(name: &str) -> Self {
+    pub fn invalid_parameter(name: &str, reason: impl std::fmt::Display) -> Self {
         Self::new(
             Code::InvalidParameter,
-            format!("Invalid parameter {name:?}."),
+            format!("{name:?} {reason}."),
             vec![name.into()],
         )
     }

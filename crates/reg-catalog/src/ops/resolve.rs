@@ -19,7 +19,7 @@ pub const OPERATIONS: &[Operation] = &[Operation {
     tool: Some("resolve"),
     description: "Find the variables behind column names (up to 200), optionally in one \
         register. Each match lists the tables that deliver it under that name and the years \
-        they do. On a steward catalog only the years a held file delivers it under that name \
+        they do. On a data steward's catalog only the years a held file delivers it under that name \
         count, and a variable never so delivered is not a match. Names that match nothing \
         are reported as unmatched.",
     params: &[

@@ -58,8 +58,8 @@ fn version_issue(raw: &Value) -> Option<ValidationIssue> {
         code: "unsupported_schema_version",
         path: "/schema_version".into(),
         message: format!(
-            "project schema_version {} is not supported: this build reads \
-             project_data.json schema {SCHEMA_VERSION} exactly. {} UPGRADING.md in the \
+            "project schema_version {} is not supported: this version of \
+             regkit reads project_data.json schema {SCHEMA_VERSION} exactly. {} UPGRADING.md in the \
              regkit plugin (plugins/regkit/UPGRADING.md) says what to change. No tool \
              converts it.",
             quote(version),

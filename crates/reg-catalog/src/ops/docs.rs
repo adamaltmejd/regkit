@@ -47,7 +47,9 @@ pub const OPERATIONS: &[Operation] = &[
         paths: &["/api/docs/related/{ref}"],
         tool: Some("docs"),
         description: "The documents about a register (including its tables and variables), \
-            table, variable or classification, or about any of a set's member variables.",
+            table, variable or classification, or about any of a set's member variables. Few \
+            registers have documents: an empty list means the catalog has none, not that none \
+            exist. For a register with many, use `docs_search` with `register` and `q`.",
         params: &[Param::required("ref", Type::Ref)],
         cache: Cache::Day,
         run: related,

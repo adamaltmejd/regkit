@@ -77,7 +77,11 @@ fn tool(openapi: &Value, name: &'static str, ops: &[&Operation]) -> Tool {
             .flatten()
             .map(|param| {
                 let name = param["name"].as_str().expect("parameter name");
-                (name, param["schema"].clone())
+                let mut schema = param["schema"].clone();
+                if let Some(description) = param.get("description") {
+                    schema["description"] = description.clone();
+                }
+                (name, schema)
             })
             .collect();
         if let Some(body) = op.body() {
@@ -190,7 +194,10 @@ fn operation(
     ops.iter()
         .find(|op| name.as_ref().and_then(Value::as_str) == Some(op.name))
         .copied()
-        .ok_or_else(|| Error::invalid_parameter("operation"))
+        .ok_or_else(|| {
+            let names: Vec<&str> = ops.iter().map(|op| op.name).collect();
+            Error::invalid_parameter("operation", format!("must be one of {}", names.join(", ")))
+        })
 }
 
 /// The tool arguments as the request's parameters: a string as is, a number for a `limit`
@@ -210,7 +217,7 @@ fn query(op: &Operation, arguments: JsonObject) -> Result<Vec<(String, String)>,
             .any(|p| p.name == name && matches!(p.ty, Type::Strings));
         if body == Some(name.as_str()) {
             if !value.is_object() {
-                return Err(Error::invalid_parameter(&name));
+                return Err(Error::invalid_parameter(&name, ops::must_be(Type::Project)));
             }
             let text = value.to_string();
             query.push((name, text));
@@ -228,12 +235,17 @@ fn query(op: &Operation, arguments: JsonObject) -> Result<Vec<(String, String)>,
             Value::Array(items) if is_array && !items.is_empty() => {
                 for item in items {
                     let Value::String(text) = item else {
-                        return Err(Error::invalid_parameter(&name));
+                        return Err(Error::invalid_parameter(&name, ops::must_be(Type::Strings)));
                     };
                     query.push((name.clone(), text));
                 }
             }
-            _ => return Err(Error::invalid_parameter(&name)),
+            _ => {
+                return Err(match ty {
+                    Some(ty) => Error::invalid_parameter(&name, ops::must_be(ty)),
+                    None => ops::unknown_parameter(&name, op.params.iter()),
+                });
+            }
         }
     }
     for param in op.params {

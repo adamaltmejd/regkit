@@ -14,7 +14,10 @@ const MAX_QUERY: usize = 200;
 /// `invalid_parameter` (`q`) when `q` is longer than 200 characters or holds a NUL.
 pub fn terms(q: &str) -> Result<Vec<String>, Error> {
     if q.chars().count() > MAX_QUERY || q.contains('\0') {
-        return Err(Error::invalid_parameter("q"));
+        return Err(Error::invalid_parameter(
+            "q",
+            format!("must be at most {MAX_QUERY} characters, none of them a NUL"),
+        ));
     }
     // A token is letters and digits only, so it cannot hold `"` and needs no escaping.
     Ok(q.split(|c: char| !c.is_alphanumeric())
