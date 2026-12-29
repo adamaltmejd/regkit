@@ -22,7 +22,7 @@ have their old meaning: leave the entry until that catalog moves.
 | The project has                                                         | Apply                                    |
 | ----------------------------------------------------------------------- | ---------------------------------------- |
 | local tools or the Codex plugin from 0.122.0 or older                   | After 0.122.0: repository renamed        |
-| pins unlike [export-gate.md][gate]'s table                              | "Re-pin the gate files"                  |
+| pinned files in `src/`: hash every one, `cell_key.R` too                | "Re-pin the gate files"                  |
 | bindings under `scb/frida/` in `project_data.json`                      | After 0.122.0: FRIDA bindings            |
 | bindings under `scb/ulf/` in `project_data.json`                        | After 0.122.0: ULF bindings              |
 | `scb/fou/`, `scb/oljeleveranser-kommunvis/` or `riksarkivet/a1/`        | After 0.122.0: other bindings            |
@@ -52,6 +52,9 @@ have their old meaning: leave the entry until that catalog moves.
 | bindings listed there, in `project_data.json`                           | After 0.125.0: classification links that did not fit |
 | bindings listed there, in `project_data.json`                           | After 0.125.0: SUN 2000 levels and SNI 2025 `00000` |
 | a binding with `"type"` on a column listed there, or code reading it    | After 0.125.0: amounts typed as numbers  |
+| a binding of an ATC column listed there                                 | After 0.125.0: veterinary ATC codes      |
+| a binding of a ULF or Barn-ULF education level column listed there      | After 0.125.0: never attended school     |
+| `.regkit/mock/answers/`                                                 | After 0.125.0: catalog API 12            |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -102,6 +105,23 @@ file changes. These are the user's to run, before any other entry:
 
 ## Re-pin the gate files
 
+Every project with pinned files compares all of them with [export-gate.md][gate]'s table,
+whatever release it comes from: `sha256sum` (macOS: `shasum -a 256`) on `src/cell_key.R`,
+the schema, the policy and, on MONA, `export_gate.R`. `PINS` in `run.R` and `[gate]` in
+`runner.toml` say what the project pinned, not what the plugin has now, and `[gate]` does
+not name `cell_key.R`. If all match, nothing here applies.
+
+**An old `cell_key.R`: tell the researcher before replacing it**, and they decide when. From
+0.7.0 (`CELL_KEY_VERSION` in the file), the new copy gives every cell of up to 2^27 rows
+(about 134 million) the same key, and so the same noise, as before; the next run, mock or
+real, computes again every step that counts with cell keys. Only a larger cell can get
+other noise than an export already holds: its table may then not match the earlier result,
+and the two versions together reveal more than one, so record the overlap for review
+(`research` skill, "Results"). Until the file is replaced, a newly generated
+`describe_data.R` stops on it. On MONA, a researcher who wants to wait puts off the whole
+re-pin, since the new `run.R` pins the new file. A copy below 0.7.0 is older than these
+entries: follow the earlier ones first ("Before you start").
+
 First read the "What changed" entries for the other files to replace (`cell_key.R` and
 so on). A copy replaces the whole file: first move any function of the project's own in it
 to another file in `src/`, and list that file in `SRC_FILES` in `src/pipeline.R`, which
@@ -112,7 +132,8 @@ latest release:
 
 1. `reg-export-gate stock --out src` writes the gate's `aggregates.schema.json` and
    `aggregates-min10.policy.json` over the copies in `src/`. A schema or policy the
-   project wrote under another name is not touched.
+   project wrote under another name is not touched. It does not write `cell_key.R`: copy
+   that from the `project-setup` skill's `pinned/` into `src/`.
 2. `sha256sum src/aggregates.schema.json src/aggregates-min10.policy.json` (macOS:
    `shasum -a 256`).
 3. In `runner.toml`, set `version` (the file's own `"version"`) and `sha256` in both
@@ -833,7 +854,6 @@ meanings. The columns keep their own code lists; only the link is gone, or chang
 | `rpu/grov-sektorindelning`                                             | 1998             | `class/sektor/sektorkod` |
 | `rams/sektorkod`                                                       | 2002             | `class/sektor/sektorkod` |
 | `yrkesreg/sektorkod-2`                                                 | 2024             | `class/sektor/sektorkod` |
-| `ulf/sun2000niva`                                                      | 2002–2004, 2006, 2008–2012 | `class/sun/sun2000-niva` |
 | `it-anvandning/naringsgren-for-statistiken-huvudsaklig`                | 2026             | `class/sni/sni2007` (now `class/sni/sni2025`) |
 
 1. A binding here pinned to the classification named no longer covers those years: a wider source is
@@ -880,6 +900,48 @@ SNI 2025 columns that list it. Apply where a source holds one of these:
    `scb/nystartade-foretag-kvartal/ngs-sni2025` over 2026: run the same commands. `compile` refuses
    `weights` that name `00000` (`weights_code_sentinel`): remove it there, and use `null_rate` for the
    share of missing values. Change analysis code that counts `00000` as an industry.
+
+## After 0.125.0: veterinary ATC codes
+
+`class/atc/atc` held the veterinary classification ATCvet (codes on `Q`) beside the human one. It
+now holds the human codes alone, and ATCvet is `class/atcvet/atcvet`, which no column is linked to.
+The columns linked to `class/atc/atc` are `sos/lmed/atc`, `sos/mfr/atc`, `sos/par/atc-koder-atgard`,
+`sos/par/atc-koder-diagnos-yttre-orsak`, `sos/par/lt-atc`, `fohm/nvr/vaccin` and
+`lakemedelsverket/biverkningar/atc-kod-4-pos`.
+
+1. `validate` now refuses a `filter` code or prefix on `Q` on these (`filter_code_unknown`,
+   `filter_prefix_unknown`): remove it.
+2. If a source binds one, run `reg-mock fetch`, `compile` and `generate` again: mock data no longer
+   draws veterinary codes. Commit `.regkit/mock/answers/classifications/` with the spec, and remove
+   a `Q` code from `codes` and `weights` in `mock_rules.json`.
+
+## After 0.125.0: never attended school
+
+Some codes in the ULF education level columns are no SUN 2000 level and are now missing-value codes:
+
+- `0` (never attended school) in `scb/ulf/sun2000niva`, `scb/ulf/utbildningsniva-sun2000-ut3014`,
+  and to 2014 in `scb/barn-ulf/bakgrund-utbildningsniva-foralder-ulf` and
+  `scb/barn-ulf/bakgrund-utbildningsniva-foralderns-make`;
+- `21` (unknown) in `scb/ulf/sun2000niva`, and `5` (unknown) there through 2009.
+
+1. If a source binds one, run `reg-mock fetch`, `compile` and `generate` again. `compile` refuses
+   `weights` that name such a code (`weights_code_sentinel`): remove it there, and use `null_rate`
+   for the share of missing values. A `filter` may still list the codes.
+2. An analysis that reads `0` as a level of its own keeps doing so on the real data. Tell the
+   researcher that the mock data holds these codes only as its missing values.
+
+## After 0.125.0: catalog API 12
+
+`reg-mock` now reads answers of one catalog API major only, 12 (`meta.api_version`). `fetch`
+refuses a catalog of another (`api_version`), and `compile`, `describe` and `calibrate`
+refuse answers saved from one, so answers an earlier release saved must be fetched again.
+
+1. Run `reg-mock fetch`, `compile` and `generate`, and commit the answers and the spec.
+2. A data holder's catalog that still runs 0.125.0 or older has an older API, and `fetch`
+   refuses it until the data holder updates it. Until then leave `.regkit/mock/` as it is and
+   tell the researcher: mock files already generated still work, but no new mock,
+   describe script or calibration can be made for this project. An order file can still
+   be made with "Generate order" on the data holder's site.
 
 ## Smaller plugin install (optional)
 

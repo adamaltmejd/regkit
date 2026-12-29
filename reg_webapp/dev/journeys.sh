@@ -222,7 +222,7 @@ j_narrow() {
 }
 
 # J7 steward-held view (paired fixture). Fails if the pairing is ignored (steward
-# branding), held-only search drops a supplemental provider's variables, a held
+# branding), a page's title stops naming the page, its holder and the steward, held-only search drops a supplemental provider's variables, a held
 # variable loses its table and years (spans name no file, #2321), or the check
 # stops refusing a column the steward does not hold (RelativeId: in the catalog, not in Pool) or stops naming
 # the received row key once it is removed, or names the column it refuses by a
@@ -233,8 +233,9 @@ j_steward() {
 		f.project.sources[0].bindings.push({ variable: "demo/held/relative-id" });
 		await Bun.write(process.argv[2], JSON.stringify(f.project))' \
 		"$root/conformance/cases/holdings/order-key-requirements.json" "$project" || return 1
-	visit /catalog/demo/held && [ "$(ab get title)" = "Synthetic steward" ] ||
-		fail "the page title is not the steward's" || return 1
+	visit /catalog/demo/held && see heading "Held reference metadata" || return 1
+	[ "$(ab get title)" = "Held reference metadata · Reference provider · Synthetic steward" ] ||
+		fail "the page's title does not name the register, its holder and the steward" || return 1
 	fill combobox "Search registers, variables" position &&
 		see option "Second position Delivery slots" &&
 		fill searchbox "Filter variables" Late && wait_text "Late measure" &&

@@ -3796,7 +3796,7 @@ There are three sources:
 
 - **census**: the database, read on the platform by `census.R` and exported as rounded
   counts, names and types. A census fact is stale when its object's fingerprint changes
-  (columns, types and row count; outside the steward's stable schemas also a view's
+  (columns and types; outside the steward's stable schemas also row count and a view's
   definition or run-time types), when the object is new, or when
   the census version of that measure changes; a key check also when the declared key
   or its löpnummer marks change; every census fact when the steward's delivery label
@@ -4129,9 +4129,15 @@ refusing an unrelated version at the binding's classification field. A pin never
 substitutes a version or reinterprets codes.
 
 A `set classification` statement says the column's codes are the version's codes at one of
-its published levels, dots and missing-value codes aside. A column that holds another list
-(a reporting grouping, a survey's own numbering, a list whose codes mean something else) is
-not bound, however close its label.
+its published levels, dots aside and setting aside the codes that stand outside the
+classification: an unknown value, or a state it has no code for (never attended school).
+Such a code does not unbind a list: it is marked a sentinel, by the version's
+`sentinel_codes` or, where the version uses the same digits for something else, by
+`set sentinels` on the list. A column that holds another list (a reporting grouping, a
+survey's own numbering, a list whose other codes mean something else) is not bound, however
+close its label. A list that holds only the current codes of its classification (KVÅ) is not
+linked over earlier years: a filter is checked against the linked lists, so it would refuse
+codes that were then in use.
 
 **Year windows inside an occurrence (#2749, maintainer rulings 2026-12-07).** Some
 source occurrences span several editions: Socialstyrelsen documents a diagnosis column
@@ -4168,7 +4174,8 @@ not catalogued (ICD-7, TÅL), or a transition year whose edition differs by regi
 and MFR 1997, Skåne coding ICD-9 that year). MFR's `ICD` columns state each record's
 edition, ICD-9 included; PAR's documents only ICD-10 and no main diagnosis, so the
 source evidence for PAR 1997 is the documented regional switch. A column whose string
-mixes classifications (PAR's `DIAGNOS` with ATC codes) takes no binding at all.
+mixes classifications (PAR's `DIAGNOS` with ATC codes), or whose rows hold one of two
+(PAR's `ATG`, KVÅ or ATC), takes no binding at all; its description names them.
 
 `show` at `class` lists the classifications, each with its description, its versions
 (`fqid`, `name`, `period`, `part`, in start order), its version count and the span from
@@ -4642,10 +4649,14 @@ and not FQID kinds.
   On a PR it only warns and skips the image build. So merge, then release when the
   maintainer runs it; a gap is allowed, with deployments blocked until the matching
   release publishes.
-- **API version.** `API_VERSION` versions the operation set and its JSON shapes, apart
-  from the `project_data.json` schema (`reg_core::project::SCHEMA_VERSION`); `meta`
-  reports both on every response, as `api_version` and `project_schema_version`, so a
-  client reads the project version the server admits instead of copying it.
+- **API version.** `reg_core::API_VERSION` versions the operation set and its JSON
+  shapes, apart from the `project_data.json` schema
+  (`reg_core::project::SCHEMA_VERSION`); `meta` reports both on every response, as
+  `api_version` and `project_schema_version`, so a client reads the project version the
+  server admits instead of copying it. `reg-mock` refuses answers of another major
+  (`reg-mock/DESIGN.md`), so raise the major when a reader of an older server's answers
+  would misread them or miss something it needs: a field renamed or dropped, or an
+  operation or parameter it starts to use.
 - **Releases** are tagged `vX.Y.Z`: one tag names the toolkit release. Each release
   carries the `reg_meta.db.zst` catalog asset (documents included) and the binaries.
   Steward holdings are released in each steward's repository. `project_data.json`

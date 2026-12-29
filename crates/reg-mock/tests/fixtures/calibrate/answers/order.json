@@ -13,5 +13,5 @@
     "school_year_tables": [],
     "row_keys": []
   },
-  "meta": { "generation": "g1" }
+  "meta": { "api_version": "12.0.0", "generation": "g1" }
 }

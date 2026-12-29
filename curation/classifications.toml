@@ -31,7 +31,17 @@ value_set = "catalog/source/classifications/sos/atc.csv"
 evidence = "python-builder-pre-cutover:curation/classifications/ATC.toml:1; reviewed D-9 family/version mapping"
 name = "Anatomisk Terapeutisk Kemisk klassifikation (ATC)"
 family_name = "Anatomisk Terapeutisk Kemisk klassifikation (ATC)"
-family_description = "Klassifikation som delar in läkemedel efter vilket organ eller organsystem de verkar på och efter deras terapeutiska, farmakologiska och kemiska egenskaper."
+family_description = "Klassifikation som delar in läkemedel för människor efter vilket organ eller organsystem de verkar på och efter deras terapeutiska, farmakologiska och kemiska egenskaper."
+publisher = "Läkemedelsverket"
+
+[[classification]]
+family = "atcvet"
+version = "atcvet"
+value_set = "catalog/source/classifications/sos/atcvet.csv"
+evidence = "Läkemedelsverket's NSL code system `lv-atccode` (sensl-v2.0.zip) lists ATC and, under its top code Q, labelled 'Veterinära preparat', the veterinary classification ATCvet. COS brief 2026-12-29: two classifications in one are separated."
+name = "Anatomisk Terapeutisk Kemisk klassifikation för veterinärläkemedel (ATCvet)"
+family_name = "Anatomisk Terapeutisk Kemisk klassifikation för veterinärläkemedel (ATCvet)"
+family_description = "Klassifikation av veterinärmedicinska läkemedel, uppbyggd som ATC. Alla koder börjar med Q."
 publisher = "Läkemedelsverket"
 
 [[classification]]

@@ -396,8 +396,12 @@ The shell is a top bar and two browse columns beside a detail pane, not a rail.
   hint is the `⌘K` key (`Meta/Ctrl+K`, shown as `⌘K` on macOS) while it is empty and
   the `Esc` key while it holds text, `text-muted` on `surface-sunken`; the field has no
   filtering state of its own, only the focus ring (#2398). There are no "Search" or "Project"
-  nav items; the bar and the banner are those. The tab's title is the deployment's long
-  name too (on regkit.se the build's own title). The bar is as wide as the window, on
+  nav items; the bar and the banner are those. Every page has its own tab title: what
+  it shows, what holds that, then the site (the deployment's long name; on regkit.se
+  "regkit"), with " · " between. A variable or a table is held by its register, a
+  register by its data holder, a classification by "Classifications". The start page's
+  title is the long name alone (on regkit.se the build's own title), and an address the
+  catalog does not know has the site's name. The bar is as wide as the window, on
   three columns: the brand at the left edge, the search bar (at most 26rem) centred on
   the window on every page, and the project controls at the right edge (maintainer
   rulings 2026-12-17). The two side columns are equal, so the search stays on the
@@ -407,8 +411,8 @@ The shell is a top bar and two browse columns beside a detail pane, not a rail.
   accessible name (#1820, maintainer rulings 2026-10-23). Each steward supplies a logo
   (`branding/logo.svg` in its repository), used in the compact header and as the favicon
   (the toolkit's touch icon is removed). Until the context loads, or if it fails, a
-  steward site shows the shell's static icons, the toolkit's mark, and the title "Data
-  browser". The bar sticks to the top of the page above `breakpoint-narrow`. Below it
+  steward site shows the shell's static icons, the toolkit's mark, and "Data browser"
+  for the site's name in titles. The bar sticks to the top of the page above `breakpoint-narrow`. Below it
   the bar has two rows
   that scroll away with the page (#2403, maintainer decisions 2026-11-11): the logo,
   then the search field filling the row, always shown; under them the menu button and

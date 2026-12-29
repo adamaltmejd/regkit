@@ -148,7 +148,7 @@ fn write_answers_ok(project_path: &Path, dir: &Path) {
                 "columns": [{ "variable": "scb/lisa/personnr", "spelling": "PersonNr" }]
             }]
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
     });
     let segments = json!({
         "data": {
@@ -161,7 +161,7 @@ fn write_answers_ok(project_path: &Path, dir: &Path) {
             ],
             "next_cursor": null
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
     });
     std::fs::write(
         dir.join("order.json"),
@@ -215,7 +215,7 @@ fn write_answers_refused(project_path: &Path, dir: &Path) {
                 }
             ]
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
     });
     let segments = json!({
         "data": {
@@ -251,7 +251,7 @@ fn write_answers_refused(project_path: &Path, dir: &Path) {
             ],
             "next_cursor": null
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": "12.0.0", "generation": "g1" }
     });
     std::fs::write(
         dir.join("order.json"),
