@@ -3475,16 +3475,17 @@ classification, whose codes are wider than the delivered value set.
 **Lists of current codes only.** A publisher's list may hold only the codes in use when it
 was fetched, while a column holds the codes in use in its own years (`I84` in ICD-10-SE). A
 classification version states this, `current_codes_only` in
-`curation/classifications.toml` (ICD-10-SE, KVÅ and MDC); it is never inferred, and the
-artifact holds it on `class_version`. Where any classification version of the selected
-segments states it, an entry that no checked list has is `filter_code_unlisted`, naming the
-entry and those versions, since a retired code cannot be told from a typing error. So it
-also warns where a column links several lists and only some are current-only, and where
-the selected years split between a current-only list and a complete one. The refusal
-stays where no selected segment links a current-only version (a period or a pin that
-selects complete lists only); the column's own value sets change neither. The entry is
-matched as written, and one with a mark also gets `filter_spelling_unstated` on a `text`
-column. `reg-mock compile` repeats the warning.
+`curation/classifications.toml` (ICD-10-SE, ICD-11-SE, KVÅ and MDC); it is never inferred,
+and the artifact holds it on `class_version`. NordDRG's DRG list, ICF and KSI also hold
+current codes only, with no column linked to them: each is marked when it is first linked.
+Where any classification version of the selected segments states it, an entry that no
+checked list has is `filter_code_unlisted`, naming the entry and those versions, since a
+retired code cannot be told from a typing error. So it also warns where a column links
+several lists and only some are current-only, and where the selected years split between a
+current-only list and a complete one. The refusal stays where no selected segment links a
+current-only version (a period or a pin that selects complete lists only); the column's own
+value sets change neither. The entry is matched as written, and one with a mark also gets
+`filter_spelling_unstated` on a `text` column. `reg-mock compile` repeats the warning.
 
 **Spelling.** A delivery may write a classification's codes without its marks
 (ICD-10's dot, ICD-8's comma). A gated export from a trial project published no
@@ -4150,11 +4151,9 @@ Such a code does not unbind a list: it is marked a sentinel, by the version's
 `sentinel_codes` or, where the version uses the same digits for something else, by
 `set sentinels` on the list. A column that holds another list (a reporting grouping, a
 survey's own numbering, a list whose other codes mean something else) is not bound, however
-close its label. A list that holds only the current codes of its classification
-(`current_codes_only`) lacks codes that were in use in earlier years. A column not yet
-linked to it is not linked over those years (the birth register's procedure columns, to
-KVÅ); where a link already reaches back (ICD-10-SE's diagnosis columns), a filter on a
-missing code is warned of, not refused ("Row filters by code").
+close its label. A column may be linked to a list marked as current-only
+(`current_codes_only`), also over earlier years, and its filters then warn of a code the list
+lacks ("Row filters by code").
 
 **Year windows inside an occurrence (#2749, maintainer rulings 2026-12-07).** Some
 source occurrences span several editions: Socialstyrelsen documents a diagnosis column

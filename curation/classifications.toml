@@ -82,6 +82,7 @@ succeeds = ["class/icd/icd-9-ks87"]
 [[classification]]
 family = "icd"
 version = "icd-11-se"
+current_codes_only = true
 value_set = "catalog/source/classifications/sos/icd-11-se.csv"
 evidence = "python-builder-pre-cutover:curation/classifications/ICD-11-SE.toml:1; reviewed D-9 family/version mapping; edition publisher: WHO"
 name = "ICD-11 för statistik över dödlighet och sjuklighet, svensk version"
