@@ -54,7 +54,7 @@ pub const OPERATIONS: &[Operation] = &[Operation {
     tool: Some("search"),
     description: "Search registers, tables, variables, codes and documents by text. A hit \
             matches every word of `q`; when nothing does, hits matching the most words come \
-            first. Registers, tables and variables named exactly `q` (case aside) come before \
+            first. Registers, tables and variables named exactly `q` (case and diacritics aside) come before \
             all other hits; the rest of the order is rough, so narrow with `register` and \
             `type`. For exact column names use `resolve`.",
     params: &[
@@ -333,9 +333,9 @@ fn matching(
     Ok((ANY_MATCHES, json, terms.join(" OR ")))
 }
 
-/// The public ids, as a JSON array, of the registers, tables and variables named `q`,
-/// case and spacing aside, by the name a hit shows (`name_hits`): in steward mode an id
-/// the reference catalog defines goes by its reference name, never the overlay's.
+/// The public ids, as a JSON array, of the registers, tables and variables named `q`
+/// (`same_names`), by the name a hit shows (`name_hits`): in steward mode an id the
+/// reference catalog defines goes by its reference name, never the overlay's.
 fn exact_names(server: &Server, q: &str) -> Result<String, Error> {
     let terms = fts::terms(q)?;
     if terms.is_empty() {
@@ -365,17 +365,38 @@ fn exact_names(server: &Server, q: &str) -> Result<String, Error> {
         )?);
     }
     let shown = refs::names_in(&origins, found.iter().map(|(_, pid)| pid.as_str()))?;
-    let key = label_key(q);
-    let named: Vec<&str> = found
+    let names: Vec<(&str, String)> = found
         .iter()
-        .filter(|(kind, pid)| {
-            shown
-                .get(*kind, pid)
-                .is_some_and(|name| label_key(&name) == key)
-        })
-        .map(|(_, pid)| pid.as_str())
+        .filter_map(|(kind, pid)| Some((pid.as_str(), shown.get(*kind, pid)?)))
         .collect();
-    Ok(serde_json::to_string(&named).expect("ids serialize"))
+    Ok(serde_json::to_string(&same_names(q, &names)?).expect("ids serialize"))
+}
+
+/// The ids of the `(id, name)` pairs whose name is `q` as search compares text: by the
+/// index tokenizer's case and diacritic fold (#2163, #2335), spacing aside. The tokenizer
+/// itself does the folding, here with punctuation and spaces as token characters, so that
+/// a whole name is one token and punctuation still tells names apart.
+fn same_names(q: &str, names: &[(&str, String)]) -> Result<Vec<String>, Error> {
+    let conn = Connection::open_in_memory()?;
+    conn.execute_batch(
+        "CREATE VIRTUAL TABLE shown USING fts5(
+           pid UNINDEXED, name,
+           tokenize = \"unicode61 remove_diacritics 2 categories 'L* M* N* Co P* S* Z*'\")",
+    )?;
+    let keys: Vec<(&str, String)> = names
+        .iter()
+        .map(|(pid, name)| (*pid, label_key(name)))
+        .collect();
+    conn.execute(
+        "INSERT INTO shown SELECT value ->> 0, value ->> 1 FROM json_each(?)",
+        [serde_json::to_string(&keys).expect("names serialize")],
+    )?;
+    Ok(rows(
+        &conn,
+        "SELECT pid FROM shown WHERE shown MATCH ?",
+        [format!("\"{}\"", label_key(q).replace('"', "\"\""))],
+        |row| row.get(0),
+    )?)
 }
 
 /// Count and page share all filters. In steward mode a register, table or variable

@@ -4051,7 +4051,7 @@ description; a variable without one is indexed there by the curated descriptions
 sets it belongs to, so a group is found by its description (#2322). Both indexes use
 `search_item.id` as rowid. The builder indexes raw text under
 `unicode61 remove_diacritics 2`, which folds case and diacritics, and the reader applies
-no fold of its own to the match: `lan` finds `län` (#2163). An exact-spelling index that ranked
+no fold of its own: `lan` finds `län` (#2163). An exact-spelling index that ranked
 diacritic-exact matches first (`search_exact`, about 74 MB at 0.80.0) was dropped on the
 maintainer's ruling of 2026-11-06 (#2335): it moved 3 top-1 hits of 59 measured queries
 (`län`, `lön`, `företag`). Pins, synonyms and type priors are curation. A call
@@ -4066,14 +4066,14 @@ returns one ranked list.
    `docs_search` shares it (and keeps AND only).
 2. **Rank.** A register, table or variable row named `q` comes before every other row:
    the name its hit shows (a variable's latest label; on a steward, "Names next to ids")
-   equals `q` under `reg_core::label_key`, so case and spacing are set aside and diacritics
-   count, unlike in matching. `ops/search.rs` (`exact_names`) reads the names of only the
-   rows, in either origin, whose `label` starts with the query's tokens, which finds a name
-   because the builder writes it first there. Then, among the named and among the rest,
-   primary matches first, then description matches absent from the primary match set.
-   Within each, `bm25(index, 10.0, 5.0, 1.0)` (name, label, body), ascending; `här` and
-   `har` match the same rows and score them alike, so only a row named by one of the two
-   spellings ranks differently between them. The primary corpus and its
+   equals `q` with case and diacritics folded as in matching (#2335) and spacing set aside
+   (`reg_core::label_key`); punctuation counts. `ops/search.rs` (`exact_names`) reads the
+   names of only the rows, in either origin, whose `label` starts with the query's tokens,
+   which finds a name because the builder writes it first there, and folds them with the
+   index's tokenizer (`same_names`). Then, among the named and among the rest, primary
+   matches first, then description matches absent from the primary match set. Within each,
+   `bm25(index, 10.0, 5.0, 1.0)` (name, label, body), ascending; `här` and `har` match the
+   same rows and rank them alike. The primary corpus and its
    scores are unaffected by descriptions. FTS5 scores a row by its weighted hit count
    against its whole token count, so a hit weighs most in an id or spelling and least in
    a definition or document text: a variable labelled `Vikt` ranks above a longer one

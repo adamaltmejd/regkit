@@ -106,7 +106,7 @@ the project names; don't edit the project's `catalog`.
 ## Workflow
 
 1. `search` for the name or words you have; Swedish terms usually match best. Registers,
-   tables and variables named exactly that (case aside) come first. One name is often in
+   tables and variables named exactly that (case and diacritics aside) come first. One name is often in
    many registers, so narrow with `register` (found with `type: register`) and `type`. The
    order of the other hits is rough: read on before you say something is missing.
 2. `show` the variable or register FQID from the hit.
