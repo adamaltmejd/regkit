@@ -232,7 +232,12 @@ export function SourceCard(props: {
           <EntityPill
             entity="table"
             name={tableName()}
-            href={catalogHref(props.source.table)}
+            // A table the catalog does not name has no page to link to.
+            href={
+              props.names.has(props.source.table)
+                ? catalogHref(props.source.table)
+                : undefined
+            }
           />
         </Show>
         <Show when={model().periodYears}>
