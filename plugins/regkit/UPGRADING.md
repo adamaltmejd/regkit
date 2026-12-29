@@ -52,7 +52,7 @@ have their old meaning: leave the entry until that catalog moves.
 | bindings listed there, in `project_data.json`                           | After 0.125.0: classification links that did not fit |
 | bindings listed there, in `project_data.json`                           | After 0.125.0: SUN 2000 levels and SNI 2025 `00000` |
 | a binding with `"type"` on a column listed there, or code reading it    | After 0.125.0: amounts typed as numbers  |
-| a `filter`, `codes` or `weights` with a veterinary ATC code (on `Q`)    | After 0.125.0: veterinary ATC codes      |
+| a binding of an ATC column listed there                                 | After 0.125.0: veterinary ATC codes      |
 | a binding of a `sos/mfr` procedure column                               | After 0.125.0: childbirth procedure codes |
 | a binding of a ULF or Barn-ULF education level column listed there      | After 0.125.0: never attended school     |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
@@ -904,15 +904,16 @@ SNI 2025 columns that list it. Apply where a source holds one of these:
 ## After 0.125.0: veterinary ATC codes
 
 `class/atc/atc` held the veterinary classification ATCvet (codes on `Q`) beside the human one. It
-now holds the human codes alone, and ATCvet is `class/atc/atcvet`, which no column is linked to. The
-columns linked to `class/atc/atc` are `sos/lmed/atc`, `sos/mfr/atc`, `sos/par/atc-koder-atgard`,
+now holds the human codes alone, and ATCvet is `class/atcvet/atcvet`, which no column is linked to.
+The columns linked to `class/atc/atc` are `sos/lmed/atc`, `sos/mfr/atc`, `sos/par/atc-koder-atgard`,
 `sos/par/atc-koder-diagnos-yttre-orsak`, `sos/par/lt-atc`, `fohm/nvr/vaccin` and
 `lakemedelsverket/biverkningar/atc-kod-4-pos`.
 
 1. `validate` now refuses a `filter` code or prefix on `Q` on these (`filter_code_unknown`,
    `filter_prefix_unknown`): remove it.
 2. If a source binds one, run `reg-mock fetch`, `compile` and `generate` again: mock data no longer
-   draws veterinary codes. Remove a `Q` code from `weights` in `mock_rules.json`.
+   draws veterinary codes. Commit `.regkit/mock/answers/classifications/` with the spec, and remove
+   a `Q` code from `codes` and `weights` in `mock_rules.json`.
 
 ## After 0.125.0: childbirth procedure codes
 
