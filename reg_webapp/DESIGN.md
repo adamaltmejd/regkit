@@ -548,7 +548,7 @@ downloads a draft `project_data.json`, with no Generate order (frontend/DESIGN.m
 - **Edge worker** (`reg_webapp/edge/`): `wrangler.jsonc` deploys
   `reg-webapp-global-edge` on `regkit.se/*` with the SPA bundle built at the same
   commit with `VITE_SITE=regkit` (`frontend/dist`) as its assets. The worker runs
-  first on the origin paths, `/assets/*` and the SPA's paths; `APP_SHELL=/` gives an
+  first on the origin paths, `/assets/*`, `/sitemap.xml` and the SPA's paths; `APP_SHELL=/` gives an
   SPA path the shell with a 200, `/` is the shell as an asset, and any other path gets
   the same page as `404.html` with a 404 (`not_found_handling: "404-page"`), which the
   SPA renders as not found. `/api` is stamped with the deploy's `DEPLOY_VERSION` as on
@@ -576,7 +576,7 @@ language. The static pages that stood beside the SPA under `/` are gone. One bui
 flag, `VITE_SITE=regkit` (`frontend/vite.config.ts`, read in `src/lib/site.ts`),
 makes the regkit build; a steward build leaves it unset and shares everything else.
 
-The flag does five things, all on regkit.se only:
+The flag does six things, all on regkit.se only:
 
 - **The start page** (`src/lib/Landing.tsx`) at `/`: the toolkit's name and lead, the
   catalog's data holders, "How it works" (the catalog, the researcher's computer and
@@ -607,6 +607,21 @@ The flag does five things, all on regkit.se only:
   do not show regkit's card.
 - **`404.html`**, a copy of `index.html`, which the global edge serves for an unknown
   path with a 404 status (Deployment, above); the SPA then renders its not-found page.
+- **`robots.txt`**, which names `https://regkit.se/sitemap.xml` and keeps crawlers off
+  `/project` and off what is below a register page (variables, tables and sets), whose
+  ids can still move. `/api/` stays open: the allowed pages read it to draw. **Open the
+  variable pages, and list them in the sitemap, when the ids are frozen.**
+
+**Sitemap.** The edge worker builds `/sitemap.xml` where `APP_SHELL` is set, from
+`/api/catalog` and `/api/catalog/class`: the start page, the data holders, their
+registers, and the classification list and pages. A classification's version is its page
+with that version picked, so it is not listed. A steward site has none.
+
+**What bounds a crawler.** One that follows `robots.txt` stays on the pages above. The
+shell is a static asset, so it costs the origin nothing; the API reads a rendered page
+makes are cached at the zone for a day per deploy. One that ignores it can follow a
+register page's links to every variable, and is held by the `/api/` rate-limiting rule
+and by the server running at most five operations at once (`lanes.rs`).
 
 ### Logo
 
