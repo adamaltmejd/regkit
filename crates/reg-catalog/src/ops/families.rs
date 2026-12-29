@@ -77,6 +77,11 @@ pub struct FamilyRow {
     pub(super) sentinel: bool,
     /// The lists that hold the row, as indices into the family's `value_sets`.
     pub(super) value_sets: Vec<usize>,
+    /// With `ref`: the years the row applies in, in the period grammar; absent when they
+    /// are the family's `period`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub(super) period: Option<String>,
     /// Present when the row stands for a run: five or more consecutive whole numbers,
     /// held by the same lists, each labelled with nothing but its number and, on all of
     /// them or none, one same word in any case. The same number written with leading zeros is part of

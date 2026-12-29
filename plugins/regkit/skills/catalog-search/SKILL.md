@@ -38,9 +38,9 @@ Each tool's parameters are in its MCP schema; this is what each one is for.
   | `search`   | Free-text search over registers, tables, variables, codes and documents. Start here.                                                                                                                   |
   | `show`     | The summary of any ref: a provider, register, table, variable or classification. No `ref` lists the providers. A provider lists its registers briefly; a register or a table lists its variables 100 at a time: page with `cursor`, or find one by name with `search` and `register`. A set's members are on `show` of the set. A classification (`class/<family>`, listed by `class`) counts the variables that use it and lists them 100 at a time, each with the years and versions it uses: page with `cursor`; its rows are on `segments`. |
   | `segments` | A variable's segments over time: table, period, spelling, type, value set and `state` (`clear`, `ambiguous` or `preliminary`). `evidence=true` adds occurrences.                                       |
-  | `values`   | The codes of a value set, by its `value_set` hash (from a segment); several at once with `value_sets` (lists that are versions of one another merge into one table); or the value sets holding a `code` and `label`. |
+  | `values`   | Codes and labels. **For a variable's codes**, `ref` with `period` (and `table`): every (code, label) of the lists it uses there, each with its years, in one call; `used` says which table and column use a list, `unlisted` the years with no list. One list by `value_set` hash or `classification`; or the value sets holding a `code` and `label`. |
   | `coverage` | The years a register, table or variable is delivered, with gaps. A register or table lists every release, a very long answer: ask about a variable, or read a table's `period` from `show`.           |
-  | `schema`   | `operation`: `schema` (a register's, table's or variable's delivered columns) or `diff` (columns between two periods). Coded variables: page a register's `schema` and read each column's `value_set`. |
+  | `schema`   | `operation`: `schema` (a register's, table's or variable's delivered columns) or `diff` (columns between two periods). A `schema` line states the latest type and value set of its period, and `varies` what differs earlier: never read them as holding in every year. |
   | `resolve`  | Delivered column names (data-file headers) to the variables that deliver them, each match with the tables and years it is delivered under that name: an `ambiguous` name is told apart by those years. Always pass `register`, found by `search` with `type: register`: without it `kon` or `FodAr` matches 20-100 variables. |
   | `graph`    | A ref's relations, narrowed by `kind`: `continues`, `derived_from` or `label_of`. Lineage is `kind=derived_from`.                                                                        |
   | `docs`     | `operation`: `docs_search`, `docs_get` (one documentation entry) or `docs_related` (the documents of a register, table or variable).                                                                   |
@@ -102,7 +102,8 @@ the project names; don't edit the project's `catalog`.
 
 1. `search` for the concept (Swedish terms usually match best, e.g. `inkomst`).
 2. `show` the variable or register FQID from the hit.
-3. `segments`, `values` and `coverage` for segments, codes and years.
+3. `values` with the variable as `ref` for its codes by year, `segments` for its forms over
+   time and `coverage` for its years.
 
 ## Feedback
 
