@@ -115,8 +115,9 @@ real, computes again every step that counts with cell keys. Only a larger cell c
 other noise than an export already holds: its table may then not match the earlier result,
 and the two versions together reveal more than one, so record the overlap for review
 (`research` skill, "Results"). Until the file is replaced, a newly generated
-`describe_data.R` stops on it. A copy below 0.7.0 is older than these entries: follow the
-earlier ones first ("Before you start").
+`describe_data.R` stops on it. On MONA, a researcher who wants to wait puts off the whole
+re-pin, since the new `run.R` pins the new file. A copy below 0.7.0 is older than these
+entries: follow the earlier ones first ("Before you start").
 
 First read the "What changed" entries for the other files to replace (`cell_key.R` and
 so on). A copy replaces the whole file: first move any function of the project's own in it
