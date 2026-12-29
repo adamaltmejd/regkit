@@ -165,13 +165,14 @@ export function recordRequest(
     ],
   );
   // An MCP order's bound variables are an agent's picks (the origin lists them only
-  // over MCP); at most 100, under the 250 data points a worker may write.
+  // over MCP); at most 100, under the 250 data points a worker may write. A refused
+  // order's picks carry its code, which leaves them out of the monthly rollup.
   if (where === "mcp" && op === "order") {
     for (const fqid of (label?.fqids ?? []).slice(0, 100)) {
       write(
         dataset,
         steward,
-        { surface: where, kind: "pick", op, fqid },
+        { surface: where, kind: "pick", op, fqid, err: label?.err },
         request,
         status,
         [0, -1, -1, -1],
