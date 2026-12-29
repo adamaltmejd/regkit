@@ -57,8 +57,8 @@
     "manual": [],
     "project": {
       "name": "reference-income-by-sex",
-      "project_hash": "aa651096bf0f2d2c432e04d9f70435b237e62223d282e2e960acc4d6e619eaa9",
-      "regkit_version": "0.117.0",
+      "project_hash": "754d7c430ea2d59da8664f6f0509dd11d30f631e57b44a2b37f1c9fb9d4dd8b5",
+      "regkit_version": "0.125.0",
       "schema_version": "11.0.0"
     },
     "school_year_tables": [],

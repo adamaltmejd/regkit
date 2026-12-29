@@ -150,9 +150,14 @@ with a comment saying why.
   t(G − 1) reference (Cameron, Gelbach and Miller 2011). It may exceed the persons, not
   the rows. The gate floors it on its clusters and persons, perturbs it, and publishes it
   only at least 2D (10) below the published persons; where it suppresses it, the row's
-  supplied p-value and interval go too. A clustered model's supplied p-value, and its
-  interval unless labelled `normal`, are suppressed even where the count is published
-  (a resampling figure's possible values give the true count back). Flag a model with few clusters `few_clusters`.
+  supplied p-value and interval go too (`cluster_count_too_small`). **Clustering by person**
+  therefore never publishes `clusters`, which equals the persons, nor a supplied interval,
+  one labelled `normal` included. That is not a fault, however many persons there are.
+  Report the estimate and the clustered standard error; after import
+  [scripts/derived.R](../scripts/derived.R) gives the p-value and interval on the normal
+  reference, which serves with that many clusters. A clustered model's supplied p-value,
+  and its interval unless labelled `normal`, are suppressed even where the count is
+  published (a resampling figure's possible values give the true count back). Flag a model with few clusters `few_clusters`.
 
 A term no shape above covers (a computed term, a product of two continuous variables, a
 spline) gets the cells its estimate rests on, stated in a comment beside it; when in
