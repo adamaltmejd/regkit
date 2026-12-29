@@ -58,9 +58,9 @@ pub struct CoverageTable {
 #[derive(Serialize, ToSchema)]
 pub struct CoverageGap {
     period: Period,
-    /// `no_release`: no release; `release_without_column`: released without this column;
-    /// `documented_without_column`: documented but not delivered; `ambiguous`: more than
-    /// one form; `withheld`: not delivered on purpose.
+    /// `no_release`: no release; `release_without_column`: a release covers the period without
+    /// this variable's column (a table's gap: a release that delivers no column at all);
+    /// `documented_without_column`: documented but not delivered.
     reason: String,
 }
 

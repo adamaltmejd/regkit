@@ -34,7 +34,8 @@ pub const OPERATIONS: &[Operation] = &[Operation {
         with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one \
         list's items: `parent` steps through a hierarchy one level at a time. `q` searches \
         codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without \
-        years. Or give `code` (and `label`) to find the value sets that contain it. The \
+        years. Or give `code` and `label` to find the value sets that hold that pair: \
+        `label` is the exact label, and is left out only when the item has none. The \
         blank code is a code like any other. `compare` with `classification` lists the \
         codes added, removed and relabelled from the `compare` version to the \
         `classification` version.",

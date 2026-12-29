@@ -300,7 +300,9 @@ params = { project = "project" }
 result = "LogicalOrder"
 errors = ["project_invalid", "order_blocked"]
 note = """The order check: the logical order, or \
-`order_blocked` with every finding at once, the blocking ones at level `error`. A structurally invalid project is \
+`order_blocked` with its findings, the blocking ones at level `error`. A steward server runs the holdings stage \
+only on an order the logical check does not block, so its findings can follow in a second round; `validate` and \
+`materialize_order` do the same. A structurally invalid project is \
 `project_invalid`. Physical files, names and row filters are the holdings layer's: \
 `materialize_order`."""
 

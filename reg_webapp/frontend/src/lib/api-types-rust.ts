@@ -216,7 +216,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The MONA order file for a project_data.json on this data holder's tables: one file per table and delivery, with its columns, row keys, row filter, undeliverable periods and warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing every problem. */
+        /** @description The MONA order file for a project_data.json on this data holder's tables: one file per table and delivery, with its columns, row keys, row filter, undeliverable periods and warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing what blocks it: the holder's tables are checked only when nothing else blocks, so fixing those findings can show more. */
         post: operations["materialize_order"];
         delete?: never;
         options?: never;
@@ -233,7 +233,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description What a project_data.json would order: per requested variable, the table, period and column name, the periods that cannot be delivered, the row keys and any warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing every problem. */
+        /** @description What a project_data.json would order: per requested variable, the table, period and column name, the periods that cannot be delivered, the row keys and any warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing what blocks it (on a data holder's catalog its tables are checked only once nothing else blocks). */
         post: operations["order"];
         delete?: never;
         options?: never;
@@ -250,7 +250,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Check a project_data.json: every problem with its level. Always 200; `ok` is true when `order` would succeed. `coverage_end_unstated` is one finding per table and period, its variables in `related_fqids`; `quality_note` (a warning) is one per provider note and table. */
+        /** @description Check a project_data.json: its problems with their levels. Always 200; `ok` is true when `order` would succeed. On a data holder's catalog its tables are checked only when nothing else blocks, so fixing the errors can show more. `coverage_end_unstated` is one finding per table and period, its variables in `related_fqids`; `quality_note` (a warning) is one per provider note and table. */
         post: operations["validate"];
         delete?: never;
         options?: never;
@@ -350,7 +350,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Codes and labels. For a variable's codes give `ref` (the variable), with `period` and `table` to narrow: the (code, label) rows of every list it uses there, as one table per family of lists that are versions of one another, newest first, each with its years. A row applies through its family's `period`, or through its own where it has one. `used` says which table and column use a list where there are several, and `unlisted` the years with no code list (where it names a `classification`, read that one). A family pages on its own: repeat the request with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one list's items: `parent` steps through a hierarchy one level at a time. `q` searches codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without years. Or give `code` (and `label`) to find the value sets that contain it. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version. */
+        /** @description Codes and labels. For a variable's codes give `ref` (the variable), with `period` and `table` to narrow: the (code, label) rows of every list it uses there, as one table per family of lists that are versions of one another, newest first, each with its years. A row applies through its family's `period`, or through its own where it has one. `used` says which table and column use a list where there are several, and `unlisted` the years with no code list (where it names a `classification`, read that one). A family pages on its own: repeat the request with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one list's items: `parent` steps through a hierarchy one level at a time. `q` searches codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without years. Or give `code` and `label` to find the value sets that hold that pair: `label` is the exact label, and is left out only when the item has none. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version. */
         get: operations["values"];
         put?: never;
         post?: never;
@@ -471,9 +471,9 @@ export interface components {
         CoverageGap: {
             period: components["schemas"]["Period"];
             /**
-             * @description `no_release`: no release; `release_without_column`: released without this column;
-             *     `documented_without_column`: documented but not delivered; `ambiguous`: more than
-             *     one form; `withheld`: not delivered on purpose.
+             * @description `no_release`: no release; `release_without_column`: a release covers the period without
+             *     this variable's column (a table's gap: a release that delivers no column at all);
+             *     `documented_without_column`: documented but not delivered.
              */
             reason: string;
         };
@@ -932,8 +932,9 @@ export interface components {
             /** @description The project source's name. */
             source: string;
             /**
-             * @description The exact column name: on a steward server the name the steward's files use
-             *     over this period, else the catalog's.
+             * @description The column name: on a steward server the name the steward's files use over this
+             *     period, else the catalog's. Where a provider changed only the letter case between
+             *     years, the catalog may keep the later writing, so match names ignoring case.
              */
             spelling: string;
             /** @description The table that serves the period. */

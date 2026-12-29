@@ -69,7 +69,8 @@ codes! {
     TableIsRegister "table_is_register" "usage" 422 0 ["ref", "tables"]
         "Pass one of the listed table ids.";
     DocsUnavailable "docs_unavailable" "not_found" 404 0 []
-        "This catalog has no documents.";
+        "On a data holder's server, `docs_search` without `register` searches the reference \
+         catalog's documents.";
     AmbiguousRef "ambiguous_ref" "conflict" 409 0 ["ref", "candidates"]
         "Repeat the call with one of the candidates' FQIDs.";
     StaleCursor "stale_cursor" "conflict" 409 0 ["generation"]

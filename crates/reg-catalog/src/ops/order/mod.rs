@@ -58,8 +58,10 @@ pub const OPERATIONS: &[Operation] = &[
         name: "validate",
         paths: &["/api/project/validate"],
         tool: Some("order"),
-        description: "Check a project_data.json: every problem with its level. Always 200; `ok` \
-            is true when `order` would succeed. `coverage_end_unstated` is one finding per \
+        description: "Check a project_data.json: its problems with their levels. Always 200; `ok` \
+            is true when `order` would succeed. On a data holder's catalog its tables are \
+            checked only when nothing else blocks, so fixing the errors can show more. \
+            `coverage_end_unstated` is one finding per \
             table and period, its variables in `related_fqids`; `quality_note` (a warning) is \
             one per provider note and table.",
         params: &[Param::required("project", Type::Project)],
@@ -75,7 +77,8 @@ pub const OPERATIONS: &[Operation] = &[
             period and column name, the periods that cannot be delivered, the row keys and any \
             warnings (`coverage_end_unstated` is one per table and period, its variables in \
             `related_fqids`; `quality_note` is one per provider note and table); or \
-            `order_blocked` listing every problem.",
+            `order_blocked` listing what blocks it (on a data holder's catalog its tables are \
+            checked only once nothing else blocks).",
         params: &[Param::required("project", Type::Project)],
         cache: Cache::Revalidate,
         run: order,
@@ -89,7 +92,8 @@ pub const OPERATIONS: &[Operation] = &[
             one file per table and delivery, with its columns, row keys, row filter, \
             undeliverable periods and warnings (`coverage_end_unstated` is one per table and \
             period, its variables in `related_fqids`; `quality_note` is one per provider note and \
-            table); or `order_blocked` listing every problem.",
+            table); or `order_blocked` listing what blocks it: the holder's tables are checked \
+            only when nothing else blocks, so fixing those findings can show more.",
         params: &[Param::required("project", Type::Project)],
         cache: Cache::Revalidate,
         run: materialize::materialize,
@@ -723,8 +727,9 @@ pub struct OrderEntry {
     variable_name: String,
     /// The requested period cut to what the table has; `{start: null, end: null}` for a timeless table.
     period: Period,
-    /// The exact column name: on a steward server the name the steward's files use
-    /// over this period, else the catalog's.
+    /// The column name: on a steward server the name the steward's files use over this
+    /// period, else the catalog's. Where a provider changed only the letter case between
+    /// years, the catalog may keep the later writing, so match names ignoring case.
     spelling: String,
     #[serde(rename = "type")]
     #[schema(required = true)]
