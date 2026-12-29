@@ -363,6 +363,14 @@ pub fn explain(
              on the laptop with `reg-run packages <server> {project} {branch}`, which shows the \
              package changes and asks before installing; then submit the run again."
         )),
+        (Status::RefNotFound, _) => {
+            Some("The branch is not on the runner: push it there, then submit again.".to_owned())
+        }
+        (Status::JobNotFound, _) => Some(
+            "At that commit runner.toml has no such job, does not parse or is missing: fix it, \
+             push, then submit again."
+                .to_owned(),
+        ),
         _ => None,
     }
 }

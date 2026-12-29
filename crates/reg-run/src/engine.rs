@@ -2163,7 +2163,7 @@ impl Engine {
         let is_link = |p: &Path| fs::symlink_metadata(p).is_ok_and(|m| m.is_symlink());
         if is_link(stores) {
             return Err(io::Error::other(format!(
-                "{} is a link, and a project's stores are a folder of their own: to keep \
+                "{} is a link, and a project's caches are a folder of their own: to keep \
                  them on another disk, mount it there",
                 stores.display()
             )));
@@ -2171,7 +2171,7 @@ impl Engine {
         fs::create_dir_all(stores)?;
         if is_link(&cache) {
             return Err(io::Error::other(format!(
-                "{} is a link, and a store is a folder of its own: remove the link, or move \
+                "{} is a link, and a cache is a folder of its own: remove the link, or move \
                  the folder there",
                 cache.display()
             )));
@@ -2183,7 +2183,7 @@ impl Engine {
             Err(e) => return Err(e),
         };
         let id = stores::folder_id(&cache)?
-            .ok_or_else(|| io::Error::other("the store is not a folder"))?;
+            .ok_or_else(|| io::Error::other("the cache is not a folder"))?;
         let folder = CacheFolder {
             id,
             made,

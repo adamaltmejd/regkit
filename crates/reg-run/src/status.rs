@@ -151,6 +151,36 @@ impl<'de> serde::Deserialize<'de> for Status {
 }
 
 impl Status {
+    /// The status in words, for the pages, which show the code beside it.
+    #[must_use]
+    pub fn words(self) -> &'static str {
+        match self {
+            Status::Queued => "waits for its turn",
+            Status::AwaitingStartApproval => "waits for a human to approve the start",
+            Status::Running => "its checks, the job or the export gate runs now",
+            Status::RefNotFound => "the branch was not on the runner",
+            Status::JobNotFound => "runner.toml had no such job, did not parse or was missing",
+            Status::EnvMissing => "the server had no packages built for this commit",
+            Status::GateConfigMismatch => {
+                "[gate] in runner.toml does not match the server's gate files"
+            }
+            Status::PipelineInvalid => "the pipeline did not load",
+            Status::StartRejected => "a human rejected the start",
+            Status::Cancelled => "it was cancelled",
+            Status::CodeError => "the job failed or stopped itself",
+            Status::Finished => "the job succeeded and exports nothing",
+            Status::Timeout => "it ran past its time limit",
+            Status::OutOfMemory => "it ran out of memory",
+            Status::GateRefused(_) => "the export gate refused the export",
+            Status::AwaitingReview => "waits for a human's review",
+            Status::Approved => "a reviewer approved the export",
+            Status::Rejected => "a reviewer rejected the export",
+            Status::Expired => "nobody reviewed the export in time",
+            Status::Interrupted => "the run was cut off on the server",
+            Status::RunnerError => "something failed on the server",
+        }
+    }
+
     /// Whether the status is final: neither in progress (`queued`, `running`) nor
     /// waiting for a human (`awaiting_start_approval`, `awaiting_review`).
     #[must_use]

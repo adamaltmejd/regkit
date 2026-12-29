@@ -3193,7 +3193,8 @@ extract_order <- function(path, out, db, run) {
       pkg,
       " (for .",
       format,
-      ") is missing and could not be installed into R's default library"
+      ") is missing and could not be installed into R's default library ",
+      "(the library is not writable, no package mirror is set, or the install failed): install it yourself or ask MONA support"
     )
   }
   con <- connection(db)
@@ -3770,7 +3771,8 @@ main <- function() {
       say(
         "R package ",
         pkg,
-        " is missing and could not be installed into R's default library"
+        " is missing and could not be installed into R's default library ",
+        "(the library is not writable, no package mirror is set, or the install failed): install it yourself or ask MONA support"
       )
       return(EXIT[["setup"]])
     }

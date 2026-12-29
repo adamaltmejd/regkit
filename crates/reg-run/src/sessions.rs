@@ -618,6 +618,9 @@ pub fn command(state: &Path, revoke: bool) -> Result<(), String> {
             ));
         }
     }
+    if listed.sessions.is_empty() {
+        println!("no sessions");
+    }
     for r in listed.sessions {
         println!(
             "{} {} laptop {} created {} UTC",

@@ -1963,7 +1963,12 @@ main <- function() {
   install_missing(packages[!vapply(packages, installed, TRUE)])
   for (pkg in packages) {
     if (!requireNamespace(pkg, quietly = TRUE)) {
-      say("R package ", pkg, " is missing and could not be installed into R's default library")
+      say(
+        "R package ",
+        pkg,
+        " is missing and could not be installed into R's default library ",
+        "(the library is not writable, no package mirror is set, or the install failed): install it yourself or ask MONA support"
+      )
       return(EXIT[["setup"]])
     }
   }

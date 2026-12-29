@@ -487,7 +487,7 @@ branch. No project file changes. Tell the user:
    server's `retention_days`. To keep a trial's results, name the store in `runner.toml`
    (`cache = "<name>"`) and run the job. A human sees every store's size and date, and
    deletes stores, on the project's stores page
-   ([runner-human.md](skills/research/references/runner-human.md), "Stores").
+   ([runner-human.md](skills/research/references/runner-human.md), "Caches").
 
 ### Moving to one store per cache name
 
