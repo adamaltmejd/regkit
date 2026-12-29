@@ -365,6 +365,16 @@ note = """The documents linked to a register, table, variable or classification 
 (`doc_link_subject`), by title. A resolved ref with no linked documents answers an \
 empty list, also in a catalog without documents."""
 
+[[operation]]
+name = "sitemap"
+http = ["GET /api/sitemap"]
+result = "{refs: [string]}"
+note = """The public id of every register and table, in id order, for regkit.se's \
+`/sitemap.xml` (reg_webapp/DESIGN.md, "The regkit.se build"). No variables, whose ids can \
+still move. An implicit table shares its register's id, listed once. A paired catalog \
+lists only what the steward holds, as `show` does. No MCP tool: an agent finds a register \
+or a table with `show` or `search`."""
+
 [[download]]
 route = "GET /api/docs/file/{doc}"
 media_type = "application/pdf"

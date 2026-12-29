@@ -360,6 +360,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The public id of every register and table, for the site's sitemap. */
+        get: operations["sitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/values": {
         parameters: {
             query?: never;
@@ -2103,6 +2120,10 @@ export interface components {
             /** @description The tables the variable appears in. */
             tables: string[];
         };
+        Sitemap: {
+            /** @description In id order. An implicit table shares its register's id, which is listed once. */
+            refs: string[];
+        };
         /** @description How the column is laid out in the holder's files. */
         Slot: {
             family?: string | null;
@@ -3057,6 +3078,41 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["SegmentPage"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            /** @description An error in `api/errors.toml` */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: components["schemas"]["Error"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+        };
+    };
+    sitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Sitemap"];
                         meta: components["schemas"]["Meta"];
                     };
                 };

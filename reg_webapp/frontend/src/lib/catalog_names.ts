@@ -463,6 +463,35 @@ export function ancestorNameRead(ref: string | null): Read<string> {
   };
 }
 
+/** What a catalog page's title names: the page, then what holds it. Read from the
+ * reads the columns and the trail make, so a title asks the server for nothing more.
+ * Empty until the names land, and for an address that names nothing. */
+export function catalogTitle(path: string): string[] {
+  if (path === CLASSIFICATIONS) return [CLASSIFICATIONS_LABEL];
+  if (path.startsWith(`${CLASSIFICATIONS}/`)) {
+    const named = classFamiliesRead()
+      .value?.flatMap((family) => [family, ...family.versions])
+      .find(({ fqid }) => fqid === path);
+    return named ? [named.name, CLASSIFICATIONS_LABEL] : [];
+  }
+  const owner = registerOfPath(path);
+  if (owner === null) {
+    const provider = ancestorNameRead(path).value;
+    return provider ? [provider] : [];
+  }
+  const register = isRegisterFqid(owner) ? registerRead(owner).value : null;
+  if (!register) return [];
+  if (path === owner) {
+    const provider = ancestorNameRead(path.split("/")[0]).value;
+    return provider ? [register.name, provider] : [register.name];
+  }
+  // A group is not among the names a register's panels cite.
+  const name =
+    register.sets.find((set) => set.fqid === path)?.name ??
+    registerSubjectNames(register).get(path);
+  return name ? [name, register.name] : [];
+}
+
 const classificationNames = new WeakMap<object, ReadonlyMap<string, string>>();
 
 /** Every classification name the per-period rows read so far carry

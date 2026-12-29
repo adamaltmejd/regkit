@@ -62,6 +62,9 @@ const ASSETS_PATH = /^\/assets\//;
 // The SPA's own pages (frontend/src/lib/router.ts) where APP_SHELL is set. LOCKSTEP
 // with wrangler.jsonc's run_worker_first.
 const SPA_PATHS = /^\/(catalog(\/|$)|project\/?$)/;
+// regkit.se's sitemap, built here where APP_SHELL is set (frontend/vite.config.ts names
+// it in robots.txt). LOCKSTEP with wrangler.jsonc's run_worker_first.
+const SITEMAP_PATH = /^\/sitemap\.xml$/;
 
 // Cache-generation versioning (#318): the zone cache key is the full URL
 // including the query string, so stamping the per-deploy DEPLOY_VERSION onto
@@ -112,13 +115,15 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     });
   }
   const api = ORIGIN_PATHS.some((re) => re.test(url.pathname));
-  if (api || MCP_PATH.test(url.pathname)) {
+  const map = env.APP_SHELL !== undefined && SITEMAP_PATH.test(url.pathname);
+  if (api || map || MCP_PATH.test(url.pathname)) {
     if (!env.EDGE_TOKEN) {
       return new Response("Edge misconfigured: EDGE_TOKEN is not set", {
         status: 503,
         headers: { "cache-control": "no-store" },
       });
     }
+    if (map) return sitemap(url, env.DEPLOY_VERSION!, env.EDGE_TOKEN);
     if (api) url.searchParams.set(VERSION_PARAM, env.DEPLOY_VERSION!);
     const forwarded = api ? new Request(url, request) : new Request(request);
     forwarded.headers.set("x-edge-token", env.EDGE_TOKEN);
@@ -138,6 +143,38 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     return notFound();
   }
   return response;
+}
+
+// The origin lists the ids (GET /api/sitemap, cached at the zone as any read); the
+// site's address is this request's.
+async function sitemap(url: URL, version: string, token: string): Promise<Response> {
+  const list = new URL("/api/sitemap", url);
+  list.searchParams.set(VERSION_PARAM, version);
+  const response = await fetch(new Request(list, { headers: { "x-edge-token": token } }));
+  if (!response.ok) {
+    return new Response("The sitemap is unavailable", {
+      status: 503,
+      headers: { "cache-control": "no-store" },
+    });
+  }
+  const { data } = await response.json<{ data: { refs: string[] } }>();
+  // Ids are slugs joined by `/`: nothing to escape in a URL or in XML.
+  const pages = data.refs.map((ref) => `<url><loc>${url.origin}/catalog/${ref}</loc></url>`);
+  return new Response(
+    [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...pages,
+      "</urlset>",
+      "",
+    ].join("\n"),
+    {
+      headers: {
+        "content-type": "application/xml; charset=utf-8",
+        "cache-control": response.headers.get("cache-control") ?? "no-store",
+      },
+    },
+  );
 }
 
 function feedbackMail(env: Env): FeedbackMail | null {

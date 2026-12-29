@@ -25,12 +25,14 @@
     "directory": "../frontend/dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // LOCKSTEP with ORIGIN_PATHS, MCP_PATH, ASSETS_PATH and SPA_PATHS in src/index.ts.
+    // LOCKSTEP with ORIGIN_PATHS, MCP_PATH, ASSETS_PATH, SPA_PATHS and SITEMAP_PATH in
+    // src/index.ts.
     "run_worker_first": [
       "/api",
       "/api/*",
       "/openapi.json",
       "/mcp",
+      "/sitemap.xml",
       "/assets/*",
       "/catalog",
       "/catalog/*",

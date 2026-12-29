@@ -29,7 +29,8 @@ const SITE_LEAD =
  * builds share index.html and get none of it: their links must not show
  * regkit's card. The build also writes the shell as 404.html, which the edge
  * serves with status 404 for a path that is not the app's
- * (reg_webapp/DESIGN.md → "Deployment"). */
+ * (reg_webapp/DESIGN.md → "Deployment"), and a robots.txt that names the sitemap the
+ * edge worker builds. */
 function regkitSite(): Plugin {
   const meta = (attrs: Record<string, string>): HtmlTagDescriptor => ({
     tag: "meta",
@@ -78,6 +79,12 @@ function regkitSite(): Plugin {
           type: "asset",
           fileName: "404.html",
           source: shell.source,
+        });
+        // Nothing is disallowed: a crawler that runs scripts reads /api to draw a page.
+        this.emitFile({
+          type: "asset",
+          fileName: "robots.txt",
+          source: "Sitemap: https://regkit.se/sitemap.xml\n",
         });
       },
     },

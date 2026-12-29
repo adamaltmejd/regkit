@@ -23,6 +23,7 @@ pub mod segments;
 pub mod shape;
 pub mod show;
 mod show_evidence;
+pub mod sitemap;
 pub mod values;
 
 use std::collections::BTreeMap;
@@ -497,6 +498,7 @@ pub fn all() -> impl Iterator<Item = &'static Operation> {
         .chain(resolve::OPERATIONS)
         .chain(order::OPERATIONS)
         .chain(docs::OPERATIONS)
+        .chain(sitemap::OPERATIONS)
 }
 
 /// Every registered download.
