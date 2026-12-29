@@ -890,12 +890,6 @@ evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:35
 
 [[statement]]
 kind = "set"
-subject = "individer: sektorkod @2002"
-fields = { "classification" = "class/sektor/sektorkod" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:32\n\nLegacy exact value-set label: Sektor 2000"
-
-[[statement]]
-kind = "set"
 subject = "foretag: jurform"
 fields = { "classification" = "class/jurform/jurform2000" }
 evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"

@@ -9088,3 +9088,15 @@ kind = "set"
 subject = "slutbetyg: sun2020niva_mor @2025-07-01..2026-06-30"
 fields = { "classification" = "class/sun/sun2020-niva" }
 evidence = "Column SUN2020Niva_Mor, labelled \"Moderns utbildningsnivå (SUN 2020, detaljerad)\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; 50 of the 52 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "kursbetyg: Poäng @1997-07-01..2004-06-30"
+fields = { "type" = "integer" }
+evidence = "private:ev-3920"
+
+[[statement]]
+kind = "set"
+subject = "slutbetyg: ElevTim @1997-07-01..2001-06-30"
+fields = { "type" = "integer" }
+evidence = "private:ev-3921"

@@ -16092,12 +16092,6 @@ evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNI
 
 [[statement]]
 kind = "set"
-subject = "individer-16plus-ulf: ut3013 @2002..2004"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
 subject = "individer-16plus-ulf: sun2000niva_grov"
 fields = { "classification" = "class/sun/niva-grovv1" }
 evidence = "python-builder-pre-cutover:curation/classifications/NIVA-GROV.toml:27\n\nLegacy exact value-set label: SUN 2000 NivåGrov"
@@ -16155,12 +16149,6 @@ kind = "set"
 subject = "ulf-2021: plssyk12"
 fields = { "classification" = "class/ssyk/ssyk2012" }
 evidence = "python-builder-pre-cutover:curation/classifications/SSYK2012.toml:5\n\nLegacy exact value-set label: Standard för svensk yrkesklassificering 2012"
-
-[[statement]]
-kind = "set"
-subject = "individer-16plus-ulf: ut3013 @2006,2008..2012"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:46\n\nLegacy exact value-set label: Utbildningsnivå (SUN 2000)"
 
 [[statement]]
 kind = "set"

@@ -889,7 +889,13 @@ evidence = "python-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:3
 
 [[statement]]
 kind = "set"
-subject = "var:sektorkod-2"
+subject = "forvarvsarbetande: SektorKod @2018..2021 where key = 'v2736'"
+fields = { "classification" = "class/sektor/sektorkod" }
+evidence = "python-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:32\npython-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:67\n\ncurated:Y-170 RAMS/LISA ownership-sector code (was SEKTOR2000 by label collision)\n\nLegacy exact value-set label: Sektor 2000"
+
+[[statement]]
+kind = "set"
+subject = "grundregister-yrkesreg: SektorKod @2016..2021 where key = 'v2736'"
 fields = { "classification" = "class/sektor/sektorkod" }
 evidence = "python-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:32\npython-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:67\n\ncurated:Y-170 RAMS/LISA ownership-sector code (was SEKTOR2000 by label collision)\n\nLegacy exact value-set label: Sektor 2000"
 

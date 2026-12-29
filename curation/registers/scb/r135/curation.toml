@@ -49,24 +49,6 @@ evidence = "private:ev-0118"
 
 [[statement]]
 kind = "set"
-subject = "industrins-varuproduktion: {asngnr,vengnr} @2019..2024"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:41\n\nLegacy exact value-set label: NR:s näringsgrensindelning SNI 2007"
-
-[[statement]]
-kind = "set"
-subject = "industrins-varuproduktion: {asngnr,vengnr} @2008"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:43\n\nLegacy exact value-set label: NR:s näringsgrensindelning SNI 2007, IVP2008"
-
-[[statement]]
-kind = "set"
-subject = "industrins-varuproduktion: {asngnr,vengnr} @2009..2018"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:42\n\nLegacy exact value-set label: NR:s näringsgrensindelning SNI2007"
-
-[[statement]]
-kind = "set"
 subject = "industrins-varuproduktion: {asni,vengs,vsni} @2008..2024"
 fields = { "classification" = "class/sni/sni2007" }
 evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"

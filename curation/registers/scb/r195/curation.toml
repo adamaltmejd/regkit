@@ -232,18 +232,6 @@ evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\
 
 [[statement]]
 kind = "set"
-subject = "sjukfranvaro-sjukloneperioden: ngrp @2009,2011-01-01..2011-03-31"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:37\n\nLegacy exact value-set label: Näringsgrupp SNI2007"
-
-[[statement]]
-kind = "set"
-subject = "sjukfranvaro-sjukloneperioden: snigrupp @2009..2023 where key = 'v15149'"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:37\n\nLegacy exact value-set label: Näringsgrupp SNI2007"
-
-[[statement]]
-kind = "set"
 subject = "sjukfranvaro-sjukloneperioden: {bgr98,bgr98n,bgr98t,bgr98u,bgr98x,ng1,nggr1,nggr2,ngs1} @2010-01-01..2011-03-31"
 fields = { "classification" = "class/sni/sni2007" }
 evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"

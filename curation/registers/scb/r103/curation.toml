@@ -235,12 +235,6 @@ evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\
 
 [[statement]]
 kind = "set"
-subject = "befolkningens-studiedeltagande: astsnig07"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:34\n\nLegacy exact value-set label: SNI 2007, grov redovisningsnivå"
-
-[[statement]]
-kind = "set"
 subject = "befolkningens-studiedeltagande: sun"
 fields = { "classification" = "class/sun/sun1996" }
 evidence = "python-builder-pre-cutover:curation/classifications/SUN1996.toml:19\n\nLegacy exact value-set label: SUN 1996"
@@ -310,12 +304,6 @@ kind = "set"
 subject = "befolkningens-studiedeltagande: {sun2020niva_old,sun2020niva_old_adfar,sun2020niva_old_admor,sun2020niva_oldfar,sun2020niva_oldmor}"
 fields = { "classification" = "class/sun/niva-oldv1" }
 evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:35\n\nLegacy exact value-set label: SUN 2020 NivaOld"
-
-[[statement]]
-kind = "set"
-subject = "befolkningens-studiedeltagande: sektorkat"
-fields = { "classification" = "class/sektor/sektorkod" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:32\n\nLegacy exact value-set label: Sektor 2000"
 
 [[statement]]
 kind = "set"
