@@ -1416,5 +1416,5 @@ evidence = "Identifier: Namn, juridiska enheten names a firm or other organisati
 [[statement]]
 kind = "set"
 subject = "var:naringsgren"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

@@ -2920,5 +2920,5 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:ssyk"
-fields.classification = "class/ssyk/ssyk2012"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."

@@ -1478,7 +1478,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-aktsni07"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
@@ -1490,11 +1490,11 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-al2undeju"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-cu-branschtext"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

@@ -526,11 +526,11 @@ evidence = "Identifier: Företagsnamn names a firm or other organisation (legal 
 [[statement]]
 kind = "set"
 subject = "var:emittentens-institutionella-sektor"
-fields.classification = "class/sektor/sektor2000"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

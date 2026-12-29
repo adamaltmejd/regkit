@@ -1151,7 +1151,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:naringsgren"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
@@ -1163,19 +1163,19 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:sun2000niva-old"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningens-niva-och-inriktning"
-fields.classification = "class/sun/sun1996"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun1996)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildnings-inriktning-sun-2000"
-fields.classification = "class/sun/sun2000-inriktning"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
 
 [[statement]]
@@ -1187,7 +1187,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:utbildningsgrupp-enl-sun-2000"
-fields.classification = "class/sun/sun2000-grupp"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-grupp)."
 
 [[statement]]
@@ -1205,5 +1205,5 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:yrkesuppgift"
-fields.classification = "class/ssyk/ssyk2012"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."

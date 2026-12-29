@@ -146,5 +146,5 @@ evidence = "Identifier: the code of a credit. A serial number or id of a person,
 [[statement]]
 kind = "set"
 subject = "var:legalform"
-fields.classification = "class/jurform/jurform2020"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2020)."

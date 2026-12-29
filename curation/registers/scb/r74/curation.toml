@@ -1156,7 +1156,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:kommun1"
-fields.classification = "class/lkf/lkf2004"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2004)."
 
 [[statement]]

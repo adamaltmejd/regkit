@@ -3692,7 +3692,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:kommun"
-fields.classification = "class/lkf/lkf1993"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1993)."
 
 [[statement]]
@@ -3734,7 +3734,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:skollan"
-fields.classification = "class/lkf/lkf2016"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016)."
 
 [[statement]]
@@ -3746,79 +3746,79 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:sun-niva-1-mor"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun-niva-3-mor"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun-niva-mor"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun-niva-mor-2"
-fields.classification = "class/sun/sun2020-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun-niva-mor-grupperad"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun2000niva-1-far"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun2000niva-3-far"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun2000niva-far"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun2000niva-far-grupperad"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun2000niva-for"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun2000niva-for-grupperad"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun2020niva-far"
-fields.classification = "class/sun/sun2020-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun2020niva-for"
-fields.classification = "class/sun/sun2020-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
 
 [[statement]]
@@ -3836,7 +3836,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:u-utbort"
-fields.classification = "class/lkf/lkf2001"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2001)."
 
 [[statement]]

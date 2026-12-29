@@ -13701,7 +13701,7 @@ evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\")
 [[statement]]
 kind = "set"
 subject = "var:kommun"
-fields.classification = "class/lkf/lkf2021"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2021)."
 
 [[statement]]
@@ -13713,59 +13713,59 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:lan"
-fields.classification = "class/lkf/lkf2000"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva-1-position"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbp"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbp-person-2"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbp-person-3"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbp-person-4"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbp-person-5"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbp-person-6"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbp-person-7"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbp-person-8"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."

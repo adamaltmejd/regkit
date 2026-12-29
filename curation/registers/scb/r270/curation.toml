@@ -1719,19 +1719,19 @@ evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\")
 [[statement]]
 kind = "set"
 subject = "var:institutionell-sektorkod"
-fields.classification = "class/sektor/sektorkod"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
 
 [[statement]]
 kind = "set"
 subject = "var:k-rtb"
-fields.classification = "class/lkf/lkf2003"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2003)."
 
 [[statement]]
 kind = "set"
 subject = "var:kommun-for-arbetsstalle"
-fields.classification = "class/lkf/lkf2001"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2001)."
 
 [[statement]]
@@ -1743,7 +1743,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:kommunkod"
-fields.classification = "class/lkf/lkf2003"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2003)."
 
 [[statement]]
@@ -1755,7 +1755,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-for-statistiken"
-fields.classification = "class/sni/sni1992"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
 
 [[statement]]
@@ -1767,37 +1767,37 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:ssyk3-2012"
-fields.classification = "class/ssyk/ssyk2012"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
 
 [[statement]]
 kind = "set"
 subject = "var:ssyk3-2012-egf"
-fields.classification = "class/ssyk/ssyk2012"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
 
 [[statement]]
 kind = "set"
 subject = "var:ssyk4"
-fields.classification = "class/ssyk/ssyk1996"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
 
 [[statement]]
 kind = "set"
 subject = "var:ssyk4-2012"
-fields.classification = "class/ssyk/ssyk2012"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
 
 [[statement]]
 kind = "set"
 subject = "var:ssyk4-2012-egf"
-fields.classification = "class/ssyk/ssyk2012"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
 
 [[statement]]
 kind = "set"
 subject = "var:ssyk4-huvud"
-fields.classification = "class/ssyk/ssyk1996"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
 
 [[statement]]
@@ -1809,11 +1809,11 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva-3-positioner"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:yrke-ssyk3-huvud"
-fields.classification = "class/ssyk/ssyk1996"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."

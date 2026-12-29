@@ -18024,7 +18024,7 @@ evidence = "COS decision 2026-12-24 (numeric columns with category codes, #3097)
 [[statement]]
 kind = "set"
 subject = "var:juridisk-form"
-fields.classification = "class/jurform/jurform2020"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2020)."
 
 [[statement]]
@@ -18042,35 +18042,35 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:lan-mun-code"
-fields.classification = "class/lkf/lkf2022"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2022)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren"
-fields.classification = "class/sni/sni2002"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-sni-5-siffer"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgrenskod-sni-2007-2-stallig"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgrenskod-sni-2007-5-stallig"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."

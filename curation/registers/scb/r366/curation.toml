@@ -18574,35 +18574,35 @@ evidence = "Column SUN2000Niva, labelled \"Utbildningsnivå (SUN 2000, 3-siffern
 [[statement]]
 kind = "set"
 subject = "var:kommun"
-fields.classification = "class/lkf/lkf2018"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2018)."
 
 [[statement]]
 kind = "set"
 subject = "var:kommun-for-arbetsstalle"
-fields.classification = "class/lkf/lkf2016"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016)."
 
 [[statement]]
 kind = "set"
 subject = "var:lan"
-fields.classification = "class/lkf/lkf2018"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2018)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsinriktning-3-positioner"
-fields.classification = "class/sun/sun2000-inriktning"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva-hogsta-avslutade-sun2000-3-sifferniva"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva-sun2000"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."

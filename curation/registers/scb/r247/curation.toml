@@ -1732,35 +1732,35 @@ evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\")
 [[statement]]
 kind = "set"
 subject = "var:faderns-utbildningsniva"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:kommun"
-fields.classification = "class/lkf/lkf2007"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2007)."
 
 [[statement]]
 kind = "set"
 subject = "var:lan"
-fields.classification = "class/lkf/lkf2007"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2007)."
 
 [[statement]]
 kind = "set"
 subject = "var:sun-niva-mor"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:yrkefar"
-fields.classification = "class/ssyk/ssyk1996"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
 
 [[statement]]
 kind = "set"
 subject = "var:yrkemor"
-fields.classification = "class/ssyk/ssyk1996"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."

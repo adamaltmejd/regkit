@@ -4551,19 +4551,19 @@ evidence = "Column AstSni02, labelled \"Näringsgren för statistiken, huvudsakl
 [[statement]]
 kind = "set"
 subject = "var:agarkontroll"
-fields.classification = "class/agarkat/agarkat2000"
+fields.classification = "class/agarkat"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:agkat"
-fields.classification = "class/agarkat/agarkat2020"
+fields.classification = "class/agarkat"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2020)."
 
 [[statement]]
 kind = "set"
 subject = "var:agkat2"
-fields.classification = "class/agarkat/agarkat2020"
+fields.classification = "class/agarkat"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2020)."
 
 [[statement]]
@@ -4575,7 +4575,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:astsni07"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
@@ -4593,37 +4593,37 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:ftgsni69"
-fields.classification = "class/sni/sni1969"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1969)."
 
 [[statement]]
 kind = "set"
 subject = "var:ftgsni92"
-fields.classification = "class/sni/sni1992"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
 
 [[statement]]
 kind = "set"
 subject = "var:institutionell-sektor"
-fields.classification = "class/sektor/sektor2000"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:jurform2"
-fields.classification = "class/jurform/jurform2020"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2020)."
 
 [[statement]]
 kind = "set"
 subject = "var:juridisk-form"
-fields.classification = "class/jurform/jurform2000"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:juridisk-form-foretag-november-foregaende-ar"
-fields.classification = "class/jurform/jurform2020"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2020)."
 
 [[statement]]
@@ -4671,119 +4671,119 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-foretag-sni-2002"
-fields.classification = "class/sni/sni2002"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-foretag-sni-2007"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-foretag-sni-92"
-fields.classification = "class/sni/sni1992"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-ftg"
-fields.classification = "class/sni/sni1969"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1969)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-huvud"
-fields.classification = "class/sni/sni1969"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1969)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-huvud-sni92"
-fields.classification = "class/sni/sni1992"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-stat-huvud-sni92"
-fields.classification = "class/sni/sni1992"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
 
 [[statement]]
 kind = "set"
 subject = "var:sektorkod"
-fields.classification = "class/sektor/sektorkod"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
 
 [[statement]]
 kind = "set"
 subject = "var:sektorkod1"
-fields.classification = "class/sektor/sektorkod"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
 
 [[statement]]
 kind = "set"
 subject = "var:sektorkod2"
-fields.classification = "class/sektor/sektorkod"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
 
 [[statement]]
 kind = "set"
 subject = "var:sutbsun"
-fields.classification = "class/sun/sun1996"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun1996)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningens-niva-och-inriktning"
-fields.classification = "class/sun/sun1996"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun1996)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsgrupp"
-fields.classification = "class/sun/sun2020-grupp"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-grupp)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsgrupp-enl-sun-2000"
-fields.classification = "class/sun/sun2000-grupp"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-grupp)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsinriktning"
-fields.classification = "class/sun/sun2020-inriktning"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-inriktning)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsinriktning-4-positioner"
-fields.classification = "class/sun/sun2000-inriktning"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva-3-positioner"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva-aggregat-old"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva-sun-2020-forsta-positionen"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva-sun-2020-komplett-3-stallig"
-fields.classification = "class/sun/sun2020-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."

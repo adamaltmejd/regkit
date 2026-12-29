@@ -122498,13 +122498,13 @@ evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": 
 [[statement]]
 kind = "set"
 subject = "var:agarkategori"
-fields.classification = "class/agarkat/agarkat2000"
+fields.classification = "class/agarkat"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:agarkontroll"
-fields.classification = "class/agarkat/agarkat2000"
+fields.classification = "class/agarkat"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2000)."
 
 [[statement]]
@@ -122528,7 +122528,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:bsuninr"
-fields.classification = "class/sun/sun2000-inriktning"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
 
 [[statement]]
@@ -122540,7 +122540,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:huvudsaklig-naringsgren-punktskatt-olja-gasol"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
@@ -122552,25 +122552,25 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:juridisk-form"
-fields.classification = "class/jurform/jurform2000"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:juridisk-form-bciv"
-fields.classification = "class/jurform/jurform2000"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:kommun"
-fields.classification = "class/lkf/lkf2009"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2009)."
 
 [[statement]]
 kind = "set"
 subject = "var:kommunkod"
-fields.classification = "class/lkf/lkf2001"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2001)."
 
 [[statement]]
@@ -122588,7 +122588,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-enskild-naringsidkare"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
@@ -122600,13 +122600,13 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:naringsgrens-indelning-2-siffrig-sni"
-fields.classification = "class/sni/sni2002"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgrenskod-sni-2007-2-stallig"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
@@ -122642,23 +122642,23 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:sektor"
-fields.classification = "class/sektor/sektor2000"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:sektortillhorighet"
-fields.classification = "class/sektor/sektor2000"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:sunniva"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"
 subject = "var:yrke-pa-4-sifferniva-huvudsakliga-sysselsattningen"
-fields.classification = "class/ssyk/ssyk2012"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."

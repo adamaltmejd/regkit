@@ -20482,7 +20482,7 @@ evidence = "OPS go of 2026-12-27 on the maintainer's rulings: a mark follows wha
 [[statement]]
 kind = "set"
 subject = "var:hussyk2"
-fields.classification = "class/ssyk/ssyk1996"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
 
 [[statement]]
@@ -20500,19 +20500,19 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:lan-lannamn"
-fields.classification = "class/lkf/lkf2017"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2017)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-for-statistiken-huvudsaklig"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
 kind = "set"
 subject = "var:ssyk4-huvud"
-fields.classification = "class/ssyk/ssyk1996"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
 
 [[statement]]
@@ -20530,11 +20530,11 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:utbniv"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbniva"
-fields.classification = "class/sun/niva-oldv1"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."

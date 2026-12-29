@@ -1539,7 +1539,7 @@ evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one c
 [[statement]]
 kind = "set"
 subject = "var:folkbokforingslan"
-fields.classification = "class/lkf/lkf2023"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2023)."
 
 [[statement]]
@@ -1551,5 +1551,5 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva"
-fields.classification = "class/sun/sun2020-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."

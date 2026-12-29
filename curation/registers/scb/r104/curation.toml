@@ -1379,7 +1379,7 @@ evidence = "Identifier: Klassbeteckning names the pupil's school class, a unit S
 [[statement]]
 kind = "set"
 subject = "var:faderns-utbildningsniva"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
@@ -1397,5 +1397,5 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:sun-niva-mor"
-fields.classification = "class/sun/sun2000-niva"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."

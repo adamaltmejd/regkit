@@ -280,19 +280,19 @@ evidence = "Identifier: Företagsnamn names a firm or other organisation (legal 
 [[statement]]
 kind = "set"
 subject = "var:agarkontroll"
-fields.classification = "class/agarkat/agarkat2020"
+fields.classification = "class/agarkat"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2020)."
 
 [[statement]]
 kind = "set"
 subject = "var:foretagets-bransch-naringsgren"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
 kind = "set"
 subject = "var:juridisk-form"
-fields.classification = "class/jurform/jurform2020"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2020)."
 
 [[statement]]

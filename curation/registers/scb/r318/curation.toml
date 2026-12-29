@@ -141,5 +141,5 @@ evidence = "SCB's Registerinformation export lists two variables under column TU
 [[statement]]
 kind = "set"
 subject = "var:taggbranschgr"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

@@ -5512,7 +5512,7 @@ evidence = "COS decision 2026-12-24 (#3107). '172,' is a second copy of code 172
 [[statement]]
 kind = "set"
 subject = "var:forsamling"
-fields.classification = "class/lkf/lkf2025"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2025)."
 
 [[statement]]

@@ -6546,13 +6546,13 @@ evidence = "COS answer of 2026-12-26 (sensitive marks) and maintainer ruling 202
 [[statement]]
 kind = "set"
 subject = "var:folkbokforingsforsamling"
-fields.classification = "class/lkf/lkf1991"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991)."
 
 [[statement]]
 kind = "set"
 subject = "var:folkbokforingskommun"
-fields.classification = "class/lkf/lkf1991"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991)."
 
 [[statement]]
@@ -6576,7 +6576,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:kyrkbolan"
-fields.classification = "class/lkf/lkf1991"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991)."
 
 [[statement]]

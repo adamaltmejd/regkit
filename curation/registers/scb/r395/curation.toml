@@ -1051,5 +1051,5 @@ evidence = "Row key: personnr is the table's only identifier and names its unit 
 [[statement]]
 kind = "set"
 subject = "var:kommun"
-fields.classification = "class/lkf/lkf2016"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016)."

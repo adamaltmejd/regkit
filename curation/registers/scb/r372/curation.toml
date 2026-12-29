@@ -1406,13 +1406,13 @@ evidence = "Maintainer ruling 2026-12-22 (#2431): curate the automatic descripti
 [[statement]]
 kind = "set"
 subject = "var:agarkontroll"
-fields.classification = "class/agarkat/agarkat2000"
+fields.classification = "class/agarkat"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:juridisk-form"
-fields.classification = "class/jurform/jurform2000"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."
 
 [[statement]]
@@ -1520,5 +1520,5 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:sektortillhorighet"
-fields.classification = "class/sektor/sektor2000"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."

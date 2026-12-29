@@ -286,11 +286,11 @@ evidence = "Maintainer ruling 2026-12-22 (#2431): curate the automatic descripti
 [[statement]]
 kind = "set"
 subject = "var:foretagets-bransch-naringsgren"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
 kind = "set"
 subject = "var:juridisk-form"
-fields.classification = "class/jurform/jurform2000"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."

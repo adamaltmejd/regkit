@@ -8507,19 +8507,19 @@ evidence = "SCB's December 2026 export documents the FEK Slutdata (företagsenhe
 [[statement]]
 kind = "set"
 subject = "var:agarkontroll"
-fields.classification = "class/agarkat/agarkat2000"
+fields.classification = "class/agarkat"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2000)."
 
 [[statement]]
 kind = "set"
 subject = "var:bransch"
-fields.classification = "class/sni/sni2002"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
 
 [[statement]]
 kind = "set"
 subject = "var:juridisk-form"
-fields.classification = "class/jurform/jurform2000"
+fields.classification = "class/jurform"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."
 
 [[statement]]
@@ -8537,7 +8537,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-2"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
@@ -8555,13 +8555,13 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-sni-2002-administrativ-enhet"
-fields.classification = "class/sni/sni2002"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-sni-2002-statistisk-enhet"
-fields.classification = "class/sni/sni2002"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
 
 [[statement]]
@@ -8585,5 +8585,5 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:sektortillhorighet"
-fields.classification = "class/sektor/sektor2000"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."

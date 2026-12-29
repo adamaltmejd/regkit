@@ -2201,7 +2201,7 @@ evidence = "Identifier: Kontaktperson is a person's name; a variable naming a un
 [[statement]]
 kind = "set"
 subject = "var:kommun"
-fields.classification = "class/lkf/lkf2007"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2007)."
 
 [[statement]]

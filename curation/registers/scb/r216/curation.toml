@@ -127,11 +127,11 @@ evidence = "Row key: uuid identify a row: area table keys on the area UUID, its 
 [[statement]]
 kind = "set"
 subject = "var:kommun"
-fields.classification = "class/lkf/lkf2021"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2021)."
 
 [[statement]]
 kind = "set"
 subject = "var:lan"
-fields.classification = "class/lkf/lkf2021"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2021)."

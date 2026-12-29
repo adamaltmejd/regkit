@@ -1186,13 +1186,13 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:sektorkod-far"
-fields.classification = "class/sektor/sektorkod"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
 
 [[statement]]
 kind = "set"
 subject = "var:sektorkod-mor"
-fields.classification = "class/sektor/sektorkod"
+fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
 
 [[statement]]

@@ -933,7 +933,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:forsamling-fryst-indelning-2000-01-01"
-fields.classification = "class/lkf/lkf2000"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000)."
 
 [[statement]]

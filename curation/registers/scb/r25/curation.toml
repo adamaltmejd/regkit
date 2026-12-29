@@ -29831,7 +29831,7 @@ evidence = "Not sensitive: A sum that joins a sickness, disability or work-injur
 [[statement]]
 kind = "set"
 subject = "var:bkungr"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
@@ -29843,7 +29843,7 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:bngra"
-fields.classification = "class/sni/sni2007"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
@@ -29855,19 +29855,19 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:kommun"
-fields.classification = "class/lkf/lkf2016"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016)."
 
 [[statement]]
 kind = "set"
 subject = "var:lan-for-taxeringsdistrikt"
-fields.classification = "class/lkf/lkf1991"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991)."
 
 [[statement]]
 kind = "set"
 subject = "var:makebost"
-fields.classification = "class/lkf/lkf1991"
+fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991)."
 
 [[statement]]
@@ -29885,11 +29885,11 @@ evidence = "Declares the classification of the python-builder label rule's state
 [[statement]]
 kind = "set"
 subject = "var:sni"
-fields.classification = "class/sni/sni1969"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1969)."
 
 [[statement]]
 kind = "set"
 subject = "var:utbildningens-niva-och-inriktning"
-fields.classification = "class/sun/sun1996"
+fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun1996)."

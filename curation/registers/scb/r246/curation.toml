@@ -399,5 +399,5 @@ evidence = "Identifier: Nyckel is a key between individuals and firms (maintaine
 [[statement]]
 kind = "set"
 subject = "var:yrkesuppgift"
-fields.classification = "class/ssyk/ssyk1996"
+fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."

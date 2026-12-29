@@ -2012,5 +2012,5 @@ evidence = "Identifier: Uppgiftslämnarens efternamn is part of a person's name 
 [[statement]]
 kind = "set"
 subject = "var:naringsgren-sni2002-5siffer"
-fields.classification = "class/sni/sni2002"
+fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
