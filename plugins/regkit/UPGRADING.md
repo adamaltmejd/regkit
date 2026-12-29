@@ -66,6 +66,7 @@ have their old meaning: leave the entry until that catalog moves.
 | bindings listed there, in `project_data.json`                           | After 0.125.0: check bindings            |
 | bindings under `scb/fob/` in `project_data.json`                        | After 0.125.0: FoB activity status 1960  |
 | `scb/it-anvandning/tillgang-dator-hemma` over 2015                      | After 0.125.0: computer access 2015      |
+| `.regkit/mock/mock_spec.json`                                           | After 0.125.0: mock spec version 4       |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1755,6 +1756,12 @@ in 2013 and 2016: `1` yes, `2` no, `8` don't know, `9` no answer. If a source bi
    and from `codes`, `map` and `weights` in `mock_rules.json`. Check what those say about `1`, `2` and
    `8`, which now mean something else.
 3. Run `reg-mock fetch`, `compile` and `generate` again.
+
+## After 0.125.0: mock spec version 4
+
+`reg-mock generate` refuses a `mock_spec.json` of version 3 (`spec_version`): version 4
+writes each code list once, in `code_lists`, which columns name, and keeps no code labels.
+Run `reg-mock compile` again and commit the new spec. The new format changes no mock data.
 
 ## Smaller plugin install (optional)
 

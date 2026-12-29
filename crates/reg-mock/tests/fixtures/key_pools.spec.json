@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "format": "csv",
   "layout": "standard",
   "project": { "name": "Key pools", "hash": "fixture" },
@@ -12,14 +12,7 @@
       "attributes": {
         "admission_date": { "type": "date" },
         "discharge_date": { "type": "date", "after": "admission_date" },
-        "ward": {
-          "type": "code",
-          "codes": [
-            { "code": "101", "label": "Medicin" },
-            { "code": "201", "label": "Kirurgi" },
-            { "code": "301", "label": "Ortopedi" }
-          ]
-        }
+        "ward": { "type": "code", "codes": "ward" }
       }
     }
   },
@@ -68,5 +61,8 @@
         { "name": "Ward", "type": "text", "key_attribute": "stays.ward" }
       ]
     }
-  ]
+  ],
+  "code_lists": {
+    "ward": { "codes": ["101", "201", "301"] }
+  }
 }

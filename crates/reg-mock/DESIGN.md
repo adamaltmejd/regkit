@@ -33,8 +33,12 @@ drives it lives in `plugins/regkit`.
   delimited text `delivery.layout`, `delivery.period`, and per-binding `stored` names and
   types and date facts) live in `project_data.json` (schema 11.0.0), not in `mock_rules.json`; source
   `unit`, `rename` and `layout` were removed in rules version 3 (#2597).
-- `mock_spec.json` (`spec.rs`, version 3): everything `generate` reads, compiled. Committed in the
-  project so a reviewer sees exactly what is generated.
+- `mock_spec.json` (`spec.rs`, version 4): everything `generate` reads, compiled. Committed in the
+  project so a reviewer sees exactly what is generated. Each distinct code list is written
+  once, in `code_lists` under the hash of its content, and columns and pool attributes hold
+  that name, since a delivery repeats a column's list in every file (#2675). A list holds
+  its codes and its missing-value codes and no labels, which `generate` reads nowhere;
+  `calibrate` labels the codes of its draft from the saved answers, not from a spec.
 
 Both are closed and versioned (`deny_unknown_fields`). They live here, not in
 `reg-core`, because this crate is their only reader and writer, and `reg-core` is also

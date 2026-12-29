@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "format": "csv",
   "layout": "standard",
   "project": { "name": "Marginals spec guard fixture", "hash": "fixture" },
@@ -30,7 +30,7 @@
         {
           "name": "Kod",
           "type": "text",
-          "codes": [{ "code": "1" }, { "code": "2" }],
+          "codes": "kod",
           "weights": { "1": 0.5, "9": 0.5 }
         },
         {
@@ -40,5 +40,8 @@
         }
       ]
     }
-  ]
+  ],
+  "code_lists": {
+    "kod": { "codes": ["1", "2"] }
+  }
 }

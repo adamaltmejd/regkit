@@ -23,7 +23,7 @@ use crate::rules::{
     check_version,
 };
 use crate::spec::{
-    Attribute, Code, DecimalMark, Layout, OTHER_WEIGHT_KEY, Population, QuantileScale,
+    Attribute, Code, Codes, DecimalMark, Layout, OTHER_WEIGHT_KEY, Population, QuantileScale,
     SPEC_VERSION, Separator, Spec, SpecColumn, SpecFile, SpecKeyPool, SpecPoolAttribute,
     SpecProject, Unit,
 };
@@ -1510,7 +1510,7 @@ impl<'a> Context<'a> {
             dtype,
             storage: column_storage,
             length: primary.length,
-            codes,
+            codes: codes.into(),
             attribute: None,
             key: None,
             key_attribute: None,
@@ -1976,7 +1976,7 @@ impl<'a> Context<'a> {
             dtype,
             storage: stored.map(|s| s.column_type.to_storage()),
             length: None,
-            codes,
+            codes: codes.into(),
             attribute: None,
             key: None,
             key_attribute: None,
@@ -2010,7 +2010,7 @@ impl<'a> Context<'a> {
                 .collect::<Option<BTreeSet<String>>>()
         {
             column.special_values = days.into_iter().collect();
-            column.codes.clear();
+            column.codes = Codes::default();
             column.project_codes = false;
         }
         Some(column)
@@ -2197,7 +2197,7 @@ fn year_column(
         dtype,
         storage: Some(column.storage.clone()),
         length: column.storage.length,
-        codes: Vec::new(),
+        codes: Codes::default(),
         attribute: Some(Attribute::Year),
         key: None,
         key_attribute: None,
@@ -3078,7 +3078,7 @@ fn apply_rules(
                         "the rules' `codes` or `codes_from`",
                     ));
                 }
-                column.codes.clone_from(codes);
+                column.codes = codes.clone().into();
             }
         }
         // Apply `delivery.period` on unfiltered files after column rules so a compatible
@@ -3119,7 +3119,7 @@ fn apply_rules(
             let at = format!("{file_at}/{}", column.name);
             // Text holds a code that spells an empty cell as written; no other type can.
             if Kind::of(column, file_format).is_ok_and(|kind| kind != Kind::Text) {
-                for code in &mut column.codes {
+                for code in column.codes.to_mut() {
                     code.sentinel |= spells_empty_cell(&code.code);
                 }
             }
@@ -3495,23 +3495,29 @@ fn compile_keys(
                             "state either `codes` or `codes_from` on a pool attribute, not both",
                         ));
                         ctx.skip_empty_codes.insert(key);
-                        SpecPoolAttribute::Code { codes: Vec::new() }
+                        SpecPoolAttribute::Code {
+                            codes: Codes::default(),
+                        }
                     } else if let Some(inline) = codes {
                         SpecPoolAttribute::Code {
-                            codes: inline.clone(),
+                            codes: inline.clone().into(),
                         }
                     } else if let Some(from) = codes_from {
                         if blocked_csv.contains(&key) {
-                            SpecPoolAttribute::Code { codes: Vec::new() }
+                            SpecPoolAttribute::Code {
+                                codes: Codes::default(),
+                            }
                         } else {
                             match load_codes_from(from, rules_dir, cache) {
                                 Ok(loaded) => SpecPoolAttribute::Code {
-                                    codes: loaded.clone(),
+                                    codes: loaded.clone().into(),
                                 },
                                 Err((code, message)) => {
                                     refusals.push(Refusal::new(code, at, message.clone()));
                                     ctx.skip_empty_codes.insert(key);
-                                    SpecPoolAttribute::Code { codes: Vec::new() }
+                                    SpecPoolAttribute::Code {
+                                        codes: Codes::default(),
+                                    }
                                 }
                             }
                         }
@@ -3522,7 +3528,7 @@ fn compile_keys(
                         for file in files {
                             for column in &file.columns {
                                 if column.key_attribute.as_deref() == Some(target.as_str()) {
-                                    for code in &column.codes {
+                                    for code in column.codes.iter() {
                                         if seen.insert(code.code.clone()) {
                                             collected.push(code.clone());
                                         }
@@ -3530,7 +3536,9 @@ fn compile_keys(
                                 }
                             }
                         }
-                        SpecPoolAttribute::Code { codes: collected }
+                        SpecPoolAttribute::Code {
+                            codes: collected.into(),
+                        }
                     }
                 }
             };
@@ -5551,11 +5559,14 @@ fn admit(
         codes.retain(|c| {
             crate::generate::holds(column, format, &c.code) && seen.insert(c.code.clone())
         });
-        column.codes = codes;
+        column.codes = codes.into();
     } else {
         let integer = integer_filtered(column);
         if column.codes.iter().any(|c| filter.admits(&c.code, integer)) {
-            column.codes.retain(|c| filter.admits(&c.code, integer));
+            column
+                .codes
+                .to_mut()
+                .retain(|c| filter.admits(&c.code, integer));
         }
     }
     column.null_rate = Some(0.0);
