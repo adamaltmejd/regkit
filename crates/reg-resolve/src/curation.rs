@@ -893,15 +893,15 @@ fn states_value_set(
     })
 }
 
-/// A `var:` `set` of `sensitive` and `identifier` alone. Every occurrence takes such a fact,
-/// so which of two differently labelled ones it means is no question.
-fn states_variable_flags(statement: &Statement) -> bool {
+/// A `var:` `set` of `sensitive`, `identifier` and `classification` alone. Every occurrence
+/// takes such a fact, so which of two differently labelled ones it means is no question.
+fn states_variable_facts(statement: &Statement) -> bool {
     matches!(
         statement,
         Statement::Set { subject: Address::Variable(_), fields, .. }
-            if stated_fields(fields)
-                .keys()
-                .all(|field| matches!(field.as_str(), "sensitive" | "identifier"))
+            if stated_fields(fields).keys().all(|field| {
+                matches!(field.as_str(), "sensitive" | "identifier" | "classification")
+            })
     )
 }
 
@@ -1949,7 +1949,7 @@ pub fn resolve(
                     subject: Address::Variable(_),
                     ..
                 }
-            ) && !states_variable_flags(statement)
+            ) && !states_variable_facts(statement)
             {
                 let addresses_variable = matches!(
                     address,

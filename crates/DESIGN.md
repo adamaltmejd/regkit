@@ -385,8 +385,8 @@ classification bindings. Accepting one requires reviewed curation and a premise 
   predecessor also needs a ledger id so the link can address it.
 - V1 compares unbound coded occurrences with inventory versions by value-set agreement
   (codes and labels), ranking exact matches before partial agreement. It proposes
-  `set classification` for whole occurrences. Source code-system text and historic label
-  rules remain evidence only; neither creates a binding. Inventory book periods do not
+  `set classification` for whole occurrences. Source code-system text stays evidence
+  only; a list name binds only under a declaration (below). Inventory book periods do not
   imply occurrence applicability.
 - K1 reviews row-key coverage per data table (`reg-build/src/proposals/row_keys.rs`).
   `K1:row-key`: identifier columns and no row key; when exactly one identifier is a unit
@@ -397,6 +397,20 @@ classification bindings. Accepting one requires reviewed curation and a premise 
   keyed period column does not cover it).
   `K1:row-key-partial`: a segment of a key variable that is not a key, which the
   variable-wide statement rules out; it should stay empty.
+
+**Classifications by variable.** `set classification` on a `var:<id>` declares the
+classification that ledger variable uses, in all its years and tables:
+`class/<family>`, or `class/<family>/<version>` where its lists do not name one. Each
+column-year takes the version of that family that records one of the names the source
+gives its code lists (`list_names` in `classifications.toml`, exact; SCB's
+`Värdemängdsversion`), else the declaration's own version. A name chooses only among the
+declared family's versions, and one family records a name once. The version is linked
+only where every code of the column-year's lists is in it, sentinels aside. A period
+statement wins. Nothing is linked by name for an undeclared variable, for which V1
+proposes a declaration where a list name is recorded. A declared column-year left
+unlinked, a list name no version of the family records and a version no name chose are
+findings. Which of two differently labelled occurrences a declaration means is no
+question, so it takes no `where` guard.
 
 **Row keys.** A table's row keys are the smallest set of delivered columns that makes a
 row unique within one delivered file (maintainer 2026-11-14): the unit's id (a person,
@@ -836,7 +850,8 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   `edition_disagreement` info reads it, and re-deriving it would repeat resolve's
   edition comparison (over shadowed occurrences, with types before the integer-codes
   rule) in the reader.
-- `classification` selects an exact curated `class/<family>/<version>` for whole
+- `classification` on a `var:` subject declares ("Classifications by variable"). On any
+  other it selects an exact curated `class/<family>/<version>` for whole
   occurrences. The curated frame carries this optional version through resolution;
   readers leave it unset, and the source JSONL reader refuses it. Referenced inventory
   facts are locked premises; missing references are located refusals. The selected
@@ -890,7 +905,8 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   table moves. Dependencies are evidence, never extra rows selected for rewriting.
   Application and conflict detection always use full in-memory subjects.
 - Variable-level setters are `var:` setters containing only `sets`, `tags`, `facets`,
-  `label`, `description`, `definition`, `special_values` or `code_spelling`. Their locked
+  `label`, `description`, `definition`, `special_values`, `code_spelling` or
+  `classification`. Their locked
   `subjects` record the variable slug, the number of distinct selected columns and the
   SHA-256 of those columns' identities (table, release, source key, spelling, period).
   Occurrence field values and container facts (register, table and release objects) are
@@ -900,7 +916,7 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   definitions on the selected rows, each beside its column's identity, with a column-year
   whose rows disagree on one. A provider rewording what was replaced reopens them. Sets
   and tags stay membership only, as do `special_values` and `code_spelling`: a changed
-  type or code list under them reopens nothing. None of these eight fields references a
+  type or code list under them reopens nothing. None of these nine fields locks a
   value set or classification: those dependencies arise from other setter fields, which
   retain full premises. A variable-level entry therefore has constant size. Every other
   statement, including mixed setters with occurrence-level fields, keeps the full
