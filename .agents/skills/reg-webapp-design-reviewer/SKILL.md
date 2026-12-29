@@ -1,12 +1,9 @@
 ---
 name: reg-webapp-design-reviewer
 description: >-
-  Register Research Toolkit `reg_webapp` design review skill. Use to judge a frontend
-  candidate against the design language in `reg_webapp/frontend/DESIGN.md`: a source
-  review any reader of the diff can perform (token discipline, primitive reuse, Solid
-  and UI SDK correctness, ARIA and focus, copy, responsive rules, error/empty
-  affordances) and, with a checkout, a four-width rendered review. This is the
-  post-implementation counterpart to `reg-webapp-frontend-design`.
+  Design review of a finished `reg_webapp` UI change against
+  `reg_webapp/frontend/DESIGN.md`. Use to judge a frontend candidate, from its diff alone
+  or, with a checkout, rendered at four widths.
 ---
 
 # Reg webapp design reviewer
@@ -25,8 +22,9 @@ happens before this skill, under `reg-webapp-frontend-design`.
 
 An implementer self-checks in a clean subagent (prompt: goal, changed routes, diff, this
 skill) that reports and does not rewrite; the implementer fixes or dismisses each
-finding. A source-only reviewer reads only the diff, this skill, `frontend/DESIGN.md`
-and `reg-webapp-frontend-design`, runs the source review, and never claims or demands
+finding. A source-only reviewer reads only the diff, this skill,
+`reg-webapp-frontend-design` and the sections of `frontend/DESIGN.md` its "Read first"
+names, runs the source review, and never claims or demands
 rendered evidence. Neither substitutes for the maintainer rendering the changed surfaces
 before approval.
 
@@ -188,11 +186,9 @@ printed console output alongside it.
   colour and width, spacing on each side, type, radius, and box geometry: rendered width
   and height against the neighbour and the viewport. Drive a search or data state whose
   content is short, so a box shrink-wrapped to its text does not hide behind long
-  content (#2307's narrow match list shrink-wrapped to 149 px and passed a review that
-  compared colours and type on long-text searches only). Any difference the table does
+  content. Any difference the table does
   not explain is at least a P2, even when a token comment or the candidate's own
-  DESIGN.md edit allows it. (#2305 drew the Classifications rule in `border-strong`
-  beside the column's `border` section rules.)
+  DESIGN.md edit allows it.
 
 Drive by hand where touched: a tree collapse with a child focused (Tab still enters the
 tree), an overlay under reduced motion, `⌘K`.

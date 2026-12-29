@@ -1,9 +1,9 @@
 ---
 name: upgrade-deps
 description: >-
-  Repair Register Research Toolkit dependency upgrades in an isolated worktree,
-  including necessary compatibility fixes and verification. Routine updates come from
-  Renovate; use this to fix a red Renovate PR or for a manual, larger upgrade (a major
+  Repair dependency upgrades in an isolated worktree, including necessary
+  compatibility fixes and verification. Routine updates come from Renovate; use this to fix a
+  red Renovate PR or for a manual, larger upgrade (a major
   version, a toolchain or runtime move). Publishing is handled separately by the release
   skill.
 ---
@@ -37,6 +37,10 @@ together, reading actual files rather than a saved version list:
   CLI pins in `.github/workflows/ci.yml`, `container-build.yml` and `release.yml`, which
   must all equal the exact `wasm-bindgen` version in
   `crates/reg-core-wasm/Cargo.toml`; neither Renovate nor a lint moves them.
+- R and `rv`: `R_VERSION` and `RV_VERSION` in `scripts/gate.sh`; the same versions in the
+  `r` job of `.github/workflows/ci.yml` (`r-version`, the `rv` download with its SHA-256,
+  the cache key); `r_version` and the repository snapshot in `scripts/r/rproject.toml`;
+  the packages in `scripts/r/rv.lock`. Renovate moves none of them.
 
 Record held-back packages and the constraint that holds them. Docker tag/digest pairs
 must identify the same exact multi-architecture image.
@@ -67,8 +71,8 @@ repository's contract, disclosure and determinism guards.
 
 Run the existing checks the change touches, with their commands and checker pins from
 `scripts/gate.sh` and CI: frozen installation and `scripts/gate.sh all` for Rust and the
-SPA (with OPS's go), and for images and toolchains the affected build stages and gate
-commands directly in the candidate image, including their documented offline
+SPA (with a go: AGENTS.md, "Working"), and for images and toolchains the affected build
+stages and gate commands directly in the candidate image, including their documented offline
 environment. A host test pass alone does not verify Linux image tools.
 
 Real-corpus verification uses the [build-db skill](../build-db/SKILL.md) when the change

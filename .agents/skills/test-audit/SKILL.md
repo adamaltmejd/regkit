@@ -1,7 +1,7 @@
 ---
 name: test-audit
 description: >-
-  Register Research Toolkit test audit. Use to gate a change that adds or changes a
+  Test audit. Use to gate a change that adds or changes a
   test, and to sweep a package's test tree for assertion blocks that fail the Testing
   policy, deleting by default. Load when a change touches a test, or when asked to
   audit, prune or review tests.
@@ -108,11 +108,10 @@ that fails on main is a product bug: reproduce it at the boundary and file it (s
 first; read through `cargo xtask gh-issue`), never delete it.
 
 Before pushing, always run conformance, which runs against the Rust server
-(`bash scripts/gate.sh rust`), plus the tree's own gate step
-(`bash scripts/gate.sh <step>`): `crates` for `crates/`, `frontend` for the SPA's vitest
-suite (`bun run test` in `reg_webapp/frontend`), `flows` for the driver and `r` for the R
-packages (narrow manual runs:
-`Rscript -e 'testthat::test_dir("<pkg>/tests/testthat")'`). Then compare the wall time
-with the package budget. Report in the PR body, or in the code-cleanup report when run
+(`bash scripts/gate.sh rust`), plus the tree's own gate step (AGENTS.md → "Lint and test"
+lists them; `flows`, for the driver, waits for a go). Narrow manual runs: `bun run test` in
+`reg_webapp/frontend`, `Rscript -e 'testthat::test_dir("<pkg>/tests/testthat")'`. Then
+compare the wall time with the package budget where ARCHITECTURE.md → "Tiers" says it
+applies. Report in the PR body, or in the code-cleanup report when run
 inside that pass: each disposition with its boundary, test lines removed beside product
 lines, suite time before and after.

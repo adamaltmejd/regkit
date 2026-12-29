@@ -1,7 +1,7 @@
 ---
 name: release
 description: >-
-  Register Research Toolkit release workflow. Use when the user explicitly asks to
+  Release workflow. Use when the user explicitly asks to
   release the toolkit: dispatch `release.yml`, read a red release run, review the
   catalog diff after publish, deploy an older release by hand, or recover a release.
   Usage: /release
@@ -22,10 +22,9 @@ a reader. The workflow header has the job graph; `scripts/release-build.sh` has 
 
 ## Upgrade notes
 
-`plugins/regkit/UPGRADING.md` says what an existing project must change, per release. A
-breaking change to a project's files needs its entry in the same PR, at the end, headed
-"After X.Y.Z" (the newest release tag when it is written, so nothing is renamed at
-release). Link the gate's "What changed" in `research/references/export-gate.md` rather
+`plugins/regkit/UPGRADING.md` says what an existing project must change, per release. The
+PR that makes a breaking change adds the entry (AGENTS.md, "Maturity and compatibility").
+Link the gate's "What changed" in `research/references/export-gate.md` rather
 than repeating it. Before dispatch, check the merged PRs since the previous release for a
 breaking change without an entry.
 
@@ -91,8 +90,8 @@ draft, then delete it (`gh release delete vX.Y.Z --yes`; a draft has no tag).
 - `publish`: a draft for the version exists at another commit, an upload found a
   different digest, or the draft changed before publication. See Recovery.
 - `image` (beside `publish`: builds, smoke-tests and pushes the server image from the
-  run's catalog; `deploy` ships it later): a red one holds back only `deploy`. Re-run
-  it with `gh run rerun <run> --failed`; `deploy` follows.
+  run's catalog; `deploy` ships it later): a red one holds back `deploy` and `plugin`.
+  Re-run it with `gh run rerun <run> --failed`; both follow.
 - `deploy`, `plugin`, `stewards` or `homebrew`: the release is out. Re-run the failed
   job (`gh run rerun <run> --failed`), or deploy by hand (Recovery). `deploy` waits for
   green CI on the tag's commit and ships the image `image` smoke-tested. `homebrew`
@@ -109,7 +108,10 @@ the census; publish a draft by hand (the deploy and steward jobs would not run).
 
 8d prints `release order: N tables sampled, M blocked` in the summary. A sample where
 most tables are blocked covers little: tell the maintainer. A census/server
-disagreement fails 8d and needs the maintainer's call.
+disagreement fails 8d and needs the maintainer's call. By hand on a real artifact:
+`REG_ARTIFACT_DIR=<dir> [REG_CATALOG=<steward>] cargo test -p reg-conformance --test release`
+(`conformance/README.md`; `scripts/release-build.sh` runs it, `steward-build.yml` for a
+steward pair).
 
 ## After publish: the catalog diff review
 

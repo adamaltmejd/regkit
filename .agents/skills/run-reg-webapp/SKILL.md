@@ -92,11 +92,17 @@ HEAD and the per-invocation shots directory under `/tmp`, kept after teardown:
 dev: repo /path/to/checkout HEAD 0123456789abcdef… shots /tmp/reg-webapp-shots.C8VNZN
 ```
 
+`REG_WEBAPP_SHOTS=<dir>` in front of the command puts them in `<dir>` instead. An unknown
+route still exits 0: its page says "Not in the catalog", so check the picture. A last line
+`error: script "dev" exited with code 143` is Vite being stopped at teardown and is normal:
+the exit status counts.
+
 **`--fixture-db`** serves a deterministic synthetic catalog as `REG_META_DB`: current
 `reg-build` output for `conformance/cases/fixtures/webapp-dev`, from the shared fixture
 cache (`target/debug/reg-fixture`, built on a miss), copied into a temp dir that is
-deleted on exit. It contains `demo/bas`, `demo/hush` and `demo2/reg`. Use a real DB for
-density questions.
+deleted on exit. It contains `demo/bas`, `demo/hush` and `demo2/reg`; for example
+`/catalog/demo/bas/kon` is a variable and `/catalog/class/demo-utb` a classification.
+Use a real DB for density questions.
 
 **A scratch DB** verifies content not yet released (a `build-db` / curation change):
 

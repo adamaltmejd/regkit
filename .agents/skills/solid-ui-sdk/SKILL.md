@@ -1,9 +1,9 @@
 ---
 name: solid-ui-sdk
 description: >-
-  Register Research Toolkit rules for the `reg_webapp` SPA on Solid 2 and UI SDK. Use
-  before writing, changing or reviewing any `.tsx` under `reg_webapp/frontend/`: it
-  names the installed library docs to read and our own rules on top of them.
+  Rules for the `reg_webapp` SPA on Solid 2 and UI SDK. Use before writing,
+  changing or reviewing any `.tsx` under `reg_webapp/frontend/`: it names the installed
+  library docs to read and our own rules on top of them.
 ---
 
 # Solid 2 + UI SDK in reg_webapp
@@ -19,9 +19,11 @@ UI SDK is a beta. Read the installed docs, which match the pins; do not write fr
    On a dev warning `[CODE]`, the section of that code in
    `node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md`.
 3. `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`, and the reference it sends you to.
-4. `node_modules/@ui-sdk/solid/docs/llms.txt`, then `docs/components/<name>.md` of each
-   component you use. For a behavior no component has, search `docs/core.md` by heading.
-5. `DESIGN.md` for how it looks and reads. The language does not change with the library.
+4. `docs/components/<name>.md` in `node_modules/@ui-sdk/solid/` for each component you
+   use. To find a name, search `docs/llms.txt` there (72 KB); do not read it whole.
+   For a behavior no component has, search `docs/core.md` by heading.
+5. `DESIGN.md` for how it looks and reads, by section (`reg-webapp-frontend-design` → "Read
+   first" names them). The language does not change with the library.
 
 Missing dev dependencies: `bun install --frozen-lockfile` in `reg_webapp/frontend/`.
 
@@ -36,11 +38,12 @@ Missing dev dependencies: `bun install --frozen-lockfile` in `reg_webapp/fronten
 - **Library bugs** (UI SDK or Solid) and missing features go in the main checkout's
   `.local/ui-sdk-log/LOG.md`, in the format it states; a confirmed bug gets a report text
   in UI SDK's own format there. Post nothing.
-- **An `<Errored>` boundary per column and pane.** An uncaught error in one computation
-  stops every later update on the page, so no column renders outside a boundary.
-- **State.** Shared state stays in the plain-TS stores and the router; `from()` or an
-  effect bridges them. Library callbacks (`key`, `estimate`, `keep`, controllers) run
-  outside tracking: give them current plain values, never a stale closure.
+- **An `<Errored>` boundary per column and pane** (`ui/Boundary`). An uncaught error in one
+  computation stops every later update on the page, so no column renders outside a boundary.
+- **State.** Shared state stays in the plain-TS stores; the URL owns route state. No
+  new state library. `from()` or an effect bridges them. Library callbacks (`key`,
+  `estimate`, `keep`, controllers) run outside tracking: give them current plain
+  values, never a stale closure.
 - **Framework-free modules** (`api`, `period`, `lane_graph`, `router`, `reg_core`, …) are
   imported unchanged. Do not fork one to suit Solid.
 - **Strings.** The app and the library both speak English: leave an announcement of the
@@ -49,6 +52,7 @@ Missing dev dependencies: `bun install --frozen-lockfile` in `reg_webapp/fronten
   (`data-selected`, `data-highlighted`, …) from our own classes; never import
   `@ui-sdk/core/web.css`. `@ui-sdk/core/layer.css` comes first.
 - **No new component tests.** AGENTS.md → "Testing policy" wins over the library skill's
-  "every task gets tests"; the journeys are the oracle.
+  "every task gets tests"; the journeys and the pure-TS unit tests
+  are the oracle.
 - **No agent tools, WebMCP or `createAgent`** unless asked: the library skill's
   "make it agent-ready" step does not apply here.
