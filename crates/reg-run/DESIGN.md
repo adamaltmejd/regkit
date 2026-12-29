@@ -392,8 +392,7 @@ never leave the server.
   point at the original: they read its files, and are built again when those change or
   go.
 - **The old per-branch folders** (`<state>/caches/`, through 0.121.0) are never read or
-  written again, so none is taken for a cache; a human moves the one to keep
-  (`plugins/regkit/UPGRADING.md`).
+  written again, so none is taken for a cache.
 
 **The stores page and cleanup** (maintainer, 2026-12-23). `/projects/<project>/stores`,
 on the human socket, lists each store: a folder under `stores/<project>/` with a cache
