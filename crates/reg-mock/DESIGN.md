@@ -46,10 +46,10 @@ the SPA's WebAssembly build, which has no use for them. The saved answers are
 another contract's documents (conformance/api/operations.toml): `input.rs` reads only
 the fields it uses and ignores the rest. So it reads answers of one API major only, the
 one it is built with (`reg_core::API_VERSION`): another's `meta.api_version` is refused
-as `api_version`, saying which side to update, before any field of `data` is read,
-`fetch` on its first answer and `compile` (with `describe` and `calibrate`) on every
-saved one. This is `api_version`'s first reader. `order` reads nothing of the answer it
-prints and checks no version.
+as `api_version`, saying which side to update, before any field of `data` is read:
+`fetch` on every answer, before `--out` is touched, and `compile` (with `describe` and
+`calibrate`) on every saved one. This is `api_version`'s first reader. `order` reads
+nothing of the answer it prints and checks no version.
 
 ## Invariants
 

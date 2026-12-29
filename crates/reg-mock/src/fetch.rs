@@ -688,19 +688,9 @@ fn fetch_answers(
         "order",
         &json!({ "operation": mode.operation(), "project": project }),
     )?;
-    // Before a field is read: another API major's are not these.
-    if let Some(api) = order["meta"]["api_version"].as_str() {
-        check_api(
-            api,
-            &catalog.url,
-            "ask whoever runs the server (for a data holder's catalog, the data holder) to \
-             update it to the latest regkit release, then fetch again",
-        )
-        .map_err(|r| vec![r])?;
-    }
     let refs = match mode {
-        Mode::Order => logical_refs(&parse::<LogicalOrder>(&order, mode.file())?),
-        Mode::Materialize => delivery_refs(&parse::<Manifest>(&order, mode.file())?),
+        Mode::Order => logical_refs(&parse::<LogicalOrder>(catalog, &order, mode.file())?),
+        Mode::Materialize => delivery_refs(&parse::<Manifest>(catalog, &order, mode.file())?),
     };
     // The order file the runner reads is the answer's `data`, unwrapped.
     let bare = order_file.map(|path| (path, format!("{:#}\n", order["data"])));
@@ -713,7 +703,7 @@ fn fetch_answers(
     for (i, (kind, arguments)) in segment_calls(&refs).into_iter().enumerate() {
         let name = format!("segments/{:04}-{kind}", i + 1);
         for (path, page) in pages(catalog, "segments", &arguments, &name, &mut saved)? {
-            let page: SegmentPage = parse(&page, &path)?;
+            let page: SegmentPage = parse(catalog, &page, &path)?;
             for segment in page.items {
                 // A call spans first to last year, of a table's variables together: no
                 // list is read that this variable has only in other years.
@@ -746,7 +736,7 @@ fn fetch_answers(
             pages(catalog, "values", &arguments, &name, &mut saved)?;
         }
         for (path, page) in &saved[start..] {
-            let page: ValuesPage = parse(page, &path.display().to_string())?;
+            let page: ValuesPage = parse(catalog, page, &path.display().to_string())?;
             if page.items.iter().any(|item| !item.sentinel) {
                 listed.insert(hash.clone());
             }
@@ -811,7 +801,7 @@ fn save_codes(
         } else {
             let document = catalog.codes(&version)?;
             let at = name.display().to_string();
-            let list: ClassificationCodes = parse(&document, &at)?;
+            let list: ClassificationCodes = parse(catalog, &document, &at)?;
             if list.classification != version {
                 return Err(vec![Refusal::new(
                     "answer_invalid",
@@ -1081,7 +1071,24 @@ fn pages(
     Ok(out)
 }
 
-fn parse<T: DeserializeOwned>(document: &Value, at: &str) -> Result<T, Vec<Refusal>> {
+/// The `data` of a live answer, `at` the file it is saved as. Another API major is refused
+/// at the catalog's URL.
+fn parse<T: DeserializeOwned>(
+    catalog: &Catalog,
+    document: &Value,
+    at: &str,
+) -> Result<T, Vec<Refusal>> {
+    // Before a field is read: another API major's are not these. A missing version fails
+    // the decode.
+    if let Some(api) = document["meta"]["api_version"].as_str() {
+        check_api(
+            api,
+            &catalog.url,
+            "ask whoever runs the server (for a data holder's catalog, the data holder) to \
+             update it to the latest regkit release, then fetch again",
+        )
+        .map_err(|r| vec![r])?;
+    }
     serde_json::from_value::<Envelope<T>>(document.clone())
         .map(|e| e.data)
         .map_err(|e| {
