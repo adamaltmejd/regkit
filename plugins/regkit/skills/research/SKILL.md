@@ -213,9 +213,8 @@ A run is a mock run unless the server says otherwise, so every local run is one.
 A step that warns stops a mock run, which shows the warnings: fix the cause. Fix a
 refusal in the analysis or the disclosure stage: [export-gate.md](references/export-gate.md),
 "Refused", says what each rule means and what to change. Never change the policy to make a run
-pass. The project's first mock run is also its first check of the tooling: a failure
-before the pipeline starts (packages, pins, the mock folder) is a setup fault, fixed
-there.
+pass. A failure before the pipeline starts (packages, pins, the mock folder) is a setup
+fault, not the analysis's.
 
 **A mock table.** To see a question's tables before a real run, make them from the mock
 run's export folder (MONA: `output/mock/export/`). Write the table script as
