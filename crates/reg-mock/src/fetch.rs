@@ -277,7 +277,9 @@ fn is_loopback(host: &str) -> bool {
 /// A catalog's MCP endpoint.
 pub struct Catalog {
     agent: ureq::Agent,
+    /// The MCP endpoint, `<origin>/mcp`.
     url: String,
+    origin: String,
     credential: Option<Credential>,
     calls: Cell<u32>,
     waited: Cell<Duration>,
@@ -289,8 +291,16 @@ impl Catalog {
     ///
     /// # Errors
     ///
-    /// `access_credentials`, as `Credential::from_env`.
+    /// `catalog_unreadable` for a URL that does not end in `/mcp`; `access_credentials`, as
+    /// `Credential::from_env`.
     pub fn from_env(url: &str) -> Result<Self, Refusal> {
+        let Some(origin) = url.trim_end_matches('/').strip_suffix("/mcp") else {
+            return Err(Refusal::new(
+                "catalog_unreadable",
+                url,
+                "the catalog URL must end in /mcp, e.g. https://regkit.se/mcp",
+            ));
+        };
         // Resolved from the same `url` the calls go to, so it cannot be paired with another.
         let credential = Credential::from_env(url)?;
         // No redirects: Access answers a call without a valid token by redirecting to its
@@ -313,6 +323,7 @@ impl Catalog {
         Ok(Self {
             agent,
             url: url.to_owned(),
+            origin: origin.to_owned(),
             credential,
             calls: Cell::new(0),
             waited: Cell::new(Duration::ZERO),
@@ -407,21 +418,13 @@ impl Catalog {
     ///
     /// # Errors
     ///
-    /// As [`Catalog::call`]; also `catalog_unreadable` for a URL that does not end in
-    /// `/mcp`.
+    /// As [`Catalog::call`].
     pub fn codes(&self, version: &str) -> Result<Value, Vec<Refusal>> {
         self.codes_unredacted(version).map_err(|r| self.redacted(r))
     }
 
     fn codes_unredacted(&self, version: &str) -> Result<Value, Vec<Refusal>> {
-        let Some(origin) = self.url.trim_end_matches('/').strip_suffix("/mcp") else {
-            return Err(vec![Refusal::new(
-                "catalog_unreadable",
-                &self.url,
-                "the catalog URL must end in /mcp: the code lists are read beside it",
-            )]);
-        };
-        let url = format!("{origin}/api/codes/{version}");
+        let url = format!("{}/api/codes/{version}", self.origin);
         let (status, text, evidence) = self.exchange(&url, || {
             let mut request = self.agent.get(&url);
             for (name, value) in self.credential.iter().flat_map(Credential::headers) {
@@ -450,7 +453,13 @@ impl Catalog {
         url: &str,
         send: impl Fn() -> Result<ureq::http::Response<ureq::Body>, ureq::Error>,
     ) -> Result<(u16, String, Option<SignIn>), Vec<Refusal>> {
-        let network = |e: ureq::Error| vec![Refusal::new("network", url, e.to_string())];
+        let network = |e: ureq::Error| {
+            vec![Refusal::new(
+                "network",
+                url,
+                format!("could not reach the catalog at {url}: {e}"),
+            )]
+        };
         let mut attempt = 1;
         self.calls.set(self.calls.get() + 1);
         loop {
@@ -497,7 +506,11 @@ impl Catalog {
         Refusal::new(
             "catalog_unreadable",
             at,
-            format!("HTTP {status}, not {expected}: {start}"),
+            if start.is_empty() {
+                format!("HTTP {status}, an empty reply and not {expected}")
+            } else {
+                format!("HTTP {status}, not {expected}: {start}")
+            },
         )
     }
 

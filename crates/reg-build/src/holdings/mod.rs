@@ -286,7 +286,6 @@ fn write(
     let base = verified.path();
     crate::build_with_provenance(
         &crate::Args {
-            command: "build".into(),
             inputs: root.to_path_buf(),
             curation,
             out: scratch.to_path_buf(),

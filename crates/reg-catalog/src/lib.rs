@@ -79,7 +79,10 @@ impl Catalog {
         if version != Some(supported.as_str()) {
             return Err(refuse(
                 version,
-                format!("schema version {version:?} is not {supported:?}"),
+                format!(
+                    "its schema version is {}, and this program reads {supported}",
+                    version.unwrap_or("missing")
+                ),
             ));
         }
         if let Some(key) = REQUIRED_META.iter().find(|key| !meta.contains_key(**key)) {

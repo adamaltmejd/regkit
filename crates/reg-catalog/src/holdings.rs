@@ -488,7 +488,7 @@ impl Catalog {
         if !path.is_file() {
             return Err(Error::new(
                 Code::DbNotFound,
-                "Selected holdings database is missing.",
+                format!("Database not found: {}", path.display()),
                 vec![],
             ));
         }

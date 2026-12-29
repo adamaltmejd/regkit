@@ -79,6 +79,25 @@ impl Figures {
         }
         for (name, years) in chosen {
             let Some(own) = held.get(name.as_str()) else {
+                // `source_and_years` leaves a tail that is no list of years in the name.
+                if let Some((source, tail)) = name.rsplit_once('=')
+                    && held.contains_key(source)
+                {
+                    let wrong: Vec<String> = tail
+                        .split(',')
+                        .filter(|year| year.parse::<i32>().is_err())
+                        .map(|year| format!("`{year}`"))
+                        .collect();
+                    refusals.push(Refusal::new(
+                        "figures_year_unknown",
+                        format!("--figures {name}"),
+                        format!(
+                            "not a year: {}. Write the years as --figures {source}=2021,2022",
+                            wrong.join(", ")
+                        ),
+                    ));
+                    continue;
+                }
                 let names: Vec<&str> = held.keys().copied().collect();
                 refusals.push(Refusal::new(
                     "figures_source_unknown",

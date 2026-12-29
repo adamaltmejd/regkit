@@ -657,7 +657,7 @@ pub struct Clip {
 ///
 /// # Errors
 ///
-/// The reason, when `name` is outside the runner's slug spelling, longer than 128
+/// The reason, when `name` is outside the runner's spelling (ASCII letters, digits and `_ - . ,`), longer than 128
 /// UTF-16 units, the stem of a Windows device name or of the runner's own logs (case
 /// ignored).
 pub fn safe_file_name(name: &str) -> Result<(), &'static str> {
@@ -668,7 +668,10 @@ pub fn safe_file_name(name: &str) -> Result<(), &'static str> {
         .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
         && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | ',' | '-'));
     if !slug {
-        return Err("not slug spelling");
+        return Err(
+            "a file or folder name may hold only a-z, A-Z, 0-9 and `_ - . ,`, and must start \
+             with a letter, a digit or `_`",
+        );
     }
     if name.encode_utf16().count() > 128 {
         return Err("longer than 128 UTF-16 units");
@@ -697,7 +700,7 @@ pub fn safe_file_name(name: &str) -> Result<(), &'static str> {
 ///
 /// The reason, when `path` is empty, starts or ends with `/`, contains `\` or an empty
 /// segment, or any `/`-separated segment fails [`safe_file_name`] (which also rejects
-/// `.`, `..`, Windows device names, and non-slug spellings).
+/// `.`, `..`, Windows device names, and other spellings).
 pub fn safe_relative_path(path: &str) -> Result<(), &'static str> {
     if path.is_empty() {
         return Err("empty path");

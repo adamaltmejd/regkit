@@ -2678,7 +2678,10 @@ run_describe <- function() {
     clear_dir_pair <- function(dirs) {
       unlink(dirs, recursive = TRUE)
       if (any(file.exists(dirs))) {
-        stop("could not remove previous describe output")
+        stop(
+          "could not remove the previous describe output: close any window or program that ",
+          "has a file in output/ open, then run again"
+        )
       }
     }
     real_out <- file.path("output", "describe", c("export", "review"))
@@ -2807,7 +2810,10 @@ run_describe <- function() {
     for (nm in names(cfg$PINS)) {
       p <- file.path("src", nm)
       if (!file.exists(p) || file_hash_lf(p) != cfg$PINS[[nm]]) {
-        stop("src/", nm, " is not the pinned file")
+        stop(
+          "src/", nm, " differs from the version this project is pinned to: upload the ",
+          "project's own copy again, unedited"
+        )
       }
     }
     schema_path <- file.path("src", cfg$SCHEMA)
