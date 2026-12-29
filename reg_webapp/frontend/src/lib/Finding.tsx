@@ -138,6 +138,11 @@ function FindingTitle(props: {
   );
 }
 
+/** The guide a file of another schema version is changed by: the server names its
+ * path in the plugin, which the page links. */
+const UPGRADING =
+  "UPGRADING.md in the regkit plugin (plugins/regkit/UPGRADING.md)";
+
 const SEVERAL_STRETCHES: ReadonlySet<string> = new Set([
   "ambiguous_window",
   "period_clipped",
@@ -165,7 +170,7 @@ function createFindingText(
     variableName: () =>
       variable().value ?? names().get(place().variable ?? "") ?? null,
     table: createCatalogName(() => place().table),
-    plain: (text: string) => plainIssueText(text, refs(), names(), raw()),
+    plain: (text: string) => plainIssueText(text, names(), raw()),
     period: (includeSource = true) => {
       const period = issue().period;
       if (period) return catalogPeriodLabel(period);
@@ -248,10 +253,11 @@ export function IssueLink(props: {
   issue: ValidationIssue;
   raw: string | null;
 }) {
-  const { place, table, variableName, plain, period } = createFindingText(
-    () => props.issue,
-    () => props.raw,
-  );
+  const { place, table, variable, variableName, plain, period } =
+    createFindingText(
+      () => props.issue,
+      () => props.raw,
+    );
   return (
     <li>
       <a
@@ -264,7 +270,7 @@ export function IssueLink(props: {
           rather than the join key flashing first. */}
         {[
           table().loading ? null : (table().value ?? place().source),
-          place().variable ? variableName() : null,
+          variable().loading ? null : (variableName() ?? place().variable),
         ]
           .filter(Boolean)
           .map((part) => `${part}: `)
@@ -309,6 +315,8 @@ export function LocatedIssue(props: {
       () => props.raw,
     );
   const successor = createCatalogName(() => props.issue.successor_fqid ?? null);
+  const message = () =>
+    plain(pageMessage(props.issue, !!props.onCard)).split(UPGRADING);
   const says = (part: "variable" | "table" | "period") =>
     !props.omitPlace?.includes(part);
   return (
@@ -341,7 +349,7 @@ export function LocatedIssue(props: {
           <Show
             when={place().variable && says("variable") && !variable().loading}
           >
-            <span>{`Variable: ${variableName() ?? "Name unavailable"}`}</span>
+            <span>{`Variable: ${variableName() ?? place().variable}`}</span>
           </Show>
           <Show
             when={
@@ -360,7 +368,16 @@ export function LocatedIssue(props: {
             </span>
           </Show>
           <span class={styles.message}>
-            {plain(pageMessage(props.issue, !!props.onCard))}
+            {message()[0]}
+            <Show when={message().length > 1}>
+              <a
+                class="link"
+                href="https://github.com/adamaltmejd/regkit/blob/main/plugins/regkit/UPGRADING.md"
+              >
+                UPGRADING.md
+              </a>
+              {message()[1]}
+            </Show>
           </span>
           {/* A `period_clipped` names its related variables in its message. */}
           <Show
@@ -383,13 +400,13 @@ export function LocatedIssue(props: {
               <Show
                 when={!successor().loading}
                 fallback={
-                  <div aria-label="Successor name" aria-busy="true">
+                  <div aria-label="Name of the replacement" aria-busy="true">
                     <Skeleton />
                   </div>
                 }
               >
                 <a class="link" href={catalogHref(fqid())}>
-                  {`Successor: ${successor().value ?? props.issue.successor_name ?? "Name unavailable"}`}
+                  {`Replaced by: ${successor().value ?? props.issue.successor_name ?? fqid()}`}
                 </a>
               </Show>
             )}

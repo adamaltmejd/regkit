@@ -39,10 +39,10 @@ export function YearTrack(props: {
   };
   const words = () =>
     props.coverage.length === 0
-      ? "No dated delivery"
+      ? "No years stated"
       : props.years
-        ? `Delivered ${props.years.replace(/\b(From|Through)\b/g, (bound) => bound.toLowerCase())}`
-        : "Delivered in every year";
+        ? `Years ${props.years.replace(/\b(From|Through)\b/g, (bound) => bound.toLowerCase())}`
+        : "Every year";
   return (
     // Decorative: the years are read out beside it for assistive tech.
     <span

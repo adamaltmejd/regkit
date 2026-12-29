@@ -412,12 +412,12 @@ function Classification(props: {
       aria-label={props["aria-label"]}
       value={props.pin.classification ?? ""}
       options={[
-        { id: "", name: "Not pinned" },
+        { id: "", name: "Any version" },
         ...props.pin.options.map(({ ref, delivered }) => ({
           id: ref,
           // `catalogNames` names a version from the rows already
           // read, or by its id, never with a `show` per version.
-          name: `${props.names.get(ref) ?? ref}${delivered ? "" : " (not delivered in this period)"}`,
+          name: `${props.names.get(ref) ?? ref}${delivered ? "" : " (not delivered in these years)"}`,
         })),
       ]}
       onChange={(ref) => props.onPin(ref || null)}

@@ -47,7 +47,6 @@ import { studyWindowInterval } from "./reg_core";
 import { columnYearRuns, datedYearRuns, joinRuns } from "./study_window";
 import {
   issueNames,
-  issueRefs,
   pageMessage,
   plainIssueText,
   type ValidationIssue,
@@ -378,7 +377,7 @@ export function coverageModel({
     .filter(({ sources }) => sources.length > 1)
     .map(
       ({ subject, table, sources }) =>
-        `Removes ${subject.name} from ${sources.length} sources of ${tableName(table)}.`,
+        `Removes ${subject.name} from the ${sources.length} ${tableName(table)} tables in the project.`,
     );
   const emptiedTables = [...new Set(emptied.map((source) => source.table))];
   // A source names its releases for all its columns, so a file chosen or
@@ -430,9 +429,9 @@ export function coverageModel({
                   .map((source) => sourcePeriodLabel(source.period))
                   .filter(Boolean)
                   .join(", ");
-                return `${count(going.length, "source")} of ${tableName(table)}${years ? ` (${years})` : ""}`;
+                return `${count(going.length, `${tableName(table)} table`)}${years ? ` (${years})` : ""}`;
               }),
-            )} from the project${grouped ? " and from its panels" : ""}.`,
+            )} from the project${grouped ? " and from its panels in project_data.json" : ""}.`,
           ]
         : []),
       // A catalog table keeps one catalog column at least, so the columns
@@ -733,7 +732,6 @@ export function coverageModel({
             return `The years to add are outside the study years (${studied}).`;
           return plainIssueText(
             pageMessage(issue, false),
-            issueRefs(issue, null),
             new Map([
               ...names,
               ...issueNames(issue),

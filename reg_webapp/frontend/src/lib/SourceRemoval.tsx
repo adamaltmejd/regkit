@@ -113,7 +113,7 @@ export function SourceRemoval(props: {
         ? asked()?.binding !== null
           ? props.lastColumn
           : "The table and its columns leave this project."
-        : "The column leaves this table only."}
+        : "Other tables keep their columns."}
       <Show
         when={
           removesSource() &&
@@ -123,7 +123,7 @@ export function SourceRemoval(props: {
         }
       >
         {
-          " The table is removed from its panels. Any panel left without members is also removed."
+          " The table also leaves the panels (named groups of tables) in project_data.json. A panel with no tables left is removed."
         }
       </Show>
     </ConfirmDialog>

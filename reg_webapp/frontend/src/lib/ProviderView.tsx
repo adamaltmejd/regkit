@@ -60,7 +60,7 @@ export function ProviderView(props: {
         <Show
           when={registers().length > 0}
           fallback={
-            <EmptyState title="This provider has no registers in the catalog." />
+            <EmptyState title="This data holder has no registers in the catalog." />
           }
         >
           <div class={styles.listFilter}>
@@ -69,7 +69,7 @@ export function ProviderView(props: {
               onChange={setNeedle}
               total={registers().length}
               shown={shown().length}
-              label="Filter this provider's registers"
+              label="Filter this data holder's registers"
               placeholder="Filter registers…"
             />
           </div>

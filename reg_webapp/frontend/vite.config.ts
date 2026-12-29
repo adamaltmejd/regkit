@@ -20,7 +20,8 @@ function isRegkit(mode: string): boolean {
 }
 
 const SITE_TITLE = "Register Research Toolkit · regkit";
-const SITE_LEAD = "Tools for agent-assisted work on Swedish microdata.";
+const SITE_LEAD =
+  "Find variables in Swedish registers, and let an AI agent such as Claude Code or Codex write your analysis code without seeing the real data.";
 
 /** regkit.se's page head: what a link card or a crawler that runs no script
  * reads (the description, Open Graph and Twitter card tags naming

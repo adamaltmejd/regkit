@@ -183,7 +183,7 @@ function htmlEscape(s: string): string {
 function loginPage(host: string, next: string, wrong: boolean): Response {
   const h = htmlEscape(host);
   const error = wrong
-    ? `<p class="error" role="alert" id="error"><span aria-hidden="true">✕</span> <span>Wrong password.</span></p>`
+    ? `<p class="error" role="alert" id="error"><span aria-hidden="true">✕</span> <span>Wrong password. Check it and try again.</span></p>`
     : "";
   const html = `<!doctype html>
 <html lang="en">
@@ -244,7 +244,8 @@ button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 </head>
 <body>
 <main>
-<h1>Enter password</h1>
+<h1>Sign in to ${h}</h1>
+<p>Ask the data steward for the password.</p>
 ${error}
 <form method="post" action="${LOGIN_PATH}?next=${htmlEscape(encodeURIComponent(next))}">
 <input class="visually-hidden" type="text" name="username" autocomplete="username" value="${h}" readonly tabindex="-1" aria-hidden="true">

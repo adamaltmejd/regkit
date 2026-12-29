@@ -573,7 +573,7 @@ language. The static pages that stood beside the SPA under `/` are gone. One bui
 flag, `VITE_SITE=regkit` (`frontend/vite.config.ts`, read in `src/lib/site.ts`),
 makes the regkit build; a steward build leaves it unset and shares everything else.
 
-The flag does four things, all on regkit.se only:
+The flag does five things, all on regkit.se only:
 
 - **The start page** (`src/lib/Landing.tsx`) at `/`: the toolkit's name and lead, the
   catalog's data holders, "How it works" (the catalog, the researcher's computer and
@@ -584,7 +584,7 @@ The flag does four things, all on regkit.se only:
   and Codex in their terminal form (`claude plugin …`; the marketplace is added with
   `--sparse`, so it fetches the plugin's folders and not the repository), and the MCP
   server URL for any other agent (the catalog only, no skills). "Tools" gives the
-  Homebrew command, the plugin's installer for Linux without Homebrew, and where Windows
+  Homebrew command, the plugin's installer without Homebrew, and where Windows
   users go; the plugin README's "Local tools" holds the rest. The gate's default rules,
   in the popover on "export gate" in the third pane, follow the stock policy
   (`reg_export_gate/schemas/aggregates-min10.policy.json`). The page says nothing about
@@ -595,6 +595,9 @@ The flag does four things, all on regkit.se only:
   "Report a problem" is in one place per page (maintainer rulings 2026-12-17): the row
   at the page's foot on the catalog pages and /project, and the footer's button on a
   page without that row (the start page).
+- **The project page's words:** a line under the buttons says that nothing is ordered
+  there and what `project_data.json` is for, and the delivery summary is headed "Data in
+  this project".
 - **The head** (`regkitSite()` in `vite.config.ts`): the page title and description,
   the Open Graph and Twitter card tags (absolute `regkit.se` URLs), and a `<noscript>`
   lead. A steward build's `index.html` carries the icons but no card tags, so its links

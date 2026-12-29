@@ -8,6 +8,7 @@ import styles from "./DeliverySummary.module.css";
 import { type DeliveryColumn, deliveryTables } from "./delivery_model";
 import { MANUAL_LABEL } from "./manual_items";
 import { createCatalogNames, createCatalogRead, distinct } from "./reactive";
+import { REGKIT_SITE } from "./site";
 import { EntityPill } from "./ui/EntityPill";
 import { NameSkeleton } from "./ui/Skeleton";
 import { TypePill } from "./ui/TypePill";
@@ -112,7 +113,7 @@ export function DeliverySummary(props: {
       class={styles.summary}
     >
       <h2 id="delivery-heading" class={styles.heading}>
-        What will be delivered
+        {REGKIT_SITE ? "Data in this project" : "What will be delivered"}
       </h2>
       <For
         each={tables()}
@@ -179,7 +180,15 @@ export function DeliverySummary(props: {
               <Fact label="Deliveries" rows={table().releases}>
                 {(name) => <NamedYears {...name()} />}
               </Fact>
-              <Fact label="Row identifier" rows={table().rowKeys}>
+              <Fact
+                label="Row identifier"
+                rows={table().rowKeys}
+                note={
+                  REGKIT_SITE
+                    ? "Personal identity numbers are normally delivered as serial numbers (löpnummer)."
+                    : undefined
+                }
+              >
                 {(column) => <Column column={column()} />}
               </Fact>
             </section>
@@ -194,6 +203,7 @@ export function DeliverySummary(props: {
 function Fact<Row extends { key: string }>(props: {
   label: string;
   rows: readonly Row[];
+  note?: string;
   children: (row: () => Row) => JSX.Element;
 }) {
   return (
@@ -205,6 +215,9 @@ function Fact<Row extends { key: string }>(props: {
             {props.children}
           </For>
         </ul>
+        <Show when={props.note}>
+          <p class={styles.note}>{props.note}</p>
+        </Show>
       </div>
     </Show>
   );

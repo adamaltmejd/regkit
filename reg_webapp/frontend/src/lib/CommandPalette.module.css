@@ -36,6 +36,15 @@
   display: none;
 }
 
+/* One line under the list when there are more hits. */
+.more {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
 .menu {
   flex: 1;
   min-height: 0;

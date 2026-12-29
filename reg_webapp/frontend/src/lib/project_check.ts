@@ -57,7 +57,7 @@ export function createProjectCheck(
   const resource = createResource(
     () => {
       const { draft, raw } = project();
-      // A draft with no tables is "Empty": the catalog would refuse to order it.
+      // A draft with no tables has "No tables yet": the catalog would refuse to order it.
       // One drafted on another catalog is still checked, so the page names that.
       return draft &&
         (draft.sources.length > 0 ||
@@ -153,7 +153,7 @@ export function projectVerdict(
 // (#2417).
 export const VERDICT_WORDS: Record<Exclude<Verdict, "ready">, string> = {
   checking: "Checking",
-  empty: "Empty",
+  empty: "No tables yet",
   warnings: "Has warnings",
   problems: "Has problems",
   blocked: "Has problems",

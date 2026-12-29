@@ -43,12 +43,15 @@ register metadata catalog operated by the plugin author: the global catalog at
   three ways:
   - **Kept in the browser.** The draft is saved in the browser's local storage, on your
     machine only.
-  - **Sent for checking.** While a project with tables is open, the browser sends the
-    whole draft to the catalog's server to check it, about a third of a second after it
-    is opened and after each edit. It is recorded only as a usage entry (above) with the
-    request statistics: none of the draft's variables or other content, and the draft
-    itself is not stored. Keep personal data and confidential material out of a draft
-    you open in the hosted browser.
+  - **Sent for checking.** While a project is open, with or without tables, the browser
+    sends it to the catalog's server to check it. A project with tables is sent whole,
+    about a third of a second after it is opened and after each edit, and when you press
+    "Generate order" on a data steward's site. On the page of a variable or a group, the
+    browser also sends the project's name, study years and settings with that page's
+    variables, to see which can be added. Each request is recorded only as a usage entry
+    (above) with the request statistics: none of the draft's variables or other content,
+    and the draft itself is not stored. Keep personal data and confidential material out
+    of a draft you open in the hosted browser.
   - **Pick record.** Adding a variable records the variable id, the browser family and
     the country, kept 3 months; the id can also be counted in the monthly totals.
 
@@ -67,6 +70,11 @@ register metadata catalog operated by the plugin author: the global catalog at
 - Apart from that, the catalog server keeps only a short-lived per-client-address
   counter for rate limiting. Cloudflare and Fly.io, which host it, may log requests and
   connection metadata such as IP addresses under their own policies.
+- **Update check.** In Claude Code the plugin asks GitHub for the toolkit's latest release
+  when a session starts, and keeps the answer for a day. The request goes to
+  `api.github.com` and holds nothing about you or your project; GitHub sees your IP
+  address, as for any request. `REG_NO_UPDATE_CHECK=1` turns the check off. Installing or
+  updating the local tools also downloads from GitHub.
 - The plugin is designed so that row-level MONA data must not leave MONA. Only aggregate
   statistics may be exported, and the researcher remains responsible for reviewing every
   export before it leaves MONA.

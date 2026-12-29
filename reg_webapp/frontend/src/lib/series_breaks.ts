@@ -32,7 +32,7 @@ export function laneBreaks(breaks: readonly PlacedBreak[]): LaneBreak[] {
       ? [
           {
             day: seriesBreak.at,
-            label: `Series break${where ? ` in ${where}` : ""} from ${startText(seriesBreak.at)}: ${seriesBreak.text ?? "the provider does not say what changed."}`,
+            label: `Series break${where ? ` in ${where}` : ""} from ${startText(seriesBreak.at)}: ${seriesBreak.text ?? "the data holder does not say what changed."}`,
           },
         ]
       : [],

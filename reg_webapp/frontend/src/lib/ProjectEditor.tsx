@@ -50,6 +50,7 @@ import {
   distinct,
 } from "./reactive";
 import { SourceCard } from "./SourceCard";
+import { REGKIT_SITE } from "./site";
 import { tableYears } from "./study_window";
 import { Button } from "./ui/Button";
 import { ConfirmDialog } from "./ui/ConfirmDialog";
@@ -224,6 +225,13 @@ export function ProjectEditor(props: {
             <p class={styles.instructions}>{instructions()}</p>
           )}
         </Show>
+        <Show when={REGKIT_SITE}>
+          <p class={styles.instructions}>
+            Nothing is ordered here. project_data.json lists the data you want:
+            put it in your project folder, where the regkit plugin uses it as
+            your data order and to make mock data.
+          </p>
+        </Show>
         <Check
           project={project()}
           validation={shown()}
@@ -265,7 +273,7 @@ export function ProjectEditor(props: {
       <ConfirmDialog
         open={discarding()}
         onOpenChange={setDiscarding}
-        title="Discard the working project?"
+        title="Discard the project?"
         actions={
           <>
             <Button onPress={() => setDiscarding(false)}>Cancel</Button>
@@ -281,7 +289,7 @@ export function ProjectEditor(props: {
           </>
         }
       >
-        {`${needsName() ? "Name the project and download" : "Download"} project_data.json first if you want to keep the current project. Discarding it removes the browser's saved working copy.`}
+        {`${needsName() ? "Name the project and download" : "Download"} project_data.json first if you want to keep the current project. Discarding removes it from this browser.`}
       </ConfirmDialog>
     </article>
   );
@@ -499,7 +507,7 @@ function Check(props: {
       return null;
     const problems = level("error");
     if (structural())
-      return `${VERDICT_WORDS[at]}: this file is not a project_data.json the site can read. Fix the ${count(problems, "problem")} below and open it again.`;
+      return `${VERDICT_WORDS[at]}: this file is not a project_data.json the site can read. Fix the ${count(problems, "problem")} below in the file, press Discard, then open it again.`;
     return problems === 0
       ? `${VERDICT_WORDS[at]}.`
       : `${VERDICT_WORDS[at]}: ${count(problems, "problem")}. Fix ${problems === 1 ? "it" : "them"} below.`;
@@ -760,7 +768,7 @@ function Sources(props: {
         fallback={
           <EmptyState
             title="No tables in this project"
-            description="Browse the registers and add columns from a variable's page."
+            description="Browse the registers and add variables from their pages."
           />
         }
       >
