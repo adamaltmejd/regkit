@@ -1,10 +1,10 @@
 {
-  "version": 3,
+  "version": 4,
   "format": "parquet",
   "layout": "standard",
   "project": {
     "name": "reference-income-by-sex",
-    "hash": "aa651096bf0f2d2c432e04d9f70435b237e62223d282e2e960acc4d6e619eaa9"
+    "hash": "754d7c430ea2d59da8664f6f0509dd11d30f631e57b44a2b37f1c9fb9d4dd8b5"
   },
   "catalog_generation": "5e7b00cc9c42bce692471b4a63beb29676cca3ad72dcce4dd1f6cdadc1e7986a",
   "null_rate": 0.02,
@@ -25,16 +25,7 @@
           "name": "Kon",
           "type": "integer",
           "length": 1,
-          "codes": [
-            {
-              "code": "1",
-              "label": "Man"
-            },
-            {
-              "code": "2",
-              "label": "Kvinna"
-            }
-          ],
+          "codes": "c07e8428474c8381a75e87d658fe0cf0377b3b871ef45f1c96d28c20d4f7837d",
           "attribute": "sex",
           "map": {
             "female": "2",
@@ -70,16 +61,7 @@
           "name": "Kon",
           "type": "integer",
           "length": 1,
-          "codes": [
-            {
-              "code": "1",
-              "label": "Man"
-            },
-            {
-              "code": "2",
-              "label": "Kvinna"
-            }
-          ],
+          "codes": "c07e8428474c8381a75e87d658fe0cf0377b3b871ef45f1c96d28c20d4f7837d",
           "attribute": "sex",
           "map": {
             "female": "2",
@@ -99,5 +81,13 @@
         }
       ]
     }
-  ]
+  ],
+  "code_lists": {
+    "c07e8428474c8381a75e87d658fe0cf0377b3b871ef45f1c96d28c20d4f7837d": {
+      "codes": [
+        "1",
+        "2"
+      ]
+    }
+  }
 }

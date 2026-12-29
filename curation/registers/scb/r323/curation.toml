@@ -1,6 +1,24 @@
 
 [[statement]]
 kind = "set"
+subject = "rantebarande: <none> where key = 'v4027'"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "rantebarande: snicode @2024"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "rantebarande: <none> @2014,2016..2019 where key = 'v33'"
+fields = { "classification" = "class/sektor/sektor2000" }
+evidence = "python-builder-pre-cutover:curation/classifications/SEKTOR2000.toml:21\n\nLegacy exact value-set label: Standard för institutionell sektorindelning 2000"
+
+[[statement]]
+kind = "set"
 subject = "var:accruedincomecreditorcomputed"
 fields = { "sets" = ["upplupen-ranta"] }
 evidence = "Innehavarens upplupna ränta hör till gruppen och finansmarknaden.\ncatalog:variable_text:44793:20089:20454"
@@ -522,15 +540,3 @@ kind = "set"
 subject = "var:foretagsnamn"
 fields.identifier = true
 evidence = "Identifier: Företagsnamn names a firm or other organisation (legal unit, employer, owner or respondent); a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Företagets namn\""
-
-[[statement]]
-kind = "set"
-subject = "var:emittentens-institutionella-sektor"
-fields.classification = "class/sektor"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

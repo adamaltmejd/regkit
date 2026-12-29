@@ -15,6 +15,108 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/bebyggd-mark-stran
 
 [[statement]]
 kind = "set"
+subject = "bebyggd-mark: {kommun,lan} @2018"
+fields = { "classification" = "class/lkf/lkf2019" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggelsepaverkad-kust: {kommun,lan} @2018"
+fields = { "classification" = "class/lkf/lkf2019" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggd-mark: {kommun,lan} @2019"
+fields = { "classification" = "class/lkf/lkf2020" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggelsepaverkad-kust: {kommun,lan} @2019"
+fields = { "classification" = "class/lkf/lkf2020" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggd-mark: {kommun,lan} @2020"
+fields = { "classification" = "class/lkf/lkf2021" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggelsepaverkad-kust: {kommun,lan} @2020"
+fields = { "classification" = "class/lkf/lkf2021" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggd-mark: {kommun,lan} @2021"
+fields = { "classification" = "class/lkf/lkf2022" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggelsepaverkad-kust: {kommun,lan} @2021"
+fields = { "classification" = "class/lkf/lkf2022" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggd-mark: {kommun,lan} @2022"
+fields = { "classification" = "class/lkf/lkf2023" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggelsepaverkad-kust: {kommun,lan} @2022"
+fields = { "classification" = "class/lkf/lkf2023" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggd-mark: {kommun,lan} @2023"
+fields = { "classification" = "class/lkf/lkf2024" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggelsepaverkad-kust: {kommun,lan} @2023"
+fields = { "classification" = "class/lkf/lkf2024" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggd-mark: <none> @2005 where key = 'v49'"
+fields = { "classification" = "class/lkf/lkf2006" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggd-mark: <none> @2009 where key = 'v49'"
+fields = { "classification" = "class/lkf/lkf2010" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggelsepaverkad-kust: <none> where key = 'v36'"
+fields = { "classification" = "class/lkf/lkf2011" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggelsepaverkad-kust: <none> where key = 'v49'"
+fields = { "classification" = "class/lkf/lkf2011" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "bebyggd-mark: <none> @2010..2014 where key = 'v49'"
+fields = { "classification" = "class/lkf/lkf2015" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2015.toml:25\n\nLegacy exact value-set label: LKF 2015-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
 subject = "var:byggnad-i-tatort"
 fields = { "sets" = ["lage-i-tatort"] }
 evidence = "Tätortsläge grupperas med strandlinjens tätortsläge.\ncatalog:variable_text:6168:19358:19723\ncatalog:variable_text:6192:19358:19723"
@@ -513,15 +615,3 @@ kind = "set"
 subject = "bebyggelsepaverkad-kust: var:uuid"
 fields.row_key = true
 evidence = "Row key: objekt-id and uuid identify a row: one row per object and reference year; objekt-id and uuid are the same object id delivered in two forms (maintainer ruling 2026-11-14)."
-
-[[statement]]
-kind = "set"
-subject = "var:kommun"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024)."
-
-[[statement]]
-kind = "set"
-subject = "var:lan"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024)."

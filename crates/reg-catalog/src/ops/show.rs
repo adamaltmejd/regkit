@@ -28,30 +28,16 @@ pub const OPERATIONS: &[Operation] = &[
         paths: &["/api/catalog", "/api/catalog/{ref}"],
         tool: Some("show"),
         description: "Describe a provider, register, table, variable, set or classification by id \
-        or name (a set only by `set/<provider>/<register>/<slug>`; it carries each member's \
-        whole `segments` list, so no `segments` call per member is needed). A classification \
-        (`class/<family>`) or one of its versions lists its versions, each with its part \
-        and the versions it succeeds, and counts the variables that use them \
-        (`variable_count`). With `limit` it lists those variables in fqid order, `limit` \
-        at a time from `cursor` (`next_cursor`), each briefly: fqid, name, the years it \
-        uses the classification (`period`) and the versions it uses (`versions`); its \
-        rows are on its `segments`. Without `limit` it lists none. `class` lists the classifications \
-        with their versions. No `ref` lists the providers, each with its registers. A register or a \
-        table lists its variables in fqid order, `limit` at a time from `cursor`, with \
-        `variable_count` and `next_cursor`. A table's period with `yearly: true` is one day a \
-        year: `start`, then the same month and day each year, the last the day before `end`. \
-        Its releases' populations point into `population_definitions` by `definition_index`. \
-        A set's segments name their value sets in `value_set_names`, by hash. With `limit` a \
-        register leaves out its sets' member lists (`show` of the set \
-        has them). With `limit` a provider lists each register briefly (fqid, name, period, \
-        `table_count`, `variable_count`); `show` the register for its variables. The MCP \
-        tool sends `limit` 100 unless given; over HTTP no `limit` is the whole summary of a \
-        register or a table, and of a provider its registers with their descriptions and counts, a \
-        classification's variables aside. \
-        `search` with `register=<ref>` finds a register's variables by name. Variables show \
-        curated metadata, with the provider's text only as a fallback. A variable, and each set member, lists the \
-        provider's quality notes on its columns (`quality_notes`). `evidence=true` adds \
-        the provider's original texts, column names, curation locators and linked documents.",
+        or name. No `ref` lists the providers and their registers; `class` lists the \
+        classifications with their versions. A register or a table lists its variables, and a \
+        classification (`class/<family>`) or one of its versions the variables that use it, \
+        `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use \
+        `search` with `register`. A classification's codes are in `values`. A set is found \
+        only by its id, `set/<provider>/<register>/<slug>`, and carries each member's \
+        `segments`. A period ends the day before its `end`; with `yearly: true` it is one day \
+        a year, the month and day of `start`. A release's `definition_index` is the place of its \
+        population in `population_definitions`. For a variable, `evidence=true` adds the \
+        provider's original texts, column names and linked documents.",
         params: &[
             Param::optional("ref", Type::Ref),
             Param::optional("evidence", Type::Boolean),
@@ -748,7 +734,12 @@ fn show(server: &Server, params: &Params) -> Result<Value, Error> {
         .map(|_| super::limit(params))
         .transpose()?;
     let cursor = params.get("cursor").is_some();
-    let refuse_cursor = || Err(Error::invalid_parameter("cursor"));
+    let refuse_cursor = || {
+        Err(Error::invalid_parameter(
+            "cursor",
+            "pages only the variables of a register, a table or a classification, with \"limit\"",
+        ))
+    };
     if params.get("ref").is_some_and(|r| *r == "class") {
         if cursor {
             return refuse_cursor();

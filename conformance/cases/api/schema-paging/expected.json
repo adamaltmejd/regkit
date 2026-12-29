@@ -14,7 +14,8 @@
           "role": "measure",
           "row_key": false,
           "state": "clear",
-          "period": {"start": "2017-01-01", "end": "2021-01-01"}
+          "period": {"start": "2017-01-01", "end": "2021-01-01"},
+          "varies": ["type"]
         },
         {
           "table": "demo/sp/a",

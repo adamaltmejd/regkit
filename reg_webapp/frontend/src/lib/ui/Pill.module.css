@@ -57,6 +57,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A delivery's column pill: a long list of terms wraps under the name, which
+   keeps its own width, up to the line less the 12 px glyph beside it. */
+.wrapYears {
+  flex-wrap: wrap;
+}
+.wrapYears .name {
+  max-width: calc(100% - 12px - var(--space-1));
+}
+.wrapYears .years {
+  flex: 0 1 auto;
+  white-space: normal;
+}
+
 /* A pill that opens its page: the name underlined in its own colour. */
 a.pill {
   text-decoration: none;

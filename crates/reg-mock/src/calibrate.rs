@@ -74,7 +74,16 @@ pub fn calibrate(
     covers: Option<Covers>,
 ) -> Result<Calibrated, Vec<Refusal>> {
     let package = Package::load(package).map_err(|r| vec![r])?;
-    let (spec, _, built, checked) = compile_built(project, rules, rules_dir, answers)?;
+    let (mut spec, _, built, checked) = compile_built(project, rules, rules_dir, answers)?;
+    // A classification drawn for want of a list (#2675) is the mock's choice, not the
+    // column's list: the draft's codes are the delivery's own.
+    for (file, built) in spec.files.iter_mut().zip(&built) {
+        for (column, meta) in file.columns.iter_mut().zip(&built.column_meta) {
+            if meta.drawn {
+                column.codes.to_mut().retain(|c| c.sentinel);
+            }
+        }
+    }
     let mut draft = rules.clone();
     let mut notes = Vec::new();
     columns(&spec, &built, &checked, &package, &mut draft, &mut notes);
@@ -663,7 +672,7 @@ fn merged_codes(
 ) -> (Vec<Code>, BTreeMap<String, usize>) {
     let mut list: Vec<Code> = Vec::new();
     let mut at_value: BTreeMap<String, usize> = BTreeMap::new();
-    for code in columns.iter().flat_map(|c| &c.column.codes) {
+    for code in columns.iter().flat_map(|c| c.column.codes.iter()) {
         if let Some(&i) = at_value.get(&value(&code.code)) {
             list[i].sentinel |= code.sentinel;
         } else {
@@ -799,14 +808,22 @@ impl Carry<'_> {
                 return Some(missing);
             }
             list.retain(|code| held(&code.code));
-            rule.codes = Some(list);
-            // A coded column takes no quantiles, and `min` only goes beside them.
-            rule.quantiles = None;
-            if let Some(min) = rule.min.take() {
-                self.note(
-                    "min_dropped",
-                    format!("`min` {min} is dropped: the column is drawn from codes"),
-                );
+            // A drawn column stays drawn where this list would end it (no code for a
+            // value) or would not hold the weights the entry keeps.
+            let keeps_draw = columns.iter().any(|c| c.meta.drawn)
+                && (non_sentinel_codes(&list).next().is_none()
+                    || rule.weights.is_some()
+                        && self.figures.codes.get(OTHER_WEIGHT_KEY) == Some(&None));
+            if !keeps_draw {
+                rule.codes = Some(list);
+                // A coded column takes no quantiles, and `min` only goes beside them.
+                rule.quantiles = None;
+                if let Some(min) = rule.min.take() {
+                    self.note(
+                        "min_dropped",
+                        format!("`min` {min} is dropped: the column is drawn from codes"),
+                    );
+                }
             }
         }
         match self.figures.codes.get(OTHER_WEIGHT_KEY) {
@@ -860,6 +877,14 @@ impl Carry<'_> {
             // A coded column's zeros are one of its weights.
             rule.zero_rate = None;
         }
+    }
+
+    /// Whether the draft still draws a column from its classification under the entry's
+    /// `weights`, which `zero_rate` or `quantiles` would end.
+    fn weighted_draw(&self, rule: &ColumnRules) -> bool {
+        rule.codes.is_none()
+            && rule.weights.is_some()
+            && self.group.columns.iter().any(|c| c.meta.drawn)
     }
 
     /// How many of the columns' special values the dates hold, and their rows; `None` when
@@ -947,13 +972,14 @@ impl Carry<'_> {
         let share = |rows: i64| rows as f64 / total as f64;
         let mut zeros = 0.0;
         if zero > 0 {
-            let drawn = columns.iter().all(|c| {
-                let mut column = c.column.clone();
-                if let Some(codes) = &rule.codes {
-                    column.codes.clone_from(codes);
-                }
-                amount(&column) && !matches!(zero_code(c.file, &column, c.format), Zero::None)
-            });
+            let drawn = !self.weighted_draw(rule)
+                && columns.iter().all(|c| {
+                    let mut column = c.column.clone();
+                    if let Some(codes) = &rule.codes {
+                        column.codes = codes.clone().into();
+                    }
+                    amount(&column) && !matches!(zero_code(c.file, &column, c.format), Zero::None)
+                });
             if drawn {
                 zeros = share(zero);
                 rule.zero_rate = Some(significant(zeros));
@@ -1025,6 +1051,13 @@ impl Carry<'_> {
             p75,
             p90,
         };
+        if self.weighted_draw(rule) {
+            self.note(
+                "not_carried",
+                "quantiles are not carried: the column's weights draw from its classification",
+            );
+            return;
+        }
         // A published p10 below `min` says the delivery goes lower than the rule did.
         let min = rule.min.filter(|&min| min <= p10);
         // What compile would refuse in any of the column's files.
@@ -1036,7 +1069,7 @@ impl Carry<'_> {
             column.min = min;
             column.quantile_scale = None;
             if let Some(codes) = &rule.codes {
-                column.codes.clone_from(codes);
+                column.codes = codes.clone().into();
             }
             let at = held.file.display_stem();
             resolve_column_quantiles(

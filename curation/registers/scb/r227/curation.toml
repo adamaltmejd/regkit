@@ -1,6 +1,24 @@
 
 [[statement]]
 kind = "set"
+subject = "ravaror: vengs @2009..2018,2020,2023"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "externa-kostnader: vengs @1999..2002"
+fields = { "classification" = "class/sni/sni1992" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
+
+[[statement]]
+kind = "set"
+subject = "ravaror: vengs @1999..2002"
+fields = { "classification" = "class/sni/sni1992" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
+
+[[statement]]
+kind = "set"
 subject = "var:externa-kostnader-vatten-avlopp"
 fields = { "sets" = ["ovriga-externa-kostnader"] }
 evidence = "Vatten och avlopp är en angiven komponent av övriga externa kostnader.\ncatalog:variable_text:27719:10592:12784"
@@ -786,9 +804,3 @@ kind = "set"
 subject = "ravaror: var:person-orgnr"
 fields.row_key = true
 evidence = "Row key: person-orgnr and lopnummer-for-verksamhetsenhet identify a row: rows are raw-material lines of a kind-of-activity unit, identified by organisation number plus unit serial number; rows are not unique on these alone (maintainer ruling 2026-11-14)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren-for-statistiken"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2007)."

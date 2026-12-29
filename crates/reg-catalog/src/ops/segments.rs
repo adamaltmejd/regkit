@@ -27,7 +27,8 @@ pub const OPERATIONS: &[Operation] = &[Operation {
     description: "A variable's columns over time: per table, column name and period one row, in \
         time order, with the provider's wording and the form (type, value set, flags) where \
         stated. A change of form or wording starts a new row. A row's `value_set` is named in \
-        `value_set_names`, by hash. On a data holder's catalog, also \
+        `value_set_names`, by hash. A period ends the day before its `end`: `end` 2025-01-01 means \
+        through 2024. On a data steward's catalog, also \
         its columns and files over the years it holds. A table ref with `variable` (up to \
         200 variables) lists those variables' rows in that table, in one list. \
         `evidence=true` adds the deliveries behind each row and the curated values that \
@@ -35,9 +36,10 @@ pub const OPERATIONS: &[Operation] = &[Operation {
     params: &[
         Param::required("ref", Type::Ref),
         Param::optional("variable", Type::Strings),
-        Param::optional("period", Type::Period),
-        Param::optional("table", Type::Ref),
-        Param::optional("value_set_name", Type::String),
+        Param::optional("period", Type::Period).describe(super::PERIOD),
+        Param::optional("table", Type::Ref).describe(super::TABLE),
+        Param::optional("value_set_name", Type::String)
+            .describe("Keep only the rows whose value set has this name (`value_set_names`)"),
         Param::optional("evidence", Type::Boolean),
         Param::optional("limit", Type::Limit),
         Param::optional("cursor", Type::Cursor),
@@ -224,11 +226,19 @@ fn segments(server: &Server, params: &Params) -> Result<Value, Error> {
             (vec![hit.pid], table)
         }
         // A variable ref names its variable; a second list would contradict it.
-        ("variable", false) => return Err(Error::invalid_parameter("variable")),
+        ("variable", false) => {
+            return Err(Error::invalid_parameter(
+                "variable",
+                "goes with a table as \"ref\" only",
+            ));
+        }
         (_, false) => {
             // The ref is the table: a `table` narrowing could only contradict it.
             if params.get("table").is_some() {
-                return Err(Error::invalid_parameter("table"));
+                return Err(Error::invalid_parameter(
+                    "table",
+                    "does not go with \"variable\", whose \"ref\" is the table",
+                ));
             }
             let id = refs::table(&conn, given)?;
             let pid: String =
@@ -315,6 +325,79 @@ pub(super) fn classified(
         .into_iter()
         .filter_map(|row| Some((row.segment.classification?, row.start, row.end)))
         .collect())
+}
+
+/// What `values` reads of a variable's list: the `[start, end)` days over which one value
+/// set (or, with none, one classification version) codes it in one table under one column
+/// name.
+pub(super) struct Stretch {
+    /// The value set's hash.
+    pub(super) list: Option<String>,
+    /// The classification version of rows with no value set.
+    pub(super) classification: Option<String>,
+    pub(super) table: String,
+    pub(super) column: String,
+    pub(super) start: i64,
+    pub(super) end: i64,
+}
+
+/// The rows of `variable`'s list as `segments` places them, in `table` when given, joined
+/// where they meet: a row is cut where its wording, form or file changes, which says
+/// nothing of the years a list holds, and a school year cut in January is one.
+pub(super) fn stretches(
+    origins: &[Connection],
+    variable: &str,
+    table: Option<&str>,
+) -> Result<Vec<Stretch>, Error> {
+    let mut stretches = Vec::new();
+    // By content, since a steward's origins number one list apart.
+    let mut hashes: HashMap<(usize, i64), String> = HashMap::new();
+    for row in listed(origins, variable, table, None)? {
+        let list = match row.valueset_id.map(|id| hashes.entry((row.origin, id))) {
+            None => None,
+            Some(Entry::Occupied(read)) => Some(read.get().clone()),
+            Some(Entry::Vacant(unread)) => {
+                let hash: String = origins[row.origin]
+                    .prepare_cached("SELECT hash FROM valueset WHERE id = ?")?
+                    .query_row([unread.key().1], |hit| hit.get(0))?;
+                Some(unread.insert(hash).clone())
+            }
+        };
+        stretches.push(Stretch {
+            classification: row.segment.classification.filter(|_| list.is_none()),
+            list,
+            table: row.segment.table,
+            column: row.segment.column,
+            start: row.start,
+            end: row.end,
+        });
+    }
+    let folded = |s: &Stretch| reg_core::fold_identity(&s.column);
+    stretches.sort_by_cached_key(|s| {
+        (
+            s.list.clone(),
+            s.classification.clone(),
+            s.table.clone(),
+            folded(s),
+            s.start,
+            s.end,
+            s.column.clone(),
+        )
+    });
+    stretches.dedup_by(|next, run| {
+        let joined = next.list == run.list
+            && next.classification == run.classification
+            && next.table == run.table
+            && folded(next) == folded(run)
+            && next.start <= run.end;
+        // Under the column name written last.
+        if joined && next.end >= run.end {
+            run.end = next.end;
+            run.column = std::mem::take(&mut next.column);
+        }
+        joined
+    });
+    Ok(stretches)
 }
 
 /// The variables `values` names, each resolved in its own origin (as a ref is), in
@@ -582,7 +665,7 @@ pub(super) fn flags(
 }
 
 /// The public id of the `table` narrowing, checked to be in the variable's register.
-fn table_pid(
+pub(super) fn table_pid(
     conn: &Connection,
     params: &Params,
     variable: &refs::Entity,

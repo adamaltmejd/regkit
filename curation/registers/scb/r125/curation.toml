@@ -7,6 +7,18 @@ evidence = "value set: 4 integer codes"
 
 [[statement]]
 kind = "set"
+subject = "situationen-pa-arbetsmarknaden-for-personer-med-funktionsnedsattning: hsarblan"
+fields = { "classification" = "class/lkf/lkf2024" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "situationen-pa-arbetsmarknaden-for-personer-med-funktionsnedsattning: hsssyk2012"
+fields = { "classification" = "class/ssyk/ssyk2012" }
+evidence = "python-builder-pre-cutover:curation/classifications/SSYK2012.toml:39\n\nLegacy exact value-set label: SSYK 2012, alla nivåer"
+
+[[statement]]
+kind = "set"
 subject = "var:alder"
 fields = { "sets" = [] }
 evidence = "Ålder är en demografisk uppgift.\ncatalog:variable_text:21466:19358:20089"
@@ -876,15 +888,3 @@ kind = "set"
 subject = "var:sarskilt-utsedd-person-som-stottar-pa-arbetsplatsen"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Says whether the person's disability creates a need for a designated support person: asks \"Medför din funktionsnedsättning att du har behov av något av följande\", asked only of persons with a disability. SCB's export states it not sensitive; that flag answers a different question."
-
-[[statement]]
-kind = "set"
-subject = "var:lan-arbetsplats-huvudsyssla"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2024)."
-
-[[statement]]
-kind = "set"
-subject = "var:yrkesbenamning-huvud"
-fields.classification = "class/ssyk"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."

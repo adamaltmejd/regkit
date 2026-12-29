@@ -16,7 +16,9 @@
           "filter": { "prefixes": ["F32", "Z99"] }
         },
         { "manual": { "column": "DAYS", "type": "decimal" } },
-        { "manual": { "column": "BALANCE", "type": "decimal" } }
+        { "manual": { "column": "BALANCE", "type": "decimal" } },
+        { "variable": "sos/par/bidiagnoskod" },
+        { "variable": "sos/par/yttre-orsakskod" }
       ]
     }
   ]

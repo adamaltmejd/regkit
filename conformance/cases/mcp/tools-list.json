@@ -1,7 +1,7 @@
 [
   {
     "name": "search",
-    "description": "Search registers, tables, variables, codes and documents by text, best match first. A hit matches every word of `q`; when nothing does, hits matching the most words come first. `tag` keeps only that tag's variables. For exact column names use `resolve`.",
+    "description": "Search registers, tables, variables, codes and documents by text. A hit matches every word of `q`; when nothing does, hits matching the most words come first. The order is rough: a variable with exactly that name can be far down, so narrow with `register` and `type`. For exact column names use `resolve`.",
     "inputSchema": {
       "properties": {
         "cursor": {
@@ -13,6 +13,7 @@
           "type": "integer"
         },
         "period": {
+          "description": "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year)",
           "type": "string"
         },
         "q": {
@@ -22,9 +23,11 @@
           "type": "string"
         },
         "steward_cursor": {
+          "description": "On a data steward's catalog, the `next_cursor` of the answer's `steward` part",
           "type": "string"
         },
         "tag": {
+          "description": "Keep only this tag's variables: its id as `show` of a variable gives it, such as tag/income",
           "type": "string"
         },
         "type": {
@@ -457,7 +460,7 @@
   },
   {
     "name": "show",
-    "description": "Describe a provider, register, table, variable, set or classification by id or name (a set only by `set/<provider>/<register>/<slug>`; it carries each member's whole `segments` list, so no `segments` call per member is needed). A classification (`class/<family>`) or one of its versions lists its versions, each with its part and the versions it succeeds, and counts the variables that use them (`variable_count`). With `limit` it lists those variables in fqid order, `limit` at a time from `cursor` (`next_cursor`), each briefly: fqid, name, the years it uses the classification (`period`) and the versions it uses (`versions`); its rows are on its `segments`. Without `limit` it lists none. `class` lists the classifications with their versions. No `ref` lists the providers, each with its registers. A register or a table lists its variables in fqid order, `limit` at a time from `cursor`, with `variable_count` and `next_cursor`. A table's period with `yearly: true` is one day a year: `start`, then the same month and day each year, the last the day before `end`. Its releases' populations point into `population_definitions` by `definition_index`. A set's segments name their value sets in `value_set_names`, by hash. With `limit` a register leaves out its sets' member lists (`show` of the set has them). With `limit` a provider lists each register briefly (fqid, name, period, `table_count`, `variable_count`); `show` the register for its variables. The MCP tool sends `limit` 100 unless given; over HTTP no `limit` is the whole summary of a register or a table, and of a provider its registers with their descriptions and counts, a classification's variables aside. `search` with `register=<ref>` finds a register's variables by name. Variables show curated metadata, with the provider's text only as a fallback. A variable, and each set member, lists the provider's quality notes on its columns (`quality_notes`). `evidence=true` adds the provider's original texts, column names, curation locators and linked documents.",
+    "description": "Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents.",
     "inputSchema": {
       "properties": {
         "cursor": {
@@ -2652,7 +2655,7 @@
   },
   {
     "name": "segments",
-    "description": "A variable's columns over time: per table, column name and period one row, in time order, with the provider's wording and the form (type, value set, flags) where stated. A change of form or wording starts a new row. A row's `value_set` is named in `value_set_names`, by hash. On a data holder's catalog, also its columns and files over the years it holds. A table ref with `variable` (up to 200 variables) lists those variables' rows in that table, in one list. `evidence=true` adds the deliveries behind each row and the curated values that replaced the provider's.",
+    "description": "A variable's columns over time: per table, column name and period one row, in time order, with the provider's wording and the form (type, value set, flags) where stated. A change of form or wording starts a new row. A row's `value_set` is named in `value_set_names`, by hash. A period ends the day before its `end`: `end` 2025-01-01 means through 2024. On a data steward's catalog, also its columns and files over the years it holds. A table ref with `variable` (up to 200 variables) lists those variables' rows in that table, in one list. `evidence=true` adds the deliveries behind each row and the curated values that replaced the provider's.",
     "inputSchema": {
       "properties": {
         "cursor": {
@@ -2667,15 +2670,18 @@
           "type": "integer"
         },
         "period": {
+          "description": "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year)",
           "type": "string"
         },
         "ref": {
           "type": "string"
         },
         "table": {
+          "description": "Keep only this table: its id, or its name",
           "type": "string"
         },
         "value_set_name": {
+          "description": "Keep only the rows whose value set has this name (`value_set_names`)",
           "type": "string"
         },
         "variable": {
@@ -3347,7 +3353,7 @@
   },
   {
     "name": "values",
-    "description": "The codes and labels of a value set, by `value_set` hash or `classification`. `parent` steps through a hierarchy one level at a time; `q` searches it. Or give `value_sets` (up to 200 hashes) to read many lists at once, for example all of one variable's: lists that are versions of one another come as one family with one table of (code, label) rows, each row naming the lists that hold it. Or give `code` (and `label`) to find the value sets that contain it. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version.",
+    "description": "Codes and labels. For a variable's codes give `ref` (the variable), with `period` and `table` to narrow: the (code, label) rows of every list it uses there, as one table per family of lists that are versions of one another, newest first, each with its years. A row applies through its family's `period`, or through its own where it has one. `used` says which table and column use a list where there are several, and `unlisted` the years with no code list (where it names a `classification`, read that one). A family pages on its own: repeat the request with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one list's items: `parent` steps through a hierarchy one level at a time. `q` searches codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without years. Or give `code` and `label` to find the value sets that hold that pair: `label` is the exact label, and is left out only when the item has none. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version.",
     "inputSchema": {
       "properties": {
         "classification": {
@@ -3366,6 +3372,7 @@
           "type": "string"
         },
         "level": {
+          "description": "Keep one level of a hierarchical list, by its number: a code's `level`",
           "type": "string"
         },
         "limit": {
@@ -3376,7 +3383,18 @@
         "parent": {
           "type": "string"
         },
+        "period": {
+          "description": "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year)",
+          "type": "string"
+        },
         "q": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "table": {
+          "description": "Keep only this table: its id, or its name",
           "type": "string"
         },
         "value_set": {
@@ -3474,6 +3492,26 @@
           ],
           "type": "object"
         },
+        "FamilyList": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ValueSet"
+            },
+            {
+              "properties": {
+                "used": {
+                  "description": "With `ref`: where the variable uses the list.",
+                  "items": {
+                    "$ref": "#/$defs/ListUse"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          ],
+          "description": "A list of a family."
+        },
         "FamilyRow": {
           "description": "A row of a family's merged table: one (code, label) pair, or a run of numbers.",
           "properties": {
@@ -3487,6 +3525,10 @@
                 "string",
                 "null"
               ]
+            },
+            "period": {
+              "description": "With `ref`: the years the row applies in, in the period grammar; absent when they\nare the family's `period`.",
+              "type": "string"
             },
             "run": {
               "$ref": "#/$defs/CodeRun",
@@ -3510,6 +3552,27 @@
             "label",
             "sentinel",
             "value_sets"
+          ],
+          "type": "object"
+        },
+        "ListUse": {
+          "description": "One table and column of a variable, over the years asked for.",
+          "properties": {
+            "column": {
+              "description": "The column name; absent when the variable has one column name here.",
+              "type": "string"
+            },
+            "period": {
+              "description": "The years, in the period grammar.",
+              "type": "string"
+            },
+            "table": {
+              "description": "The table's fqid; absent when the variable is in one table here.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "period"
           ],
           "type": "object"
         },
@@ -3568,6 +3631,25 @@
             "catalog_generation",
             "holdings_generation",
             "schema_version"
+          ],
+          "type": "object"
+        },
+        "Unlisted": {
+          "description": "Where a variable's column has no code list.",
+          "properties": {
+            "classification": {
+              "description": "A classification version's ref: `values` with `classification` reads its codes.\nAbsent where it names none.",
+              "type": "string"
+            },
+            "used": {
+              "items": {
+                "$ref": "#/$defs/ListUse"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "used"
           ],
           "type": "object"
         },
@@ -3699,11 +3781,15 @@
               "type": "array"
             },
             "next_cursor": {
-              "description": "The rows after `items`: the same request with `value_sets` set to this family's\nhashes, in this order, and this as `cursor`.",
+              "description": "Continues the rows after `items`, as `cursor`. With `ref`, repeat the same request.\nWith `value_sets`, set it to this family's hashes, in the order given here.",
               "type": [
                 "string",
                 "null"
               ]
+            },
+            "period": {
+              "description": "With `ref`: the years the variable uses the family's lists, within the request's\n`period`, in the period grammar.",
+              "type": "string"
             },
             "total": {
               "description": "The rows in the whole table, or those matching `q`.",
@@ -3711,9 +3797,9 @@
               "type": "integer"
             },
             "value_sets": {
-              "description": "The family's lists, in the order they were asked for.",
+              "description": "The family's lists, in the order they were asked for; with `ref`, the one used\nlast last.",
               "items": {
-                "$ref": "#/$defs/ValueSet"
+                "$ref": "#/$defs/FamilyList"
               },
               "type": "array"
             }
@@ -3875,6 +3961,34 @@
             "next_cursor"
           ],
           "type": "object"
+        },
+        "VariableValues": {
+          "description": "A variable's codes over the years asked for.",
+          "properties": {
+            "families": {
+              "description": "The families of the lists it uses, the one used last first; a request with a\nfamily's `next_cursor` answers that family alone.",
+              "items": {
+                "$ref": "#/$defs/ValueFamily"
+              },
+              "type": "array"
+            },
+            "unlisted": {
+              "description": "The years some column of the variable has no code list, by the classification it\nis in there, if any. On the first page only.",
+              "items": {
+                "$ref": "#/$defs/Unlisted"
+              },
+              "type": "array"
+            },
+            "variable": {
+              "description": "The variable's fqid.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "variable",
+            "families"
+          ],
+          "type": "object"
         }
       },
       "anyOf": [
@@ -3882,6 +3996,9 @@
           "properties": {
             "data": {
               "anyOf": [
+                {
+                  "$ref": "#/$defs/VariableValues"
+                },
                 {
                   "$ref": "#/$defs/ValueItemsPage"
                 },
@@ -3931,6 +4048,7 @@
     "inputSchema": {
       "properties": {
         "kind": {
+          "description": "Keep one kind: `continues` (takes over from an earlier one), `derived_from` (is made from) or `label_of` (holds the names for another variable's codes)",
           "enum": [
             "continues",
             "derived_from",
@@ -4191,7 +4309,7 @@
   },
   {
     "name": "coverage",
-    "description": "Which years a register, table or variable exists: per table its periods, gaps (with reason) and releases. A release's population points into `population_definitions` by `definition_index`.",
+    "description": "Which years a register, table or variable exists: per table its periods, gaps (with reason) and releases. A period ends the day before its `end`: `end` 2025-01-01 means through 2024. A release's `definition_index` is the place of its population in `population_definitions`.",
     "inputSchema": {
       "properties": {
         "ref": {
@@ -4245,7 +4363,7 @@
               "$ref": "#/$defs/Period"
             },
             "reason": {
-              "description": "`no_release`: no release; `release_without_column`: released without this column;\n`documented_without_column`: documented but not delivered; `ambiguous`: more than\none form; `withheld`: not delivered on purpose.",
+              "description": "`no_release`: no release; `release_without_column`: a release covers the period without\nthis variable's column (a table's gap: a release that delivers no column at all);\n`documented_without_column`: documented but not delivered.",
               "type": "string"
             }
           },
@@ -4521,13 +4639,14 @@
   },
   {
     "name": "schema",
-    "description": "Set `operation` to one of these; `?` marks an optional argument.\n- `schema` (ref, period?, table?, limit?, cursor?): The columns of a table, a register or a variable's tables over a period, with type, length, value set, role and row key. A line's value set is named in `value_set_names`, by hash.\n- `diff` (ref, from, to, table?): Compare a table's or register's columns at two periods: added, removed and changed (name, type, length, value set).",
+    "description": "Set `operation` to one of these; `?` marks an optional argument.\n- `schema` (ref, period?, table?, limit?, cursor?): The columns of a table, a register or a variable's tables over a period, with type, length, value set, role and row key. A line's value set is named in `value_set_names`, by hash. A line states the type, length and value set of the latest years in its period, and `varies` which of them differ earlier: `values` with `ref`, `period` and `table` then gives the codes with their years, `segments` the types.\n- `diff` (ref, from, to, table?): Compare a table's or register's columns at two periods: added, removed and changed (name, type, length, value set).",
     "inputSchema": {
       "properties": {
         "cursor": {
           "type": "string"
         },
         "from": {
+          "description": "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year)",
           "type": "string"
         },
         "limit": {
@@ -4543,15 +4662,18 @@
           "type": "string"
         },
         "period": {
+          "description": "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year)",
           "type": "string"
         },
         "ref": {
           "type": "string"
         },
         "table": {
+          "description": "Keep only this table: its id, or its name",
           "type": "string"
         },
         "to": {
+          "description": "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year)",
           "type": "string"
         }
       },
@@ -4832,6 +4954,13 @@
             },
             "variable": {
               "type": "string"
+            },
+            "varies": {
+              "description": "Which of `type`, `length` and `value_set` differ within `period`; the line states\nthose of its latest years.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           "required": [
@@ -4862,6 +4991,10 @@
                 "string",
                 "null"
               ]
+            },
+            "note": {
+              "description": "How to read what a line with `varies` leaves out; present when a line has one.",
+              "type": "string"
             },
             "value_set_names": {
               "$ref": "#/$defs/ValueSetNames",
@@ -4994,7 +5127,7 @@
   },
   {
     "name": "resolve",
-    "description": "Find the variables behind column names (up to 200), optionally in one register. Each match lists the tables that deliver it under that name and the years they do. On a steward catalog only the years a held file delivers it under that name count, and a variable never so delivered is not a match. Names that match nothing are reported as unmatched.",
+    "description": "Find the variables behind column names (up to 200), optionally in one register. Each match lists the tables that deliver it under that name and the years they do. On a data steward's catalog only the years a held file delivers it under that name count, and a variable never so delivered is not a match. Names that match nothing are reported as unmatched.",
     "inputSchema": {
       "properties": {
         "columns": {
@@ -5229,7 +5362,7 @@
   },
   {
     "name": "order",
-    "description": "Set `operation` to one of these; `?` marks an optional argument.\n- `validate` (project): Check a project_data.json: every problem with its level. Always 200; `ok` is true when `order` would succeed. `coverage_end_unstated` is one finding per table and period, its variables in `related_fqids`; `quality_note` (a warning) is one per provider note and table.\n- `order` (project): What a project_data.json would order: per requested variable, the table, period and column name, the periods that cannot be delivered, the row keys and any warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing every problem.\n- `materialize_order` (project): The MONA order file for a project_data.json on this data holder's tables: one file per table and delivery, with its columns, row keys, row filter, undeliverable periods and warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing every problem.",
+    "description": "Set `operation` to one of these; `?` marks an optional argument.\n- `validate` (project): Check a project_data.json: its problems with their levels. `ok` is true when `order` would succeed. On a data steward's catalog its tables are checked only when nothing else blocks, so fixing the errors can show more. Here and in `order` and `materialize_order`, `coverage_end_unstated` is one finding per table and period, its variables in `related_fqids`, and `quality_note` (a warning) one per provider note and table.\n- `order` (project): What a project_data.json would order: per requested variable, the table, period and column name, the periods that cannot be delivered, the row keys and any warnings; or `order_blocked` listing what blocks it (on a data steward's catalog its tables are checked only once nothing else blocks).\n- `materialize_order` (project): The MONA order file for a project_data.json on this data steward's tables: one file per table and delivery, with its columns, row keys, row filter, undeliverable periods and warnings; or `order_blocked` listing what blocks it: the steward's tables are checked only when nothing else blocks, so fixing those findings can show more.",
     "inputSchema": {
       "properties": {
         "operation": {
@@ -6054,7 +6187,7 @@
               "type": "string"
             },
             "spelling": {
-              "description": "The exact column name: on a steward server the name the steward's files use\nover this period, else the catalog's.",
+              "description": "The column name: on a steward server the name the steward's files use over this\nperiod, else the catalog's. Where a provider changed only the letter case between\nyears, the catalog may keep the later writing, so match names ignoring case.",
               "type": "string"
             },
             "table": {
@@ -6618,7 +6751,7 @@
   },
   {
     "name": "docs",
-    "description": "Set `operation` to one of these; `?` marks an optional argument.\n- `docs_search` (q?, register?, limit?, cursor?): Search the catalog's documents; without `q`, list them by title. `register` keeps that register's documents.\n- `docs_get` (doc): A document by hash: what it covers, an excerpt and, when available, the full text.\n- `docs_related` (ref): The documents about a register (including its tables and variables), table, variable or classification, or about any of a set's member variables.",
+    "description": "Set `operation` to one of these; `?` marks an optional argument.\n- `docs_search` (q?, register?, limit?, cursor?): Search the catalog's documents; without `q`, list them by title. `register` keeps that register's documents.\n- `docs_get` (doc): A document by hash: what it covers, an excerpt and, when available, the full text.\n- `docs_related` (ref): The documents about a register (including its tables and variables), table, variable or classification, or about any of a set's member variables. Few registers have documents: an empty list means the catalog has none, not that none exist. For a register with many, use `docs_search` with `register` and `q`.",
     "inputSchema": {
       "properties": {
         "cursor": {

@@ -1,6 +1,36 @@
 
 [[statement]]
 kind = "set"
+subject = "aktieagarstatistik: ng1 @2007..2025"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "aktieagarstatistik: ng1 @2000..2001"
+fields = { "classification" = "class/sni/sni1992" }
+evidence = "SCB names the 2000 and 2001 lists SNI 92: all 755 codes of 2000 and 755 of the 756 codes of 2001 (the other is 00000, unknown) are codes of SNI 1992, against 91 of SNI 2007."
+
+[[statement]]
+kind = "set"
+subject = "aktieagarstatistik: ng1 @2002..2006"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "SCB names the 2002-2006 lists SNI 2002: all 777 codes of 2002 and 777 of the 778 codes of 2003-2006 (the other is 00000, unknown) are codes of SNI 2002, against 94 of SNI 2007."
+
+[[statement]]
+kind = "set"
+subject = "aktieagarstatistik: ng1 @2026"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "SCB names the 2026 list SNI 2025: 835 of its 836 codes are codes of SNI 2025 and 00000 is unknown, against 587 codes of SNI 2007."
+
+[[statement]]
+kind = "set"
+subject = "aktieagarstatistik: jurform"
+fields = { "classification" = "class/jurform/jurform2000" }
+evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"
+
+[[statement]]
+kind = "set"
 subject = "var:agandetyp"
 fields = { "sets" = [] }
 evidence = "Identitetsfakten och de ändrade värdesätten kräver granskning.\ncatalog:occurrence:2291\ncatalog:occurrence:2314\ncatalog:valueset:10176\ncatalog:valueset:244"
@@ -282,15 +312,3 @@ kind = "set"
 subject = "var:sektortillhorighet"
 fields = { "description" = "Institutionell sektor för aktiebolaget eller aktieägaren, enligt Standard för klassificering av institutionella enheter efter institutionell sektor." }
 evidence = "Maintainer ruling 2026-12-22 (#2431): curate the automatic descriptions that keeping every SCB text removes. SCB lists the column both for the company and for the shareholder.\ncatalog:variable_text:9674:10957:17167\ncatalog:variable_text:9674:17167:20089\ncatalog:variable_text:9674:20089:20819"
-
-[[statement]]
-kind = "set"
-subject = "var:foretagets-bransch-naringsgren"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
-
-[[statement]]
-kind = "set"
-subject = "var:juridisk-form"
-fields.classification = "class/jurform"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."

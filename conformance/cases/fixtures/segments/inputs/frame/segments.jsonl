@@ -54,3 +54,8 @@
 {"kind":"occurrence","provider":"demo","register":"ic","table":"","column":"Delad","source_key":"d1","label":"Delad andel","dtype":"decimal","from":"2020-01-01","to":"2021-12-31","valueset":"ichalv"}
 {"kind":"occurrence","provider":"demo","register":"ic","table":"","column":"Delad","source_key":"d2","label":"Delat belopp","dtype":"decimal","from":"2020-01-01","to":"2021-12-31"}
 {"kind":"occurrence","provider":"demo","register":"ic","table":"","column":"Delad","source_key":"d2","label":"Delat belopp","dtype":"decimal","from":"2022-01-01","to":"2022-12-31"}
+{"kind":"register","provider":"demo","register":"sg3","name":"Segmentregistret tre"}
+{"kind":"table","provider":"demo","register":"sg3","table":"t","name":"Tabell T3"}
+{"kind":"occurrence","provider":"demo","register":"sg3","table":"t","column":"Termin","source_key":"k10","label":"Termin","from":"2018-07-01","to":"2018-12-31"}
+{"kind":"occurrence","provider":"demo","register":"sg3","table":"t","column":"Termin","source_key":"k10","label":"Termin","from":"2019-07-01","to":"2020-06-30"}
+{"kind":"occurrence","provider":"demo","register":"sg3","table":"t","column":"Termin","source_key":"k10","label":"Termin","from":"2021-12-31","to":"2021-12-31"}

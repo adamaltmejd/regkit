@@ -1,5 +1,5 @@
 repo = "adamaltmejd/registry-catalog-inputs"
-commit = "d119f2a9654ffb52cae7b7930d0fcbd2ff819c19"
+commit = "73f2bc9c64de2a25dd6bb4d76af8906bef7b869d"
 # Provider texts are cleaned before storage.
 text_cleaning = "catalog/text-cleaning.toml"
 

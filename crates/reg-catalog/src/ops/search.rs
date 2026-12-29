@@ -50,19 +50,21 @@ pub const OPERATIONS: &[Operation] = &[Operation {
     name: "search",
     paths: &["/api/search"],
     tool: Some("search"),
-    description: "Search registers, tables, variables, codes and documents by text, best \
-            match first. A hit matches every word of `q`; when nothing does, hits matching \
-            the most words come first. `tag` keeps only that tag's variables. For exact \
-            column names use `resolve`.",
+    description: "Search registers, tables, variables, codes and documents by text. A hit \
+            matches every word of `q`; when nothing does, hits matching the most words come \
+            first. The order is rough: a variable with exactly that name can be far down, so \
+            narrow with `register` and `type`. For exact column names use `resolve`.",
     params: &[
         Param::required("q", Type::String),
         Param::optional("type", Type::Enum(TYPES)),
         Param::optional("register", Type::Ref),
-        Param::optional("period", Type::Period),
-        Param::optional("tag", Type::String),
+        Param::optional("period", Type::Period).describe(super::PERIOD),
+        Param::optional("tag", Type::String)
+            .describe("Keep only this tag's variables: its id as `show` of a variable gives it, such as tag/income"),
         Param::optional("limit", Type::Limit),
         Param::optional("cursor", Type::Cursor),
-        Param::optional("steward_cursor", Type::Cursor),
+        Param::optional("steward_cursor", Type::Cursor)
+            .describe("On a data steward's catalog, the `next_cursor` of the answer's `steward` part"),
     ],
     cache: Cache::Minute,
     run: search,
@@ -161,7 +163,10 @@ fn search(server: &Server, params: &Params) -> Result<Value, Error> {
             total: supplemental.total.expect("paired search has a count"),
         });
     } else if params.get("steward_cursor").is_some() {
-        return Err(Error::invalid_parameter("steward_cursor"));
+        return Err(Error::invalid_parameter(
+            "steward_cursor",
+            "works only on a data steward's catalog",
+        ));
     }
     Ok(serde_json::to_value(page).expect("a page serializes"))
 }
@@ -202,7 +207,7 @@ fn search_origin(
             TYPES
                 .contains(t)
                 .then_some(*t)
-                .ok_or_else(|| Error::invalid_parameter("type"))
+                .ok_or_else(|| Error::invalid_parameter("type", super::must_be(Type::Enum(TYPES))))
         })
         .transpose()?;
     let period = super::days(params, "period")?;

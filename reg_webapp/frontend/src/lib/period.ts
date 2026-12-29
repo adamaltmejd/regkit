@@ -162,34 +162,24 @@ export function dataAxis(
   return to >= catalog[1] ? [from - 1, to] : [from, to + 1];
 }
 
-/** What a coverage drawing marks (DESIGN.md → Time): the delivered runs inside
- * `covered` (one run when `years` is null) and an edition tick at every year
- * boundary inside a run. A year between runs is empty space, not a mark
- * (#1832). */
+/** What a coverage drawing marks (DESIGN.md → Time): its runs of axis
+ * positions and, with `yearly`, an edition tick at every new year inside one,
+ * so each calendar year is its own box. A stretch between runs is empty space,
+ * not a mark (#1832). */
 export function coverageMarks(
-  covered: ProjectStudyWindow | null,
-  years: readonly number[] | null,
-): {
-  delivered: ProjectStudyWindow[];
-  ticks: number[];
-} {
-  const delivered: ProjectStudyWindow[] = [];
-  if (covered !== null && years === null) delivered.push({ ...covered });
-  if (covered !== null && years !== null) {
-    for (const y of years) {
-      if (y < covered.from || y > covered.to) continue;
-      const last = delivered.at(-1);
-      if (last && y === last.to + 1) last.to = y;
-      else delivered.push({ from: y, to: y });
-    }
-  }
-  const ticks =
-    years === null
-      ? []
-      : delivered.flatMap((r) =>
-          Array.from({ length: r.to - r.from }, (_, i) => r.from + i + 1),
+  runs: readonly { from: number; to: number }[],
+  yearly: boolean,
+) {
+  const ticks = yearly
+    ? runs.flatMap(({ from, to }) => {
+        const first = Math.floor(from) + 1;
+        return Array.from(
+          { length: Math.max(Math.ceil(to) - first, 0) },
+          (_, i) => first + i,
         );
-  return { delivered, ticks };
+      })
+    : [];
+  return { delivered: runs, ticks };
 }
 
 /** The calendar years a source period's days fall in, one window per stretch,

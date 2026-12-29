@@ -1,6 +1,18 @@
 
 [[statement]]
 kind = "set"
+subject = "innovation-arbetsstalleenheter: indu_main_act"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "innovation-juridiska: indu_main_act"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
+
+[[statement]]
+kind = "set"
 subject = "var:anledning-inga-innovationsakt"
 fields = { "sets" = ["anledningar-till-begransade-innovationsaktiviteter"] }
 evidence = "OBS_VALUE har en överlappande identitetsmappning; variabeln mäter anledning till utebliven innovation.\ncatalog:occurrence:248720\ncatalog:occurrence:248721"
@@ -1412,9 +1424,3 @@ kind = "set"
 subject = "var:namn-juridiska-enheten"
 fields.identifier = true
 evidence = "Identifier: Namn, juridiska enheten names a firm or other organisation (legal unit, employer, owner or respondent); a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Den juridiska enhetens officiella namn.\""
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

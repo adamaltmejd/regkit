@@ -170,14 +170,9 @@ pub(super) fn named(
 
 /// Whether table `table` is a school-year one: every primary release placed on the
 /// timeline (on a composed server, the holdings' own too) runs from a 1 July to a 1 July.
-/// A table with no such release is judged by its own dated bounds instead. Every other
-/// table, one that mixes the two included, is a calendar one.
-pub(super) fn school_year(
-    server: &Server,
-    conn: &Connection,
-    table: i64,
-    composed: bool,
-) -> Result<bool, Error> {
+/// A table with no such release is judged by its own bounds instead. Every other table,
+/// one that mixes the two or has an open bound included, is a calendar one.
+pub(super) fn school_year(conn: &Connection, table: i64, composed: bool) -> Result<bool, Error> {
     let base = "SELECT r.start, r.end FROM main.release r
                 WHERE r.table_id = ?1 AND r.is_primary = 1";
     let sql = if composed {
@@ -204,8 +199,8 @@ pub(super) fn school_year(
             [table],
             span,
         )?;
-        bounds.extend(start.filter(|&d| d != server.open.0));
-        bounds.extend(end.filter(|&d| d != server.open.1));
+        // An open bound is kept: its sentinel day is no 1 July.
+        bounds.extend(start.into_iter().chain(end));
     }
     Ok(!bounds.is_empty() && bounds.into_iter().all(|d| iso_day(d).ends_with("-07-01")))
 }

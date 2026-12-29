@@ -1,6 +1,12 @@
 
 [[statement]]
 kind = "set"
+subject = "lonesummor-arbetsgivaravgifter-och-preliminar-a-skatt: {ng1,ngs1,ngs1ng1}"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
+
+[[statement]]
+kind = "set"
 subject = "var:antal-skattedeklarationer"
 fields = { "sets" = [] }
 evidence = "Antalet avser inkomna skattedeklarationer.\ncatalog:variable_text:35289:14610:20089"
@@ -240,21 +246,3 @@ kind = "set"
 subject = "lonesummor-arbetsgivaravgifter-och-preliminar-a-skatt: var:kvartal"
 fields.row_key = true
 evidence = "Row key: kvartal (KVARTAL) is the period of a row; one delivered file holds several quarters, so the unit id repeats per period and the key is id plus time (maintainer ruling 2026-11-14)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren-basta-val"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren-for-statistiken"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

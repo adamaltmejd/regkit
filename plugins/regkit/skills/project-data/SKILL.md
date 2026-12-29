@@ -106,14 +106,20 @@ the `catalog-search` skill. `reg-mock`, used below, is a local tool at the lates
      marks the id that mock files join on. It is usually a row key (`PersonNr` on SCB's
      registers, `LopNr` on a steward's catalog), which `order` lists in `row_keys` once
      the file validates (step 8). A source with no row key (`row_key_undeclared`, or a
-     manual source) names the id column it binds.
+     manual source) names the id column it binds. In the public catalog the letter case of
+     a column name can differ between years, so match column names ignoring case.
 7. **Save the file as `project_data.json` in the project folder.**
 8. **Validate the saved file; fix every `error` and repeat until `ok` is true.** Run
    `reg-mock order --catalog <catalog-mcp-url> --project project_data.json --operation
-   validate`, which sends the file itself (`catalog-search` skill, "A project file on
-   disk"), rather than passing the document to `order`. When `reg-mock` cannot make the
-   call (not installed, no network, no credential), pass the document to the `order` tool.
-   Report the warnings to the user.
+   validate`, which sends the file itself and prints the `order` tool's `{data, meta}`
+   answer. The URL is that of the catalog the project's `catalog` names:
+   `https://regkit.se/mcp` for `global`, `https://<steward-host>/mcp` for a steward, which
+   may need a credential (`catalog-search` skill, `references/data-stewards.md`, "Stewards
+   behind a sign-in"). When `reg-mock` cannot make the call (not installed, no network, no
+   credential), pass the document to the `order` tool. `validate` exits 0 with errors too,
+   so read `data.ok`; a blocked `order` is a refusal on stderr, exit 2. A large project's
+   answer is long: redirect it to a scratch file and read that. Report the warnings to the
+   user.
    Then run it once with `--operation order` (the tool's `operation: "order"`) and report
    its `sensitive_variables` note, with the columns it names in `columns` (their variables
    are in `related_fqids`).
@@ -140,13 +146,20 @@ the `catalog-search` skill. `reg-mock`, used below, is a local tool at the lates
      the runner refuses it.
 
 **Order only the rows needed.** When the study needs a known subset of a coded variable
-(prescriptions by ATC group, diagnoses by chapter), give one binding of the source a
-`filter` with exact `codes` and/or `prefixes`; only rows with such a value are delivered:
-`{"variable": "sos/lmed/atc", "filter": {"prefixes": ["N06A", "R03"]}}`. It is the main
-way to keep an extract small.
+(hospital stays by diagnosis, say), give one binding of the source a `filter` with exact
+`codes` and/or `prefixes`; only rows with such a value are delivered. For stays with a
+heart attack as main diagnosis, in a source on `sos/par/par-sv`:
+`{"variable": "sos/par/huvuddiagnoskod", "filter": {"prefixes": ["I21", "I22"]}}`. It is
+the main way to keep an extract small.
 
+- The filter works only on a variable of that same table (`segments` lists a variable's
+  tables). In the global catalog's LMED, ATC is in the product table `sos/lmed/lmed-vara`,
+  not among the prescriptions in `sos/lmed/lmed`: a filter there keeps products, not
+  prescriptions.
 - One filtered binding per source, codes or prefixes only (no ranges, no exclusions),
-  printable ASCII, at most 64 characters each. Find the codes with `values`.
+  printable ASCII, at most 64 characters each. Find the codes with `values` (`ref` = the
+  variable, `period` = the source's): a list that changed over the years has codes a
+  single year's list leaves out.
 - A prefix on an integer variable is refused, as is a filter on a variable that is not
   coded or is an identifier.
 - `values` lists ICD-10 codes with a dot (`I21.9`), and a delivery may write them
@@ -251,10 +264,12 @@ server: everything comes through the gated package, the catalog, or documentatio
    with its `source`: `entries` (the table, the period and the spelling delivered, per
    variable), `school_year_tables` (the tables among them whose years run from 1 July),
    `row_keys` (a table's row-key columns), `manual` (columns entered by hand), `clips`
-   (periods that cannot be delivered) and `findings`. Ambiguous
-   windows block it: the call fails with `order_blocked` and lists every issue, and
+   (periods that cannot be delivered) and `findings`. An entry's `spelling` is one writing of
+   the column name (its letter case: step 6 of "Drafting a project"). Ambiguous
+   windows block it: the call fails with `order_blocked` and lists the issues (on a
+   steward's catalog its tables are checked only once nothing else blocks), and
    `validate` lists the same issues. A window only a preliminary release covers does not
    block; it is warned (`preliminary_data`), so tell the user. There are no physical files yet; give the user the logical order and the
    project file. Answer what will be delivered from the order, not from the document.
-3. For what a variable means or how it changed, use `show`, `segments` and `values` over
-   the project's period.
+3. For what a variable means or how it changed, use `show`, `segments` and `values` (`ref` =
+   the variable) over the project's period.

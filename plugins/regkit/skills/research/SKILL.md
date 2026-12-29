@@ -19,10 +19,14 @@ before writing the analysis.
 
 - No agent runs where the row-level data is. On MONA the researcher uploads, runs and
   exports; on a runner server the agent submits and a human approves each start and
-  each release.
+  each release. Never ask for a login to such a server, and never use ssh or a remote
+  desktop to it.
+- A server that is neither MONA nor one with the toolkit's runner is not supported: ask the
+  researcher how its runs, reviews and releases are done before writing anything for it.
 - The agent reads code, catalog metadata, mock data and results a human has approved
-  for model access. Never a real run's log, error text, diagnostics file, screenshot or
-  unapproved export. A gate pass is not that approval.
+  for model access. Never ask for or read a real run's log, error text, diagnostics file,
+  screenshot, values seen on its screen or an unapproved export. A gate pass is not that
+  approval, nor is an export approval the institution requires.
 - A failed real run is reported to the agent by codes only: on a runner server its
   status (`code_error`, `gate_refused:structure`, ...), a refusal's gate findings (rule,
   file, column; an undeclared one by position, never a value), perhaps the server's
@@ -40,8 +44,10 @@ before writing the analysis.
   `TARGETS WITH WARNINGS` line: the names of the steps that warned, never the warnings'
   text. A warned step's result is suspect: find the cause from the code and mock data
   (shape mock data to provoke it), and fix it or rule it harmless before the export is
-  used.
-- A mock run shows that the code runs. It is never a result.
+  used. Of an export the researcher rejects in their review, the agent hears the table
+  and the check, never a value.
+- A mock run shows that the code runs. It is never a result, and never stands in for a real
+  one that is missing.
 - reg-run's folder (`reg-run config-dir` prints it; `~/.config/reg-run/` by default)
   is the human's alone: while `reg-run connect` runs it holds the session's tokens.
   Never read, list or use anything in it, even to get past a 401: `submit`, `wait` and
@@ -58,13 +64,18 @@ ticket. The agent proposes methods, not research questions.
 ## An analysis
 
 [example/](example/) is a worked question on LISA 2021 and 2022: persons and mean
-disposable income by sex and year. Read it as a pattern. Never copy it into a project.
-Its `mock/` is a project's `.regkit/mock/`.
+disposable income by sex and year. Read it as a pattern: `src/q001.R`, `src/pipeline.R` and, in `src/inputs.R`, only `SOURCES`
+(the rest is the template's, which the project has). Never copy it into a project. Its
+`mock/` is a project's `.regkit/mock/`.
 
 1. **Inputs** (`src/inputs.R`). Add each source to `SOURCES`: its files by year (a file
    that pools years has no year name and maps its own `year` column), as paths inside
    the input folder, and its stored column names by the project's names, from the order
-   answer or the approved `describe_data.R` package (`project-data` skill). A file's year is never parsed from
+   answer or the approved `describe_data.R` package (`project-data` skill). A column whose
+   stored name changes between years, in letter case too, needs one `SOURCES` entry per
+   span of years with the same names (`lisa_2015`, `lisa_2016_2018`), each with its own
+   file target and read target, and one target that binds them with `rbind()`. The order
+   answer's `entries` give each spelling's years. A file's year is never parsed from
    its name. `check_inputs()` reads Parquet metadata: a project with other formats
    (`.fst`) adapts it with its own mock marker, checked against `REG_MODE`.
 2. **Analysis** (the question's file, `src/q<NNN>.R`, named by the ticket's id). A
@@ -178,15 +189,18 @@ A run is a mock run unless the server says otherwise, so every local run is one.
   `REG_DATA`, fresh staging and cache folders, the mock keys in `.regkit/keys/`, then
   the gate (`reg-export-gate` on the path, with the project's pinned schema and policy).
   Both tools run at the latest release (`project-setup` skill, `references/local-tools.md`).
-  Its last line is the status the server would give: `awaiting_review` is a pass.
-  Everything is shown on the terminal; on stderr are the gate folder's path and, on a
-  pass, the export folder (`export/` in it) and the number of cells the gate suppressed.
+  Its last line is the status the server would give: `awaiting_review` is a pass. On
+  stderr are the gate folder's path and, on a pass, the export folder (`export/` in it) and
+  the number of cells the gate suppressed. On a refusal the terminal shows only the
+  category: the rule, file and column are in `.diagnostics/export_gate_report.json` in that
+  gate folder.
   While iterating, add `--keep-cache`: the run reuses the last such run's cache and skips
   unchanged steps ([runner.md](references/runner.md)). Before a submit, run once without
   it: a skipped step is not run again, so what would now fail in it does not show.
 
 A step that warns stops a mock run, which shows the warnings: fix the cause. Fix a
-refusal in the analysis or the disclosure stage. Never change the policy to make a run
+refusal in the analysis or the disclosure stage: [export-gate.md](references/export-gate.md),
+"Refused", says what each rule means and what to change. Never change the policy to make a run
 pass. The project's first mock run is also its first check of the tooling: a failure
 before the pipeline starts (packages, pins, the mock folder) is a setup fault, fixed
 there.
@@ -202,9 +216,9 @@ cell the receipt lists as suppressed reads "suppressed by the gate", as in a rea
 The mock population is small, so how many cells are suppressed says nothing about the
 real run, and no mock number goes in a ticket as an answer.
 
-An analysis is ready for a real run when a mock run from the clean commit (on a runner
-server, one without `--keep-cache`) passes the gate and the ticket states the population,
-the estimand and the assumptions.
+An analysis is ready for a real run when a mock run in the project folder, with everything
+committed (`git status` shows nothing) and on a runner server without `--keep-cache`, passes
+the gate and the ticket states the population, the estimand and the assumptions.
 
 Tests in `tests/` run locally only, on small hand-written fixtures, never on mock data
 or real data. Add one for a named failure an assertion cannot catch. Do not test that
@@ -226,20 +240,21 @@ A real run can take hours, and a human starts each one. Spend them with care:
   the steps that always run: the file checks, the key step and staging).
 - What the agent learns from a real run comes as a small diagnostic table through the
   gate, disclosed like any other (counts by a few groups, a share missing), which a
-  human reviews and releases. Never ask for the log or for values read off the screen.
+  human reviews and releases.
 
 ## A batch on MONA
 
 A batch is the committed `src/` and `data/` at one commit.
 
-1. `air format .` and `jarl check .` (where installed), then commit. From the clean
-   checkout, run the tests and a mock run that ends in a pass.
+1. `air format .` and `jarl check .` (where installed), then commit. With nothing
+   uncommitted (`git status` shows nothing), run the tests and, in this same folder, a mock
+   run that ends in a pass. A fresh clone cannot do it: Git ignores the mock data.
 2. Write the commit and the printed source id in the ticket. The id is a hash of
    `run.R` and every file in `src/` and, when the project has a `data/` folder, in it, so the real run prints the same id
    when the files on the server are the committed ones.
 3. Tell the researcher what to do, in a few lines: upload, submit, compare the source id,
-   review and export, as [mona.md](references/mona.md), "A batch on MONA", steps 3 to 5,
-   says.
+   review and export, as [mona.md](references/mona.md), "The order of work", steps 3 to 5,
+   says. Give them [mona-review.md](references/mona-review.md) for the review.
 
 `run.R` is uploaded once. Tell the researcher when a batch needs it again (a changed
 data folder, package list, `MEMORY_GIB` or `TEMP_DIR`, schema, policy or pin). After a re-pin they upload `run.R` and
@@ -248,31 +263,27 @@ every file in `src/`: `run.R`'s `PINS` must match the files beside it.
 ## A batch on a runner server
 
 A batch is one commit, run as one job. [runner.md](references/runner.md) has the
-commands, the status codes and what each asks of the agent.
+commands with their exit codes, and the status codes with what each asks of the agent.
 
 1. `air format .` and `jarl check .` (where installed), then commit. Run the tests and
    `reg-run local <job>` (the job the batch runs, usually `pipeline`), without
    `--keep-cache`, until it ends `awaiting_review`, or `finished` for a job with
    `export = false`, which exports nothing.
 2. Push the commit to the runner's repository, on a branch of your own:
-   `git push runner HEAD:agent/<name>`. Only `agent/*` branches take an agent's push.
-   A push that adds or changes `rv.lock` needs a human's `reg-run packages` first, or the
-   run ends `env_missing`: tell the researcher before submitting.
+   `git push runner HEAD:agent/<name>`. When it adds or changes `rv.lock`, tell the
+   researcher before submitting: a human runs `reg-run packages` first.
 3. `reg-run submit <project> agent/<name> <job>` prints the run id. Write the commit
    and the run id in the ticket.
-4. `reg-run wait <id>`. When the server approves starts, tell the researcher to approve
-   this one first: `wait` waits through start approval. It ends when the run awaits
-   review (exit 11: tell the researcher, then wait again), with a final status and no
-   release (exit 10, the status and any note printed), or with the approved package
-   installed in `results/<id>/` and recorded in `results/manifest.json` (exit 0). A job
-   with `export = false` succeeds with `finished` (exit 0), with no package to install.
+4. When the server approves starts, tell the researcher to approve this one. Then
+   `reg-run wait <id>`. When it says that the run awaits review, tell the researcher and
+   wait again. After the approval the package is in `results/<id>/` ("Results").
 
 What the agent may do: push to `agent/*`, submit, wait, cancel its own run before it
 awaits review (`reg-run cancel <id>`, for a run started by mistake), read status codes
 and humans' notes, fetch and install approved packages, and read the project's approved
 releases.
-What it must never do: ask for a run's log, error text, screenshots or unapproved
-output, point a browser at the review UI, or use ssh or any other route to the server.
+What it must never do: point a browser at the review UI, or use any other route to the
+server.
 
 ## Results
 
@@ -331,11 +342,14 @@ says.
 
 ## References
 
-- [contracts.md](references/contracts.md): tickets, source contracts, server boundaries,
-  runs, results and disclosure.
+- [contracts.md](references/contracts.md): tickets and source contracts.
 - [export-gate.md](references/export-gate.md): the gate, its pins, the disclosure
-  policy, cell keys, importing, the derived figures, what changed per version.
+  policy, every rule that refuses or suppresses, cell keys, importing, the derived figures,
+  what changed per version.
+- [own-schema.md](references/own-schema.md): a schema or policy of the project's own.
 - [mona.md](references/mona.md): a project on MONA.
+- [mona-review.md](references/mona-review.md): the researcher's review of an export on MONA,
+  to hand over as it is.
 - [runner.md](references/runner.md): a project on a runner server.
 - [runner-human.md](references/runner-human.md): what the researcher and the server's
   human do for a runner project, to relay, never to run.

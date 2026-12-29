@@ -355,20 +355,26 @@ fn run_generate(mut args: impl Iterator<Item = String>) -> ! {
     let seed = number(seed, "--seed", 1);
     let persons = number(persons, "--persons", generate::DEFAULT_PERSONS);
     let spec_path = PathBuf::from(spec);
-    let spec: Spec = reg_mock::from_json(&read_json(&spec_path)).unwrap_or_else(|e| {
-        refuse(&[Refusal::new(
-            "spec_invalid",
-            spec_path.display().to_string(),
-            e,
-        )])
-    });
-    if spec.version != SPEC_VERSION {
+    let document = read_json(&spec_path);
+    // The version before the shape: another version's fields would fail the decode as
+    // spec_invalid.
+    if document["version"]
+        .as_u64()
+        .is_some_and(|v| v != u64::from(SPEC_VERSION))
+    {
         refuse(&[Refusal::new(
             "spec_version",
             spec_path.display().to_string(),
             format!("spec version must be {SPEC_VERSION}: compile it again"),
         )]);
     }
+    let spec: Spec = reg_mock::from_json(&document).unwrap_or_else(|e| {
+        refuse(&[Refusal::new(
+            "spec_invalid",
+            spec_path.display().to_string(),
+            e,
+        )])
+    });
     let refusals = reg_mock::compile::check_spec(&spec);
     if !refusals.is_empty() {
         refuse(&refusals);

@@ -1,6 +1,18 @@
 
 [[statement]]
 kind = "set"
+subject = "tjansteforetagens-forbrukning: ngs"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "tjansteforetagens-forbrukning: jurform"
+fields = { "classification" = "class/jurform/jurform2000" }
+evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"
+
+[[statement]]
+kind = "set"
 subject = "var:anstallda-storleksklass"
 fields = { "sets" = [] }
 evidence = "Variabeln mäter företagets storleksklass efter antal anställda.\ncatalog:variable_text:45766:14610:16436"
@@ -210,15 +222,3 @@ kind = "set"
 subject = "tjansteforetagens-forbrukning: uppgiftstatus @2010..2011"
 fields = { type = "text" }
 evidence = "COS decision 2026-12-24 (numeric columns with category codes, #3097). The status list has codes that differ only by leading zeros (01 and 1) and codes above 255 (0501), which the declared tinyint or int cannot hold; SCB declares the column varchar(3) for 2012-2014."
-
-[[statement]]
-kind = "set"
-subject = "var:juridisk-form"
-fields.classification = "class/jurform"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren-for-statistiken"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

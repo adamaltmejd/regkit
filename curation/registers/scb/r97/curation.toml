@@ -420,6 +420,318 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/hek.toml:5301\n\nC
 
 [[statement]]
 kind = "set"
+subject = "individregister: blkf @1996"
+fields = { "classification" = "class/lkf/lkf1996" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF1996.toml:23\n\nLegacy exact value-set label: LKF 1996-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkf @1997"
+fields = { "classification" = "class/lkf/lkf1997" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF1997.toml:23\n\nLegacy exact value-set label: LKF 1997-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkf @1998"
+fields = { "classification" = "class/lkf/lkf1998" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF1998.toml:23\n\nLegacy exact value-set label: LKF 1998-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkf @1999"
+fields = { "classification" = "class/lkf/lkf1999" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF1999.toml:25\n\nLegacy exact value-set label: LKF 1999-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkf @2000"
+fields = { "classification" = "class/lkf/lkf2000" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkf @2003"
+fields = { "classification" = "class/lkf/lkf2003" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:24\n\nLegacy exact value-set label: LKF 2003-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkfnov @2004"
+fields = { "classification" = "class/lkf/lkf2003" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:24\n\nLegacy exact value-set label: LKF 2003-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkfnov @2005"
+fields = { "classification" = "class/lkf/lkf2004" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:26\n\nLegacy exact value-set label: LKF 2004-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {bflanut,fors,kom,lan} @2004"
+fields = { "classification" = "class/lkf/lkf2004" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:26\n\nLegacy exact value-set label: LKF 2004-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: {kom,lan} @2004"
+fields = { "classification" = "class/lkf/lkf2004" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:26\n\nLegacy exact value-set label: LKF 2004-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {bflanut,fors,kom,lan} @2005"
+fields = { "classification" = "class/lkf/lkf2005" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: {kom,lan} @2005"
+fields = { "classification" = "class/lkf/lkf2005" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {bflanut,fors,kom,lan} @2006"
+fields = { "classification" = "class/lkf/lkf2006" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: {kom,lan} @2006"
+fields = { "classification" = "class/lkf/lkf2006" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkfnov @2008"
+fields = { "classification" = "class/lkf/lkf2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {bflanut,fors,kom,lan} @2007"
+fields = { "classification" = "class/lkf/lkf2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: {blkf,kom,lan} @2007"
+fields = { "classification" = "class/lkf/lkf2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {bflanut,bforsin,bforsut,blkfut,fors,kom,lan} @2008"
+fields = { "classification" = "class/lkf/lkf2008" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:29\n\nLegacy exact value-set label: LKF 2008-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: {blkf,kom,lan} @2008"
+fields = { "classification" = "class/lkf/lkf2008" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:29\n\nLegacy exact value-set label: LKF 2008-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkfnov @2010"
+fields = { "classification" = "class/lkf/lkf2009" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {bforsin,bforsut,blkf,blkfut,fors,kom,lan} @2009"
+fields = { "classification" = "class/lkf/lkf2009" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: blkf where key = 'v31'"
+fields = { "classification" = "class/lkf/lkf2009" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: {kom,lan} @2009"
+fields = { "classification" = "class/lkf/lkf2009" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bflanut @2009..2010"
+fields = { "classification" = "class/lkf/lkf2010" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkfnov @2011"
+fields = { "classification" = "class/lkf/lkf2010" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {blkf,blkfut,fors,kom,lan} @2010"
+fields = { "classification" = "class/lkf/lkf2010" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: {kom,lan} @2010"
+fields = { "classification" = "class/lkf/lkf2010" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkfnov @2012"
+fields = { "classification" = "class/lkf/lkf2011" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {fors,kom,lan} @2011"
+fields = { "classification" = "class/lkf/lkf2011" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: {kom,lan} @2011"
+fields = { "classification" = "class/lkf/lkf2011" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bflanut @2011"
+fields = { "classification" = "class/lkf/lkf2012" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: blkfnov @2013"
+fields = { "classification" = "class/lkf/lkf2012" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {fors,kom,lan} @2012"
+fields = { "classification" = "class/lkf/lkf2012" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: {kom,lan} @2012"
+fields = { "classification" = "class/lkf/lkf2012" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bflanut @2012"
+fields = { "classification" = "class/lkf/lkf2013" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:27\n\nLegacy exact value-set label: LKF 2013-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {fors,kom,lan} @2013"
+fields = { "classification" = "class/lkf/lkf2013" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:27\n\nLegacy exact value-set label: LKF 2013-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: {kom,lan} @2013"
+fields = { "classification" = "class/lkf/lkf2013" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:27\n\nLegacy exact value-set label: LKF 2013-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bflanut @2013"
+fields = { "classification" = "class/lkf/lkf2014" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2014.toml:26\n\nLegacy exact value-set label: LKF 2014-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bkungr @2008..2013"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bngr @2007..2013"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "individregister: {bkungr07,bngre}"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bngr2 @2007..2013"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:31\n\nLegacy exact value-set label: SNI 2007, Branscher Huvudgrupp, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: bngr2z @2007..2010,2012..2013"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:31\n\nLegacy exact value-set label: SNI 2007, Branscher Huvudgrupp, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bsuninr"
+fields = { "classification" = "class/sun/sun2000-inriktning" }
+evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bsunniv"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bjurform"
+fields = { "classification" = "class/jurform/jurform2000" }
+evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bsektor"
+fields = { "classification" = "class/sektor/sektor2000" }
+evidence = "python-builder-pre-cutover:curation/classifications/SEKTOR2000.toml:21\n\nLegacy exact value-set label: Standard för institutionell sektorindelning 2000"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bngr2 @2004..2006"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2002.toml:27\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning, 2002 Branscher"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: bngr2z @2004..2006"
+fields = { "classification" = "class/sni/sni2002" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI2002.toml:27\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning, 2002 Branscher"
+
+[[statement]]
+kind = "set"
+subject = "individregister: bngr2 @1996..2000,2003"
+fields = { "classification" = "class/sni/sni1992" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:22\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, brancher SNI 92"
+
+[[statement]]
+kind = "set"
+subject = "individregister: wngr1 @1996..1999"
+fields = { "classification" = "class/sni/sni1992" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:22\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, brancher SNI 92"
+
+[[statement]]
+kind = "set"
+subject = "kosthushall: bngr2z @1996..2000"
+fields = { "classification" = "class/sni/sni1992" }
+evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:22\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, brancher SNI 92"
+
+[[statement]]
+kind = "set"
 subject = "var:aallmfl"
 fields = { "sets" = ["allmanna-avdrag"] }
 evidence = "Samma avdragsbegrepp är uppdelat mellan observerade perioder. Coordinator group membership: Union of complete disjoint source-table decisions; no singleton judgement before union. membership-0190: Den aktuella etiketten anger allmänna avdrag; det skyddade medlemskapet behålls. membership-0191: Ingen vald variabel i denna sektion mäter allmänna avdrag. membership-0192: Samtliga är allmänna avdrag, uttryckliga komponenter eller den tillåtna summan med förlustavdrag. Avdrag för allmän pensionsavgift är en annan avdragskategori. membership-0193: Ingen vald variabel mäter allmänna avdrag. membership-0194: Grundavdragets berättigandemånader är inte allmänna avdrag enligt kandidatens avgränsning. membership-0195: De valda avdragen gäller avgifter enligt kontrolluppgift och dubbel bosättning, inte uttryckligen allmänna avdrag. membership-0196: De valda avdragen avser andra specificerade avdragskategorier. membership-0197: Ingen vald variabel mäter allmänna avdrag. membership-0198: Ingen vald variabel mäter allmänna avdrag. membership-0199: Ingen vald variabel mäter allmänna avdrag. membership-0200: Ingen vald variabel avser allmänna avdrag. membership-0201: Inga valda variabler mäter allmänna avdrag. membership-0202: Ingen vald variabel mäter allmänna avdrag. membership-0203: Ingen vald variabel mäter allmänna avdrag. membership-0204: Ingen vald variabel mäter allmänna avdrag. membership-0205: Inga valda variabler mäter allmänna avdrag. membership-0206: Ingen vald variabel mäter allmänna avdrag. membership-0207: Ingen vald variabel mäter allmänna avdrag. membership-0208: Ingen vald variabel mäter allmänna avdrag; avdrag som beräkningsunderlag ger inte medlemskap. membership-0209: Inga valda variabler mäter allmänna avdrag. membership-0210: Extra bostadsfastighetsavdrag tillhör en annan avdragskategori. membership-0211: Ingen vald variabel avser allmänna avdrag. membership-0212: Förhöjt grundavdrag och separat förlustavdrag omfattas inte av denna avdragskategori. membership-0213: Ingen vald variabel mäter allmänna avdrag. membership-0214: Ingen vald variabel mäter allmänna avdrag. membership-0215: Ingen vald variabel avser allmänna avdrag. membership-0216: Båda är uttryckligen allmänna avdrag för försäkringspremier. Kommunalt extra avdrag är en annan avdragskategori. membership-0217: Ingen vald variabel mäter allmänna avdrag. membership-0218: Valda avdrag avser kapital eller tjänst, inte allmänna avdrag. membership-0219: Inga valda variabler mäter allmänna avdrag. membership-0220: Särskilda avdrag och återfört investeringsavdrag är inte angivna som allmänna avdrag. membership-0221: Förlustavdraget är separat och anges inte som allmänt avdrag eller kombinerat belopp. membership-0222: Valda avdrag avser kapital, räntefördelning eller bostadsrättsavyttring, inte allmänna avdrag. membership-0223: Ingen vald variabel mäter allmänna avdrag. membership-0224: Avdragsgill realisationsförlust är inte allmänt avdrag enligt definitionen. membership-0225: Investeraravdrag är inte ett allmänt avdrag enligt kandidatens avgränsning. membership-0226: Inga valda variabler mäter allmänna avdrag. membership-0227: Valda omkostnads- och lättnadsbelopp är inte allmänna avdrag. membership-0228: Inga valda variabler mäter allmänna avdrag. membership-0229: Uppskovsbelopp och kapitalvinster är inte allmänna avdrag. membership-0230: Ingen vald variabel mäter allmänna avdrag. membership-0231: Ingen vald variabel omfattas av definitionen; grundavdrag är en separat avdragskategori. membership-0232: Negativa transfereringars ingående avdrag är inte separat redovisade avdragsmått. membership-0233: Inga valda variabler mäter allmänna avdrag; reseavdraget är en annan avdragskategori. membership-0234: Övriga kostnadsavdrag och samlade negativa transfereringar är inte allmänna avdrag enligt definitionen. membership-0235: Inga valda variabler mäter allmänna avdrag. membership-0236: Inga valda variabler mäter allmänna avdrag. membership-0237: Inga valda variabler mäter allmänna avdrag. membership-0238: Ingen vald variabel mäter allmänna avdrag. membership-0239: Ingen vald variabel mäter allmänna avdrag. membership-0240: Inga valda variabler mäter allmänna avdrag. membership-0241: Ingen vald variabel mäter allmänna avdrag. membership-0242: Ingen vald variabel mäter allmänna avdrag; skattereduktioner är andra begrepp. membership-0243: Statligt extra avdrag anges inte vara allmänt avdrag eller en uttrycklig komponent därav. membership-0244: Ingen vald variabel mäter allmänna avdrag. membership-0245: Taxeringskoden är inte ett allmänt avdrag eller en avdragskomponent. membership-0246: Ingen vald variabel i sektionen mäter allmänna avdrag. membership-0247: Ingen vald variabel mäter allmänna avdrag. membership-0248: Ingen vald variabel mäter allmänna avdrag. membership-0249: Valda underskott och skattereduktionsunderlag är inte allmänna avdrag. membership-0250: Valda underskott och uppskovsavdrag är inte allmänna avdrag enligt definitionen. membership-0251: Inget valt id mäter allmänna avdrag. membership-0252: Ingen vald variabel mäter allmänna avdrag. membership-0253: Ingen vald variabel mäter allmänna avdrag. membership-0254: Samlingsbeloppet och de uttryckliga pensionssparavdragen omfattas av den fasta definitionen. membership-0255: Inga valda variabler mäter allmänna avdrag. membership-0256: Inga valda variabler mäter allmänna avdrag. membership-0257: Ingen vald variabel mäter allmänna avdrag. membership-0258: Ingen vald variabel mäter allmänna avdrag. membership-0259: Ingen vald variabel avser allmänna avdrag. membership-0260: Ingen vald variabel mäter allmänna avdrag. membership-0261: Inga valda variabler mäter allmänna avdrag. membership-0262: Ingen vald variabel mäter allmänna avdrag. membership-0263: Ingen vald variabel mäter allmänna avdrag. membership-0264: Ingen vald variabel mäter allmänna avdrag. membership-0265: Inga valda variabler mäter allmänna avdrag; de avser imputering eller mottaget underhåll. membership-0266: Det valda transfereringsmåttet innehåller avdrag som beräkningskomponenter men mäter inte allmänna avdrag. membership-0267: Ingen vald variabel mäter allmänna avdrag. membership-0268: Ingen vald variabel mäter allmänna avdrag. membership-0269: Ingen vald variabel mäter allmänna avdrag. Union of complete disjoint source-table decisions; no singleton judgement before union. membership-0190: Den tidigare gruppropositionen anger förlustavdrag, men den återgivna sakbeskrivningen anger endast allmänna avdrag. Uttryckligt stöd för förlustavdrag saknas i den återgivna historiken. membership-0191: Ingen vald variabel i denna sektion mäter förlustavdrag. membership-0192: Summan inkluderar uttryckligen förlustavdrag och omfattas av definitionen även som ensam medlem i denna sektion. membership-0193: Ingen vald variabel mäter förlustavdrag. membership-0194: Ingen vald variabel mäter förlustavdrag. membership-0195: Inget valt avdrag anges inkludera förlustavdrag. membership-0196: Realisationsförlustavdraget är en enskild avdragsbehandlad kapitalförlust, vilket definitionen utesluter. membership-0197: Ingen vald variabel mäter förlustavdrag. membership-0198: Ingen vald variabel mäter förlustavdrag. membership-0199: Ingen vald variabel mäter förlustavdrag. membership-0200: Ingen vald variabel mäter förlustavdrag. membership-0201: Inga valda variabler mäter förlustavdrag. membership-0202: Andel av reavinst eller förlust är inget förlustavdrag. membership-0203: Kapitalresultatandelarna är inte förlustavdragsbelopp. membership-0204: Ingen vald variabel mäter förlustavdrag. membership-0205: Inga valda variabler mäter förlustavdrag. membership-0206: Ingen vald variabel mäter förlustavdrag. membership-0207: Ingen vald variabel mäter förlustavdrag. membership-0208: Förlustavdrag ingår endast som beräkningsunderlag för taxerad förvärvsinkomst. membership-0209: Avdrag för försäljningskostnader i terminsersättningen är inte förlustavdrag. membership-0210: Extra bostadsavdrag är inte förlustavdrag eller samlingsbelopp med sådana. membership-0211: Ingen vald variabel avser förlustavdrag. membership-0212: Variabeln anger utnyttjat förlustavdrag för förlustutjämning. Det skyddade medlemskapet behålls även över sektionsgränser. membership-0213: Ingen vald variabel mäter förlustavdrag. membership-0214: Ingen vald variabel mäter förlustavdrag. membership-0215: Ingen vald variabel avser förlustavdrag. membership-0216: De valda allmänna avdragen avser försäkringspremier och anger inte förlustavdrag. membership-0217: Valda underskott och värdeminskningar är inte angivna som förlustavdrag. membership-0218: Kapitalunderskott och ospecificerade kapital- eller tjänsteavdrag är inte uttryckliga förlustavdrag. membership-0219: Inga valda variabler mäter förlustavdrag. membership-0220: Särskilda avdrag är inte uttryckligen förlustavdrag. membership-0221: Källan anger utnyttjat förlustavdrag; det skyddade medlemskapet behålls. membership-0222: Valda kapitalförluster är uttryckligen undantagna; övriga valda avdrag avser andra kategorier. membership-0223: De valda förlustvariablerna mäter kapitalförluster, vilka definitionen uttryckligen utesluter. membership-0224: De valda förlusterna är enskilda kapitalförluster, vilka definitionen utesluter, även när avdragsgilla. membership-0225: Investeraravdrag och avdrag från vinst är inte förlustavdrag. membership-0226: Inga valda variabler mäter förlustavdrag. membership-0227: Valda omkostnadsbelopp är inte förlustavdrag. membership-0228: Inga valda variabler mäter förlustavdrag. membership-0229: Vinster och uppskovsbelopp är inte förlustavdrag. membership-0230: Ingen vald variabel mäter förlustavdrag. membership-0231: Ingen vald variabel omfattas av definitionen. membership-0232: Ingen vald variabel mäter förlustavdrag eller en uttrycklig summa med förlustavdrag. membership-0233: Outnyttjade näringsunderskott är inte uttryckligen kandidatens förlustavdrag. membership-0234: Underskott i näringsverksamhet och övriga kostnadsavdrag är inte uttryckligt förlustavdrag. membership-0235: Inga valda variabler mäter förlustavdrag. membership-0236: Inga valda variabler mäter förlustavdrag. membership-0237: Inga valda variabler mäter förlustavdrag. membership-0238: Valda realisationsförluster är enskilda kapitalförluster, vilka definitionen utesluter. membership-0239: Ingen vald variabel mäter förlustavdrag. membership-0240: Inga valda variabler mäter förlustavdrag. membership-0241: Ingen vald variabel mäter förlustavdrag. membership-0242: Skattereduktion för kapitalunderskott är inte förlustavdrag. membership-0243: Statligt extra avdrag anges inte inkludera förlustavdrag. membership-0244: Ingen vald variabel mäter förlustavdrag. membership-0245: Ingen vald variabel mäter förlustavdrag. membership-0246: Ingen vald variabel i sektionen mäter förlustavdrag. membership-0247: Ingen vald variabel mäter förlustavdrag. membership-0248: Ingen vald variabel mäter förlustavdrag. membership-0249: Valda aktiva näringsunderskott är inte uttryckligen förlustavdrag. membership-0250: Valda underskottsbelopp och uppskovsavdrag är inte uttryckliga förlustavdrag enligt definitionen. membership-0251: Uppskovsbelopp är inte förlustavdrag. membership-0252: Ingen vald variabel mäter förlustavdrag. membership-0253: Ingen vald variabel mäter förlustavdrag. membership-0254: Samlingsbeloppet inkluderar uttryckligen förlustavdrag och omfattas därför av definitionen även i denna sektion. membership-0255: Inga valda variabler mäter förlustavdrag. membership-0256: Inga valda variabler mäter förlustavdrag. membership-0257: Ingen vald variabel mäter förlustavdrag. membership-0258: Ingen vald variabel mäter förlustavdrag. membership-0259: Ingen vald variabel avser förlustavdrag. membership-0260: Ingen vald variabel mäter förlustavdrag. membership-0261: Inga valda variabler mäter förlustavdrag. membership-0262: Ingen vald variabel mäter förlustavdrag. membership-0263: Ingen vald variabel mäter förlustavdrag. membership-0264: Ingen vald variabel mäter förlustavdrag. membership-0265: Inga valda variabler mäter förlustavdrag; de avser imputering eller mottaget underhåll. membership-0266: Ingen vald variabel mäter förlustavdrag eller ett uttryckligt samlingsbelopp med förlustavdrag. membership-0267: Skatteeffekt av realisationsresultat är inte förlustavdrag. membership-0268: Ingen vald variabel mäter förlustavdrag. membership-0269: Ingen vald variabel mäter förlustavdrag.\ncatalog:occurrence:218895\ncatalog:occurrence:219306\ncatalog:variable_text:23623:1826:2191\ncatalog:variable_text:23697:9496:9862\ncatalog:variable_text:23698:9496:9862\ncatalog:variable_text:23699:1826:2191\ncatalog:variable_text:23700:9496:11323\ncatalog:variable_text:23701:12418:16071\ncatalog:variable_text:23702:9496:9862\ncatalog:variable_text:23703:1826:2191\ncatalog:variable_text:23704:13879:16071\ncatalog:variable_text:23708:12418:13149\ncatalog:variable_text:23753:12418:16071\ncatalog:variable_text:23761:15340:16071\ncatalog:variable_text:23807:12418:16071\ncatalog:variable_text:23808:12418:16071\ncatalog:variable_text:23809:12418:16071\ncatalog:variable_text:23810:12053:12418\ncatalog:variable_text:23811:12053:16071\ncatalog:variable_text:23812:15706:16071\ncatalog:variable_text:23813:12418:16071\ncatalog:variable_text:23814:12053:16071\ncatalog:variable_text:24040:9496:10592\ncatalog:variable_text:24080:12053:12418\ncatalog:variable_text:24084:9496:11323\ncatalog:variable_text:24096:12053:12418\ncatalog:variable_text:24097:12053:12418\ncatalog:variable_text:24334:14245:16071\ncatalog:variable_text:24374:12418:16071\ncatalog:variable_text:24376:13149:16071\ncatalog:variable_text:24394:1826:2191\ncatalog:variable_text:24395:1826:2191\ncatalog:variable_text:24396:1826:2191\ncatalog:variable_text:24465:13149:13514\ncatalog:variable_text:24468:1826:2191\ncatalog:variable_text:24572:1826:2191\ncatalog:variable_text:24573:1826:2191\ncatalog:variable_text:24574:1826:2191\ncatalog:variable_text:24600:1826:2191\ncatalog:variable_text:24601:1826:2191\ncatalog:variable_text:24608:1826:2191\ncatalog:variable_text:24614:1826:2191\ncatalog:variable_text:24630:1826:2191\ncatalog:variable_text:24631:1826:2191\ncatalog:variable_text:24633:1826:2191\ncatalog:variable_text:24697:1826:2191\ncatalog:variable_text:24702:1826:2191\ncatalog:variable_text:24715:1826:2191\ncatalog:variable_text:24738:1826:2191\ncatalog:variable_text:24739:10227:10957\ncatalog:variable_text:24741:15340:16071\ncatalog:variable_text:24752:12418:16071\ncatalog:variable_text:24758:12053:12418\ncatalog:variable_text:24759:12053:12418\ncatalog:variable_text:24760:12053:12418\ncatalog:variable_text:24784:12053:12418\ncatalog:variable_text:24785:12053:12418\ncatalog:variable_text:24786:12053:12418\ncatalog:variable_text:24787:13514:16071\ncatalog:variable_text:24788:12053:12418\ncatalog:variable_text:24791:12053:12418\ncatalog:variable_text:24798:10592:10957\ncatalog:variable_text:24819:15706:16071\ncatalog:variable_text:24833:12053:12418\ncatalog:variable_text:24872:12053:12418\ncatalog:variable_text:24878:12053:12418\ncatalog:variable_text:24895:10592:10957\ncatalog:variable_text:24927:13514:16071\ncatalog:variable_text:24952:10957:11323\ncatalog:variable_text:24953:10957:11323\ncatalog:variable_text:25001:13514:16071\ncatalog:variable_text:25008:12418:16071\ncatalog:variable_text:25029:15340:16071\ncatalog:variable_text:25065:14245:16071\ncatalog:variable_text:25066:12053:16071\ncatalog:variable_text:25067:12053:12418\ncatalog:variable_text:25089:12053:16071\ncatalog:variable_text:25102:12418:16071\ncatalog:variable_text:25104:12418:16071\ncatalog:variable_text:25107:12053:16071\ncatalog:variable_text:25110:12418:16071\ncatalog:variable_text:25111:12053:16071\ncatalog:variable_text:25112:12053:16071\ncatalog:variable_text:25113:12418:16071\ncatalog:variable_text:25131:12053:16071\ncatalog:variable_text:25133:12053:16071\ncatalog:variable_text:25134:15340:16071\ncatalog:variable_text:25135:15706:16071\ncatalog:variable_text:25236:12053:12418\ncatalog:variable_text:25237:9496:10957\ncatalog:variable_text:25238:12053:12418\ncatalog:variable_text:25239:9496:9862\ncatalog:variable_text:25240:9496:9862\ncatalog:variable_text:25241:9496:9862\ncatalog:variable_text:25344:13514:16071\ncatalog:variable_text:25351:12418:16071\ncatalog:variable_text:25365:15340:16071\ncatalog:variable_text:25401:1826:2191\ncatalog:variable_text:25404:9496:10227\ncatalog:variable_text:25434:13879:16071\ncatalog:variable_text:25446:12418:13879\ncatalog:variable_text:25456:12418:16071\ncatalog:variable_text:25588:12418:16071\ncatalog:variable_text:25589:12418:16071\ncatalog:variable_text:25590:1826:2191\ncatalog:variable_text:25600:1826:2191\ncatalog:variable_text:25601:12418:16071\ncatalog:variable_text:25615:12053:12418\ncatalog:variable_text:25616:12053:12418\ncatalog:variable_text:25619:10592:10957\ncatalog:variable_text:25619:12053:12418"
@@ -33494,129 +33806,3 @@ kind = "set"
 subject = "individregister: bkungr02"
 fields = { "classification" = "class/sni/sni2002" }
 evidence = "Column BKUNGR02, labelled \"Näringsgren för individ — största anställningen, SNI2002\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
-
-[[statement]]
-kind = "set"
-subject = "var:aktuell-folkbokforingsort"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2003, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010)."
-
-[[statement]]
-kind = "set"
-subject = "var:bforsin"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2008, lkf/lkf2009)."
-
-[[statement]]
-kind = "set"
-subject = "var:bforsut"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2008, lkf/lkf2009)."
-
-[[statement]]
-kind = "set"
-subject = "var:blkfut"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2009, lkf/lkf2010)."
-
-[[statement]]
-kind = "set"
-subject = "var:fodelselan"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2010, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014)."
-
-[[statement]]
-kind = "set"
-subject = "var:fors"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013)."
-
-[[statement]]
-kind = "set"
-subject = "var:forsamling-den-1-11"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2003, lkf/lkf2004, lkf/lkf2007, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012)."
-
-[[statement]]
-kind = "set"
-subject = "var:juridisk-form"
-fields.classification = "class/jurform"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."
-
-[[statement]]
-kind = "set"
-subject = "var:kommun"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013)."
-
-[[statement]]
-kind = "set"
-subject = "var:lan"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013)."
-
-[[statement]]
-kind = "set"
-subject = "var:lan-kommun-forsamling"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2007, lkf/lkf2008, lkf/lkf2009)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren-bngr2"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2002, sni/sni2007)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren-enskild-naringsidkare"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren-for-individ"
-fields.classification = "class/sni/sni2007"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren-for-individ-bkungr07"
-fields.classification = "class/sni/sni2007"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren-individ-storsta-anstallning-sni2002-sni2007"
-fields.classification = "class/sni/sni2007"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
-
-[[statement]]
-kind = "set"
-subject = "var:naringsgren-tvasifferniva-kosthushallsforestandare"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2002, sni/sni2007)."
-
-[[statement]]
-kind = "set"
-subject = "var:sektortillhorighet"
-fields.classification = "class/sektor"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbildningsinriktning-3-positioner"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbildningsniva-3-positioner"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
-
-[[statement]]
-kind = "set"
-subject = "var:wngr1"
-fields.classification = "class/sni"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."

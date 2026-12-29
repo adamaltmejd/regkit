@@ -315,7 +315,8 @@ fn check_period(period: &Value, path: String, issues: &mut Issues) {
             format!("period year {period} must be from 1900 to 2099")
         }
         Value::String(s) => format!(
-            "period string {} must match a period grammar form {PERIOD_FORMS}",
+            "period string {} must be \"_default\" or match a period grammar form {PERIOD_FORMS}; \
+             write a range as {{\"from\": ..., \"to\": ...}}",
             q(s)
         ),
         Value::Object(_) if period_range(period).is_some_and(|(lo, hi)| lo <= hi) => return,
@@ -331,8 +332,8 @@ fn check_period(period: &Value, path: String, issues: &mut Issues) {
                              period-token endpoints"
             .into(),
         Value::Array(list) => return check_period_list(list, &path, issues),
-        _ => "period must be an int, a period-token string, a {'from','to'} range object, \
-              or a list of those segment forms"
+        _ => "period must be an int, a period-token string, \"_default\", a {'from','to'} range \
+              object, or a list of int, token and range forms"
             .into(),
     };
     issues.error("invalid_period", path, message);

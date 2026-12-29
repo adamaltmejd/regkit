@@ -124,15 +124,23 @@ impl Feedback {
                 (REPLY_TO, Value::String(text)) if self.form && is_address(&text) => {
                     note.reply_to = Some(text);
                 }
-                _ => return Err(Error::invalid_parameter(&name)),
+                (MESSAGE, _) => return Err(refuse_message()),
+                (PAGE, _) if self.form => return Err(refuse_page()),
+                (REPLY_TO, _) if self.form => {
+                    return Err(Error::invalid_parameter(
+                        REPLY_TO,
+                        "must be a plain email address",
+                    ));
+                }
+                _ => return Err(Error::invalid_parameter(&name, "is not a parameter here")),
             }
         }
         if note.message.is_empty() {
-            return Err(Error::invalid_parameter(MESSAGE));
+            return Err(refuse_message());
         }
         // The form always names the page it was sent from; the mail is about it.
         if self.form && note.page.is_none() {
-            return Err(Error::invalid_parameter(PAGE));
+            return Err(refuse_page());
         }
         if !self.take() {
             return Err(Error::new(
@@ -253,6 +261,20 @@ pub fn tool(openapi: &Value) -> Tool {
     .with_raw_output_schema(crate::mcp::with_defs(output, openapi))
 }
 
+fn refuse_message() -> Error {
+    Error::invalid_parameter(
+        MESSAGE,
+        format!("must be a text of 1 to {MAX_CHARS} characters, not only spaces"),
+    )
+}
+
+fn refuse_page() -> Error {
+    Error::invalid_parameter(
+        PAGE,
+        format!("must be the page's path, at most {MAX_PAGE} characters"),
+    )
+}
+
 /// Whether to serve the tool and the form: `flag` (`--feedback`), or [`ENV`] `1`. A
 /// value of [`ENV`] other than `0` or `1` is refused, so a typo does not silently leave
 /// them off.
@@ -260,6 +282,6 @@ pub fn enabled(flag: bool) -> Result<bool, Error> {
     match std::env::var(ENV).as_deref() {
         Err(_) | Ok("0") => Ok(flag),
         Ok("1") => Ok(true),
-        Ok(_) => Err(Error::invalid_parameter(ENV)),
+        Ok(_) => Err(Error::invalid_parameter(ENV, "must be 0 or 1")),
     }
 }

@@ -1,6 +1,114 @@
 
 [[statement]]
 kind = "set"
+subject = "hostsadda-arealer: {lan,ordlan} @2018"
+fields = { "classification" = "class/lkf/lkf2018" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\n\nLegacy exact value-set label: 2018-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hostsadda-arealer: {lan,ordlan} @2019"
+fields = { "classification" = "class/lkf/lkf2019" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hostsadda-arealer: {lan,ordlan} @2020"
+fields = { "classification" = "class/lkf/lkf2020" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hostsadda-arealer: {lan,ordlan} @2021"
+fields = { "classification" = "class/lkf/lkf2021" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hostsadda-arealer: {lan,ordlan} @2022"
+fields = { "classification" = "class/lkf/lkf2022" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hostsadda-arealer: {lan,ordlan} @2023"
+fields = { "classification" = "class/lkf/lkf2023" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hostsadda-arealer: {lan,ordlan} @2024"
+fields = { "classification" = "class/lkf/lkf2024" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hostsadda-arealer: {lan,ordlan} @2016"
+fields = { "classification" = "class/lkf/lkf2016" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hostsadda-arealer: {lan,ordlan} @2017"
+fields = { "classification" = "class/lkf/lkf2017" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "ekologiska-arealer: {lan,ordlan} @2016"
+fields = { "classification" = "class/lkf/lkf2016" }
+evidence = "The organic areas table carries the same 21 county codes as the autumn-sown areas table's county columns, which are bound to the edition of each year."
+
+[[statement]]
+kind = "set"
+subject = "ekologiska-arealer: {lan,ordlan} @2017"
+fields = { "classification" = "class/lkf/lkf2017" }
+evidence = "The organic areas table carries the same 21 county codes as the autumn-sown areas table's county columns, which are bound to the edition of each year."
+
+[[statement]]
+kind = "set"
+subject = "ekologiska-arealer: {lan,ordlan} @2018"
+fields = { "classification" = "class/lkf/lkf2018" }
+evidence = "The organic areas table carries the same 21 county codes as the autumn-sown areas table's county columns, which are bound to the edition of each year."
+
+[[statement]]
+kind = "set"
+subject = "ekologiska-arealer: {lan,ordlan} @2019"
+fields = { "classification" = "class/lkf/lkf2019" }
+evidence = "The organic areas table carries the same 21 county codes as the autumn-sown areas table's county columns, which are bound to the edition of each year."
+
+[[statement]]
+kind = "set"
+subject = "ekologiska-arealer: {lan,ordlan} @2020"
+fields = { "classification" = "class/lkf/lkf2020" }
+evidence = "The organic areas table carries the same 21 county codes as the autumn-sown areas table's county columns, which are bound to the edition of each year."
+
+[[statement]]
+kind = "set"
+subject = "ekologiska-arealer: {lan,ordlan} @2021"
+fields = { "classification" = "class/lkf/lkf2021" }
+evidence = "The organic areas table carries the same 21 county codes as the autumn-sown areas table's county columns, which are bound to the edition of each year."
+
+[[statement]]
+kind = "set"
+subject = "ekologiska-arealer: {lan,ordlan} @2022"
+fields = { "classification" = "class/lkf/lkf2022" }
+evidence = "The organic areas table carries the same 21 county codes as the autumn-sown areas table's county columns, which are bound to the edition of each year."
+
+[[statement]]
+kind = "set"
+subject = "ekologiska-arealer: {lan,ordlan} @2023"
+fields = { "classification" = "class/lkf/lkf2023" }
+evidence = "The organic areas table carries the same 21 county codes as the autumn-sown areas table's county columns, which are bound to the edition of each year."
+
+[[statement]]
+kind = "set"
+subject = "ekologiska-arealer: {lan,ordlan} @2024"
+fields = { "classification" = "class/lkf/lkf2024" }
+evidence = "The organic areas table carries the same 21 county codes as the autumn-sown areas table's county columns, which are bound to the edition of each year."
+
+[[statement]]
+kind = "set"
 subject = "var:bortfallskod"
 fields = { "sets" = [] }
 evidence = "Objektbortfall är en undersökningskvalitetsmarkör.\ncatalog:variable_text:26200:16801:20089"
@@ -603,15 +711,3 @@ kind = "set"
 subject = "var:kundnr"
 fields.identifier = true
 evidence = "Identifier: the customer number of an agricultural holding. A serial number or id of a person, firm, case, spell or household is an identifier, flag-more only (audit for #2984 finding 2). Provider label: \"Kundnummer Jordbruksföretag\""
-
-[[statement]]
-kind = "set"
-subject = "var:lan"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024)."
-
-[[statement]]
-kind = "set"
-subject = "var:ordlan"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024)."

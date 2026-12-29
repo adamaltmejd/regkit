@@ -18,8 +18,9 @@ pub const OPERATIONS: &[Operation] = &[Operation {
     paths: &["/api/coverage/{ref}"],
     tool: Some("coverage"),
     description: "Which years a register, table or variable exists: per table its periods, gaps \
-        (with reason) and releases. A release's population points into \
-        `population_definitions` by `definition_index`.",
+        (with reason) and releases. A period ends the day before its `end`: `end` 2025-01-01 \
+        means through 2024. A release's `definition_index` is the place of its population in \
+        `population_definitions`.",
     params: &[Param::required("ref", Type::Ref)],
     cache: Cache::Minute,
     run: coverage,
@@ -58,9 +59,9 @@ pub struct CoverageTable {
 #[derive(Serialize, ToSchema)]
 pub struct CoverageGap {
     period: Period,
-    /// `no_release`: no release; `release_without_column`: released without this column;
-    /// `documented_without_column`: documented but not delivered; `ambiguous`: more than
-    /// one form; `withheld`: not delivered on purpose.
+    /// `no_release`: no release; `release_without_column`: a release covers the period without
+    /// this variable's column (a table's gap: a release that delivers no column at all);
+    /// `documented_without_column`: documented but not delivered.
     reason: String,
 }
 

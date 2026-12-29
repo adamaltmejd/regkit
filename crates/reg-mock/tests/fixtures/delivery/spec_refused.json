@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "format": "parquet",
   "layout": "delivery",
   "project": { "name": "Delivery spec guard fixture", "hash": "fixture" },

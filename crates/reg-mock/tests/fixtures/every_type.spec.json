@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "format": "dta",
   "layout": "delivery",
   "project": { "name": "Every type", "hash": "fixture" },
@@ -24,17 +24,10 @@
         { "name": "Stor", "type": "decimal", "storage": { "type": "decimal", "precision": 20, "scale": 4 } },
         { "name": "Andel", "type": "decimal", "storage": { "type": "real" } },
         { "name": "Antal", "type": "integer", "storage": { "type": "bigint" } },
-        { "name": "Arbdagar", "type": "integer", "codes": [
-          { "code": "5", "sentinel": false },
-          { "code": "0", "sentinel": false }
-        ], "zero_rate": 1.0, "null_rate": 1.0 },
+        { "name": "Arbdagar", "type": "integer", "codes": "days", "zero_rate": 1.0, "null_rate": 1.0 },
         { "name": "Flagga", "type": "boolean", "storage": { "type": "bit" } },
         { "name": "Registrerad", "type": "datetime", "storage": { "type": "datetime2" } },
-        { "name": "Sun2000niva", "type": "text", "codes": [
-          { "code": "1", "label": "Förgymnasial", "sentinel": false },
-          { "code": "5", "label": "Eftergymnasial", "sentinel": false },
-          { "code": "*", "label": "Uppgift saknas", "sentinel": true }
-        ] },
+        { "name": "Sun2000niva", "type": "text", "codes": "level" },
         { "name": "AyfAr", "type": "integer", "storage": { "type": "int" }, "attribute": "year", "encoding": "year", "null_rate": 0.0 }
       ]
     },
@@ -49,5 +42,9 @@
         { "name": "Namn", "type": "text" }
       ]
     }
-  ]
+  ],
+  "code_lists": {
+    "days": { "codes": ["5", "0"] },
+    "level": { "codes": ["1", "5"], "sentinels": ["*"] }
+  }
 }

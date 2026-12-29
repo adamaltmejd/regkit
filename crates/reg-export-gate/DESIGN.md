@@ -17,7 +17,7 @@ imitates it (maintainer, 2026-10-25). Issue #1803.
   runner, a pipeline), never linked into it: it installs a process-wide panic hook and
   aborts when out of memory.
 - **Dependencies.** `parquet` (arrow-rs) with `arrow-array` and `arrow-schema` reads and
-  will write Parquet. Reading accepts the codecs R's arrow, pyarrow, DuckDB and Polars
+  writes Parquet. Reading accepts the codecs R's arrow, pyarrow, DuckDB and Polars
   write: snappy, zstd, gzip and lz4; another codec is `unreadable`. `serde` and
   `serde_json` load the schema and policy as closed types; a p-table bound is parsed
   from its JSON text with Rust's correctly rounded parser (`raw_value`), since
@@ -275,8 +275,10 @@ arises. The baseline arguments are optional here: the review page shows the rend
 review, compared with the baseline current when the page is shown, so a gate-time
 review in `.diagnostics/` is a record, and the source of the review flags.
 
-Exit status maps onto the runner's closed status; the runner reads nothing from stdout
-or the report:
+Exit status maps onto the runner's closed status; the runner reads nothing from stdout.
+On a refusal it also reads the report's findings, and the file sizes beside `too_large`,
+and relays them to the agent ([reg-run's note](../reg-run/DESIGN.md), "A refusal's
+findings"):
 
 | Gate exit | stdout | Runner status |
 |---|---|---|

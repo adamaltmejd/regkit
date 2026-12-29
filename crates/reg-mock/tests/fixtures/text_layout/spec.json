@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "format": "parquet",
   "layout": "standard",
   "project": { "name": "Text layout fixture", "hash": "fixture" },
@@ -26,20 +26,15 @@
       },
       "columns": [
         { "name": "LopNr", "type": "identifier", "attribute": "person_key", "identifier": true },
-        {
-          "name": "Ort",
-          "type": "text",
-          "codes": [
-            { "code": "Malmö", "sentinel": false },
-            { "code": "Göteborg", "sentinel": false },
-            { "code": "Åre\tNorr", "sentinel": false }
-          ]
-        },
+        { "name": "Ort", "type": "text", "codes": "town" },
         { "name": "Inkomst", "type": "decimal", "storage": { "type": "decimal", "precision": 10, "scale": 2 } },
         { "name": "Andel", "type": "decimal", "storage": { "type": "real" } },
         { "name": "FodelseDatum", "type": "date", "storage": { "type": "date" }, "attribute": "birth_date" },
         { "name": "Registrerad", "type": "datetime", "storage": { "type": "datetime2" } }
       ]
     }
-  ]
+  ],
+  "code_lists": {
+    "town": { "codes": ["Malmö", "Göteborg", "Åre\tNorr"] }
+  }
 }

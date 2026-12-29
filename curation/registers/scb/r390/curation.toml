@@ -15,6 +15,42 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/fritidsfiske.toml:
 
 [[statement]]
 kind = "set"
+subject = "fritidsfiske: kommun @2018"
+fields = { "classification" = "class/lkf/lkf2018" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\n\nLegacy exact value-set label: 2018-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "fritidsfiske: kommun @2019"
+fields = { "classification" = "class/lkf/lkf2019" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "fritidsfiske: {kommun,lan} @2022..2023"
+fields = { "classification" = "class/lkf/lkf2023" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "fritidsfiske: kommun @2016"
+fields = { "classification" = "class/lkf/lkf2016" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "fritidsfiske: kommun @2017"
+fields = { "classification" = "class/lkf/lkf2017" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "fritidsfiske: {sun2000niva_2,sun2020niva_2}"
+fields = { "classification" = "class/sun/sun2020-niva" }
+evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-NIVA.toml:21\n\nLegacy exact value-set label: SUN 2020 - Utbildningsnivå"
+
+[[statement]]
+kind = "set"
 subject = "var:alderslut"
 fields = { "sets" = ["alder"] }
 evidence = "Ålder ingår i åldersgruppen och är en demografisk uppgift.\ncatalog:variable_text:20995:16801:19723"
@@ -1535,21 +1571,3 @@ kind = "set"
 subject = "set:stora-n"
 fields = { "description" = "Antal enheter i aktuellt stratum i populationen. Fas 1 avser första gången urvalspersonen är med i undersökningen, fas 2 den panelgrupp som urvalspersonen tillhör." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nGemensam definition; fasen skiljer.\ncatalog:variable_text:28535:16801:19723\ncatalog:variable_text:28536:16801:19723"
-
-[[statement]]
-kind = "set"
-subject = "var:folkbokforingslan"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2023)."
-
-[[statement]]
-kind = "set"
-subject = "var:kommunkod"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2023)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbildningsniva"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."

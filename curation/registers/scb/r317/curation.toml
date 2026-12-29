@@ -1,6 +1,12 @@
 
 [[statement]]
 kind = "set"
+subject = "tiden-mellan-gymnasieskolan-och-universitetet-hogskolan: {sun2000niva_grov_far,sun2000niva_grov_mor,sun2000niva_grov_up}"
+fields = { "classification" = "class/sun/niva-grovv1" }
+evidence = "python-builder-pre-cutover:curation/classifications/NIVA-GROV.toml:27\n\nLegacy exact value-set label: SUN 2000 NivåGrov"
+
+[[statement]]
+kind = "set"
 subject = "var:aldersgrupp"
 fields = { "sets" = [] }
 evidence = "Åldersgrupp är ett demografiskt mått.\ncatalog:variable_text:44671:14061:14426"
@@ -1115,21 +1121,3 @@ kind = "set"
 subject = "var:skal-till-studieavbrott"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. F22 main reason for dropping out has code \"3=Sjukdom\". SCB's export states it not sensitive; that flag answers a different question."
-
-[[statement]]
-kind = "set"
-subject = "var:sun-niva-grov-mor"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
-
-[[statement]]
-kind = "set"
-subject = "var:sun2000niva-grov-far"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbildningsniva-grov"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."

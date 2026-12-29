@@ -1,5 +1,23 @@
 [[statement]]
 kind = "set"
+subject = "vagtrafikolyckor: {komm,lan} @2000"
+fields = { "classification" = "class/lkf/lkf2000" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "vagtrafikolyckor: {komm,lan} @2001"
+fields = { "classification" = "class/lkf/lkf2001" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2001.toml:27\n\nLegacy exact value-set label: LKF 2001-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "vagtrafikolyckor: {komm,lan} @2002"
+fields = { "classification" = "class/lkf/lkf2002" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2002.toml:25\n\nLegacy exact value-set label: LKF 2002-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
 subject = "var:abelys"
 fields = { "sets" = ["ljusforhallanden"] }
 evidence = "Vägbelysning hör till ljusförhållanden vid olyckan.\ncatalog:variable_text:45854:10957:12053"
@@ -1030,15 +1048,3 @@ kind = "set"
 subject = "var:hinder-pa-vagbanan"
 fields = { "sensitive" = true }
 evidence = "COS answers and review round 1, 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. Codes of their own state sickness (7) and suicide (8). Column label: \"Hinder på vägbanan\". SCB's export states it not sensitive; that flag answers a different question."
-
-[[statement]]
-kind = "set"
-subject = "var:kommun"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000, lkf/lkf2001, lkf/lkf2002)."
-
-[[statement]]
-kind = "set"
-subject = "var:lan"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000, lkf/lkf2001, lkf/lkf2002)."

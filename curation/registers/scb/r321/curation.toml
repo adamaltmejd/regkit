@@ -1,6 +1,30 @@
 
 [[statement]]
 kind = "set"
+subject = "kommuner: llkk @2020"
+fields = { "classification" = "class/lkf/lkf2020" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kommuner: llkk @2024"
+fields = { "classification" = "class/lkf/lkf2024" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kommuner: region @2008"
+fields = { "classification" = "class/lkf/lkf2007" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "kommuner: llkk @2016"
+fields = { "classification" = "class/lkf/lkf2016" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
 subject = "kommuner: fr45_4 where key = 'v28625'"
 fields = { "variable" = "webbplats-med-mojlighet-att-skicka-meddelanden-fr45-4-2" }
 evidence = "One keyed meaning was split by release-specific column names."
@@ -11110,9 +11134,3 @@ kind = "set"
 subject = "regioner: Fr1a_9_text where key = 'v48999'"
 fields = { "variable" = "politisk-majoritet-annat-parti" }
 evidence = "crates/DESIGN.md (identity): column Fr1a_9_text is the same free-text party answer in the 2024 survey.\ncatalog:variable_text:scb/lokal-demokrati/politisk-majoritet-annat-parti-fritext:19723:20089\ncatalog:variable_text:scb/lokal-demokrati/politisk-majoritet-annat-parti:16801:17167"
-
-[[statement]]
-kind = "set"
-subject = "var:kommun"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2007, lkf/lkf2016, lkf/lkf2020, lkf/lkf2024)."

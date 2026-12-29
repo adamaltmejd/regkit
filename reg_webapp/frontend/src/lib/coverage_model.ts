@@ -14,20 +14,10 @@ import {
   type VariableColumn,
   variableColumns,
 } from "./add_columns";
-import type {
-  CatalogSegment,
-  Context,
-  Coverage,
-  Graph,
-  OrderCheck,
-} from "./api";
+import type { CatalogSegment, Context, Graph, OrderCheck } from "./api";
 
 import { count, svCollator } from "./catalog";
-import {
-  deliveredPeriods,
-  segmentYears,
-  sourcePeriodLabel,
-} from "./catalog_period";
+import { segmentYears, sourcePeriodLabel } from "./catalog_period";
 import {
   chosenDatabase,
   databasesLine,
@@ -43,7 +33,7 @@ import {
   uncoveredYears,
   yearWindowLabel,
 } from "./period";
-import { fileLane, variableSpans, type Widen } from "./picker_graph";
+import { fileLane, variableSpans } from "./picker_graph";
 import {
   catalogBindings,
   isCatalogSource,
@@ -54,13 +44,7 @@ import {
 } from "./project_data";
 import type { Probe } from "./refusals";
 import { studyWindowInterval } from "./reg_core";
-import {
-  columnDateRuns,
-  columnYearRuns,
-  datedYearRuns,
-  displayedPeriods,
-  wholeYears,
-} from "./study_window";
+import { columnYearRuns, datedYearRuns, joinRuns } from "./study_window";
 import {
   issueNames,
   issueRefs,
@@ -87,8 +71,6 @@ export interface CoverageInput {
   tables: readonly TablePeriodMetadata[] | null;
   validation: OrderCheck | null;
   successions: readonly Graph[];
-  /** What the register's tables deliver. */
-  coverage: Coverage["tables"];
   /** The shared days of the bound tables and of those with parallel files, by
    * table; a table is missing until its days are read. */
   sharedDays: ReadonlyMap<string, SharedDays>;
@@ -116,7 +98,6 @@ export function coverageModel({
   tables,
   validation,
   successions,
-  coverage,
   sharedDays,
   unreadable,
   draft,
@@ -169,15 +150,6 @@ export function coverageModel({
     binding.columns.filter((column) =>
       deliveredInWindow(offered(column), window),
     );
-  // What every lane, row and the axis draw a segment over, from each table's
-  // cadence; the years to add stay on the delivered days.
-  const drawnSegments = subjects.flatMap((subject) => subject.segments);
-  const cadences = new Map(
-    (tables ?? []).map((table) => [table.fqid, table.cadence]),
-  );
-  const displayed = displayedPeriods(drawnSegments, (table) =>
-    cadences.get(table),
-  );
   const runs = columnYearRuns(
     subjects.flatMap((subject) => subject.segments),
     catalogBounds,
@@ -211,31 +183,14 @@ export function coverageModel({
         run.from,
         run.to,
       ]),
-      // The drawing's years, as its lanes draw them: a delivery drawn over
-      // its table's cadence can end past its last delivered day.
-      ...columnYearRuns(
-        drawnSegments.map((segment) => ({ period: displayed(segment) })),
-        catalogBounds,
-      ).flatMap((run) => [run.from, run.to]),
+      // The drawing's years.
+      ...runs.flatMap((run) => [run.from, run.to]),
       active.from,
       active.to,
     ],
     study,
     catalogBounds,
   );
-  const widen: Widen = (table, drawnIn, parts) =>
-    wholeYears(
-      parts,
-      columnDateRuns(
-        deliveredPeriods(
-          inDatabase(coverage, drawnIn).filter((row) => row.fqid === table),
-          true,
-        ).map((period) => ({ period })),
-        catalogBounds,
-        axis[0],
-      ),
-      cadences.get(table),
-    );
   // Every member of a group in one table: the page's head names it, and a
   // member is its own lane, with no table row (#2561).
   const oneTable =
@@ -285,8 +240,6 @@ export function coverageModel({
       subject.fqid,
       variableSpans({
         columns: columnsOf.get(subject.fqid) ?? [],
-        displayed,
-        widen,
         fileOf,
         variable: subject,
         names,
@@ -327,6 +280,8 @@ export function coverageModel({
     ]),
   );
   const spans = [...spansOf.values()].flat();
+  // The coverage row: the lanes' own runs, so both show the same gaps.
+  const drawnRuns = joinRuns(spans.flatMap((span) => span.segments ?? []));
   /** The columns an add of `files` takes of `binding` inside `window`: the
    * pressed files' rows and, for a variable new to the table, the rows of no
    * named file. Never a file that was not pressed. */
@@ -391,9 +346,6 @@ export function coverageModel({
       fileOf,
     );
   const links = memberLinks(subjects, successions);
-  const years = runs.flatMap((run) =>
-    Array.from({ length: run.to - run.from + 1 }, (_, i) => run.from + i),
-  );
   const outside = study ? uncoveredYears(study, available) : [];
   // A source whose every variable is staged to go leaves the project with
   // them; the bar says so before the press (Operator, #2408).
@@ -881,7 +833,7 @@ export function coverageModel({
     differs,
     available,
     axis,
-    years,
+    drawnRuns,
     outside,
     delivered,
     lanes: lanes.map((lane) =>

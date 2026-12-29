@@ -323,8 +323,8 @@ pure role remaps.
   both columns (maintainer review of the classification pages, 2026-11-05, point 1).
 - **Pine, the ownership colour (`accent` and its stops):** used for exactly one idea —
   this is yours, or this is where you are. Primary button fill (`accent-fg` text), the
-  bar and count on a column item or group that has something in the project, the
-  selected row's bar, the focus ring, the banner's study-window bounds. `accent-bg` is
+  bar and count on a column item or group that has something in the project (not built),
+  the selected row's bar, the focus ring, the banner's study-window bounds. `accent-bg` is
   the wash: selected variable rows, the banner's study-window band, the active segment,
   and on a `LaneGraph` an add window that differs from the study window (see Time).
   `accent-band` is one stop stronger: a ticked span. `accent-soft` is the project
@@ -877,10 +877,15 @@ are proposals approved through that instruction, rather than individual rulings.
   whole school years (1 July to 30 June) read as school years, `1999/2000` for one and
   `1984/1985–2023/2024` for a range (maintainer, #2315, dogfood 2026-11-05); anything
   else reads as the calendar years its first and last days fall in, so a 31 December
-  snapshot is its year (`1968–2025`, not `1968-12-31–2025`; #2315, 2026-11-06). Stretches
+  snapshot is its year (`1968–2025`, not `1968-12-31–2025`; #2315, 2026-11-06). Where a
+  table's releases come in terms, quarters or months (its cadence), its years read in
+  them, `autumn 2011–autumn 2019, autumn 2020`, `2019 Q3`, `February 2020`, the same
+  in a label, a tooltip and an accessible name; a one-day snapshot is still its year,
+  and periods of tables with different grains, read together, are years (#2484; new
+  rule, proposed by the implementer). Stretches
   that meet at that grain read as one range (yearly snapshots `2010–2020`); stretches of
-  different grains stay apart (`2018, 2019/2020`). A gap the
-  server reports inside a year reads as that year too; a gap no whole year fills is the
+  different grains stay apart (`2018, 2019/2020`). In a yearly table, a
+  gap the server reports inside a year reads as that year too; a gap no whole year fills is the
   server's to stop reporting (maintainer, PR #2389, 2026-11-10), except whole delivered
   files a variable is missing from, which an info names by their periods (#2603). Text
   that states delivered years (a list row's, a lane's, a fact's) is read from the catalog periods,
@@ -981,8 +986,9 @@ are proposals approved through that instruction, rather than individual rulings.
 
 - A **source period** is set on `/project`, on the source's card, where the source is
   drawn whole as the **source timeline**: a `LaneGraph` headed by the coverage row of
-  the source's table, its period as the window band with the same thumbs, bounded by
-  that table's coverage, and one lane per binding. A binding's variable name wraps to
+  the source's table, drawn over what the table delivers so that it has the lanes' gaps
+  (#2484; new rule, proposed by the implementer), its period as the window band with the
+  same thumbs, bounded by that table's coverage, and one lane per binding. A binding's variable name wraps to
   two lines before it is cut, at every width (design-detail proposal approved
   2026-12-23). Its columns are drawn as on the
   variable page, one row per run of the variable's columns, each column over the
@@ -1064,6 +1070,9 @@ are proposals approved through that instruction, rather than individual rulings.
   and the `VariableRow`, for every register (#1832, maintainer ruling 2026-10-23): no
   hatch, no gap mark and no legend entry. Elections, censuses and other periodic
   deliveries read as delivered years with space between, which is all the catalog knows.
+  A term, quarter or month without a delivery is empty space the same way, with no
+  tooltip and no list of gaps: the bars' periods say it (maintainer on #3201,
+  2026-12-29).
 
 - The **axis** spans the data a page draws, not the catalog: from the first to the last
   year of that data, joined with the study window when one is set. A variable or group
@@ -1101,9 +1110,9 @@ are proposals approved through that instruction, rather than individual rulings.
   the variable's name sits over the drawing ("Caption + phone line", maintainer 2026-11-10, PR #2394 comment
   6775423821). No
   header, no "Variable" column header and no legend (maintainer 2026-11-04); a screen
-  reader hears the covered years and the years to add. Coverage is one ink box per
-  delivered year, a `surface` hairline between boxes, empty where a year has no
-  delivery. On a variable page it is one drawing with the columns (#1833, maintainer
+  reader hears the covered years and the years to add. Coverage is the lanes' own
+  runs joined, at their dates, so both show the same gaps (#2484), cut into one ink box
+  per calendar year by a `surface` hairline. On a variable page it is one drawing with the columns (#1833, maintainer
   ruling 2026-10-23): it is drawn as a `LaneGraph` headed by the coverage row (axis,
   then coverage with the period thumbs, then lanes), so the band runs through every
   lane. The variable's columns are its lanes, one per table, a 36 px row headed by the
@@ -1191,33 +1200,21 @@ are proposals approved through that instruction, rather than individual rulings.
   "why is Persid spread out over two rows per database?" The spelling rule and the
   fold across releases are proposed by the implementer. A steward's yearly
   files of one table are the same column delivered in several files, one box over their
-  years with a gap where a year is not delivered (maintainer 2026-11-04). Spans are
-  drawn at their real half-open dates, so school years abut instead of sharing a year
-  cell; a one-day period (a 31 December snapshot) takes its calendar year, as its text
-  does (#2408, 2026-11-11). A pill always spans its full period at the table's time
-  grain: a yearly test taken in the spring term covers its whole year, quarterly data
-  the quarters it exists for, and a gap shows only where there is no delivery
-  (maintainer, #2661, 2026-11-25). The grain is the table's cadence as the catalog
-  states it (`year`, `half`, `quarter`, `month`), applied as the catalog measures
-  gaps: each delivery (a run of one variable's abutting days in one table and one
-  file or release) covers at least one cadence step from its first day, so a spring
-  term in a yearly table covers its year and an autumn term the twelve months from 1
-  July. Only the end of a delivery's last segment moves, so a split inside it (a
-  changed wording, a rename) keeps its boundary, two files that touch stay two
-  deliveries, and an open end stays open; a one-day snapshot takes its calendar year,
-  and a table with no step (`day`, `irregular`) is drawn at its dates. Where a table delivers once in a calendar
-  year and a row's columns cover that delivery, they cover the whole year, so a spring-only year
-  of a half-year table draws full, while beside an autumn delivery they lack the gap stays
-  (#2562, maintainer 2026-11-18). The table's deliveries are its `coverage`, in the project's
-  database where one is named: its spans and releases that document no column, less the
-  stretches with no release. Once means one stretch no longer than a cadence step, so two
-  quarters of one year are not once; without a step it is one stretch inside the year, so a
-  school year is never widened (the counting is proposed by the implementer). The drawn period is computed
-  once per page and read by every lane,
-  the rows they pack into and the axis; the years to add and the text keep the
-  catalog's own periods (applying the catalog's cadence rule to the drawing is
-  proposed by the implementer). A `/project` source card keeps the source's cut
-  (#2416). Abutting parts of one name, state and type glyph join into one part before the name is
+  years with a gap where a year is not delivered (maintainer 2026-11-04). Every period is
+  drawn at its real half-open dates, on the lanes and the coverage row alike: a year,
+  school year, term, quarter or month is the interval of its days, so school years abut
+  instead of sharing a year cell (#2408, 2026-11-11), nothing is widened and no table's
+  cadence changes the drawing, so a year with only one of its two terms delivered shows a
+  gap for the other (maintainer on #3201, 2026-12-29: "always draw by date"; replaces the
+  full-period rules of #2661 and #2562). A one-day snapshot (31 December) stands for the
+  period its table is delivered for, its calendar year, as its text does (COS on #3201,
+  2026-12-29; the year for quarterly snapshots too is proposed by the implementer).
+  The rule is reg-core's (`days::snapshot_year`), which `values` states periods by too
+  (crates/DESIGN.md); `snapshotYear` makes that interval for the drawing. The words read the
+  day's own year, in no term, quarter or month, and the same rule tells them which periods
+  are snapshots; the years to add keep the catalog's own periods. A `/project` source card
+  keeps the source's cut (#2416).
+  Abutting parts of one name, state and type glyph join into one part before the name is
   placed, so a column delivered in a file a year reads as one run, across a value-set
   change too (a marker for the change awaits a design trial, maintainer, #2661,
   2026-11-25).
@@ -1279,7 +1276,9 @@ are proposals approved through that instruction, rather than individual rulings.
   Operator's inline-timeline mock-up, maintainer, #2408, 2026-11-11), the variable's
   heading is set in `h3` with a rule above it, and each table is a block with a moss
   guide line (`cat-table` at 35 %, the table pill's border) down its left: the table pill and its delivered years
-  on one line, the years at the right and wrapping between runs, and the spans on a
+  on one line, the years at the right and wrapping between runs (the pill wraps to make
+  room for the longest run, and the years go under it only where even then it does not
+  fit: new rule, proposed by the implementer), and the spans on a
   full-width track below, 16 px in, past the line. A lane's spans start just under its
   name. Hovering or focusing a span
   shows a UI SDK `Tooltip` with no delay only where it says more than the span does

@@ -1,11 +1,13 @@
 //! What a mock draws where the catalog's facts and the rules leave room to draw values
 //! the delivery never holds, at the `reg-mock compile` + `generate` CLI boundaries
 //! (`ARCHITECTURE.md`, "Boundaries and oracles"). A regression that draws a prefix
-//! filter's prefixes though the saved searches hold codes under them, draws a level, a
-//! block or a code longer than the column instead of the most specific ones, keeps the
-//! dots of a column written without them, says nothing about a prefix without codes,
-//! extends a quantile tail below 0, or ignores `min` (in a draw, or one above `p10` in
-//! compile) fails here. Oracle: the fixture's codes and rules and
+//! filter's prefixes though the saved classification holds codes under them, leaves a
+//! linked column without a code list to made-up values, draws a chapter, a block, a level
+//! or a code longer than the column instead of the most specific ones, keeps the dots of a
+//! column written without them, refuses or ignores `weights` on a drawn column, says
+//! nothing about a drawn column or a prefix without codes, extends a quantile tail below
+//! 0, or ignores `min` (in a draw, or one above `p10` in compile) fails here. Oracle: the
+//! fixture's codes and rules and
 //! `plugins/regkit/skills/mock-data/references/mock-rules.md`.
 
 use std::collections::BTreeSet;
@@ -28,7 +30,7 @@ fn run(args: &[&std::ffi::OsStr]) -> Value {
 }
 
 #[test]
-fn draws_codes_under_a_prefix_and_no_negative_amounts() {
+fn draws_classification_codes_and_no_negative_amounts() {
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/prefix_and_floor");
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-prefix-and-floor");
     let _ = std::fs::remove_dir_all(&out);
@@ -56,6 +58,17 @@ fn draws_codes_under_a_prefix_and_no_negative_amounts() {
     assert_eq!(warned.len(), 1);
     assert_eq!(warned[0].0, "/sources/par/columns/HDIA");
     assert!(warned[0].1.contains("Z99") && !warned[0].1.contains("F32"));
+    let named: Vec<&str> = report["warnings"]
+        .as_array()
+        .expect("warnings")
+        .iter()
+        .filter(|w| w["code"] == "codes_drawn")
+        .map(|w| w["at"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        named,
+        ["/sources/par/columns/BDIA", "/sources/par/columns/EKOD"]
+    );
 
     run(&[
         "generate".as_ref(),
@@ -78,6 +91,11 @@ fn draws_codes_under_a_prefix_and_no_negative_amounts() {
 
     let drawn: BTreeSet<&str> = column("HDIA").collect();
     assert_eq!(drawn, BTreeSet::from(["F320", "F323", "F329", "Z99"]));
+    // No list and no filter: the classification's most specific codes of four positions,
+    // not its chapter `05` (above them through a block too long for the column).
+    let drawn: BTreeSet<&str> = column("BDIA").filter(|v| !v.is_empty()).collect();
+    assert_eq!(drawn, BTreeSet::from(["F320", "F323", "F329", "F330"]));
+    assert!(column("EKOD").all(|v| v == "F329" || v.is_empty()));
     assert!(amounts("DAYS").all(|v| v >= 0.0));
     // The extended tail reaches -1.67, so `min` -1 binds.
     assert!(amounts("BALANCE").all(|v| v >= -1.0));

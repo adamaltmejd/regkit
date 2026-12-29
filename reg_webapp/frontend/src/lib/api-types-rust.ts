@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Describe a provider, register, table, variable, set or classification by id or name (a set only by `set/<provider>/<register>/<slug>`; it carries each member's whole `segments` list, so no `segments` call per member is needed). A classification (`class/<family>`) or one of its versions lists its versions, each with its part and the versions it succeeds, and counts the variables that use them (`variable_count`). With `limit` it lists those variables in fqid order, `limit` at a time from `cursor` (`next_cursor`), each briefly: fqid, name, the years it uses the classification (`period`) and the versions it uses (`versions`); its rows are on its `segments`. Without `limit` it lists none. `class` lists the classifications with their versions. No `ref` lists the providers, each with its registers. A register or a table lists its variables in fqid order, `limit` at a time from `cursor`, with `variable_count` and `next_cursor`. A table's period with `yearly: true` is one day a year: `start`, then the same month and day each year, the last the day before `end`. Its releases' populations point into `population_definitions` by `definition_index`. A set's segments name their value sets in `value_set_names`, by hash. With `limit` a register leaves out its sets' member lists (`show` of the set has them). With `limit` a provider lists each register briefly (fqid, name, period, `table_count`, `variable_count`); `show` the register for its variables. The MCP tool sends `limit` 100 unless given; over HTTP no `limit` is the whole summary of a register or a table, and of a provider its registers with their descriptions and counts, a classification's variables aside. `search` with `register=<ref>` finds a register's variables by name. Variables show curated metadata, with the provider's text only as a fallback. A variable, and each set member, lists the provider's quality notes on its columns (`quality_notes`). `evidence=true` adds the provider's original texts, column names, curation locators and linked documents. */
+        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
         get: operations["show_without_ref"];
         put?: never;
         post?: never;
@@ -28,8 +28,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Describe a provider, register, table, variable, set or classification by id or name (a set only by `set/<provider>/<register>/<slug>`; it carries each member's whole `segments` list, so no `segments` call per member is needed). A classification (`class/<family>`) or one of its versions lists its versions, each with its part and the versions it succeeds, and counts the variables that use them (`variable_count`). With `limit` it lists those variables in fqid order, `limit` at a time from `cursor` (`next_cursor`), each briefly: fqid, name, the years it uses the classification (`period`) and the versions it uses (`versions`); its rows are on its `segments`. Without `limit` it lists none. `class` lists the classifications with their versions. No `ref` lists the providers, each with its registers. A register or a table lists its variables in fqid order, `limit` at a time from `cursor`, with `variable_count` and `next_cursor`. A table's period with `yearly: true` is one day a year: `start`, then the same month and day each year, the last the day before `end`. Its releases' populations point into `population_definitions` by `definition_index`. A set's segments name their value sets in `value_set_names`, by hash. With `limit` a register leaves out its sets' member lists (`show` of the set has them). With `limit` a provider lists each register briefly (fqid, name, period, `table_count`, `variable_count`); `show` the register for its variables. The MCP tool sends `limit` 100 unless given; over HTTP no `limit` is the whole summary of a register or a table, and of a provider its registers with their descriptions and counts, a classification's variables aside. `search` with `register=<ref>` finds a register's variables by name. Variables show curated metadata, with the provider's text only as a fallback. A variable, and each set member, lists the provider's quality notes on its columns (`quality_notes`). `evidence=true` adds the provider's original texts, column names, curation locators and linked documents. */
+        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
         get: operations["show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/codes/{ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A classification version's codes, whole and without labels, grouped by the code one level up: what a program draws or checks codes with. `values` with `classification` pages them with their labels. */
+        get: operations["codes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -62,7 +79,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Which years a register, table or variable exists: per table its periods, gaps (with reason) and releases. A release's population points into `population_definitions` by `definition_index`. */
+        /** @description Which years a register, table or variable exists: per table its periods, gaps (with reason) and releases. A period ends the day before its `end`: `end` 2025-01-01 means through 2024. A release's `definition_index` is the place of its population in `population_definitions`. */
         get: operations["coverage"];
         put?: never;
         post?: never;
@@ -163,7 +180,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The documents about a register (including its tables and variables), table, variable or classification, or about any of a set's member variables. */
+        /** @description The documents about a register (including its tables and variables), table, variable or classification, or about any of a set's member variables. Few registers have documents: an empty list means the catalog has none, not that none exist. For a register with many, use `docs_search` with `register` and `q`. */
         get: operations["docs_related"];
         put?: never;
         post?: never;
@@ -216,7 +233,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The MONA order file for a project_data.json on this data holder's tables: one file per table and delivery, with its columns, row keys, row filter, undeliverable periods and warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing every problem. */
+        /** @description The MONA order file for a project_data.json on this data steward's tables: one file per table and delivery, with its columns, row keys, row filter, undeliverable periods and warnings; or `order_blocked` listing what blocks it: the steward's tables are checked only when nothing else blocks, so fixing those findings can show more. */
         post: operations["materialize_order"];
         delete?: never;
         options?: never;
@@ -233,7 +250,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description What a project_data.json would order: per requested variable, the table, period and column name, the periods that cannot be delivered, the row keys and any warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing every problem. */
+        /** @description What a project_data.json would order: per requested variable, the table, period and column name, the periods that cannot be delivered, the row keys and any warnings; or `order_blocked` listing what blocks it (on a data steward's catalog its tables are checked only once nothing else blocks). */
         post: operations["order"];
         delete?: never;
         options?: never;
@@ -250,7 +267,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Check a project_data.json: every problem with its level. Always 200; `ok` is true when `order` would succeed. `coverage_end_unstated` is one finding per table and period, its variables in `related_fqids`; `quality_note` (a warning) is one per provider note and table. */
+        /** @description Check a project_data.json: its problems with their levels. `ok` is true when `order` would succeed. On a data steward's catalog its tables are checked only when nothing else blocks, so fixing the errors can show more. Here and in `order` and `materialize_order`, `coverage_end_unstated` is one finding per table and period, its variables in `related_fqids`, and `quality_note` (a warning) one per provider note and table. */
         post: operations["validate"];
         delete?: never;
         options?: never;
@@ -265,7 +282,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Find the variables behind column names (up to 200), optionally in one register. Each match lists the tables that deliver it under that name and the years they do. On a steward catalog only the years a held file delivers it under that name count, and a variable never so delivered is not a match. Names that match nothing are reported as unmatched. */
+        /** @description Find the variables behind column names (up to 200), optionally in one register. Each match lists the tables that deliver it under that name and the years they do. On a data steward's catalog only the years a held file delivers it under that name count, and a variable never so delivered is not a match. Names that match nothing are reported as unmatched. */
         get: operations["resolve"];
         put?: never;
         post?: never;
@@ -299,7 +316,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The columns of a table, a register or a variable's tables over a period, with type, length, value set, role and row key. A line's value set is named in `value_set_names`, by hash. */
+        /** @description The columns of a table, a register or a variable's tables over a period, with type, length, value set, role and row key. A line's value set is named in `value_set_names`, by hash. A line states the type, length and value set of the latest years in its period, and `varies` which of them differ earlier: `values` with `ref`, `period` and `table` then gives the codes with their years, `segments` the types. */
         get: operations["schema"];
         put?: never;
         post?: never;
@@ -316,7 +333,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Search registers, tables, variables, codes and documents by text, best match first. A hit matches every word of `q`; when nothing does, hits matching the most words come first. `tag` keeps only that tag's variables. For exact column names use `resolve`. */
+        /** @description Search registers, tables, variables, codes and documents by text. A hit matches every word of `q`; when nothing does, hits matching the most words come first. The order is rough: a variable with exactly that name can be far down, so narrow with `register` and `type`. For exact column names use `resolve`. */
         get: operations["search"];
         put?: never;
         post?: never;
@@ -333,7 +350,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description A variable's columns over time: per table, column name and period one row, in time order, with the provider's wording and the form (type, value set, flags) where stated. A change of form or wording starts a new row. A row's `value_set` is named in `value_set_names`, by hash. On a data holder's catalog, also its columns and files over the years it holds. A table ref with `variable` (up to 200 variables) lists those variables' rows in that table, in one list. `evidence=true` adds the deliveries behind each row and the curated values that replaced the provider's. */
+        /** @description A variable's columns over time: per table, column name and period one row, in time order, with the provider's wording and the form (type, value set, flags) where stated. A change of form or wording starts a new row. A row's `value_set` is named in `value_set_names`, by hash. A period ends the day before its `end`: `end` 2025-01-01 means through 2024. On a data steward's catalog, also its columns and files over the years it holds. A table ref with `variable` (up to 200 variables) lists those variables' rows in that table, in one list. `evidence=true` adds the deliveries behind each row and the curated values that replaced the provider's. */
         get: operations["segments"];
         put?: never;
         post?: never;
@@ -350,7 +367,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The codes and labels of a value set, by `value_set` hash or `classification`. `parent` steps through a hierarchy one level at a time; `q` searches it. Or give `value_sets` (up to 200 hashes) to read many lists at once, for example all of one variable's: lists that are versions of one another come as one family with one table of (code, label) rows, each row naming the lists that hold it. Or give `code` (and `label`) to find the value sets that contain it. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version. */
+        /** @description Codes and labels. For a variable's codes give `ref` (the variable), with `period` and `table` to narrow: the (code, label) rows of every list it uses there, as one table per family of lists that are versions of one another, newest first, each with its years. A row applies through its family's `period`, or through its own where it has one. `used` says which table and column use a list where there are several, and `unlisted` the years with no code list (where it names a `classification`, read that one). A family pages on its own: repeat the request with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one list's items: `parent` steps through a hierarchy one level at a time. `q` searches codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without years. Or give `code` and `label` to find the value sets that hold that pair: `label` is the exact label, and is left out only when the item has none. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version. */
         get: operations["values"];
         put?: never;
         post?: never;
@@ -375,6 +392,18 @@ export interface components {
          * @enum {string}
          */
         Change: "added" | "removed" | "relabelled";
+        /** @description A classification version's codes without labels, in the order `values` lists them. */
+        ClassificationCodes: {
+            /** @description The version's fqid. */
+            classification: string;
+            /**
+             * @description One group per code one level up, so that a parent is named once; a flat
+             *     classification is one group.
+             */
+            groups: components["schemas"]["CodeGroup"][];
+            /** @description The codes among them that mark a missing value. */
+            sentinels?: string[];
+        };
         /**
          * @description Keep a row whose `column` equals one of `codes` or starts with one of `prefixes`
          *     (crates/DESIGN.md, "Row filters by code"). Built by [`CodeFilter::new`]: both lists
@@ -384,6 +413,12 @@ export interface components {
             codes: string[];
             column: string;
             prefixes: string[];
+        };
+        /** @description The codes one level below one code. */
+        CodeGroup: {
+            codes: string[];
+            /** @description The code one level up; absent for the codes with none. */
+            parent?: string;
         };
         CodeRun: {
             /** @description Every code the row stands for, by length and then number. */
@@ -471,9 +506,9 @@ export interface components {
         CoverageGap: {
             period: components["schemas"]["Period"];
             /**
-             * @description `no_release`: no release; `release_without_column`: released without this column;
-             *     `documented_without_column`: documented but not delivered; `ambiguous`: more than
-             *     one form; `withheld`: not delivered on purpose.
+             * @description `no_release`: no release; `release_without_column`: a release covers the period without
+             *     this variable's column (a table's gap: a release that delivers no column at all);
+             *     `documented_without_column`: documented but not delivered.
              */
             reason: string;
         };
@@ -602,12 +637,22 @@ export interface components {
             kind: string;
             spelling: string;
         };
+        /** @description A list of a family. */
+        FamilyList: components["schemas"]["ValueSet"] & {
+            /** @description With `ref`: where the variable uses the list. */
+            used?: components["schemas"]["ListUse"][];
+        };
         /** @description A row of a family's merged table: one (code, label) pair, or a run of numbers. */
         FamilyRow: {
             /** @description May be `""`: a real code. On a run, its first code. */
             code: string;
             /** @description The label of `code`. */
             label: string | null;
+            /**
+             * @description With `ref`: the years the row applies in, in the period grammar; absent when they
+             *     are the family's `period`.
+             */
+            period?: string;
             /**
              * @description Present when the row stands for a run: five or more consecutive whole numbers,
              *     held by the same lists, each labelled with nothing but its number and, on all of
@@ -699,6 +744,15 @@ export interface components {
             name: string;
             /** @description The last segment of the variable's fqid. */
             slug: string;
+        };
+        /** @description One table and column of a variable, over the years asked for. */
+        ListUse: {
+            /** @description The column name; absent when the variable has one column name here. */
+            column?: string;
+            /** @description The years, in the period grammar. */
+            period: string;
+            /** @description The table's fqid; absent when the variable is in one table here. */
+            table?: string;
         };
         /** @description Columns a quality note is listed for, and the ordered days it meets on them. */
         ListedColumns: {
@@ -913,8 +967,9 @@ export interface components {
             /** @description The project source's name. */
             source: string;
             /**
-             * @description The exact column name: on a steward server the name the steward's files use
-             *     over this period, else the catalog's.
+             * @description The column name: on a steward server the name the steward's files use over this
+             *     period, else the catalog's. Where a provider changed only the letter case between
+             *     years, the catalog may keep the later writing, so match names ignoring case.
              */
             spelling: string;
             /** @description The table that serves the period. */
@@ -1446,10 +1501,17 @@ export interface components {
             type: string | null;
             value_set: components["schemas"]["ValueSetRef"] | null;
             variable: string;
+            /**
+             * @description Which of `type`, `length` and `value_set` differ within `period`; the line states
+             *     those of its latest years.
+             */
+            varies?: string[];
         };
         SchemaPage: {
             items: components["schemas"]["SchemaLine"][];
             next_cursor: string | null;
+            /** @description How to read what a line with `varies` leaves out; present when a line has one. */
+            note?: string;
             /** @description The names of the value sets the page's lines refer to, by hash. */
             value_set_names?: components["schemas"]["ValueSetNames"];
         };
@@ -2130,6 +2192,15 @@ export interface components {
             scale: number | null;
             type: string | null;
         };
+        /** @description Where a variable's column has no code list. */
+        Unlisted: {
+            /**
+             * @description A classification version's ref: `values` with `classification` reads its codes.
+             *     Absent where it names none.
+             */
+            classification?: string;
+            used: components["schemas"]["ListUse"][];
+        };
         /** @description `validate`'s result: `ok` exactly when no issue is an `error`. */
         Validation: {
             issues: components["schemas"]["NamedIssue"][];
@@ -2184,14 +2255,22 @@ export interface components {
              */
             items: components["schemas"]["FamilyRow"][];
             /**
-             * @description The rows after `items`: the same request with `value_sets` set to this family's
-             *     hashes, in this order, and this as `cursor`.
+             * @description Continues the rows after `items`, as `cursor`. With `ref`, repeat the same request.
+             *     With `value_sets`, set it to this family's hashes, in the order given here.
              */
             next_cursor: string | null;
+            /**
+             * @description With `ref`: the years the variable uses the family's lists, within the request's
+             *     `period`, in the period grammar.
+             */
+            period?: string;
             /** @description The rows in the whole table, or those matching `q`. */
             total: number;
-            /** @description The family's lists, in the order they were asked for. */
-            value_sets: components["schemas"]["ValueSet"][];
+            /**
+             * @description The family's lists, in the order they were asked for; with `ref`, the one used
+             *     last last.
+             */
+            value_sets: components["schemas"]["FamilyList"][];
         };
         ValueItem: {
             /**
@@ -2252,6 +2331,21 @@ export interface components {
             spellings: components["schemas"]["EvidenceSpelling"][];
             statements: components["schemas"]["CurationStatement"][];
             texts: components["schemas"]["ProviderText"][];
+        };
+        /** @description A variable's codes over the years asked for. */
+        VariableValues: {
+            /**
+             * @description The families of the lists it uses, the one used last first; a request with a
+             *     family's `next_cursor` answers that family alone.
+             */
+            families: components["schemas"]["ValueFamily"][];
+            /**
+             * @description The years some column of the variable has no code list, by the classification it
+             *     is in there, if any. On the first page only.
+             */
+            unlisted?: components["schemas"]["Unlisted"][];
+            /** @description The variable's fqid. */
+            variable: string;
         };
     };
     responses: never;
@@ -2324,6 +2418,43 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Show"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            /** @description An error in `api/errors.toml` */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: components["schemas"]["Error"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+        };
+    };
+    codes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ClassificationCodes"];
                         meta: components["schemas"]["Meta"];
                     };
                 };
@@ -2417,8 +2548,11 @@ export interface operations {
     diff: {
         parameters: {
             query: {
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
                 from: string;
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
                 to: string;
+                /** @description Keep only this table: its id, or its name */
                 table?: string;
             };
             header?: never;
@@ -2572,6 +2706,7 @@ export interface operations {
     graph: {
         parameters: {
             query?: {
+                /** @description Keep one kind: `continues` (takes over from an earlier one), `derived_from` (is made from) or `label_of` (holds the names for another variable's codes) */
                 kind?: "continues" | "derived_from" | "label_of";
             };
             header?: never;
@@ -2803,7 +2938,9 @@ export interface operations {
     schema: {
         parameters: {
             query?: {
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
                 period?: string;
+                /** @description Keep only this table: its id, or its name */
                 table?: string;
                 limit?: number;
                 cursor?: string;
@@ -2848,10 +2985,13 @@ export interface operations {
                 q: string;
                 type?: "register" | "table" | "variable" | "code" | "document";
                 register?: string;
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
                 period?: string;
+                /** @description Keep only this tag's variables: its id as `show` of a variable gives it, such as tag/income */
                 tag?: string;
                 limit?: number;
                 cursor?: string;
+                /** @description On a data steward's catalog, the `next_cursor` of the answer's `steward` part */
                 steward_cursor?: string;
             };
             header?: never;
@@ -2890,8 +3030,11 @@ export interface operations {
         parameters: {
             query?: {
                 variable?: string[];
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
                 period?: string;
+                /** @description Keep only this table: its id, or its name */
                 table?: string;
+                /** @description Keep only the rows whose value set has this name (`value_set_names`) */
                 value_set_name?: string;
                 evidence?: boolean;
                 limit?: number;
@@ -2934,12 +3077,18 @@ export interface operations {
     values: {
         parameters: {
             query?: {
+                ref?: string;
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
+                period?: string;
+                /** @description Keep only this table: its id, or its name */
+                table?: string;
                 value_set?: string;
                 value_sets?: string[];
                 classification?: string;
                 compare?: string;
                 code?: string;
                 label?: string;
+                /** @description Keep one level of a hierarchical list, by its number: a code's `level` */
                 level?: string;
                 parent?: string;
                 q?: string;
@@ -2959,7 +3108,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["ValueItemsPage"] | components["schemas"]["ValueFamilies"] | components["schemas"]["ValueSetsPage"] | components["schemas"]["ValueChangesPage"];
+                        data: components["schemas"]["VariableValues"] | components["schemas"]["ValueItemsPage"] | components["schemas"]["ValueFamilies"] | components["schemas"]["ValueSetsPage"] | components["schemas"]["ValueChangesPage"];
                         meta: components["schemas"]["Meta"];
                     };
                 };

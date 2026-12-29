@@ -18,7 +18,7 @@ code, catalog metadata and mock data. Everything on MONA is done by the research
 - Upload through a web form: several files at once, text files only, no folders, no
   archives. Every uploaded file lands in one inbox folder.
 - No Git and no internet. R packages install from MONA's own mirror.
-- Its own export, with a size limit per month. So everything that leaves
+- Its own export. So everything that leaves
   is in one folder, `output/export/`, in one format.
 
 ## Writing code that runs there
@@ -92,56 +92,17 @@ Everything the project writes on MONA stays inside it.
    agent only the refusal's category code (`setup`, `inventory`, `structure`,
    `disclosure`, `backstop`), or the step a run stopped in before the gate, never the
    log.
-5. **Review and export.** On a pass the researcher compares the source id at the end of
-   `run.Rout` with the one the local mock run printed: equal ids mean the uploaded files
-   are the committed ones. The line after it names the steps that produced warnings, if
-   any; the researcher tells the agent those names, never the warnings' text. Then:
-   - The `BASELINE` line names the export this one is compared with: the last one sent
-     out, by its source id and run time. If it names one they did not send out, they
-     review every row. `BASELINE: none` or `review everything` means every row is new.
-     `KEY EPOCH CHANGED` (or `... UNKNOWN`) means every count has new noise.
-     `REVIEW COPIES NOT WRITTEN` means reading the tables in `output\export\` whole;
-     `NOT ARCHIVED` means the next run reviews everything. The export stands either way.
-   - `output\review\_changes.csv` lists each file and table as new, changed or
-     unchanged, with row counts and the flagged rows. The researcher reads the new and
-     changed rows in `output\review\<file>.csv` (beside each changed value, the
-     approved one), the removed rows in `<file>.removed.csv`, and the flagged rows in
-     `unchanged\` (`review.flags`), which holds the rest: a flag can change while the
-     values stay. Unchanged means
-     equal to an export already sent out, not approved again.
-   - Before sending, they check the size of `output\export\`, `receipt.json` included,
-     against MONA's 50 MB a month.
-   - They also read the text columns of the new and changed rows for ids and personal
-     names; in a `describe_data.R` package these hold the delivery's file and column names.
-   - And they check for what the gate does not stop: a minimum, a maximum or a percentile
-     outside `quantiles.parquet`; a small share or an exact count given as a statistic; the
-     labels of rows flagged `id_like_labels`, which may be ids; a row flagged `dominance`:
-     about firms or other organisations they do not approve it (merge the group or leave
-     the figure null, and run again), and about persons it is a prompt to look, not a stop
-     (they approve only if someone who knows the group could not tell who the largest person
-     is, and merge small or local groups and sensitive outcomes), while a variable that can be
-     negative gets no such flag from the gate (they read its means on small groups
-     themselves); a row flagged
-     `all_zero`, where everyone in the group has 0: is that true by definition (for example a
-     benefit they are too young to receive), or does it reveal something about them (then
-     they do not approve it; merge the group with a larger one and run again); a row flagged
-     `nonzero_without_contributors`, which has a figure that is not 0 although everyone in
-     the group has 0 (check that a missing value was not filled with 0; if it is demeaned on
-     purpose, ask as for `all_zero`); a weighted quantile where
-     a few persons carry much of the weight; a Total row whose shown groups leave one out,
-     which the difference gives back; and a regression's intercept, a difference beside its
-     control mean, or a term of a model without an intercept, which can give a
-     group's mean the gate would suppress (1 or 2 persons
-     with a non-zero value): check the group
-     ([export-gate.md](export-gate.md), "The review on MONA").
-   - They zip `output\export\` and send it out through MONA's own export. Nothing else
-     leaves. The archive in `.regkit\exports\` stays.
+5. **Review and export.** On a pass the researcher reviews the export on MONA and sends it
+   out; the agent sees nothing of the review. Tell them, in a few lines: the source id the
+   local mock run printed, which the end of `run.Rout` must show too (equal ids mean the
+   uploaded files are the committed ones); to give you the names on the line
+   `TARGETS WITH WARNINGS`, never the warnings' text; and to follow
+   [mona-review.md](mona-review.md), which you hand over whole. It has what each line of the
+   log asks of them, what to read, every check the gate leaves to a person, and the sending.
 6. **Import.** Outside MONA the import checks each file against `receipt.json`
    ([export-gate.md](export-gate.md), "Importing an export"). The agent sees the files
-   only after the researcher has approved them for model access. The
-   receipt's SHA-256 goes on a new line of `src/approved.txt`, which the next batch
-   uploads with `src/`: that run reviews against this export
-   ([export-gate.md](export-gate.md), "The review on MONA").
+   only after the researcher has approved them for model access, and records the import in
+   `src/approved.txt` (the skill, "Results"), which the next batch uploads with `src/`.
 
 ## A steward's delivery
 

@@ -164,10 +164,18 @@ than `/api/catalog/{ref}/<facet>`, which a variable named `segments` could shado
 name = "values"
 http = ["GET /api/values"]
 tool = "values"
-params = { value_set = "hash?", value_sets = "string[]?", classification = "ref?", compare = "ref?", code = "string?", label = "string?", level = "string?", parent = "string?", q = "string?", limit = "limit?", cursor = "cursor?" }
-result = "Page<ValueItem> plus `value_set` (ValueSetRef) and `total` (matches of `q` in the whole set); with `value_sets`: `families`, each its `value_sets` (ValueSetRef), `codes`, `differing`, a page of merged rows (`items`, `next_cursor`) and their `total`; with `code`: Page<ValueSetRef>, ordered by hash; with `compare`: Page<ValueChange> plus `counts`, `classification` and `compare`"
-errors = ["invalid_parameter", "invalid_ref", "not_found", "retired_ref", "ambiguous_ref", "invalid_cursor", "stale_cursor"]
-note = """Three modes. By content: one value set's items, by its hash or by a \
+params = { ref = "ref?", period = "period?", table = "ref?", value_set = "hash?", value_sets = "string[]?", classification = "ref?", compare = "ref?", code = "string?", label = "string?", level = "string?", parent = "string?", q = "string?", limit = "limit?", cursor = "cursor?" }
+result = "with `ref`: `variable`, `families` (as for `value_sets`, each also with its `period` and each list with `used`, rows with a `period` where narrower) and `unlisted` ([{`classification`?, `used`}]); else Page<ValueItem> plus `value_set` (ValueSetRef) and `total` (matches of `q` in the whole set); with `value_sets`: `families`, each its `value_sets` (ValueSetRef), `codes`, `differing`, a page of merged rows (`items`, `next_cursor`) and their `total`; with `code`: Page<ValueSetRef>, ordered by hash; with `compare`: Page<ValueChange> plus `counts`, `classification` and `compare`"
+errors = ["invalid_parameter", "invalid_ref", "not_found", "retired_ref", "ambiguous_ref", "invalid_period", "table_is_register", "invalid_cursor", "stale_cursor"]
+note = """Four modes. By variable: `ref`, narrowed by `period` and `table` (which only go \
+with it), answers as families, as `value_sets` does below, the lists of the rows `segments` \
+serves there (on a steward, the held rows), ordered by the last use, and the families \
+newest first. A family's `period` and a row's are calendar years cut to the request's \
+`period`: a school year stays one, and a row has none when they are the family's. A list's \
+`used` states per table and column name its years; `table` is left out when the rows are in \
+one table and `column` when under one name. `unlisted` groups the rows with no value set by \
+their classification version, on the first page only. A family's `next_cursor` continues \
+the same `ref` request and answers that family alone. By content: one value set's items, by its hash or by a \
 classification version's ref (its `valueset_id`). Merged: `value_sets`, up to 200 \
 hashes (repeats ignored), answered as families for display. Two lists are one family when \
 more than half of each one's (code, label) pairs are in the other, joined over chains; \
@@ -185,11 +193,12 @@ whose `value_sets` are that family's hashes in the order given. By pair: `code` 
 references and that hold that (code, label) pair, as `[ValueSetRef]` ordered by hash \
 (`search_code_valueset`); this is the drill-down from a `code` search hit, and each \
 set's variables follow from `segments`' value set. Exactly one of `value_set`, \
-`value_sets`, `classification` and `code`, otherwise `invalid_parameter`; `label` is valid only \
-with `code`; `level`, `parent` and `q` apply to the content mode only. In content \
+`value_sets`, `classification`, `code` and `ref`, otherwise `invalid_parameter`; `label` is valid only \
+with `code`; `level` and `parent` apply to the content mode only, and `q` to it, `ref` \
+and `value_sets`. In content \
 mode items are in \
 `ord` order (`vs_item` PK). The blank code `""` is an item like any other; a segment \
-without a value set has `value_set: null` and is never asked here. `level` narrows to \
+without a value set has `value_set: null` and is never asked here by content. `level` narrows to \
 one level. `parent` pages one level of a hierarchical set: empty for the roots, a code \
 for its children; `child_count` is null for a flat set. A non-empty `q` matches code \
 or label in the set, flat. `q`, `parent` and `child_count` read the one set by its \
@@ -204,6 +213,20 @@ each, and `counts` covers the whole comparison. The versions may belong to diffe
 families. There are no code correspondence tables: this is a set difference. `compare` \
 without `classification`, or beside any other parameter but `limit` and `cursor`, is \
 `invalid_parameter` naming `compare`."""
+
+[[operation]]
+name = "codes"
+http = ["GET /api/codes/{ref}"]
+params = { ref = "ref" }
+result = "`classification`, `groups` ([{`parent`?, `codes` [string]}]) and `sentinels`? ([string])"
+errors = ["invalid_ref", "not_found", "retired_ref", "ambiguous_ref"]
+note = """One classification version's whole code list, without labels, in one call, for a \
+program that draws from it (`reg-mock fetch`, #2675). The ref is a class version; a \
+family or any other ref is invalid_ref. Codes keep the order `values` lists them in, \
+grouped by the code one level up (a flat classification is one group without `parent`), \
+and `sentinels` names the missing-value codes among them, absent when there is none. No \
+MCP tool: ICD-10-SE is about 39,000 codes, which must not land in an agent's context; an \
+agent reads `values`, a page at a time."""
 
 [[operation]]
 name = "graph"
@@ -236,12 +259,13 @@ name = "schema"
 http = ["GET /api/schema/{ref}"]
 tool = "schema"
 params = { ref = "ref", period = "period?", table = "ref?", limit = "limit?", cursor = "cursor?" }
-result = "Page<SchemaLine> plus `value_set_names`"
+result = "Page<SchemaLine> plus `value_set_names` and, when a line has `varies`, a `note` saying which calls give what it leaves out"
 errors = ["invalid_ref", "not_found", "retired_ref", "table_is_register", "ambiguous_ref", "invalid_period", "invalid_cursor", "stale_cursor"]
 note = """One line per (table, release, variable, folded spelling) over `period`: for a table (`segment_table`), a register's tables, or one \
 variable's tables (`segment_variable`). `table` narrows a register ref. Keyset-paged \
 on (table pid, variable pid, start, release). `release` is set only in a table two of \
-whose releases share days, where lines of one variable in two releases may overlap. Row keys are the lines with `row_key` true."""
+whose releases share days, where lines of one variable in two releases may overlap. Row keys are the lines with `row_key` true. \
+A line states its latest segment's fields; `varies` names which of `type`, `length` and `value_set` (by hash) differ among its segments."""
 
 [[operation]]
 name = "diff"
@@ -290,7 +314,9 @@ params = { project = "project" }
 result = "LogicalOrder"
 errors = ["project_invalid", "order_blocked"]
 note = """The order check: the logical order, or \
-`order_blocked` with every finding at once, the blocking ones at level `error`. A structurally invalid project is \
+`order_blocked` with its findings, the blocking ones at level `error`. A steward server runs the holdings stage \
+only on an order the logical check does not block, so its findings can follow in a second round; `validate` and \
+`materialize_order` do the same. A structurally invalid project is \
 `project_invalid`. Physical files, names and row filters are the holdings layer's: \
 `materialize_order`."""
 

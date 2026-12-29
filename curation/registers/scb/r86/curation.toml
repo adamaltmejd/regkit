@@ -319,6 +319,42 @@ evidence = "value set: 9 integer codes"
 
 [[statement]]
 kind = "set"
+subject = "individ-2021: kommun"
+fields = { "classification" = "class/lkf/lkf2021" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hushall-1999-2001: komkod @1999..2000"
+fields = { "classification" = "class/lkf/lkf2000" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hushall-1999-2001: laen"
+fields = { "classification" = "class/lkf/lkf2000" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "hushall-1999-2001: komkod @2001"
+fields = { "classification" = "class/lkf/lkf2001" }
+evidence = "python-builder-pre-cutover:curation/classifications/LKF2001.toml:27\n\nLegacy exact value-set label: LKF 2001-01-01/ Län, kommuner och församlingar"
+
+[[statement]]
+kind = "set"
+subject = "individ-2003-2012: bsunniv"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
+
+[[statement]]
+kind = "set"
+subject = "hushall-1999-2001: {utbp1,utbp2,utbp3,utbp4,utbp5,utbp6,utbp7,utbp8}"
+fields = { "classification" = "class/sun/niva-oldv1" }
+evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:34\n\nLegacy exact value-set label: SUN 2000 NivaOld"
+
+[[statement]]
+kind = "set"
 subject = "var:alder-31-12"
 fields = { "sets" = ["alder"] }
 evidence = "Ålder ingår i gruppen för personers ålder och taggas som demografi.\ncatalog:variable_text:26513:18628:18993"
@@ -13697,75 +13733,3 @@ kind = "set"
 subject = "var:utgift-for-tandvard"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. The household's \"Utgift för Tandvård\", so a positive value states that dental care was received. SCB's export states it not sensitive; that flag answers a different question."
-
-[[statement]]
-kind = "set"
-subject = "var:kommun"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2021)."
-
-[[statement]]
-kind = "set"
-subject = "var:kommunkod"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000, lkf/lkf2001)."
-
-[[statement]]
-kind = "set"
-subject = "var:lan"
-fields.classification = "class/lkf"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbildningsniva-1-position"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbp"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbp-person-2"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbp-person-3"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbp-person-4"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbp-person-5"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbp-person-6"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbp-person-7"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
-
-[[statement]]
-kind = "set"
-subject = "var:utbp-person-8"
-fields.classification = "class/sun"
-evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."

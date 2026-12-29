@@ -67,7 +67,10 @@ struct Args {
 
 fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, Error> {
     if args.next().as_deref() != Some("serve") {
-        return Err(Error::invalid_parameter("mode"));
+        return Err(Error::invalid_parameter(
+            "mode",
+            "must be \"serve\", the first argument",
+        ));
     }
     let (mut db, mut port, mut catalog) = (None, None, None);
     let (mut host, mut public_host, mut write_limit, mut mmap_size) = (None, None, None, None);
@@ -85,19 +88,27 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, Error> {
             "--public-host" => &mut public_host,
             "--write-limit" => &mut write_limit,
             "--mmap-size" => &mut mmap_size,
-            _ => return Err(Error::invalid_parameter(&flag)),
+            _ => {
+                return Err(Error::invalid_parameter(
+                    &flag,
+                    "is not an option of `reg-meta serve`",
+                ));
+            }
         };
-        *slot = Some(args.next().ok_or_else(|| Error::invalid_parameter(&flag))?);
+        *slot = Some(
+            args.next()
+                .ok_or_else(|| Error::invalid_parameter(&flag, "needs a value"))?,
+        );
     }
     Ok(Args {
         feedback,
         port: port
             .and_then(|p| p.parse().ok())
-            .ok_or_else(|| Error::invalid_parameter("--port"))?,
+            .ok_or_else(|| Error::invalid_parameter("--port", "is required: a port number"))?,
         host: match host {
             Some(host) => host
                 .parse()
-                .map_err(|_| Error::invalid_parameter("--host"))?,
+                .map_err(|_| Error::invalid_parameter("--host", "must be an IP address"))?,
             None => Ipv4Addr::LOCALHOST.into(),
         },
         public_host,
@@ -106,17 +117,23 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, Error> {
                 .parse()
                 .ok()
                 .filter(|&limit| limit > 0)
-                .ok_or_else(|| Error::invalid_parameter("--write-limit"))?,
+                .ok_or_else(|| {
+                    Error::invalid_parameter("--write-limit", "must be a number above 0")
+                })?,
             None => limit::DEFAULT_BURST,
         },
-        db: db.ok_or_else(|| Error::invalid_parameter("--db"))?.into(),
+        db: db
+            .ok_or_else(|| Error::invalid_parameter("--db", "is required"))?
+            .into(),
         catalog: catalog.unwrap_or_else(|| "global".to_owned()),
         mmap_size: match mmap_size {
             Some(bytes) => bytes
                 .parse()
                 .ok()
                 .filter(|&bytes| bytes >= 0)
-                .ok_or_else(|| Error::invalid_parameter("--mmap-size"))?,
+                .ok_or_else(|| {
+                    Error::invalid_parameter("--mmap-size", "must be a number of bytes, 0 or more")
+                })?,
             None => DEFAULT_MMAP_SIZE,
         },
     })
@@ -136,7 +153,10 @@ fn catalog_sha256() -> Result<Option<String>, Error> {
     if reg_core::is_sha256_hex(&digest) {
         Ok(Some(digest))
     } else {
-        Err(Error::invalid_parameter(CATALOG_SHA256_ENV))
+        Err(Error::invalid_parameter(
+            CATALOG_SHA256_ENV,
+            "must be 64 lowercase hexadecimal digits",
+        ))
     }
 }
 

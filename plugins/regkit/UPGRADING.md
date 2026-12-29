@@ -24,17 +24,17 @@ have their old meaning: leave the entry until that catalog moves.
 | local tools or the Codex plugin from 0.122.0 or older                   | After 0.122.0: repository renamed        |
 | pins, `cell_key.R`'s aside, unlike [export-gate.md][gate]'s table       | "Re-pin the gate files"                  |
 | `CELL_KEY_VERSION` below `0.8.0` in `src/cell_key.R`                    | After 0.119.0: cell key 0.8.0 (can wait) |
-| `runner.toml` (check on each machine)                                   | After 0.119.0                            |
-| `"weights"` in `mock_rules.json`                                        | After 0.119.0                            |
+| `runner.toml` (check on each machine)                                   | After 0.119.0: each machine sets the runner's address |
+| `"weights"` in `mock_rules.json`                                        | After 0.119.0: no `weights` on a column the catalog marks not coded |
 | no `fetched_project.json` in `.regkit/mock/answers/`                    | After 0.119.0: saved answers             |
-| a `describe_data.R` made by `reg-mock` 0.119.0 or older                 | After 0.119.0: describe again            |
-| `runner.toml`, and `tar_make(` without `callr_function = NULL`          | After 0.120.0                            |
+| a `describe_data.R` with no line that starts `MAX_BATCH_GIB`            | After 0.119.0: describe again            |
+| `runner.toml`, and `tar_make(` without `callr_function = NULL`          | After 0.120.0: the job builds in its own process |
 | `schema_version` `10.0.0` in `project_data.json`                        | After 0.120.0: project 10.1.0            |
 | a `describe_data.R` to replace for a MONA batch job                     | After 0.120.0: describe batch memory     |
 | bindings under `scb/frida/` in `project_data.json`                      | After 0.120.0: FRIDA bindings            |
 | bindings under `scb/ulf/` in `project_data.json`                        | After 0.120.0: ULF bindings              |
 | `rows_per_unit` in `mock_rules.json` calibrated from a describe package | After 0.121.0: rows per unit             |
-| bindings under `scb/ulf/` in `project_data.json`                        | After 0.121.0: ULF answer scales         |
+| bindings under `scb/ulf/` in `project_data.json`                        | After 0.121.0: ULF bindings of the 1980s work questions |
 | a runner `make.R` that prints no `==== STEPS ====`                      | After 0.121.0: job log (optional)        |
 | `runner.toml`, once the server runs a release after 0.121.0             | After 0.121.0: one store                 |
 | bindings under `scb/ulf/` in `project_data.json`                        | After 0.121.0: ULF bindings              |
@@ -66,6 +66,12 @@ have their old meaning: leave the entry until that catalog moves.
 | bindings listed there, in `project_data.json`                           | After 0.125.0: check bindings            |
 | bindings under `scb/fob/` in `project_data.json`                        | After 0.125.0: FoB activity status 1960  |
 | `scb/it-anvandning/tillgang-dator-hemma` over 2015                      | After 0.125.0: computer access 2015      |
+| `.regkit/mock/mock_spec.json`                                           | After 0.125.0: mock spec version 4       |
+| `scb/aktieagarstatistik/foretagets-bransch-naringsgren`                | After 0.125.0: shareholder industry codes |
+| `.regkit/mock/answers/`                                                | After 0.125.0: mock codes from classifications |
+| bindings listed there, in `project_data.json`                           | After 0.125.0: classification links that did not fit |
+| bindings listed there, in `project_data.json`                           | After 0.125.0: SUN 2000 levels and SNI 2025 `00000` |
+| a binding with `"type"` on a column listed there, or code reading it    | After 0.125.0: amounts typed as numbers  |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -73,11 +79,18 @@ Apply the entries that match in two passes. `reg-mock` refuses a project with an
 between two entries, also where an entry says to run one:
 
 1. **Edit**, entry by entry in the order below, except that steps 1 and 2 of
-   "After 0.120.0: project 10.1.0" (the `schema_version`) come first.
+   "After 0.124.0: project 11.0.0" (the `schema_version`) come first. A project at
+   `10.0.0` or `10.1.0` goes straight to `11.0.0`.
 2. **Run**, once for all of them: validate and order the project, `reg-mock fetch`,
    `compile` (and `calibrate` where an entry asks) and `generate`, review the column rules in
    `mock_rules.json` where the compiled columns change, `reg-mock describe` where an entry
-   asks for a new `describe_data.R`, and run the pipeline on the mock data.
+   asks for a new `describe_data.R`, and run the pipeline on the mock data. Give `describe`
+   the old script's `--figures` or `--structure-only`: without either it reads every file for
+   figures. The old script's `DESCRIBE_SPEC_JSON` marks `figures` per file and source.
+
+A project can validate and still order other columns than it did. Read the
+`period_clipped` notes from `validate` too, though they are only information: they often
+name the variable that has the lost years.
 
 No entry changes the project's cell keys or epoch. The gate's own notes are in
 [export-gate.md][gate], under "What changed" and "Schema migrations".
@@ -116,7 +129,9 @@ file changes. These are the user's to run, before any other entry:
 ## Re-pin the gate files
 
 First read the "What changed" entries for the other files to replace (`cell_key.R` and
-so on). Keep the project's own functions out of files you replace.
+so on). A copy replaces the whole file: first move any function of the project's own in it
+to another file in `src/`, and list that file in `SRC_FILES` in `src/pipeline.R`, which
+sources only the files listed there.
 
 **Runner server (`runner.toml`).** From the project folder, with `reg-export-gate` at the
 latest release:
@@ -146,6 +161,9 @@ pinned file from the plugin instead:
    `POLICY` line and that file's `PINS` entry.
 3. `Rscript run.R` (a mock run).
 4. Tell the researcher to upload `run.R` and every file in `src/`.
+
+**Both.** In the project's `AGENTS.md`, set the versions under "Pins" to those of the files
+now pinned ([export-gate.md][gate]'s table).
 
 ## After 0.119.0: no `weights` on a column the catalog marks not coded
 
@@ -254,29 +272,26 @@ locked.
 
 ## After 0.120.0: project 10.1.0
 
-`project_data.json` is read at `10.1.0` only, and `mock_spec.json` at version 3.
+Never set `10.1.0`: the tools now read `11.0.0` only.
 
-1. Check that the serving catalog answers `meta.project_schema_version` `10.1.0`. If it
-   does not, stop and tell the user, and change nothing: a steward's server on an older
-   toolkit reads `10.0.0` only.
-2. Set `schema_version` to `10.1.0`. The project's hash changes.
-3. Remove `zero_rate` from a column the catalog or `delivery.period` writes with a date
+1. Do steps 1 and 2 of "After 0.124.0: project 11.0.0": the check of the catalog and the
+   `schema_version`. The other steps of that entry apply too, and its step 5 has the
+   `reg-mock` runs.
+2. Remove `zero_rate` from a column the catalog or `delivery.period` writes with a date
    encoding, `year` columns included (`zero_rate_not_amount`): it is a date, not an
    amount. Its zeros go in as special value `0` (the catalog's, or in
    `stored.special_values`, which replaces the catalog's list) with their share in
    `null_rate`.
-4. Run `reg-mock fetch` again, then `reg-mock compile` and `reg-mock generate`, as in the
-   [mock-data](skills/mock-data/SKILL.md) skill. Commit the answers and `mock_spec.json`.
-5. A column written as `yyyymmdd` or `date` is now a date. Where `compile` refuses its
+3. A column written as `yyyymmdd` or `date` is now a date. Where `compile` refuses its
    `quantiles` (`quantiles_invalid`), remove them or take them from a new
    `describe_data.R` export.
-6. A `map` on a period column with encoding `date` takes keys written `YYYY-MM-DD`, not
+4. A `map` on a period column with encoding `date` takes keys written `YYYY-MM-DD`, not
    `YYYYMMDD`.
-7. A manual `date` or `datetime` column with only sentinel dates and no period date
+5. A manual `date` or `datetime` column with only sentinel dates and no period date
    encoding is now structure only by default in `describe_data.R`. If the project needs
    date figures for it, explicitly set `statistics` to `date` on that binding before
    generating the script.
-8. If the project has a `describe_data.R`, generate it again with `reg-mock describe`
+6. If the project has a `describe_data.R`, generate it again with `reg-mock describe`
    ([project-data](skills/project-data/references/delivered-data.md), "Delivered data"),
    and have the old copy on MONA replaced too.
 
@@ -286,15 +301,15 @@ By default, a new `describe_data.R` uses up to 100 GiB and 16 cores in a MONA ba
 run, still at most half the machine's memory. Before replacing the script, check the job's
 allowance. If it allows less, set `MEMORY_GIB` in `run.R` first (for example, `60` for
 an 80 GB job), and have that copy uploaded with the script. The R process can exceed
-DuckDB's limit. Follow [Delivered data](skills/project-data/references/delivered-data.md),
-"Memory" and "Disk", for the measured overhead and temporary space.
+DuckDB's limit. For the measured overhead and temporary space, see
+[project-data](skills/project-data/references/delivered-data.md), "Delivered data", the list
+items "Memory" and "Disk, before the run".
 
 ## After 0.120.0: check FRIDA bindings against their columns
 
 FRIDA variable identities changed. For every source using `scb/frida`, compare its
 bindings with the catalog's columns, tables and years before fetching mock answers
-again. A retained id can now cover fewer columns; a successful validation alone does
-not show whether the project still requests the intended data.
+again. A retained id can now cover fewer columns.
 
 The following `binding.variable` suffixes under `scb/frida/` have been removed. Replace
 them with the remaining id, keeping the source's intended tables and years:
@@ -325,13 +340,13 @@ these columns, rather than automatically adding both:
 | `vindvx` | `VINDVX`, amount in the sole-trader tables | `storlek-pa-differensvariabel-vindvx` |
 | `bminmin` | `BMINMIN`, amount from 2015 | `minskning-med-indragning-av-aktier-bminmin` |
 | `civilstand-inkomstar` | `BCIV`, legal form in the company tables | `juridisk-form-bciv` |
+| `ovriga-skattepl-ersattningar-ku10-r16` | `TKUOVR`, `individtabeller` 2004–2006 | `ovriga-skattepliktiga-ersattningar` |
 
 ## After 0.120.0: check ULF bindings against their columns
 
 ULF variable identities changed. For every source using `scb/ulf`, compare its
 bindings with the catalog's columns, tables and years before fetching mock answers
-again. A retained id can now cover fewer columns; a successful validation alone does
-not show whether the project still requests the intended data.
+again. A retained id can now cover fewer columns.
 
 The following `binding.variable` suffixes under `scb/ulf/` have been removed. Choose
 the replacement for the intended column and years:
@@ -512,8 +527,7 @@ rm -rf "$old/<other>"                # one the check did not print
 
 More ULF variables held two different things and are split. For every source using
 `scb/ulf`, compare its bindings with the catalog's columns and years. A retained id
-now covers fewer columns, and a successful validation does not show that the project
-still requests the intended data. Select the new id where the project intended these
+now covers fewer columns. Select the new id where the project intended these
 columns, rather than automatically adding both. In pattern rows, substitute each listed
 `n` into every `{n}`.
 
@@ -561,8 +575,7 @@ codes must drop the filter.
 
 SCB's documentation gave some FRIDA columns each other's description in some years,
 and the catalog now follows the column. For every source using `scb/frida`, compare
-its bindings with the catalog's columns, tables and years. A successful validation does
-not show that the project still requests the intended data.
+its bindings with the catalog's columns, tables and years.
 
 The following `binding.variable` suffixes under `scb/frida/` have been removed:
 
@@ -632,8 +645,7 @@ Variables whose years read the same code two ways are split. For every source us
 one of the ids below, compare its years and columns with the table, also where an entry
 above has just selected that id: a project that wants the listed years selects the
 destination id (some existed before), keeping the source's tables and years. A project that wants other years
-too also keeps the retained id for them. A successful validation does not show that the
-project still requests the intended data.
+too also keeps the retained id for them.
 
 | Retained id under `scb/ulf/` | Column moved | Destination id | Years |
 | --- | --- | --- | --- |
@@ -661,9 +673,9 @@ project still requests the intended data.
 | `intervju-med-vem` | `BA0064M` | `intervju-med-vem-ba0064m` | 2012–2020 |
 | `ny-nationalitetskod` | `BA0073` | `ny-nationalitetskod-2004` | 2004–2006 |
 | `faders-nationalitet` | `BA0077` | `faders-nationalitet-1994` | 1994–2001 |
-| `faders-nationalitet` | `BA0077` | `faders-nationalitet-2003` | 2003–2007 |
+| `faders-nationalitet` | `BA0077` | `faders-nationalitet-2002` | 2003–2007 |
 | `moders-nationalitet` | `BA0078` | `moders-nationalitet-1994` | 1994–2001 |
-| `moders-nationalitet` | `BA0078` | `moders-nationalitet-2003` | 2003–2007 |
+| `moders-nationalitet` | `BA0078` | `moders-nationalitet-2002` | 2003–2007 |
 | `kommungrupper-9-grupper` | `BA0093` | `kommungrupper-9-grupper-ba0093` | 2008–2011 |
 | `modersmal-annat-sprak` | `BA0237` | `modersmal-annat-sprak-ba0237` | 1984–1991 |
 | `yrke-far` | `BA0252` | `yrke-far-ba0252` | 1976–1985 |
@@ -1103,8 +1115,7 @@ before using delivered 2020 data ask the user to check which column holds kronor
 ## After 0.122.0: check FRIDA bindings against their columns
 
 More FRIDA columns follow what they hold. For every source using `scb/frida`, compare
-its bindings with the catalog's columns, tables and years. A successful validation does
-not show that the project still requests the intended data.
+its bindings with the catalog's columns, tables and years.
 
 The following `binding.variable` suffixes under `scb/frida/` have been removed:
 
@@ -1137,8 +1148,7 @@ These retained ids lost the columns below.
 ## After 0.122.0: check ULF bindings against their columns
 
 More ULF variables held two different things. For every source using `scb/ulf`, compare
-its bindings with the catalog's columns and years. A successful validation does not show
-that the project still requests the intended data.
+its bindings with the catalog's columns and years.
 
 The following `binding.variable` suffixes under `scb/ulf/` have been removed:
 
@@ -1167,8 +1177,7 @@ mock rules on the column.
 ## After 0.122.0: check bindings in three other registers
 
 For every source using one of these registers, compare its bindings with the catalog's
-columns and years. A successful validation does not show that the project still requests
-the intended data.
+columns and years.
 
 | Register | Old `binding.variable` suffix | Column and table | New suffix | Years |
 | --- | --- | --- | --- | --- |
@@ -1188,7 +1197,7 @@ The catalog now spells the oil column `kommun` for all years, while the 2012–2
 
 The cooperation columns (`CO11` to `CO85`) under `scb/innovation-foretag` are now one variable per
 partner type and place. For every source using the register, compare its bindings with the catalog's
-columns and years. A successful validation does not show that the project still requests the intended data.
+columns and years.
 
 These `binding.variable` suffixes were removed. In a suffix, `<place>` is by the column's last digit:
 `1` `sverige`, `2` `ovriga-europa`, `3` `usa`, `4` `kina-indien`, `5` `ovriga-lander`. The old
@@ -1295,9 +1304,8 @@ cell: `scb/arbetsorsakade-besvar/kontaktl`, `scb/gyst/insamlingsmetod`,
 
 1. Check that the serving catalog answers `meta.project_schema_version` `11.0.0`. If it
    does not, stop and tell the user, and change nothing: a steward's server on an older
-   toolkit reads `10.1.0` only. For a project older than `10.1.0`, also make the file
-   edits of "After 0.120.0: project 10.1.0", without its server check, and leave its
-   `reg-mock` runs to step 5 here.
+   toolkit reads an older version only. For a project older than `10.1.0`, also do steps 2
+   to 6 of "After 0.120.0: project 10.1.0".
 2. Set `schema_version` to `11.0.0`. Delete every `follow_successor` and `display_name`,
    on catalog columns and on columns entered by hand. The site wrote
    `follow_successor: false` on every column it added, so nearly every project made there
@@ -1443,8 +1451,7 @@ through: on real data it would hide real duplicates.
 ## After 0.124.0: check bindings against their columns
 
 More variables held two different things, or one thing under two ids. For every source using a
-register in the tables below, compare its bindings with the catalog's columns and years. A
-successful validation does not show that the project still requests the intended data.
+register in the tables below, compare its bindings with the catalog's columns and years.
 
 These `binding.variable` suffixes were removed. Replace one with the new suffix for the column
 and years the source orders.
@@ -1622,9 +1629,11 @@ Gate 0.16.0 reads `aggregates` schema 6 and policy `aggregates-min10` version 8.
 a mean, a standard deviation or a control mean on 1 or 2 units with a non-zero value
 (`contributors_too_small`), and a count whose cell key is 0. A published 0 on no non-zero
 contributor is flagged `all_zero` for the person approving the export. Change the pipeline
-when the project takes that gate ("Re-pin the gate files"), with the helpers the plugin ships with
-it; a runner server gets the gate with `reg-run update`, and a run awaiting review under
-the old gate is submitted again.
+when the project takes that gate ("Re-pin the gate files"), and copy the `project-setup`
+skill's `template/src/disclosure.R` over `src/disclosure.R`. The copy replaces the file: first
+move any function of the project's own in it to another file in `src/`, listed in
+`SRC_FILES` in `src/pipeline.R` so that it is sourced. A runner server gets the gate with
+`reg-run update`, and a run awaiting review under the old gate is submitted again.
 
 1. In `statistics.parquet`, `statistic` is `mean` or `sd`, and `variable` names what it is
    of: `statistic = "mean_income"` becomes `statistic = "mean"`, `variable = "income"`. Any
@@ -1644,7 +1653,9 @@ the old gate is submitted again.
 4. `reg-mock calibrate` reads a describe package of schema 6 only, and a `describe_data.R`
    generated from now on stops at the start on an older pinned schema: re-pin the gate
    first, then generate it again with `reg-mock describe`.
-5. `reg-run local pipeline`, then read what the mock run suppressed.
+5. Run the pipeline on mock data (`reg-run local pipeline`, or `Rscript run.R`), then read
+   what the gate suppressed: `files[].suppressed` in the export's `receipt.json`. The export
+   is in the folder `reg-run local` prints, or in `output/export` for `run.R`.
 
 ## After 0.125.0: last year on every file
 
@@ -1692,8 +1703,7 @@ id keeps only the other years (2017, and 1999 for `v531`, `v551`, `v552` and `v5
 
 ## After 0.125.0: check bindings against their columns
 
-A 2018 column moved to another variable, and years with no delivery were taken off columns. A
-successful validation does not show that the project still requests the intended data.
+A 2018 column moved to another variable, and years with no delivery were taken off columns.
 
 **FASIT 2018 `SREDSA`.** It was listed as the gift reduction. It is the reduction for sickness and
 activity compensation (skattereduktion för sjuk- och aktivitetsersättning).
@@ -1703,9 +1713,10 @@ activity compensation (skattereduktion för sjuk- och aktivitetsersättning).
 | `scb/fasit` | `skattereduktion-gava` | `SREDSA` (`individregister`) | `skattereduktion-sjuk-aktivitet` | 2018 |
 
 The gift variable has no 2018 left. On a source that holds no other year of it, its binding is refused
-(`outside_availability`); on a wider one it is clipped (`period_clipped`, only an info finding) and no
-longer orders `SREDSA`. Bind `skattereduktion-sjuk-aktivitet` for 2018. An analysis run on the old binding
-used the sickness and activity compensation reduction as the gift reduction: tell the researcher.
+(`outside_availability`): remove it. On a wider one it is clipped (`period_clipped`, only an info finding)
+and no longer orders `SREDSA`. The catalog has no gift reduction for 2018, and
+`skattereduktion-sjuk-aktivitet` is another variable, marked sensitive: bind it only if the researcher says
+the study needs it. An analysis run on the old binding used it as the gift reduction: tell the researcher.
 
 **Narrowed years.** Many columns stated one range of years, wider than what was delivered. Each now
 states its own years, most of them in `scb/fou` (`foretagssektorn`), `scb/innovation-foretag` (CIS)
@@ -1735,9 +1746,109 @@ the source by year if it also covers a later census.
 
 The catalog listed main activity codes (`Anställd`, `Sjukskriven`, …) on
 `scb/it-anvandning/tillgang-dator-hemma` for 2015. It now lists the yes/no codes of the same question
-in 2013 and 2016. If a source binds it over 2015, run `reg-mock fetch`, `compile` and `generate`
-again, and remove activity codes from a `filter` on the binding and from `codes`, `map` and
-`weights` in `mock_rules.json`.
+in 2013 and 2016: `1` yes, `2` no, `8` don't know, `9` no answer, `blank` not asked.
+If a source binds it over 2015:
+
+1. Change code in `src/` that reads the 2015 column as main activity, and tell the researcher to redo
+   results made with those labels. No tool refuses such code, and `1` (was `Anställd`) now means yes.
+2. Remove the codes only the activity list held (`3` to `7`, `88`, `99`) from `codes`, `map` and
+   `weights` in `mock_rules.json`. Check what those say about `1`, `2` and `8`, which now mean something else.
+3. Run `reg-mock fetch`, `compile` and `generate` again.
+
+## After 0.125.0: mock spec version 4
+
+`reg-mock generate` refuses a `mock_spec.json` of version 3 (`spec_version`): version 4
+writes each code list once, in `code_lists`, which columns name, and keeps no code labels.
+Run `reg-mock compile` again and commit the new spec. The new format changes no mock data.
+
+## After 0.125.0: shareholder industry codes
+
+The catalog stated `scb/aktieagarstatistik/foretagets-bransch-naringsgren` (`Ng1`) as SNI 2007 in
+every year. Its codes are SNI 92 in 2000–2001, SNI 2002 in 2002–2006 and SNI 2025 in 2026; only
+2007–2025 are SNI 2007. A binding pinned to `class/sni/sni2007` now orders 2007–2025 only: a wider
+source is clipped (`period_clipped`), and one that holds only other years is refused. Remove the pin,
+or split the source by version. If a source holds other years than 2007–2025, run `reg-mock fetch`,
+`compile` and `generate` again, and check the codes in a `filter` on the binding and in `codes`,
+`map` and `weights` in `mock_rules.json`. An analysis that read the other years as SNI 2007 read
+them wrong: tell the researcher.
+
+## After 0.125.0: mock codes from classifications
+
+A column the catalog links to a classification (ICD, ATC, KVÅ) but lists no codes for now
+draws from the classification's codes without a rule. `reg-mock fetch` saves each such
+classification whole in `.regkit/mock/answers/classifications/`. Nothing reads
+`.regkit/mock/answers/prefixes/` any more: delete it.
+`compile` refuses answers saved before (`classification_missing`) where a column needs a
+list: run `reg-mock fetch`, `compile` and `generate` again, and commit the answers and the
+spec. Each drawn code is as likely as the next (`codes_drawn`): where the analysis selects
+codes, state them in `mock_rules.json` (`codes`, `codes_from` or `weights`). An analysis
+step that expected made-up values in such a column now reads codes.
+
+## After 0.125.0: classification links that did not fit
+
+The catalog linked these columns to a classification whose codes they do not hold, or hold with other
+meanings. The columns keep their own code lists; only the link is gone, or changed.
+
+| `binding.variable` under `scb/`                                        | Years            | No longer linked to      |
+| ---------------------------------------------------------------------- | ---------------- | ------------------------ |
+| `aes/dropeduclevel`, `aes/fedlevel`, `aes/hogsta-utbildningsniva-isced` | 2016            | `class/isced/isced2011`  |
+| `aes/fedfield`, `aes/inriktning-icke-formell-forsta-slumpvalda-aktivitet`, `aes/inriktning-icke-formell-andra-slumpvalda-aktivitet` | 2022 | `class/isced/isced-f2013` |
+| `investeringsenkaten/funktionell-bransch`, `investeringsenkaten/institutionell-bransch` | 2013–2018 | `class/sni/sni2007` |
+| `ivp/naringsgren-arbetsstalle-enligt-nr`, `ivp/naringsgren-verksamhetsenhet-enligt-nr` | 2008–2024 | `class/sni/sni2007` |
+| `ksju/naringsgrupp`                                                    | 2009, 2011       | `class/sni/sni2007`      |
+| `ksju/naringsgrupp-snigrupp`                                           | 2009–2023        | `class/sni/sni2007`      |
+| `nystartade-foretag-kvartal/naringsgren-for-statistiken`               | 2013–2025        | `class/sni/sni2007`      |
+| `rpu/astsnig07`                                                        | 2008–2020        | `class/sni/sni2007`      |
+| `rpu/grov-sektorindelning`                                             | 1998             | `class/sektor/sektorkod` |
+| `rams/sektorkod`                                                       | 2002             | `class/sektor/sektorkod` |
+| `yrkesreg/sektorkod-2`                                                 | 2024             | `class/sektor/sektorkod` |
+| `ulf/sun2000niva`                                                      | 2002–2004, 2006, 2008–2012 | `class/sun/sun2000-niva` |
+| `it-anvandning/naringsgren-for-statistiken-huvudsaklig`                | 2026             | `class/sni/sni2007` (now `class/sni/sni2025`) |
+
+1. A binding here pinned to the classification named no longer covers those years: a wider source is
+   clipped (`period_clipped`), and one that holds only those years is refused. Remove the pin, or
+   split the source.
+2. These are now integers: `aes/fedfield` and `aes/inriktning-icke-formell-forsta-slumpvalda-aktivitet`
+   (2022), `ksju/naringsgrupp` (2006–2009 and 2011) and `ksju/naringsgrupp-snigrupp` (2006–2023), both
+   `decimal` before, `rams/sektorkod` (2002) and `rpu/grov-sektorindelning` (1998). Remove a `"type"`
+   on such a binding unless it records how your file stores the column. If a source holds one of the
+   columns and years in the table, run `reg-mock fetch`, `compile` and `generate` again.
+3. An analysis that read these codes as the classification's (a grouping by section or level, a label
+   join) read them wrong: tell the researcher.
+
+## After 0.125.0: amounts typed as numbers
+
+The catalog typed these amount, point and hour columns as text in years where the delivered files
+hold numbers.
+
+| `binding.variable` under `scb/`                                                  | Years now numbers |
+| -------------------------------------------------------------------------------- | ----------------- |
+| `fou/arbetskraftskostnader`, `fou/konsultarvoden`, `fou/summa-fou-utgifter`, `fou/ovriga-driftkostnader-utom-konsultarvoden`, and `fou/finansieringskalla-…` for the EU framework programmes, other EU funds, foreign state units and own funds | 2005–2013 (operating costs also 1999) |
+| `fou/finansieringskalla-…` for military authorities, Swedish companies in the own group, foreign units in the own group and other international organisations | 2005–2011 |
+| `innovation-foretag/utgifter-…`, `innovation-foretag/totala-innovationsutgifter`, `innovation-foretag/innovationsutgifter-…` | the survey waves up to 2010–2012 that were text, and 2016–2020 |
+| `gymnasieskola-betyg/kurspoang`, in the course grades table (the school-leaving certificate table stays text) | 1997/98–2003/04 |
+| `gymnasieskola-betyg/elevtim`                                                    | 1997/98–2000/01   |
+| `komvux/avklarade-undervisningstimmar`                                           | 1988 to spring 1997, not spring 1990, autumn 1995 or autumn 1996 |
+
+1. A binding with `"type": "text"` on one of these columns now gets the warning
+   `binding_type_differs`. Remove the `type` for the listed years, unless it records how your file
+   stores the column (`stored.type`). The R&D survey's 2015 and later years are still text.
+2. Run `reg-mock fetch`, `compile` and `generate` again: these columns are now mocked as numbers.
+3. Change code in `src/` that parses the column from text, if it fails on a number.
+
+## After 0.125.0: SUN 2000 levels and SNI 2025 `00000`
+
+`class/sun/sun2000-niva` gained SCB's two-digit level, and `00000` is now a missing-value code in the
+SNI 2025 columns that list it. Apply where a source holds one of these:
+
+1. `scb/aku/hogsta-utb-ej-utbreg` over 2017–2019 lists no codes of its own, so the mock draws them from
+   SUN 2000: two-digit codes now, one-digit before. Run `reg-mock fetch`, `compile` and `generate`
+   again, commit `.regkit/mock/answers/classifications/` with the spec, and check a `filter` on the
+   binding and `codes` in `mock_rules.json`.
+2. `scb/aktieagarstatistik/foretagets-bransch-naringsgren` or
+   `scb/nystartade-foretag-kvartal/ngs-sni2025` over 2026: run the same commands. `compile` refuses
+   `weights` that name `00000` (`weights_code_sentinel`): remove it there, and use `null_rate` for the
+   share of missing values. Change analysis code that counts `00000` as an industry.
 
 ## Smaller plugin install (optional)
 

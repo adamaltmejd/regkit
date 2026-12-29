@@ -22,11 +22,14 @@ pub const OPERATIONS: &[Operation] = &[
         tool: Some("schema"),
         description: "The columns of a table, a register or a variable's tables over a period, \
             with type, length, value set, role and row key. A line's value set is named in \
-            `value_set_names`, by hash.",
+            `value_set_names`, by hash. A line states the type, length and value set of the \
+            latest years in its period, and `varies` which of them differ earlier: `values` \
+            with `ref`, `period` and `table` then gives the codes with their years, `segments` \
+            the types.",
         params: &[
             Param::required("ref", Type::Ref),
-            Param::optional("period", Type::Period),
-            Param::optional("table", Type::Ref),
+            Param::optional("period", Type::Period).describe(super::PERIOD),
+            Param::optional("table", Type::Ref).describe(super::TABLE),
             Param::optional("limit", Type::Limit),
             Param::optional("cursor", Type::Cursor),
         ],
@@ -42,9 +45,9 @@ pub const OPERATIONS: &[Operation] = &[
             and changed (name, type, length, value set).",
         params: &[
             Param::required("ref", Type::Ref),
-            Param::required("from", Type::Period),
-            Param::required("to", Type::Period),
-            Param::optional("table", Type::Ref),
+            Param::required("from", Type::Period).describe(super::PERIOD),
+            Param::required("to", Type::Period).describe(super::PERIOD),
+            Param::optional("table", Type::Ref).describe(super::TABLE),
         ],
         cache: Cache::Minute,
         run: diff,
@@ -60,6 +63,10 @@ pub struct SchemaPage {
     /// The names of the value sets the page's lines refer to, by hash.
     #[serde(skip_serializing_if = "ValueSetNames::is_empty")]
     value_set_names: ValueSetNames,
+    /// How to read what a line with `varies` leaves out; present when a line has one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    note: Option<&'static str>,
 }
 
 /// One variable under one column name in one table.
@@ -88,6 +95,10 @@ pub struct SchemaLine {
     state: String,
     /// Its period, cut to the requested one.
     period: Period,
+    /// Which of `type`, `length` and `value_set` differ within `period`; the line states
+    /// those of its latest years.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    varies: Vec<&'static str>,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -251,6 +262,10 @@ struct Line {
     dtype: Option<String>,
     length: Option<i64>,
     valueset_id: Option<i64>,
+    /// The value set's content hash: origins number the same set apart.
+    valueset: Option<String>,
+    /// Whether the type, length and value set differ between the line's segments.
+    varies: [bool; 3],
     role: String,
     row_key: bool,
     state: String,
@@ -277,7 +292,7 @@ fn lines(
         for &(origin, id, variable) in &table.locals {
             let mut stmt = origins[origin].prepare_cached(
                 "SELECT v.pid, l.body, f.folded, sp.exact, s.dtype, s.length, s.valueset_id,
-                        s.role, s.state, s.start, s.end, s.row_key, rn.body
+                        s.role, s.state, s.start, s.end, s.row_key, rn.body, vs.hash
                  FROM segment s
                    JOIN variable v ON v.id = s.variable_id
                    JOIN text l ON l.id = v.label_text
@@ -285,6 +300,7 @@ fn lines(
                    JOIN spelling sp ON sp.id = s.spelling_id
                    LEFT JOIN release r ON r.id = s.release_id
                    LEFT JOIN text rn ON rn.id = r.name_text
+                   LEFT JOIN valueset vs ON vs.id = s.valueset_id
                  WHERE s.table_id = ?1 AND (?2 IS NULL OR s.variable_id = ?2)
                    AND s.start < ?4 AND ?3 < s.end",
             )?;
@@ -300,6 +316,8 @@ fn lines(
                     dtype: row.get(4)?,
                     length: row.get(5)?,
                     valueset_id: row.get(6)?,
+                    valueset: row.get(13)?,
+                    varies: [false; 3],
                     role: row.get(7)?,
                     row_key: row.get(11)?,
                     state: row.get(8)?,
@@ -335,9 +353,17 @@ fn lines(
                     && last.variable == segment.variable
                     && last.folded == segment.folded =>
             {
+                // The segments are compared in order, so any that differs shows as a
+                // step between two of them.
+                let [dtype, length, value_set] = last.varies;
                 *last = Line {
                     start: last.start,
                     end: last.end.max(segment.end),
+                    varies: [
+                        dtype || last.dtype != segment.dtype,
+                        length || last.length != segment.length,
+                        value_set || last.valueset != segment.valueset,
+                    ],
                     ..segment
                 };
             }
@@ -384,11 +410,20 @@ impl Line {
             row_key: self.row_key,
             state: self.state,
             period: server.period(self.start, self.end),
+            varies: ["type", "length", "value_set"]
+                .into_iter()
+                .zip(self.varies)
+                .filter_map(|(field, varies)| varies.then_some(field))
+                .collect(),
         })
     }
 }
 
 const SEPARATOR: char = '\u{1f}';
+
+const VARIES_NOTE: &str = "A line with `varies` states only the latest of each field it names. \
+    `values` with the line's `variable` as `ref`, its `table` and the same `period` gives the \
+    codes with the years each applies; `segments` gives the type and length over time.";
 
 /// A cursor's position: the key of the last line returned ([`Line::key`]).
 fn position(text: &str) -> Result<(String, String, i64, String, String), Error> {
@@ -453,14 +488,19 @@ fn schema(server: &Server, params: &Params) -> Result<Value, Error> {
         ))
     });
     let mut value_set_names = ValueSetNames::default();
-    let items = rest
+    let items: Vec<SchemaLine> = rest
         .into_iter()
         .map(|l| l.shape(server, &origins, &mut value_set_names))
         .collect::<Result<_, _>>()?;
+    let note = items
+        .iter()
+        .any(|line| !line.varies.is_empty())
+        .then_some(VARIES_NOTE);
     Ok(serde_json::to_value(SchemaPage {
         items,
         next_cursor,
         value_set_names,
+        note,
     })
     .expect("SchemaPage serializes"))
 }

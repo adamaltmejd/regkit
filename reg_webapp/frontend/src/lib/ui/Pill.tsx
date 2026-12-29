@@ -23,6 +23,8 @@ export function Pill(props: {
   glyph?: JSX.Element;
   /** Already formatted ("2020–2021"). */
   years?: string;
+  /** The years wrap under the name where one line cannot hold both. */
+  wrapYears?: boolean;
   /** The pill is a link to its page. */
   href?: string;
   /** A page's kind pill ("Variable"): the word at weight 400. */
@@ -38,7 +40,7 @@ export function Pill(props: {
   const classes = () => [
     styles.pill,
     styles[props.tone],
-    { [styles.kind]: !!props.kind },
+    { [styles.kind]: !!props.kind, [styles.wrapYears]: !!props.wrapYears },
     props.class,
   ];
   const body = () => (

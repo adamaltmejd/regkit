@@ -411,7 +411,7 @@ fn tables(
         .iter()
         .flat_map(|f| &f.columns)
         .filter(|c| c.attribute == Some(Attribute::Municipality))
-        .flat_map(|c| &c.codes)
+        .flat_map(|c| c.codes.iter())
         .filter(|c| !c.sentinel)
         .map(|c| c.code.as_str())
         .collect();

@@ -112,9 +112,9 @@ reg-meta serve: HTTP API + /mcp (hosted)
   early `ETag` revalidation, body-size limit and rate limit as tower layers) plus the
   remote MCP endpoint over streamable HTTP. There is no query CLI and no stdio MCP.
   It bounds concurrent operations in two lanes (`lanes.rs`): `show` of a provider or a
-  classification, and `rows` of a provider, whose answers grow with the catalog, run one
-  at a time, and every other operation shares a few places, so a quick read does not
-  queue behind a large one.
+  classification, `rows` of a provider and `codes` of a classification, whose answers
+  grow with the catalog, run one at a time, and every other operation shares a few
+  places, so a quick read does not queue behind a large one.
 - `reg-export-gate`: the export gate, the disclosure control on aggregates leaving the
   data side. It reads no catalog, and of the workspace it depends only on `reg-base`. Its
   design is
@@ -195,8 +195,9 @@ Ubuntu 24.04-era distribution or newer. A steward's holdings
 (`reg_meta_<steward>.db.zst`, pinning the base's `catalog_sha256`) are released by its
 own repository against the toolkit release it pins. There is no PyPI package, no
 `fetch` run mode and no local stdio MCP: agents use hosted MCP. The `regkit`
-plugin declares one hosted MCP server whose URL is a user setting: the global catalog by
-default, a hosted steward catalog (`https://data.swecov.se/mcp`) instead.
+plugin declares one hosted MCP server at a fixed address, the global catalog
+(`https://regkit.se/mcp`); a project adds its steward's catalog
+(such as `https://data.swecov.se/mcp`) as a second server, `steward-catalog`.
 
 **Catalog candidates.** The catalog is built after the merge that changes it, not at
 release. A main push runs `candidate.yml` when, since the newest release and since the
@@ -1599,7 +1600,9 @@ Rules:
   next call can be exact.
 - **`show` plus facet operations.** `show(ref)` returns a summary for any kind; separate
   operations fetch the heavy parts: `segments`, `values`, `graph`, `coverage` and
-  `schema`/`diff`.
+  `schema`/`diff`. `codes` is a classification version's whole code list without labels,
+  for `reg-mock fetch`, over HTTP only: a list of 39,000 codes must not reach an agent's
+  context, so agents page `values`.
 - **One time filter, `period`**, in `reg-core`'s grammar (`2019`, `2015..2019`,
   `LA2019`, `2019-03`, `2019-01-01..2019-06-30`). `diff` takes `from` and `to` in the
   same grammar.
@@ -1837,8 +1840,8 @@ with `--catalog <steward>` ("Holdings").
 `order` runs the order check on an 11.0.0 project and returns the logical order as
 `data`, or the error `order_blocked`. `validate` runs the same check and returns the
 same findings as issues. Both transports call the one implementation in `reg-catalog`,
-which is what makes their results identical, except for one note only a successful
-`order` adds: `sensitive_variables` (below).
+which is what makes their results identical, except for two notes only a successful
+`order` adds: `row_key_undeclared` and `sensitive_variables` (below).
 
 The logical order says what is ordered, never in which files. It stops at the catalog:
 physical files, partitions, row filters, file names, the manifest download and the
@@ -1964,9 +1967,9 @@ the order check's to state in its own tests; the rules that shape them:
   order still lists only the delivered days as entries. The year is the table's unit,
   not the request's. A table is a **school-year table** when every primary release runs
   from a 1 July to a 1 July (a steward's own releases included); one with no releases is
-  judged by its own dated bounds, and every other table, a mixed one included, is a
-  calendar one. A source is judged in school years only when every table serving it is a
-  school-year one, so a source that runs into a calendar successor table is judged by
+  judged by its own bounds, both of which must be 1 Julys, and every other table, a mixed
+  one or one with an open bound included, is a calendar one. A source is judged in school
+  years only when every table serving it is a school-year one, so a source that runs into a calendar successor table is judged by
   calendar years. The order check derives this from the releases, not the catalog build,
   and answers `school_year_tables`, the school-year tables among those the order reads:
   the project page takes its grain from it and `reg-mock` splits those tables' files at
@@ -3223,11 +3226,12 @@ by iteration order. simplify: no authored `file_name` override; add one when the
 real collision appears.
 
 The runner keeps its operational contract ([runner
-design](../reg_mona_runner/DESIGN.md), "The run", "SQL", "Types per format", "No row
-values in logs"): named `orders/<project>.json` (a name the coordinator chooses, e.g. `P1234`), hand-run by a data manager, one
+design](../reg_mona_runner/DESIGN.md), "The run", "SQL", "Types per format", "Row values"):
+named `orders/<project>.json` (a name the coordinator chooses, e.g. `P1234`), hand-run by a data manager, one
 file per physical table/delivery, all identifiers/types resolved before rows are read,
 parameterized filters, atomic per-order failure cleanup, success archive and
-metadata-only logs. Encodings remain `year`, `yyyymm`, `yyyymmdd`, `date`; finer bounds
+a metadata-only `run_log.csv` (the console and a batch run's `.Rout` can hold row values
+and stay on MONA). Encodings remain `year`, `yyyymm`, `yyyymmdd`, `date`; finer bounds
 widen to the encoded grain and are reported. `row_filter = {column, end_column?, encoding,
 ranges[], keep_undated?}` keeps sorted disjoint ranges joined with OR (with `end_column`,
 by spell overlap: "Spell overlap"); each range has optional inclusive `from`/`to` bounds.
@@ -4135,6 +4139,11 @@ selects only compatible curated version windows, preserving coverage clipping an
 refusing an unrelated version at the binding's classification field. A pin never
 substitutes a version or reinterprets codes.
 
+A `set classification` statement says the column's codes are the version's codes at one of
+its published levels, dots and missing-value codes aside. A column that holds another list
+(a reporting grouping, a survey's own numbering, a list whose codes mean something else) is
+not bound, however close its label.
+
 **Year windows inside an occurrence (#2749, maintainer rulings 2026-12-07).** Some
 source occurrences span several editions: Socialstyrelsen documents a diagnosis column
 once from 1964 although its codes follow ICD-7, -8, -9 and -10 in turn. A `set
@@ -4212,6 +4221,24 @@ curated. So `values` with `value_sets` answers families (`reg-catalog/src/ops/fa
 It is computed per request, not built into the catalog: on the 101 lists (291,000
 items) the server answers in about 0.1 s. A reader that asks for more than 200 lists is
 refused (`Type::Strings`); the most on one page today is 101.
+
+**A variable's codes (maintainer, 2026-12-29).** `values` with a variable `ref`, narrowed by
+`period` and `table`, answers the codes of every list `segments` places there in one call,
+through the same families. Each family states the years the variable uses its lists and a
+row states its own only where they are fewer, in the period grammar. They are the intervals
+the site draws (`reg_webapp/frontend/DESIGN.md`, "Time"): the days `segments` states,
+joined where they meet, a one-day snapshot standing for its calendar year
+(`reg_core::days::snapshot_year`, which the site reads through `reg-core-wasm`). Nothing
+else is widened, and a span that fills no year, school year, term, quarter or month is
+written by date (`2011-07-01..2019`). Known limit: a one-day quarterly count states its
+whole year too, so a quarter without a delivery can be stated (`scb/rtb/hushall` 2026
+claims Q4). A list says which table and column use it only where there are several. Years with no code list are
+listed apart (`unlisted`) with the classification named there, so the union never passes for
+the whole period; a classification's own codes are not merged in. Families come newest
+first, and each pages on its own.
+
+**`schema` states the latest.** A line's type, length and value set are those of its latest
+segment in the period, and `varies` names those that differ between its segments.
 
 <!-- 31,611 served evidence lines cite crates/DESIGN.md, "Sets and tags": keep the path and this heading. -->
 ## Sets and tags

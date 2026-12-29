@@ -31,32 +31,30 @@ with no `ref` lists a catalog's providers. A catalog holds structural metadata
 
 ## Tools
 
-Each tool's parameters are in its MCP schema; this is what each one is for.
+The tools' own descriptions say what they return and take. This is which one to ask:
 
-  | Tool       | Use it for                                                                                                                                                                                             |
-  | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-  | `search`   | Free-text search over registers, tables, variables, codes and documents. Start here.                                                                                                                   |
-  | `show`     | The summary of any ref: a provider, register, table, variable or classification. No `ref` lists the providers. A provider lists its registers briefly; a register or a table lists its variables 100 at a time: page with `cursor`, or find one by name with `search` and `register`. A set's members are on `show` of the set. A classification (`class/<family>`, listed by `class`) counts the variables that use it and lists them 100 at a time, each with the years and versions it uses: page with `cursor`; its rows are on `segments`. |
-  | `segments` | A variable's segments over time: table, period, spelling, type, value set and `state` (`clear`, `ambiguous` or `preliminary`). `evidence=true` adds occurrences.                                       |
-  | `values`   | The codes of a value set, by its `value_set` hash (from a segment); several at once with `value_sets` (lists that are versions of one another merge into one table); or the value sets holding a `code` and `label`. |
-  | `coverage` | The years a register, table or variable is delivered, with gaps. A register or table lists every release, a very long answer: ask about a variable, or read a table's `period` from `show`.           |
-  | `schema`   | `operation`: `schema` (a register's, table's or variable's delivered columns) or `diff` (columns between two periods). Coded variables: page a register's `schema` and read each column's `value_set`. |
-  | `resolve`  | Delivered column names (data-file headers) to the variables that deliver them, each match with the tables and years it is delivered under that name: an `ambiguous` name is told apart by those years. Always pass `register`, found by `search` with `type: register`: without it `kon` or `FodAr` matches 20-100 variables. |
-  | `graph`    | A ref's relations, narrowed by `kind`: `continues`, `derived_from` or `label_of`. Lineage is `kind=derived_from`.                                                                        |
-  | `docs`     | `operation`: `docs_search`, `docs_get` (one documentation entry) or `docs_related` (the documents of a register, table or variable).                                                                   |
-  | `order`    | `operation`: `validate`, `order` or (steward catalogs only) `materialize_order` a `project_data.json` (`project` argument); see `project-data`.                                                    |
-
-**A project file on disk** is validated and ordered without retyping it:
-`reg-mock order --catalog <catalog-mcp-url> --project project_data.json --operation
-validate|order|materialize_order` makes the same `order` call and prints its
-`{data, meta}` answer. The URL is the catalog the project's `catalog` names
-(`https://regkit.se/mcp` for `global`, `https://<steward-host>/mcp` for a steward, which
-may need a credential: [data-stewards.md](references/data-stewards.md), "Stewards behind
-a sign-in"). `validate` exits 0 with errors too, so read `data.ok`; a blocked `order` is
-a refusal on stderr, exit 2. A large project's answer is long: redirect it to a scratch
-file and read that. The `materialize_order` answer is not the order file (`project-data`
-skill, step 9). When `reg-mock` cannot make the call (not installed, no network, no
-credential), pass the document to the tool.
+- `search`: where is a concept, a word or a code? Start here ("Workflow" below).
+- `show`: what is this register, table, variable, set or classification? No `ref` lists
+  the providers, `class` the classifications.
+- `values`: which codes, with what labels? For a variable give `ref` with `period` (and
+  `table`); for a classification give one version as `classification` (`show` of
+  `class/<family>` lists them).
+- `segments`: how did a variable's column change: name, type, value set, table? A row has
+  `state` only where it is not clear (`ambiguous` or `preliminary`).
+- `coverage`: which years, with what gaps? Very long for a register or a table: ask about
+  a variable, or read a table's `period` from `show`.
+- `schema`: which columns does a table have in a year? Its `diff` compares two periods and
+  is very long for a wide table.
+- `resolve`: which variable is this column of a data file? Always pass `register`, found
+  by `search` with `type: register`: without it `kon` or `FodAr` matches 20 to over 100
+  variables. The years of each match tell an `ambiguous` name apart.
+- `graph`: what came before a variable, table or register, and what is it made from?
+- `docs`: what does the provider's documentation say? Few registers have documents (LISA
+  has most), and an empty list means the catalog has none, not that none exist. For a
+  register with many, use `docs_search` with `register` and `q`: `docs_related` is very
+  long there.
+- `order`: is a `project_data.json` right, and what does it order? For a project file on
+  disk, see the `project-data` skill, step 8 of "Drafting a project".
 
 **Sensitive data.** `segments` may mark a variable `sensitive`, and `order` lists the
 ordered ones that are marked. The marking is incomplete: a false or absent `sensitive`
@@ -71,6 +69,9 @@ order holds no sensitive personal data on the strength of it.
   repeat the call with one of the candidates' FQIDs.
 - **Periods.** `period` takes `2019`, `2015..2019`, `LA2019`, `2019-03` or
   `2019-01-01..2019-06-30`. `diff` takes `from` and `to` in the same grammar.
+- **Reading years.** A period with `start` and `end` ends the day before `end`: `end`
+  2025-01-01 means through 2024, and `end` null that no end is stated. Written
+  `2011..2024`, the last year is included.
 - **Paging.** Open-ended lists return `{"items": [...], "next_cursor": ...}`. Pass
   `next_cursor` back as `cursor`; `limit` defaults to 50 (max 200).
 
@@ -100,9 +101,15 @@ the project names; don't edit the project's `catalog`.
 
 ## Workflow
 
-1. `search` for the concept (Swedish terms usually match best, e.g. `inkomst`).
+1. Find the register first: `search` with `type: register`. Then `search` inside it with
+   `register` and `type: variable`. Swedish terms usually match best. The order of the
+   hits is rough: a variable with exactly the name you asked for can be far down, so read
+   on before you say it is missing.
 2. `show` the variable or register FQID from the hit.
-3. `segments`, `values` and `coverage` for segments, codes and years.
+3. `values` with the variable as `ref` for its codes by year, `segments` for its forms over
+   time and `coverage` for its years.
+4. To see what two tables join on, compare their columns with `schema`: `row_key: true`
+   marks the ids of a row. `graph` holds history and lineage, not joins.
 
 ## Feedback
 
