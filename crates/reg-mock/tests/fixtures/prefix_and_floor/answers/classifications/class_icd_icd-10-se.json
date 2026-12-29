@@ -10,5 +10,5 @@
       { "parent": "F33", "codes": ["F33.0"] }
     ]
   },
-  "meta": { "generation": "g1" }
+  "meta": { "api_version": "12.0.0", "generation": "g1" }
 }

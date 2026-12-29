@@ -2,7 +2,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use reg_catalog::{API_VERSION, Code, ops};
+use reg_catalog::{Code, ops};
+use reg_core::API_VERSION;
 use serde_json::{Value, json};
 
 fn spec(name: &str) -> toml::Table {

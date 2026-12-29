@@ -54,6 +54,7 @@ have their old meaning: leave the entry until that catalog moves.
 | a binding with `"type"` on a column listed there, or code reading it    | After 0.125.0: amounts typed as numbers  |
 | a binding of an ATC column listed there                                 | After 0.125.0: veterinary ATC codes      |
 | a binding of a ULF or Barn-ULF education level column listed there      | After 0.125.0: never attended school     |
+| `.regkit/mock/answers/`                                                 | After 0.125.0: catalog API 12            |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -928,6 +929,19 @@ Some codes in the ULF education level columns are no SUN 2000 level and are now 
    for the share of missing values. A `filter` may still list the codes.
 2. An analysis that reads `0` as a level of its own keeps doing so on the real data. Tell the
    researcher that the mock data holds these codes only as its missing values.
+
+## After 0.125.0: catalog API 12
+
+`reg-mock` now reads answers of one catalog API major only, 12 (`meta.api_version`). `fetch`
+refuses a catalog of another (`api_version`), and `compile`, `describe` and `calibrate`
+refuse answers saved from one, so answers an earlier release saved must be fetched again.
+
+1. Run `reg-mock fetch`, `compile` and `generate`, and commit the answers and the spec.
+2. A data holder's catalog that still runs 0.125.0 or older has an older API, and `fetch`
+   refuses it until the data holder updates it. Until then leave `.regkit/mock/` as it is and
+   tell the researcher: mock files already generated still work, but no new mock,
+   describe script or calibration can be made for this project. An order file can still
+   be made with "Generate order" on the data holder's site.
 
 ## Smaller plugin install (optional)
 

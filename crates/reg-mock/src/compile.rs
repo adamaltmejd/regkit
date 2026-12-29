@@ -11,13 +11,15 @@ use reg_core::project::{
     Binding, ColumnType, ExtractFormat, ManualBinding, ManualColumn, ManualStored, ProjectData,
     Source, StatisticsClass, StoredColumn, StoredType,
 };
-use serde::de::DeserializeOwned;
+use serde::de::{DeserializeOwned, IgnoredAny};
 use serde_json::Value;
 
 use crate::dates;
 use crate::distinct;
 use crate::generate::{Kind, Zero, never_missing_by_default};
-use crate::input::{ClassificationCodes, Envelope, LogicalOrder, Segment, SegmentPage, ValuesPage};
+use crate::input::{
+    ClassificationCodes, Envelope, LogicalOrder, Segment, SegmentPage, ValuesPage, check_api,
+};
 use crate::rules::{
     CodesFrom, ColumnRules, DEFAULT_NULL_RATE, KeyPoolRules, PoolAttributeRules, Rules,
     check_version,
@@ -333,13 +335,25 @@ fn decode_answer<T: DeserializeOwned>(
     bytes: &[u8],
     generations: &mut BTreeSet<String>,
 ) -> Result<T, Refusal> {
-    let envelope: Envelope<T> = serde_json::from_slice(bytes).map_err(|e| {
+    let invalid = |e: serde_json::Error| {
         Refusal::new(
             "answer_invalid",
             at,
             format!("not as `reg-mock fetch` saved it ({e}): {FETCH_AGAIN}"),
         )
-    })?;
+    };
+    // The API version before the shape, which another major changes.
+    let Envelope { meta, .. }: Envelope<IgnoredAny> =
+        serde_json::from_slice(bytes).map_err(invalid)?;
+    check_api(
+        &meta.api_version,
+        at,
+        &format!(
+            "{FETCH_AGAIN}; if that refuses too, ask whoever runs the server (for a data \
+             holder's catalog, the data holder) to update it to the latest regkit release"
+        ),
+    )?;
+    let envelope: Envelope<T> = serde_json::from_slice(bytes).map_err(invalid)?;
     generations.insert(envelope.meta.generation);
     Ok(envelope.data)
 }
@@ -469,7 +483,7 @@ fn year_starts(school: bool) -> &'static str {
 /// # Errors
 ///
 /// A period open at one end only, which a served order never has.
-fn years(period: &Period, school: bool) -> Result<Option<Vec<i32>>, ()> {
+pub(crate) fn years(period: &Period, school: bool) -> Result<Option<Vec<i32>>, ()> {
     let (start, end) = match (&period.start, &period.end) {
         (None, None) => return Ok(None),
         (Some(start), Some(end)) => (start, end),
@@ -498,7 +512,7 @@ fn item_years(first: &str, last: &str) -> std::ops::RangeInclusive<i32> {
 /// # Errors
 ///
 /// A spelling outside the period grammar.
-fn one_year_delivery(delivery: &str) -> Result<Option<(i32, Vec<Period>)>, ()> {
+pub(crate) fn one_year_delivery(delivery: &str) -> Result<Option<(i32, Vec<Period>)>, ()> {
     let items: Vec<(String, String)> = delivery
         .split(',')
         .map(|t| t.trim().parse().map(reg_core::Period::iso_bounds))

@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use reg_core::issue::Period;
 use reg_core::manifest::Manifest;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -15,8 +16,10 @@ use serde_json::{Map, Value, json};
 use ureq::http::Uri;
 
 use crate::Refusal;
-use crate::compile::{FETCHED_PROJECT, load_answers};
-use crate::input::{ClassificationCodes, Envelope, LogicalOrder, SegmentPage, ValuesPage};
+use crate::compile::{FETCHED_PROJECT, load_answers, one_year_delivery, years};
+use crate::input::{
+    ClassificationCodes, Envelope, LogicalOrder, SegmentPage, ValuesPage, check_api,
+};
 
 /// Which order answer to save: the logical order (any catalog) as `order.json`, or a
 /// steward's order file, with the delivery's own names, as `manifest.json`.
@@ -628,19 +631,19 @@ pub struct Fetched {
 
 /// Save every answer `compile` reads into `out`: the order answer, every page of
 /// `segments` per table (its variables in batches) and per variable without a binding
-/// (a row key may be another register's), every page of each value set those
-/// segments use, the whole code list of each classification a segment links without a
-/// code for a value (#2675), and the project they were asked for. Pages are named
-/// `<answer>-0001.json`, ... A value set or code list saved by a fetch from the same
-/// catalog is not asked again. Replaces the answers saved before only once all are fetched, then checks
+/// (a row key may be another register's), each over the years `compile` reads there, every
+/// page of each value set those segments use, the whole code list of each classification a
+/// segment links without a code for a value (#2675), and the project they were asked for.
+/// Pages are named `<answer>-0001.json`, ... A value set or code list saved by a fetch
+/// from the same catalog is not asked again. Replaces the answers saved before only once all are fetched, then checks
 /// them as `compile` will.
 ///
 /// # Errors
 ///
 /// `order_on_steward` before any call for mode `order` on a steward's project, the
-/// first call's refusals, `answer_invalid` for an answer of the wrong shape, `io`, or
-/// `load_answers`'s refusal for the saved set (`mixed_generations` when the catalog was
-/// redeployed during the fetch).
+/// first call's refusals, `api_version` for a catalog of another API major,
+/// `answer_invalid` for an answer of the wrong shape, `io`, or `load_answers`'s refusal for
+/// the saved set (`mixed_generations` when the catalog was redeployed during the fetch).
 ///
 /// With `order_file` (mode `materialize` only), the order file itself, the answer's
 /// `data`, is also written there once the answers are saved and checked: the file the
@@ -685,35 +688,29 @@ fn fetch_answers(
         "order",
         &json!({ "operation": mode.operation(), "project": project }),
     )?;
-    let Refs { tables, unbound } = match mode {
-        Mode::Order => logical_refs(&parse::<LogicalOrder>(&order, mode.file())?),
-        Mode::Materialize => delivery_refs(&parse::<Manifest>(&order, mode.file())?),
+    let refs = match mode {
+        Mode::Order => logical_refs(&parse::<LogicalOrder>(catalog, &order, mode.file())?),
+        Mode::Materialize => delivery_refs(&parse::<Manifest>(catalog, &order, mode.file())?),
     };
     // The order file the runner reads is the answer's `data`, unwrapped.
     let bare = order_file.map(|path| (path, format!("{:#}\n", order["data"])));
     let meta = order["meta"].clone();
     saved.push((PathBuf::from(mode.file()), order));
 
-    let mut calls: Vec<(&str, Map<String, Value>)> = Vec::new();
-    for (table, variables) in &tables {
-        for batch in variables.chunks(BATCH) {
-            calls.push((
-                "table",
-                args([("ref", json!(table)), ("variable", json!(batch))]),
-            ));
-        }
-    }
-    for variable in &unbound {
-        calls.push(("variable", args([("ref", json!(variable))])));
-    }
     let mut hashes = BTreeSet::new();
     // (classification version, the value set beside it) of the coded segments.
     let mut linked = BTreeSet::new();
-    for (i, (kind, arguments)) in calls.into_iter().enumerate() {
+    for (i, (kind, arguments)) in segment_calls(&refs).into_iter().enumerate() {
         let name = format!("segments/{:04}-{kind}", i + 1);
         for (path, page) in pages(catalog, "segments", &arguments, &name, &mut saved)? {
-            let page: SegmentPage = parse(&page, &path)?;
+            let page: SegmentPage = parse(catalog, &page, &path)?;
             for segment in page.items {
+                // A call spans first to last year, of a table's variables together: no
+                // list is read that this variable has only in other years.
+                let years = refs.years.get(&segment.variable);
+                if years.is_some_and(|years| !read_in(years, &segment.period)) {
+                    continue;
+                }
                 let set = segment.value_set.map(|s| s.hash);
                 hashes.extend(set.clone());
                 if let Some(classification) = segment.classification
@@ -739,7 +736,7 @@ fn fetch_answers(
             pages(catalog, "values", &arguments, &name, &mut saved)?;
         }
         for (path, page) in &saved[start..] {
-            let page: ValuesPage = parse(page, &path.display().to_string())?;
+            let page: ValuesPage = parse(catalog, page, &path.display().to_string())?;
             if page.items.iter().any(|item| !item.sentinel) {
                 listed.insert(hash.clone());
             }
@@ -804,7 +801,7 @@ fn save_codes(
         } else {
             let document = catalog.codes(&version)?;
             let at = name.display().to_string();
-            let list: ClassificationCodes = parse(&document, &at)?;
+            let list: ClassificationCodes = parse(catalog, &document, &at)?;
             if list.classification != version {
                 return Err(vec![Refusal::new(
                     "answer_invalid",
@@ -907,16 +904,77 @@ struct Refs {
     tables: BTreeMap<String, Vec<String>>,
     /// The variables of its row keys, which may have no segment in their table.
     unbound: BTreeSet<String>,
+    /// By table and by variable (one namespace of ids), the years `compile` reads it over.
+    years: BTreeMap<String, Years>,
+}
+
+/// The `segments` calls, each with what it asks about: every table with its variables
+/// in batches, then each unbound variable.
+fn segment_calls(refs: &Refs) -> Vec<(&'static str, Map<String, Value>)> {
+    let mut calls = Vec::new();
+    for (table, variables) in &refs.tables {
+        for batch in variables.chunks(BATCH) {
+            let mut arguments = args([("ref", json!(table)), ("variable", json!(batch))]);
+            arguments.extend(period(&refs.years[table]));
+            calls.push(("table", arguments));
+        }
+    }
+    for variable in &refs.unbound {
+        let mut arguments = args([("ref", json!(variable))]);
+        arguments.extend(period(&refs.years[variable]));
+        calls.push(("variable", arguments));
+    }
+    calls
+}
+
+/// Calendar years, `None` among them for a reference without a period.
+type Years = BTreeSet<Option<i32>>;
+
+fn calendar_years(period: &Period) -> Vec<Option<i32>> {
+    match years(period, false) {
+        Ok(Some(years)) => years.into_iter().map(Some).collect(),
+        // A period open at one end, which `compile` refuses, asks for every year too.
+        Ok(None) | Err(()) => vec![None],
+    }
+}
+
+/// Whether a row over `period` holds any of `years`.
+fn read_in(years: &Years, period: &Period) -> bool {
+    years.contains(&None)
+        || calendar_years(period)
+            .iter()
+            .any(|year| year.is_none() || years.contains(year))
+}
+
+/// The `period` argument of a `segments` call: from the first year to the last, or none
+/// (every year) where a reference has no period.
+// simplify: one range per call, so rows of a gap's years or of another variable's are
+// read too (no code list of theirs is); split the call if their pages show up.
+fn period(years: &Years) -> Option<(String, Value)> {
+    let (first, last) = ((*years.first()?)?, (*years.last()?)?);
+    let range = if first == last {
+        first.to_string()
+    } else {
+        format!("{first}..{last}")
+    };
+    Some(("period".to_owned(), json!(range)))
 }
 
 fn logical_refs(order: &LogicalOrder) -> Refs {
     let mut tables: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut unbound = BTreeSet::new();
+    let mut years: BTreeMap<String, Years> = BTreeMap::new();
     for entry in &order.entries {
         tables
             .entry(entry.table.clone())
             .or_default()
             .insert(entry.variable.clone());
+        for id in [&entry.table, &entry.variable] {
+            years
+                .entry(id.clone())
+                .or_default()
+                .extend(calendar_years(&entry.period));
+        }
     }
     for keys in &order.row_keys {
         for column in &keys.columns {
@@ -925,36 +983,55 @@ fn logical_refs(order: &LogicalOrder) -> Refs {
                 .or_default()
                 .insert(column.variable.clone());
             unbound.insert(column.variable.clone());
+            for id in [&keys.table, &column.variable] {
+                years
+                    .entry(id.clone())
+                    .or_default()
+                    .extend(calendar_years(&keys.period));
+            }
         }
     }
     Refs {
         tables: into_lists(tables),
         unbound,
+        years,
     }
 }
 
 fn delivery_refs(manifest: &Manifest) -> Refs {
     let mut tables: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut unbound = BTreeSet::new();
-    // A manual column's references place no variable: the project states its facts.
-    for (r, variable) in manifest
-        .files
-        .iter()
-        .flat_map(|f| &f.columns)
-        .flat_map(|c| &c.refs)
-        .filter_map(|r| Some((r, r.variable.as_ref()?)))
-    {
-        tables
-            .entry(r.table.clone())
-            .or_default()
-            .insert(variable.clone());
-        if r.binding.is_none() {
-            unbound.insert(variable.clone());
+    let mut years: BTreeMap<String, Years> = BTreeMap::new();
+    for file in &manifest.files {
+        let refs = || file.columns.iter().flat_map(|c| &c.refs);
+        // `compile` reads every column of a file over all the file's years: those of
+        // its references, or of the one year its delivery holds (`delivery_files`).
+        let mut read: Years = refs().flat_map(|r| calendar_years(&r.period)).collect();
+        if read.iter().any(Option::is_some) {
+            read.remove(&None);
+        }
+        // A spelling outside the grammar is `compile`'s to refuse.
+        if let Some(Ok(Some((_, days)))) = file.delivery.as_deref().map(one_year_delivery) {
+            read.extend(days.iter().flat_map(calendar_years));
+        }
+        // A manual column's references place no variable: the project states its facts.
+        for (r, variable) in refs().filter_map(|r| Some((r, r.variable.as_ref()?))) {
+            tables
+                .entry(r.table.clone())
+                .or_default()
+                .insert(variable.clone());
+            for id in [&r.table, variable] {
+                years.entry(id.clone()).or_default().extend(&read);
+            }
+            if r.binding.is_none() {
+                unbound.insert(variable.clone());
+            }
         }
     }
     Refs {
         tables: into_lists(tables),
         unbound,
+        years,
     }
 }
 
@@ -994,7 +1071,24 @@ fn pages(
     Ok(out)
 }
 
-fn parse<T: DeserializeOwned>(document: &Value, at: &str) -> Result<T, Vec<Refusal>> {
+/// The `data` of a live answer, `at` the file it is saved as. Another API major is refused
+/// at the catalog's URL.
+fn parse<T: DeserializeOwned>(
+    catalog: &Catalog,
+    document: &Value,
+    at: &str,
+) -> Result<T, Vec<Refusal>> {
+    // Before a field is read: another API major's are not these. A missing version fails
+    // the decode.
+    if let Some(api) = document["meta"]["api_version"].as_str() {
+        check_api(
+            api,
+            &catalog.url,
+            "ask whoever runs the server (for a data holder's catalog, the data holder) to \
+             update it to the latest regkit release, then fetch again",
+        )
+        .map_err(|r| vec![r])?;
+    }
     serde_json::from_value::<Envelope<T>>(document.clone())
         .map(|e| e.data)
         .map_err(|e| {
