@@ -44,7 +44,8 @@ before writing the analysis.
   `TARGETS WITH WARNINGS` line: the names of the steps that warned, never the warnings'
   text. A warned step's result is suspect: find the cause from the code and mock data
   (shape mock data to provoke it), and fix it or rule it harmless before the export is
-  used.
+  used. Of an export the researcher rejects in their review, the agent hears the table
+  and the check, never a value.
 - A mock run shows that the code runs. It is never a result, and never stands in for a real
   one that is missing.
 - reg-run's folder (`reg-run config-dir` prints it; `~/.config/reg-run/` by default)

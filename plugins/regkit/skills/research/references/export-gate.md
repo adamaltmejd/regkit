@@ -84,7 +84,7 @@ never gives a row or a value.
 | `truth_invalid` | A true count that cannot be: negative; `nonzero_true` above the row's persons or units; `params_true` below `rank`; `obs_true` below `n_true`; `cell_true` above its row's `n_true`; a count of units, rows or clusters without `n_true` | count everything on the same rows, those the figure was computed on |
 | `cell_key_invalid` | A key without its count or a count without its key, a key that is not 0 on a true 0, or a key out of range | take count and key together from `cell_counts()`, `term_counts()` or `model_counts()`; never fill either after a merge |
 | `review_flag_invalid` | A code the policy does not list | use a code from the list above |
-| `too_large` | A file, staged or as the gate writes it, over 8 MiB or 100,000 rows, or a receipt too long to read back | publish fewer rows; the researcher may raise the caps ([own-schema.md](own-schema.md)) |
+| `too_large` | A file, staged or as the gate writes it, over 8 MiB or 100,000 rows, or a receipt or review too long to read back | publish fewer rows; the researcher may raise the caps ([own-schema.md](own-schema.md)) |
 | `missing_column`, `extra_column`, `column_order`, `column_type` | The columns are not those the schema stages, in its order and types | stage through the template's `src/staging.R`, unedited |
 | `unreadable` | Not a Parquet file, or text that is not UTF-8 | the same; read text with its right encoding |
 | **`disclosure`** | | |
@@ -112,11 +112,11 @@ rows. A figure several rules reach is listed under the first.
 | `statistic_support_too_small` | Fewer than 10 persons (or units, where the row counts them); for quantiles fewer than 100 for p10 and p90, 40 for p25 and p75, 20 for p50 | merge groups, or leave out the outer quantiles |
 | `cell_too_small` | A support cell of the row has 1 to 9 persons; `cell` names it (the first in `support.parquet`) | widen that comparison or pool it; never drop the cell from the declaration |
 | `contributors_too_small` | A mean, SD or control mean on 1 or 2 persons (or units) with a non-zero value: times its count it is their total | merge groups |
-| `cell_key_zero` | The count's key is 0: a key was lost on the way | a bug: take the key from `cell_counts()` |
+| `cell_key_zero` | The count's key is 0: a key was lost on the way (an honest key sum is 0 once in 67 million) | a table of them is a bug: take the key from `cell_counts()` |
 | `residual_df_too_small` | The published `n_obs` less `params_true` is below 15 | fewer parameters, or a larger sample |
 | `cluster_count_too_small` | Fewer than 10 clusters, or a published count of clusters less than 10 below the published persons. Clustering by person always is. The row's supplied p-value and interval go too | nothing: report the estimate and its standard error ([regression.md](regression.md), the item "Clusters") |
 | `clustered_inference` | A supplied p-value on a clustered model, or an interval not labelled `normal` | do not supply it |
-| `intercept_only` | Any model figure but the estimate on a fit with one parameter (a control mean), or a test that spans one | stage the estimate only |
+| `intercept_only` | Any model figure but the estimate on a fit with one parameter (a control mean), or a test that spans one | stage the estimate, with `rank`, and leave the inference and test statistics null |
 | `few_parameters` | `r_squared` where `rank` is below 3 or null | stage it as null |
 
 ## The disclosure stage
@@ -217,6 +217,20 @@ writes, for each table:
    dominate where the gate has no shares (a variable that can be negative). The gate
    adds its own flags after the pipeline's code. The flags go
    to the human's review, never to the export.
+6. **What the gate does not stop.** The gate checks each row, not what the rows give
+   together. Write the tables so that these do not arise; the human's review is their
+   only other check ([mona-review.md](mona-review.md), "3. What to check"):
+   - A Total row beside groups of which one is suppressed or left out: the difference
+     gives that group back, roughly where the counts have noise.
+   - Figures that pin a group's exact N: a Total row beside all the groups' means, and
+     one group's figures in repeated exports.
+   - A weighted quantile where a few persons carry much of the weight: the floors count
+     persons, not weight, so it can be one person's value.
+   - An intercept, a difference beside its control mean, or a term of a model without an
+     intercept, that gives a group's mean the gate would suppress (1 or 2 persons with a
+     non-zero value).
+   - One small group inside many margins with different neighbours: each gives a
+     difference with its own noise, and their average comes close to the group.
 
 `n_key` is the key of `n_true`, never a count. `n_true`, `n_key` and the other columns ending
 in `_true`, `_key` or `_share` hold true figures: the gate reads them and never exports them. The

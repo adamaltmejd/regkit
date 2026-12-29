@@ -5,6 +5,9 @@ sent out. The gate has checked every table. This review covers what a program ca
 If something looks wrong, do not send the export: tell the agent which table and which check,
 never a value, so that the code can be changed and run again.
 
+For a package from `describe_data.R`, read `output\describe\` for `output\` below and that
+script's own log for `run.Rout`. Every row is new.
+
 ## 1. Is it the right run?
 
 Look at the last lines of `run.Rout`.
@@ -68,6 +71,15 @@ difference.
   Check the group.
 - [ ] **Means of variables that can be negative** (income after losses, a change). The gate
   cannot flag that one person dominates them. Read those of small groups yourself.
+- [ ] **The groups behind a regression term.** `support.parquet` lists the groups each term
+  compares, with their sizes. The code names them, and the gate cannot tell that one is
+  missing. Ask the agent which persons each term rests on, and check that the smallest group
+  the estimate compares is among them.
+- [ ] **A household's, family's, workplace's or school's value.** Everyone in such a group
+  shares it, so its mean needs the number of groups beside the number of persons (`unit` and
+  `n_units`). Where `unit` is empty, only persons were counted: have the code changed.
+- [ ] **One small group in many tables.** Each table that shows it with other neighbours
+  gives a difference, and the average of many comes close to the group's true figure.
 - [ ] **Every flagged row**, by the list below.
 
 ## Flags
@@ -91,8 +103,8 @@ Set by the gate:
   labels: they may be ids.
 - **`balanced_panel`**: a count of rows (person-years, say) from which the exact number of
   persons can be worked out by division. You decide whether that number may be known.
-- **`cell_key_zero`**: a count was removed because its key was lost. That is an error in the
-  code: tell the agent.
+- **`cell_key_zero`**: a count was removed because its key was 0. On a single row that can be
+  chance. On many it is an error in the code: tell the agent.
 
 Set by the project's code, for a row to check with extra care:
 
@@ -111,8 +123,10 @@ Set by the project's code, for a row to check with extra care:
    a month.
 2. Zip `output\export\` and send it out through MONA's own export. Nothing else leaves: not
    `output\review\`, `run.Rout`, `.diagnostics\` or `.regkit\`.
-3. Tell the agent when you have approved the files for it to read. It checks them and records
-   them, so that the next review shows only what has changed since.
+3. Tell the agent when you have approved the files for it to read. Until then, keep the zip
+   and anything unpacked from it outside the project folder: the agent reads what is there.
+   It then checks the files and records them, so that the next review shows only what has
+   changed since.
 
 Leave `.regkit\exports\` where it is. It holds a copy of each export that passed, and the next
 run is compared with the copy of the last one you sent out.
