@@ -21,6 +21,8 @@ export function EntityPill(props: {
   name: JSX.Element;
   /** Already formatted ("2015–2019", "2020–"). */
   years?: string;
+  /** A long list of years wraps under the name (Pill). */
+  wrapYears?: boolean;
   href?: string;
   state?: ColumnState;
   class?: string;
@@ -39,6 +41,7 @@ export function EntityPill(props: {
           : (props.icon ?? ENTITIES[props.entity].glyph)()
       }
       years={props.years}
+      wrapYears={props.wrapYears}
       href={props.href}
       state={props.state}
       class={props.class}

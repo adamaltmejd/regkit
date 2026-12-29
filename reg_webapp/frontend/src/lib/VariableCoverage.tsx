@@ -107,7 +107,6 @@ export function VariableCoverage(props: {
   names: ReadonlyMap<string, string>;
   context: Context | null;
   tables: readonly TablePeriodMetadata[] | null;
-  /** What the register's tables deliver. */
   validation: OrderCheck | null;
   fileOf: FileOf;
   focus?: string | null;

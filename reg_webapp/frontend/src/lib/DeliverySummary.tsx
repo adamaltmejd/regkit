@@ -89,6 +89,7 @@ export function DeliverySummary(props: {
         entity="column"
         name={own.column.spelling}
         years={own.column.years}
+        wrapYears
       />
       <Show
         when={!loadingName(own.column.variable)}
@@ -156,6 +157,7 @@ export function DeliverySummary(props: {
                         entity="column"
                         name={item().column}
                         years={item().years}
+                        wrapYears
                       />
                       <TypePill type={item().type as ColumnType} />
                       <span class={styles.note}>{MANUAL_LABEL}</span>

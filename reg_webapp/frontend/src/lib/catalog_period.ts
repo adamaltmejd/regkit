@@ -84,14 +84,17 @@ export function deliveredPeriods(
 const GRAIN_MONTHS = { half: 6, quarter: 3, month: 1 };
 type Grain = keyof typeof GRAIN_MONTHS;
 
-/** A catalog period as the interval a timeline draws. A one-day snapshot (31
- * December, or a 15 October count) has no length of its own: it stands for its
- * calendar year, the period its table is delivered for, as its words do (#2315;
- * maintainer on #3201, 2026-12-29). Any other period is its own days. */
+/** A one-day snapshot (31 December, or a 15 October count): a period with no
+ * length of its own. */
+const isSnapshot = ({ start, end }: CatalogPeriod): boolean =>
+  start !== null && end !== null && end <= shiftDay(start, 1);
+
+/** A catalog period as the interval a timeline draws. A one-day snapshot stands
+ * for its calendar year, the period its table is delivered for, as its words do
+ * (#2315; COS on #3201, 2026-12-29). Any other period is its own days. */
 export function snapshotYear(period: CatalogPeriod): CatalogPeriod {
-  const { start, end } = period;
-  if (start === null || end === null || end > shiftDay(start, 1)) return period;
-  const year = Number(start.slice(0, 4));
+  if (!isSnapshot(period)) return period;
+  const year = Number(period.start?.slice(0, 4));
   const day = (y: number) => `${String(y).padStart(4, "0")}-01-01`;
   return { start: day(year), end: day(year + 1) };
 }
@@ -106,9 +109,7 @@ export function inGrain(
   period: CatalogPeriod,
   cadence: string | null | undefined,
 ): TimedPeriod {
-  const snapshot =
-    period.start !== null && catalogLastDate(period) === period.start;
-  return !snapshot &&
+  return !isSnapshot(period) &&
     (cadence === "half" || cadence === "quarter" || cadence === "month")
     ? { ...period, grain: cadence }
     : period;
@@ -266,15 +267,6 @@ export function sourcePeriodLabel(period: unknown): string | null {
       (first.endsWith("-07-01") && last.endsWith("-06-30")),
   );
   return whole ? daysLabel(intervals) : intervals.map(exactText).join(", ");
-}
-
-/** One period as its own days say it: its table's terms, quarters or months,
- * else the coarsest form its days fill exactly. */
-export function periodText(period: TimedPeriod): string | null {
-  const last = catalogLastDate(period);
-  return period.grain || period.start === null || last === null
-    ? catalogPeriodLabel(period)
-    : exactText([period.start, last]);
 }
 
 /** The periods of a table's `show` as the days they state: a `yearly` one is its

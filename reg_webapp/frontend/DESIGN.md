@@ -1208,10 +1208,11 @@ are proposals approved through that instruction, rather than individual rulings.
   gap for the other (maintainer on #3201, 2026-12-29: "always draw by date"; replaces the
   full-period rules of #2661 and #2562). A one-day snapshot (31 December) stands for the
   period its table is delivered for, its calendar year, as its text does (COS on #3201,
-  2026-12-29; the year for quarterly snapshots too is proposed by the implementer). That
-  interval is made in one place (`snapshotYear`), which the drawing and the words read;
-  the years to add keep the catalog's own periods. A `/project` source card keeps the
-  source's cut (#2416).
+  2026-12-29; the year for quarterly snapshots too is proposed by the implementer).
+  `snapshotYear` makes that interval for the drawing. The words read the day's own year,
+  in no term, quarter or month, and one test (`isSnapshot`) tells both which periods are
+  snapshots; the years to add keep the catalog's own periods. A `/project` source card
+  keeps the source's cut (#2416).
   Abutting parts of one name, state and type glyph join into one part before the name is
   placed, so a column delivered in a file a year reads as one run, across a value-set
   change too (a marker for the change awaits a design trial, maintainer, #2661,
