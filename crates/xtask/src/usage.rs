@@ -13,9 +13,10 @@
 //! - `perf`: per operation, the request count, the edge cache hit rate, edge and app
 //!   p50/p95 in ms, then refusals and 5xx answers by code.
 //! - `rollup`: one month's counts as JSON on stdout: requests per steward, surface and
-//!   operation, and the 200 most opened or picked ids. No search text. This is what the
-//!   monthly job in the private inputs repository commits, since Analytics Engine keeps
-//!   only 3 months.
+//!   operation, and the 200 `top` rows with the most opens or picks. No search text, no
+//!   id from a refused request and no value that is not in catalog-id form. This is what
+//!   the monthly job in the private inputs repository commits, since Analytics Engine
+//!   keeps only 3 months.
 //!
 //! `--days` defaults to 7 (Analytics Engine keeps 90). CI smoke traffic (client `ci`)
 //! is left out unless `--include-ci`. `--sql` prints the queries instead of running
@@ -35,6 +36,7 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::process::{Command, Stdio};
 
+use reg_core::Fqid;
 use serde_json::Value;
 
 const USAGE: &str =
@@ -44,6 +46,10 @@ const EXIT_USAGE: u8 = 2;
 const EXIT_FAILED: u8 = 1;
 const DATASET: &str = "reg_meta_usage";
 const MAX_DAYS: u32 = 90;
+/// The rows of a rollup's `top`.
+const ROLLUP_TOP: usize = 200;
+/// Read more than [`ROLLUP_TOP`], so rows [`catalog_id`] drops take no place in it.
+const ROLLUP_READ: u32 = 1000;
 
 struct Args {
     report: String,
@@ -99,6 +105,11 @@ pub fn main(args: &[String]) -> u8 {
             eprintln!("usage rollup: no requests recorded for that month");
             return EXIT_FAILED;
         }
+        let top: Vec<&Value> = top
+            .iter()
+            .filter(|row| catalog_id(row))
+            .take(ROLLUP_TOP)
+            .collect();
         let rollup = serde_json::json!({
             "month": format!("{year:04}-{month:02}"),
             "requests": requests,
@@ -116,6 +127,17 @@ pub fn main(args: &[String]) -> u8 {
         }
     }
     0
+}
+
+/// Whether a rollup may commit a `top` row: its `fqid` is what a client sent, so it
+/// must be in catalog-id form. A pick is a variable; an open is any public id, a
+/// one-word one being a provider's. Form only: the catalog is not consulted.
+fn catalog_id(row: &Value) -> bool {
+    match row["fqid"].as_str().map(str::parse::<Fqid>) {
+        Some(Ok(Fqid::Variable { .. })) => true,
+        Some(Ok(_)) => row["kind"] == "open",
+        _ => false,
+    }
 }
 
 fn parse(args: &[String]) -> Result<Args, String> {
@@ -198,10 +220,10 @@ fn queries(args: &Args) -> Result<Vec<(&'static str, String)>, String> {
         write!(filter, " AND blob1 = '{steward}'").expect("writing to a String");
     }
     let picked = "blob5 != '' AND (blob3 = 'pick' OR (blob3 = 'req' AND blob4 = 'show'))";
-    let top = |limit: u32| {
+    let top = |limit: u32, and: &str| {
         format!(
             "SELECT blob5 AS fqid, if(blob3 = 'pick', 'pick', 'open') AS kind, blob2 AS surface, \
-             SUM(_sample_interval) AS count FROM {DATASET} WHERE {filter} AND {picked} \
+             SUM(_sample_interval) AS count FROM {DATASET} WHERE {filter} AND {picked}{and} \
              GROUP BY fqid, kind, surface ORDER BY count DESC, fqid, kind, surface LIMIT {limit}"
         )
     };
@@ -224,7 +246,7 @@ fn queries(args: &Args) -> Result<Vec<(&'static str, String)>, String> {
     }
     Ok(match args.report.as_str() {
         "volume" => vec![("Requests per day", requests(true))],
-        "top" => vec![("Most opened and picked", top(50))],
+        "top" => vec![("Most opened and picked", top(50, ""))],
         "zero" => vec![(
             "Searches that found nothing",
             format!(
@@ -265,7 +287,11 @@ fn queries(args: &Args) -> Result<Vec<(&'static str, String)>, String> {
                 ),
             ),
         ],
-        "rollup" => vec![("requests", requests(false)), ("top", top(200))],
+        // blob7 is the refusal's code.
+        "rollup" => vec![
+            ("requests", requests(false)),
+            ("top", top(ROLLUP_READ, " AND blob7 = ''")),
+        ],
         other => return Err(format!("unknown report {other:?}")),
     })
 }

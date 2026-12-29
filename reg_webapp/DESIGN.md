@@ -466,7 +466,12 @@ downloads a draft `project_data.json`, with no Generate order (frontend/DESIGN.m
     `-1` when the request is not a search.
   - **Client family** comes from a fixed User-Agent substring table. The raw User-Agent,
     the IP address and any cookie are never written.
-  - **An MCP `order`** adds one `pick` data point per bound variable.
+  - **An MCP `order`** adds one `pick` data point per bound variable, with the order's
+    error code when it was refused.
+  - **The monthly rollup** (`cargo xtask usage rollup`) is committed for good, so its ids
+    come only from data points without an error code, and only in catalog-id form: a
+    variable id for a pick, any public id for an open. The recorded text is the client's;
+    the form check does not look the id up.
   - **`POST /api/event`** is the SPA's pick beacon, one request
     per add, `{"fqids": [...]}` with at most 100 ids, answered 204 `no-store` at the
     edge and never forwarded. It is taken only same-origin (`Sec-Fetch-Site`) with a

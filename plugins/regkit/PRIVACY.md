@@ -33,6 +33,12 @@ register metadata catalog operated by the plugin author: the global catalog at
   users. Nothing else from a `project_data.json` is recorded. The regkit.se start page
   itself is not recorded; the catalog API calls it makes (the data holders it lists) are
   counted like any other browsing.
+- **Monthly totals, kept longer than 3 months.** Once a month, totals of these entries are
+  saved in a private repository of the plugin author, with no time limit: the number of
+  requests per catalog, operation and way in (the catalog browser, `/mcp` or the HTTP
+  API), and the catalog ids opened or added to a project most (at most 200 rows, each
+  with its way in and count). Of what a request names, only values written like a catalog
+  id are saved. The totals hold no search text, country or client family.
 - **The catalog browser** (on regkit.se and the stewards' hosts) handles a project draft in
   three ways:
   - **Kept in the browser.** The draft is saved in the browser's local storage, on your
@@ -44,7 +50,7 @@ register metadata catalog operated by the plugin author: the global catalog at
     itself is not stored. Keep personal data and confidential material out of a draft
     you open in the hosted browser.
   - **Pick record.** Adding a variable records the variable id, the browser family and
-    the country, kept 3 months.
+    the country, kept 3 months; the id can also be counted in the monthly totals.
 
   The `data.swecov.se` website also uses Cloudflare Web Analytics, which sets no cookie.
 - **Feedback.** The global catalog's `feedback` tool sends the plugin author a note your
