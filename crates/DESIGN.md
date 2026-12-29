@@ -4110,6 +4110,11 @@ selects only compatible curated version windows, preserving coverage clipping an
 refusing an unrelated version at the binding's classification field. A pin never
 substitutes a version or reinterprets codes.
 
+A `set classification` statement says the column's codes are the version's codes at one of
+its published levels, dots and missing-value codes aside. A column that holds another list
+(a reporting grouping, a survey's own numbering, a list whose codes mean something else) is
+not bound, however close its label.
+
 **Year windows inside an occurrence (#2749, maintainer rulings 2026-12-07).** Some
 source occurrences span several editions: Socialstyrelsen documents a diagnosis column
 once from 1964 although its codes follow ICD-7, -8, -9 and -10 in turn. A `set

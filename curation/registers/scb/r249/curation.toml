@@ -6291,3 +6291,9 @@ kind = "set"
 subject = "var:tidigaste-invandringsdatum-tiddatinv"
 fields = { "date_encoding" = "yyyymmdd" }
 evidence = "#2674 first pass (maintainer ruling 2026-12-21): the same variable from the same source as scb/komvux-sfi/tidigaste-invandringsdatum, whose text states the encoding: \"Datum består av årtal, månad och dag. ÅÅÅÅMMDD. Avser i sfiregistret det tidigaste datumet för invandring enligt RTB 2011-12-31.\". This variable's documentation names that source: SCB export VariabelRegister_Källa \"Befolkningsregistret (RTB) : Folkbokförda personer\""
+
+[[statement]]
+kind = "set"
+subject = "kursdeltagare-vartermin: UTim @1988-01-01..1989-12-31,1990-07-01..1992-12-31,1993-07-01..1997-06-30"
+fields = { "type" = "integer" }
+evidence = "private:ev-3922"

@@ -13,18 +13,6 @@ evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\
 
 [[statement]]
 kind = "set"
-subject = "investeringsenkaten-fullstandigt: {ag,fg} @2016,2018"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:39\n\nLegacy exact value-set label: Branschgruppering enligt SNI2007, som används för redovsning"
-
-[[statement]]
-kind = "set"
-subject = "investeringsenkaten-resultat: {ag,fg} @2013..2017"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:39\n\nLegacy exact value-set label: Branschgruppering enligt SNI2007, som används för redovsning"
-
-[[statement]]
-kind = "set"
 subject = "investeringsenkaten-fullstandigt: kommun @2000"
 fields = { "classification" = "class/lkf/lkf2000" }
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"

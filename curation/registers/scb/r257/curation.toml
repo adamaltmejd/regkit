@@ -460,7 +460,7 @@ evidence = "private:ev-2392"
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: ROTRX @2010-01-01..2012-12-31 where key = 'v29913' and release = 'r5168'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter all övrig innovationsverksamhet", "definition" = "Utgifter för all övrig innovationsverksamhet såsom utbildning, marknadsintroduktion, design och övriga innovationsaktiviteter", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter all övrig innovationsverksamhet", "definition" = "Utgifter för all övrig innovationsverksamhet såsom utbildning, marknadsintroduktion, design och övriga innovationsaktiviteter", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-2393"
 
 [[statement]]
@@ -4681,13 +4681,13 @@ evidence = "private:ev-3047"
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: RRDEXX @2008-01-01..2010-12-31 where key = 'v7708' and release = 'r4114'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för utlagd FoU", "definition" = "FoU-verksamhet som organisationen givit andra i uppdrag att utföra samt understöd till FoU som organisationen lämnat till andra enheter.", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för utlagd FoU", "definition" = "FoU-verksamhet som organisationen givit andra i uppdrag att utföra samt understöd till FoU som organisationen lämnat till andra enheter.", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3048"
 
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: RRDEXX @2010-01-01..2012-12-31 where key = 'v7708' and release = 'r5168'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för utlagd FoU", "definition" = "FoU-verksamhet som organisationen givit andra i uppdrag att utföra samt understöd till FoU som organisationen lämnat till andra enheter.", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för utlagd FoU", "definition" = "FoU-verksamhet som organisationen givit andra i uppdrag att utföra samt understöd till FoU som organisationen lämnat till andra enheter.", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3049"
 
 [[statement]]
@@ -4801,13 +4801,13 @@ evidence = "private:ev-3067"
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: ROEKX @2008-01-01..2010-12-31 where key = 'v15613' and release = 'r4114'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter förvärv av existerande kunskap", "definition" = "Inköp av existerande know-how, expertis, upphovsrätt, patent eller icke-patenterade uppfinningar etc. i syfte att utveckla nya eller väsentligt förbättrade produkter eller processer", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter förvärv av existerande kunskap", "definition" = "Inköp av existerande know-how, expertis, upphovsrätt, patent eller icke-patenterade uppfinningar etc. i syfte att utveckla nya eller väsentligt förbättrade produkter eller processer", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3068"
 
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: ROEKX @2010-01-01..2012-12-31 where key = 'v15613' and release = 'r5168'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter förvärv av existerande kunskap", "definition" = "Inköp av existerande know-how, expertis, upphovsrätt, patent eller icke-patenterade uppfinningar etc. i syfte att utveckla nya eller väsentligt förbättrade produkter eller processer", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter förvärv av existerande kunskap", "definition" = "Inköp av existerande know-how, expertis, upphovsrätt, patent eller icke-patenterade uppfinningar etc. i syfte att utveckla nya eller väsentligt förbättrade produkter eller processer", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3069"
 
 [[statement]]
@@ -4993,13 +4993,13 @@ evidence = "private:ev-3099"
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: RRDINX @2008-01-01..2010-12-31 where key = 'v7705' and release = 'r4114'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för egen FoU", "definition" = "Verksamheten har utförts i Sverige med egen personal eller av konsulter i FoU-projekt som letts av organisationen. Till egen FoU räknas också FoU som beställts av andra.", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för egen FoU", "definition" = "Verksamheten har utförts i Sverige med egen personal eller av konsulter i FoU-projekt som letts av organisationen. Till egen FoU räknas också FoU som beställts av andra.", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3100"
 
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: RRDINX @2010-01-01..2012-12-31 where key = 'v7705' and release = 'r5168'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för egen FoU", "definition" = "Verksamheten har utförts i Sverige med egen personal eller av konsulter i FoU-projekt som letts av organisationen. Till egen FoU räknas också FoU som beställts av andra.", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för egen FoU", "definition" = "Verksamheten har utförts i Sverige med egen personal eller av konsulter i FoU-projekt som letts av organisationen. Till egen FoU räknas också FoU som beställts av andra.", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3101"
 
 [[statement]]
@@ -5275,7 +5275,7 @@ evidence = "private:ev-3143"
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: RALLX @2010-01-01..2012-12-31 where key = 'v15643' and release = 'r5168'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Totala innovationsutgifter", "definition" = "Anger uppskattade totala utgifter för innovationsarbete, följande utgifter ska räknas in: Egen Fou + Utlagd Fou + Förvärv av maskiner, utrustning, programvara och byggnader +Förvärv av annan extern kunskap + Övrig innovationsverksamhet såsom marknadsintroduktion och design", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Totala innovationsutgifter", "definition" = "Anger uppskattade totala utgifter för innovationsarbete, följande utgifter ska räknas in: Egen Fou + Utlagd Fou + Förvärv av maskiner, utrustning, programvara och byggnader +Förvärv av annan extern kunskap + Övrig innovationsverksamhet såsom marknadsintroduktion och design", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3144"
 
 [[statement]]
@@ -5293,31 +5293,31 @@ evidence = "private:ev-3146"
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: RMACX @2002-01-01..2004-12-31 where key = 'v30368' and release = 'r1209'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för förvärv av maskin utrustning, programvara och byggnader", "definition" = "Förvärv av maskiner, utrustning, programvara och byggnader.", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för förvärv av maskin utrustning, programvara och byggnader", "definition" = "Förvärv av maskiner, utrustning, programvara och byggnader.", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3147"
 
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: RMACX @2004-01-01..2006-12-31 where key = 'v30368' and release = 'r1182'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för förvärv av maskin utrustning, programvara och byggnader", "definition" = "Förvärv av maskiner, utrustning, programvara och byggnader.", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för förvärv av maskin utrustning, programvara och byggnader", "definition" = "Förvärv av maskiner, utrustning, programvara och byggnader.", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3148"
 
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: RMACX @2006-01-01..2008-12-31 where key = 'v30368' and release = 'r2675'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för förvärv av maskin utrustning, programvara och byggnader", "definition" = "Förvärv av maskiner, utrustning, programvara och byggnader.", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för förvärv av maskin utrustning, programvara och byggnader", "definition" = "Förvärv av maskiner, utrustning, programvara och byggnader.", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3149"
 
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: RMACX @2008-01-01..2010-12-31 where key = 'v30368' and release = 'r4114'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för förvärv av maskin utrustning, programvara och byggnader", "definition" = "Förvärv av maskiner, utrustning, programvara och byggnader.", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för förvärv av maskin utrustning, programvara och byggnader", "definition" = "Förvärv av maskiner, utrustning, programvara och byggnader.", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3150"
 
 [[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: RMACX @2010-01-01..2012-12-31 where key = 'v30368' and release = 'r5168'"
-fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för förvärv av maskin utrustning, programvara och byggnader", "definition" = "Förvärv av maskiner, utrustning, programvara och byggnader.", "type" = "char", "length" = 200, "sensitive" = false, "identifier" = false } }
+fact = { "entity" = "occurrence", "fields" = { "label" = "Utgifter för förvärv av maskin utrustning, programvara och byggnader", "definition" = "Förvärv av maskiner, utrustning, programvara och byggnader.", "type" = "decimal", "sensitive" = false, "identifier" = false } }
 evidence = "private:ev-3151"
 
 [[statement]]
@@ -16075,3 +16075,15 @@ kind = "set"
 subject = "var:samarbete-universitet-usa"
 fields = { "tags" = ["research"] }
 evidence = "Maintainer go-ahead 2026-12-24 (#2515): partner type and place per column follow the questionnaire of each wave, SCB's concordance of variable names over time (UF0315 Kvalitetsdeklaration CIS2020, bilaga 2) and, for 2002–2008, SCB's seven-class partner list; inputs catalog/evidence/scb-cis/."
+
+[[statement]]
+kind = "set"
+subject = "innovation-i-foretagssektorn: {EXP_INNO_RND_IH,EXP_INNO_RND_CONTR_OUT,EXP_INNO_INN_XRND,EXP_INNO_INN_XRND_CGO,EXP_INNO_INN_XRND_OWN_PER,EXP_INNO_INN_XRND_SMSP} where release = 'r13272'"
+fields = { "type" = "decimal" }
+evidence = "private:ev-3919"
+
+[[statement]]
+kind = "set"
+subject = "innovation-i-foretagssektorn: {EXP_INNO_RND_IH,EXP_INNO_RND_CONTR_OUT,EXP_INNO_INN_XRND} where release = 'r17817'"
+fields = { "type" = "decimal" }
+evidence = "private:ev-3919"

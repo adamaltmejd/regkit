@@ -1745,9 +1745,15 @@ evidence = "python-builder-pre-cutover:curation/classifications/LKF2025.toml:21\
 
 [[statement]]
 kind = "set"
-subject = "it-anvandning-i-foretag: ngs1"
+subject = "it-anvandning-i-foretag: ngs1 @2021..2025"
 fields = { "classification" = "class/sni/sni2007" }
 evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
+
+[[statement]]
+kind = "set"
+subject = "it-anvandning-i-foretag: ngs1 @2026"
+fields = { "classification" = "class/sni/sni2025" }
+evidence = "SCB names the column's 2026 value set 'SNI 2025, Aktiviteter, utan punkt'; every one of its 835 codes is an SNI 2025 code without the dot (587 are SNI 2007 codes)."
 
 [[statement]]
 kind = "set"

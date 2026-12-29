@@ -69,6 +69,8 @@ have their old meaning: leave the entry until that catalog moves.
 | `.regkit/mock/mock_spec.json`                                           | After 0.125.0: mock spec version 4       |
 | `scb/aktieagarstatistik/foretagets-bransch-naringsgren`                | After 0.125.0: shareholder industry codes |
 | `.regkit/mock/answers/`                                                | After 0.125.0: mock codes from classifications |
+| bindings listed there that pin a classification                         | After 0.125.0: classification links      |
+| a binding with `"type"` on a column listed there, or code reading it    | After 0.125.0: amounts are numbers       |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1787,6 +1789,53 @@ list: run `reg-mock fetch`, `compile` and `generate` again, and commit the answe
 spec. Each drawn code is as likely as the next (`codes_drawn`): where the analysis selects
 codes, state them in `mock_rules.json` (`codes`, `codes_from` or `weights`). An analysis
 step that expected made-up values in such a column now reads codes.
+
+## After 0.125.0: classification links that did not fit
+
+The catalog linked these columns to a classification whose codes they do not hold. The columns keep
+their own code lists; only the link is gone, or changed.
+
+| `binding.variable` under `scb/`                                        | Years            | No longer linked to      |
+| ---------------------------------------------------------------------- | ---------------- | ------------------------ |
+| `aes/dropeduclevel`, `aes/fedlevel`, `aes/hogsta-utbildningsniva-isced` | 2016            | `class/isced/isced2011`  |
+| `aes/fedfield`, `aes/inriktning-icke-formell-forsta-slumpvalda-aktivitet`, `aes/inriktning-icke-formell-andra-slumpvalda-aktivitet` | 2022 | `class/isced/isced-f2013` |
+| `investeringsenkaten/funktionell-bransch`, `investeringsenkaten/institutionell-bransch` | 2013–2018 | `class/sni/sni2007` |
+| `ivp/naringsgren-arbetsstalle-enligt-nr`, `ivp/naringsgren-verksamhetsenhet-enligt-nr` | 2008–2024 | `class/sni/sni2007` |
+| `ksju/naringsgrupp`, `ksju/naringsgrupp-snigrupp`                      | 2009–2023        | `class/sni/sni2007`      |
+| `nystartade-foretag-kvartal/naringsgren-for-statistiken`               | 2013–2025        | `class/sni/sni2007`      |
+| `rpu/astsnig07`                                                        | 2008–2020        | `class/sni/sni2007`      |
+| `rpu/grov-sektorindelning`                                             | 1998             | `class/sektor/sektorkod` |
+| `rams/sektorkod`                                                       | 2002             | `class/sektor/sektorkod` |
+| `yrkesreg/sektorkod-2`                                                 | 2024             | `class/sektor/sektorkod` |
+| `it-anvandning/naringsgren-for-statistiken-huvudsaklig`                | 2026             | `class/sni/sni2007` (now `class/sni/sni2025`) |
+
+1. A binding here pinned to the classification named no longer covers those years: a wider source is
+   clipped (`period_clipped`), and one that holds only those years is refused. Remove the pin, or
+   split the source.
+2. A column that loses its link may also change type. If a source holds one of these columns and
+   years, run `reg-mock fetch`, `compile` and `generate` again.
+3. An analysis that read these codes as the classification's (a grouping by section or level, a label
+   join) read them wrong: tell the researcher.
+
+## After 0.125.0: amounts typed as numbers
+
+The catalog typed these amount, point and hour columns as text in years where the delivered files
+hold numbers.
+
+| `binding.variable` under `scb/`                                                  | Years now numbers |
+| -------------------------------------------------------------------------------- | ----------------- |
+| `fou/arbetskraftskostnader`, `fou/konsultarvoden`, `fou/summa-fou-utgifter`, `fou/ovriga-driftkostnader-utom-konsultarvoden`, and `fou/finansieringskalla-…` for the EU framework programmes, other EU funds, foreign state units, foreign units in the own group and own funds | 2005–2013 (operating costs also 1999) |
+| `fou/finansieringskalla-…` for military authorities, Swedish companies in the own group, foreign units in the own group and other international organisations | 2005–2011 |
+| `innovation-foretag/utgifter-…`, `innovation-foretag/totala-innovationsutgifter`, `innovation-foretag/innovationsutgifter-…` | the survey waves up to 2010–2012 that were text, and 2016–2020 |
+| `gymnasieskola-betyg/kurspoang`                                                  | 1997/98–2003/04   |
+| `gymnasieskola-betyg/elevtim`                                                    | 1997/98–2000/01   |
+| `komvux/avklarade-undervisningstimmar`                                           | 1988–1997, not spring 1990 |
+
+1. A binding with `"type": "text"` on one of these columns now gets the warning
+   `binding_type_differs`. Remove the `type` for the listed years, unless it records how your file
+   stores the column (`stored.type`). The R&D survey's 2015 and later years are still text.
+2. Run `reg-mock fetch`, `compile` and `generate` again: these columns are now mocked as numbers.
+3. Change code in `src/` that parses the column from text, if it fails on a number.
 
 ## Smaller plugin install (optional)
 

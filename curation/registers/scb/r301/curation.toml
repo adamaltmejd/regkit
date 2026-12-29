@@ -1525,13 +1525,13 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/aes.toml:5758\n\nC
 
 [[statement]]
 kind = "set"
-subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: {dropeduclevel,fedlevel,hatlevel} @2016"
-fields = { "classification" = "class/isced/isced2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/ISCED2011.toml:18\n\nLegacy exact value-set label: ISCED 2011 AES"
+subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: {fedfield,hatfield,nfefield1,nfefield2} @2016"
+fields = { "classification" = "class/isced/isced-f2013" }
+evidence = "python-builder-pre-cutover:curation/classifications/ISCED-F2013.toml:18\n\nLegacy exact value-set label: ISCED F 2013"
 
 [[statement]]
 kind = "set"
-subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: {fedfield,hatfield,nfefield1,nfefield2} @2016,2022"
+subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: hatfield @2022"
 fields = { "classification" = "class/isced/isced-f2013" }
 evidence = "python-builder-pre-cutover:curation/classifications/ISCED-F2013.toml:18\n\nLegacy exact value-set label: ISCED F 2013"
 
