@@ -156,8 +156,8 @@ records the branch for the UI, the review's baseline and "last used by".
 
 Like a Containerfile's build steps against its run command, these are separate.
 
-**Environment.** Built once per key (toolchain version, platform, lockfile SHA-256) and
-kept.
+**Environment.** Built once per key (project, platform, toolchain, sync command, library
+path, lockfile SHA-256) and kept.
 
 - Process backend: an `rv` library, synced through the package tunnel ("Package
   installs"). A run finds it read-only at the project's own library path in its
@@ -468,7 +468,7 @@ the published count. The job never perturbs a count, and the runner never reads 
   follows the gate's rules for key epochs: a table released under two epochs loses its
   protection. Every exporting run records the first line of the file `epoch` beside
   `$REG_KEYS` (`<project store>/keys/epoch`), which the helper writes, after its job as
-  `key_epoch`; the runner never releases it. The template change adopts both names.
+  `key_epoch`; the runner never releases it.
 - Mock runs use separate mock keys (`reg-run local`).
 - Later: cell keys stored with the input data, one key store per data source, shared
   by the projects that read it and backed up with the data, so one cell gets the same
@@ -563,7 +563,7 @@ macOS and would still need a wrapper.
     with numbers (or waiting FIFO behind a budget-blocked run ahead), a package install
     hold, or its environment currently being built — on the run page, in the run list, in
     `reg-run wait` (stderr, on change and every 5 minutes), and in the agent API's
-    `RunStatus.wait_reason` (a closed struct with no data values; `STATUS_VERSION` 5).
+    `RunStatus.wait_reason` (a closed struct with no data values).
     `GET /runs/<id>?wait=` wakes when either the status or `wait_reason` changes.
 - **Later, designed for, not built:** round-robin across users, per-user and per-project
   caps, priority, `over_quota`, backfill.
@@ -1294,8 +1294,7 @@ hosts = ["p3m.dev", "rspm-sync.rstudio.com"]  # and every host it redirects to
 
 ### Sessions
 
-One **laptop session** per `connect` run (maintainer ruling 2026-12-18; the plan is
-`.local/plan-reg-run-auth/PLAN.md` in the main checkout, sections 2 to 4).
+One **laptop session** per `connect` run (maintainer ruling 2026-12-18).
 
 - **Minted over ssh.** `connect` takes its per-server lock, opens the tunnel and sends
   `session new <laptop id> connect` on it, once per run: so at the human's login and
@@ -1546,8 +1545,7 @@ a logout signals `connect` alone, not the terminal's group): no wait of it is lo
 few seconds, and it stops its ssh children whenever it exits, on a signal, an error or a
 panic.
 
-**A connection that stays up** (trial item U2, maintainer 2026-12-17; the measurements
-and options are in the private-server notes, `connection-plan.md`). Before, a network
+**A connection that stays up** (trial item U2, maintainer 2026-12-17). Before, a network
 change cost about 50 seconds of refused requests and a new login: ssh's keepalive took
 about 44 s to give up, then the first backoff step. ssh cannot keep a session across a
 new address, so every reconnect is still a login (a key touch, two through a jump host);

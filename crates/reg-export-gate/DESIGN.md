@@ -17,7 +17,7 @@ imitates it (maintainer, 2026-10-25). Issue #1803.
   runner, a pipeline), never linked into it: it installs a process-wide panic hook and
   aborts when out of memory.
 - **Dependencies.** `parquet` (arrow-rs) with `arrow-array` and `arrow-schema` reads and
-  will write Parquet. Reading accepts the codecs R's arrow, pyarrow, DuckDB and Polars
+  writes Parquet. Reading accepts the codecs R's arrow, pyarrow, DuckDB and Polars
   write: snappy, zstd, gzip and lz4; another codec is `unreadable`. `serde` and
   `serde_json` load the schema and policy as closed types; a p-table bound is parsed
   from its JSON text with Rust's correctly rounded parser (`raw_value`), since

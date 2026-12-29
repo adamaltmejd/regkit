@@ -65,8 +65,8 @@ executed only inside MONA) is deliberately out of scope.
 ## Package layout
 
 Monorepo: the Rust builder and runtime crates, server deployment and the MONA-side R
-packages. CLI binaries are `reg-meta` (the runtime) and `reg-build` (the catalog
-builder).
+packages. The released binaries are `reg-meta` (the server), `reg-build` (the catalog
+builder), `reg-mock`, `reg-run` and `reg-export-gate`.
 
 ```text
 regkit/
@@ -91,7 +91,8 @@ regkit/
   conformance/      # contract corpus, run against the Rust server
   plugins/          # the regkit agent plugin (hosted MCP, five skills)
   reg_webapp/
-    edge/           # global hosted MCP edge worker
+    edge/           # edge worker: the SPA, `/api` and `/mcp`, global and steward sites
+    frontend/       # the catalog SPA
 ```
 
 Dependency graph (acyclic):
@@ -113,8 +114,8 @@ reg_export_gate → its schemas and policies (files, offline inside MONA; no cod
 
 Nothing is published to PyPI. The runtime releases on `v*` tags: the `reg-meta`
 crate version, the catalog asset and the binaries with a consumer (`crates/DESIGN.md`,
-"Distribution"). The webapp ships as a container image built from the newest
-`v*` release's assets.
+"Distribution"). The webapp ships as a container image that the
+release run builds from its own catalog.
 
 ### Why this split
 
@@ -124,8 +125,8 @@ crate version, the catalog asset and the binaries with a consumer (`crates/DESIG
   `v*` tags, fetched with `curl`, SHA-256 verification and `zstd`. See
   [`crates/DESIGN.md`](crates/DESIGN.md) for the runtime and
   [`crates/reg-core/DESIGN.md`](crates/reg-core/DESIGN.md) for the project contract.
-- **Compile, don't resolve.** The artifact is immutable and rebuilt on every release, so
-  anything that is a pure function of it is computed once by `reg-build` instead of on
+- **Compile, don't resolve.** The artifact is immutable and a release replaces it whole,
+  so anything that is a pure function of it is computed once by `reg-build` instead of on
   every query. Resolution belongs to `reg-resolve` and the link stage; the reader keeps
   only request-dependent rules.
 - **One implementation per contract.** Each contract that crosses a language or package

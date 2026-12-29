@@ -136,7 +136,7 @@ saves into `DIR` every answer compile reads (below), each a `tools/call`'s
 `structuredContent` (the document the HTTP operation returns) or, for a classification's
 codes, the HTTP answer itself, written pretty-printed
 with sorted keys so a re-fetch of an unchanged catalog is byte-identical and its diff
-reviewable. `URL` is a catalog's MCP endpoint, the plugin's `catalog_url`: mode `order`
+reviewable. `URL` is a catalog's MCP endpoint: mode `order`
 for the global catalog, `materialize` for a steward's, which knows the delivery's names.
 A project whose `catalog` is a steward's is refused in mode `order` before any call
 (`order_on_steward`, at `/catalog`, maintainer 2026-12-02, #2726): a steward's logical

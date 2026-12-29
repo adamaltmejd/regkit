@@ -1939,9 +1939,9 @@ toolkit, not by the schema:
 {
   "format": "reg-export-gate/receipt",
   "format_version": 4,
-  "gate": { "implementation": "rust", "version": "0.13.0" },
-  "schema": { "name": "aggregates", "version": 5, "sha256": "…" },
-  "policy": { "name": "aggregates-min10", "version": 6, "sha256": "…" },
+  "gate": { "implementation": "rust", "version": "x.y.z" },
+  "schema": { "name": "aggregates", "version": 6, "sha256": "…" },
+  "policy": { "name": "aggregates-min10", "version": 8, "sha256": "…" },
   "source": { "commit": "…" },
   "files": [
     {
@@ -2053,7 +2053,7 @@ schema change) is `new`, with every row new. The file's `status` is `new`, `chan
 {
   "format": "reg-export-gate/review",
   "format_version": 3,
-  "gate": { "implementation": "rust", "version": "0.11.0" },
+  "gate": { "implementation": "rust", "version": "x.y.z" },
   "receipt": "<SHA-256 of this export's receipt.json>",
   "baseline": {
     "receipt": "…", "verified": true, "same_schema": true, "same_policy": true
@@ -2174,7 +2174,7 @@ column is one table.
 {
   "format": "reg-export-gate/review-render",
   "format_version": 3,
-  "gate": { "implementation": "rust", "version": "0.13.0" },
+  "gate": { "implementation": "rust", "version": "x.y.z" },
   "receipt": "<SHA-256 of the export's receipt.json>",
   "baseline": { "receipt": "…", "verified": true, "same_schema": true, "same_policy": true },
   "page_rows": 200,
