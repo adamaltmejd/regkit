@@ -1236,7 +1236,7 @@ fn check_source(
     let table_pid = table_pid.unwrap_or_default();
     // School years only when every table serving the source is a school-year one.
     for s in &serving {
-        if releases::school_year(server, conn, s.table.id, composed)? {
+        if releases::school_year(conn, s.table.id, composed)? {
             checked.school_tables.push(s.table.pid.clone());
         }
     }
