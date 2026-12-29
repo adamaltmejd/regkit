@@ -12,6 +12,7 @@ import type {
 } from "./project_data";
 import sourceStyles from "./SourceCard.module.css";
 import { createSourceEdit, type Removal, SourceRemoval } from "./SourceRemoval";
+import { UnitChoice } from "./UnitChoice";
 import { Button } from "./ui/Button";
 import { Panel } from "./ui/Panel";
 import { StatusRow } from "./ui/StatusRow";
@@ -150,6 +151,12 @@ export function ManualSourceCard(props: {
         issues={findings()}
         raw={props.raw}
         omitPlace={["table", "period"]}
+      />
+      <UnitChoice
+        draft={props.draft}
+        sourceIndex={props.sourceIndex}
+        table={title()}
+        edit={edit}
       />
       <ManualColumnList
         label={title()}

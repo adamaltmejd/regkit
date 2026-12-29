@@ -268,6 +268,7 @@ instructions come from `/api/context`, never from code.
   | Classification, version                                           | class family, vintage                  |
   | Data holder                                                       | provider, data provider                |
   | Table (in a project)                                              | source                                 |
+  | Rows are about (Persons, Firms)                                   | unit, unit of analysis                 |
   | Column, variable                                                  | binding                                |
   | Check                                                             | draft check, catalog check             |
   | Years not available                                               | period adjustments, clips              |
@@ -1673,7 +1674,12 @@ grow new visual language meanwhile.
   which orders nothing, a line in that place says so and what the file is for, and the
   last section is headed "Data in this project", with a note under a row identifier that is a
   personal identity number (a variable named `personnr`, or `personnr-` and whose it is):
-  these are normally delivered as serial numbers. A card's
+  these are normally delivered as serial numbers. Every card, of a table entered by hand
+  too, has a **Rows are about** `Select` (Persons, Firms) that writes its `unit`. The order
+  does not read it, but mock data is refused without it, so until one is chosen the Select
+  reads "Choose persons or firms" over "Needed to make mock data.". It is no finding and
+  blocks no download, and the page never chooses for the reader (new rule, proposed by the
+  implementer). A card's
   column years load with its own table, not with other cards: a column the catalog does
   not know shows its own error and leaves the card's other columns their years, and
   adding or removing a column reloads no other (#2232). There is one check and no button

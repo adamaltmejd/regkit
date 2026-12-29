@@ -26,6 +26,7 @@ import {
   sourceModel,
 } from "./source_model";
 import { yearSpan } from "./study_window";
+import { UnitChoice } from "./UnitChoice";
 import { Button } from "./ui/Button";
 import { EntityPill } from "./ui/EntityPill";
 import { Panel } from "./ui/Panel";
@@ -247,6 +248,12 @@ export function SourceCard(props: {
           </span>
         </Show>
       </p>
+      <UnitChoice
+        draft={props.draft}
+        sourceIndex={props.sourceIndex}
+        table={tableName()}
+        edit={edit}
+      />
       <Show when={props.sharedDaysError}>
         <StatusRow
           tone="error"
@@ -259,7 +266,7 @@ export function SourceCard(props: {
         </StatusRow>
       </Show>
       <Show when={!props.loading && model().releases.options.length > 0}>
-        <div class={styles.releases}>
+        <div class={styles.choice}>
           <div class={styles.controls}>
             <Select
               multiple
