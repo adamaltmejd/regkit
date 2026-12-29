@@ -50,6 +50,10 @@ you approve:
   row.
 - **Warnings.** Where the job's log has a `TARGETS WITH WARNINGS` line that names steps,
   their results are suspect: do not approve until the cause is known.
+- **New keys.** After a new key epoch (`reg-run keys new-epoch`) since the last approved
+  release every count has new noise, and someone with both exports can compare them and
+  come closer to the true counts. The page does not show the epoch: if you did not ask for
+  new keys and one was started, find out why before you approve.
 - **What to read.** Open each table and read its new, changed, removed and flagged rows,
   the flagged ones of an unchanged table too: a flag can be new although the values are
   not. Unchanged means equal to what was approved before, not approved again.
