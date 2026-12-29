@@ -69,7 +69,7 @@ have their old meaning: leave the entry until that catalog moves.
 | `.regkit/mock/mock_spec.json`                                           | After 0.125.0: mock spec version 4       |
 | `scb/aktieagarstatistik/foretagets-bransch-naringsgren`                | After 0.125.0: shareholder industry codes |
 | `.regkit/mock/answers/`                                                | After 0.125.0: mock codes from classifications |
-| bindings listed there that pin a classification                         | After 0.125.0: classification links      |
+| bindings listed there, in `project_data.json`                           | After 0.125.0: classification links      |
 | a binding with `"type"` on a column listed there, or code reading it    | After 0.125.0: amounts are numbers       |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
@@ -1812,8 +1812,11 @@ their own code lists; only the link is gone, or changed.
 1. A binding here pinned to the classification named no longer covers those years: a wider source is
    clipped (`period_clipped`), and one that holds only those years is refused. Remove the pin, or
    split the source.
-2. A column that loses its link may also change type. If a source holds one of these columns and
-   years, run `reg-mock fetch`, `compile` and `generate` again.
+2. These are now integers: `aes/fedfield` and `aes/inriktning-icke-formell-forsta-slumpvalda-aktivitet`
+   (2022), `ksju/naringsgrupp` and `ksju/naringsgrupp-snigrupp` (2006–2023, were `decimal`),
+   `rams/sektorkod` (2002) and `rpu/grov-sektorindelning` (1998). Remove a `"type"` on such a binding
+   unless it records how your file stores the column. If a source holds one of the columns and years
+   in the table, run `reg-mock fetch`, `compile` and `generate` again.
 3. An analysis that read these codes as the classification's (a grouping by section or level, a label
    join) read them wrong: tell the researcher.
 
