@@ -84,13 +84,17 @@ export function deliveredPeriods(
 const GRAIN_MONTHS = { half: 6, quarter: 3, month: 1 };
 type Grain = keyof typeof GRAIN_MONTHS;
 
-/** The grain a table's `cadence` reads in, where that is under a year. */
-export const grainOf = (
-  cadence: string | null | undefined,
-): Grain | undefined =>
-  cadence === "half" || cadence === "quarter" || cadence === "month"
-    ? cadence
-    : undefined;
+/** A catalog period as the interval a timeline draws. A one-day snapshot (31
+ * December, or a 15 October count) has no length of its own: it stands for its
+ * calendar year, the period its table is delivered for, as its words do (#2315;
+ * maintainer on #3201, 2026-12-29). Any other period is its own days. */
+export function snapshotYear(period: CatalogPeriod): CatalogPeriod {
+  const { start, end } = period;
+  if (start === null || end === null || end > shiftDay(start, 1)) return period;
+  const year = Number(start.slice(0, 4));
+  const day = (y: number) => `${String(y).padStart(4, "0")}-01-01`;
+  return { start: day(year), end: day(year + 1) };
+}
 
 /** A period that knows its table's grain under a year (`inGrain`). */
 type TimedPeriod = CatalogPeriod & { grain?: Grain };
@@ -104,8 +108,10 @@ export function inGrain(
 ): TimedPeriod {
   const snapshot =
     period.start !== null && catalogLastDate(period) === period.start;
-  const grain = grainOf(cadence);
-  return !snapshot && grain ? { ...period, grain } : period;
+  return !snapshot &&
+    (cadence === "half" || cadence === "quarter" || cadence === "month")
+    ? { ...period, grain: cadence }
+    : period;
 }
 
 /** Inclusive ISO days, null for an open end. */

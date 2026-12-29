@@ -60,9 +60,6 @@ export interface LaneSpanSegment extends LaneSegment {
 
 export interface LaneSpanModel extends LaneSpanGeometryInput {
   segments?: LaneSpanSegment[];
-  /** The stretches inside the span that the table delivers nothing for, as
-   * axis positions, each with its time in words. */
-  gaps?: { from: number; to: number; words: string }[];
   /** "2015–2019", "2020–", or "year-independent". */
   years: string;
   /** A span over several columns: each one's name and years, for its

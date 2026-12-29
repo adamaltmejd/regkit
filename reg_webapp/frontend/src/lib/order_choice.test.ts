@@ -84,7 +84,6 @@ function press(
     ],
     validation: null,
     successions: [],
-    coverage: [],
     sharedDays: new Map([[TABLE, shared(releases)]]),
     draft: {
       schema_version: "11.0.0",

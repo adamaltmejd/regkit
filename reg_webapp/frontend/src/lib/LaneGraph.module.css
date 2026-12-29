@@ -330,13 +330,6 @@ a.nameText {
   align-items: center;
 }
 
-/* Empty, as a gap is (#1832): only the pointer's target for its words. */
-.gap {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-}
-
 /* The column pill stretched over its years: the span and the pill are one
    object (#2399). */
 .face {

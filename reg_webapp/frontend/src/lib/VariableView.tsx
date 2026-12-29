@@ -13,10 +13,8 @@ import { catalogHref } from "./catalog";
 import {
   catalogRootChildren,
   classFamiliesRead,
-  coverageRead,
   loadRegister,
   registerSubjectNames,
-  retryCoverageRead,
   retryTableShowRead,
   tableShowRead,
 } from "./catalog_names";
@@ -163,8 +161,6 @@ function VariablePage(props: {
   );
   const fqids = createMemo(() => props.subjects.map((subject) => subject.fqid));
   const succession = createSuccession(fqids, () => props.node.register, group);
-  const coverage = createCatalogRead(() => coverageRead(props.node.register));
-  const coverageFailed = () => !coverage().loading && !coverage().value;
   const families = createClassFamilies();
   const providers = createCatalogRead(catalogRootChildren);
   const provider = () => {
@@ -291,19 +287,13 @@ function VariablePage(props: {
         names={names()}
         context={props.context}
         tables={register().data?.tables ?? null}
-        coverage={coverage().value?.tables ?? []}
         validation={props.validation}
         fileOf={fileOf()}
         focus={props.focus}
         breaks={laneBreaks(props.breaks)}
-        loading={
-          register().loading ||
-          coverage().loading ||
-          !!props.loading ||
-          filesLoading()
-        }
+        loading={register().loading || !!props.loading || filesLoading()}
         failed={
-          register().error || coverageFailed()
+          register().error
             ? "Could not load the register's tables."
             : (props.failed ??
               (filesFailed()
@@ -311,7 +301,6 @@ function VariablePage(props: {
                 : null))
         }
         onRetry={() => {
-          retryCoverageRead(props.node.register);
           for (const table of ownShared()) retryTableShowRead(table);
           props.onRetry();
         }}

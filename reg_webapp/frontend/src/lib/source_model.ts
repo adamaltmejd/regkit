@@ -32,12 +32,7 @@ import {
   sourcePeriodYears,
   studyWindowInterval,
 } from "./reg_core";
-import {
-  columnDateRuns,
-  deliveryGaps,
-  displayedPeriods,
-  tableYears,
-} from "./study_window";
+import { columnDateRuns, tableYears } from "./study_window";
 import { issueNames, type ValidationIssue } from "./validation";
 
 /** The catalog table a source reads, from its register's `show`. */
@@ -58,6 +53,21 @@ export interface SourceColumn {
     options: { ref: string; delivered: boolean }[];
   } | null;
   findings: ValidationIssue[];
+}
+
+function coverageRuns(
+  coverage: readonly Coverage["tables"][number][],
+  covered: ProjectStudyWindow | null,
+  bounds: readonly [number, number],
+  axisStart: number,
+) {
+  if (!covered) return [];
+  const runs = columnDateRuns(
+    deliveredPeriods(coverage, true).map((period) => ({ period })),
+    bounds,
+    axisStart,
+  );
+  return runs.length ? runs : [{ from: covered.from, to: covered.to + 1 }];
 }
 
 /** Everything the card of a catalog source draws, from the source, the catalog's
@@ -139,15 +149,6 @@ export function sourceModel({
         schoolYears,
       ).map((period) => inGrain(period, table?.cadence)),
     ) ?? "";
-  // What the table delivers, drawn as the lanes draw a column's days, so the
-  // coverage row and the lanes show the same gaps.
-  const held = deliveredPeriods(coverage, true).map((period) => ({
-    table: source.table,
-    variable: "",
-    period,
-  }));
-  const delivered = held.map(displayedPeriods(held, () => null));
-  const heldRuns = columnDateRuns(held, bounds, axis[0]);
   const spans: LaneSpanModel[] = [];
   const lanes: LaneModel[] = [];
   const columns = new Map<string, SourceColumn>();
@@ -179,7 +180,7 @@ export function sourceModel({
     const elsewhere = findings.some(
       (issue) => issue.code === "not_in_database",
     );
-    const classifications = new Set(
+    const delivered = new Set(
       [...taken.values()].flatMap((pieces) =>
         pieces.flatMap(({ segment }) =>
           segment.classification ? [segment.classification] : [],
@@ -189,12 +190,7 @@ export function sourceModel({
     // One row per run of the variable's columns, successive spellings on one
     // row (#2408). A lane is in the project for its source's days only, so a
     // column is drawn over those days and one outside them is not drawn.
-    // Rows pack on the days a lane draws: a snapshot takes its year. The
-    // card keeps the source's cut, so no cadence widens it (#2416).
-    columnRows(
-      all,
-      displayedPeriods(onTable, () => null),
-    ).forEach((row, index) => {
+    columnRows(all).forEach((row, index) => {
       const drawn = row.flatMap((column) => {
         const inProject = drawnTaken.get(column.id) ?? [];
         return inProject.length ? [{ column, inProject }] : [];
@@ -214,8 +210,6 @@ export function sourceModel({
         ...new Set(drawn.map(({ column }) => column.spelling)),
       ];
       const years = yearsOf(drawn.flatMap(({ inProject }) => inProject));
-      const gaps = deliveryGaps(runs, delivered, [table?.cadence]);
-      const missing = gaps.map((gap) => gap.words).join(", ");
       spans.push({
         id: `${id}:${index}`,
         lane: id,
@@ -223,7 +217,6 @@ export function sourceModel({
         from: Math.min(...runs.map((run) => run.from)),
         to: Math.max(...runs.map((run) => run.to)),
         segments: runs,
-        gaps,
         years,
         // One line per spelling, over all its columns' years.
         columns:
@@ -245,7 +238,6 @@ export function sourceModel({
           name,
           years,
           elsewhere ? "not in the chosen database" : "in project",
-          missing && `no delivery in ${missing}`,
         ]
           .filter(Boolean)
           .join(", "),
@@ -269,10 +261,10 @@ export function sourceModel({
             classification: binding.classification ?? null,
             options: [
               ...new Set([
-                ...classifications,
+                ...delivered,
                 ...(binding.classification ? [binding.classification] : []),
               ]),
-            ].map((ref) => ({ ref, delivered: classifications.has(ref) })),
+            ].map((ref) => ({ ref, delivered: delivered.has(ref) })),
           }
         : null,
       findings,
@@ -296,12 +288,9 @@ export function sourceModel({
     /** By variable, as the lanes. */
     columns,
     covered,
-    /** The coverage row: what the table delivers, over its covered years. */
-    coverageRuns: !covered
-      ? []
-      : heldRuns.length
-        ? heldRuns
-        : [{ from: covered.from, to: covered.to + 1 }],
+    /** The coverage row: what the table delivers, at its dates, so it has the
+     * lanes' gaps; its covered years where the coverage names none. */
+    coverageRuns: coverageRuns(coverage, covered, bounds, axis[0]),
     /** The stored years as one span, which a thumb at rest is compared with. */
     hull,
     /** Where the thumbs are; null draws none. */

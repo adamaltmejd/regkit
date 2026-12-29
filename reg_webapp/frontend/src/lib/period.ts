@@ -162,6 +162,26 @@ export function dataAxis(
   return to >= catalog[1] ? [from - 1, to] : [from, to + 1];
 }
 
+/** What a coverage drawing marks (DESIGN.md → Time): its runs of axis
+ * positions and, with `yearly`, an edition tick at every new year inside one,
+ * so each calendar year is its own box. A stretch between runs is empty space,
+ * not a mark (#1832). */
+export function coverageMarks(
+  runs: readonly { from: number; to: number }[],
+  yearly: boolean,
+) {
+  const ticks = yearly
+    ? runs.flatMap(({ from, to }) => {
+        const first = Math.floor(from) + 1;
+        return Array.from(
+          { length: Math.max(Math.ceil(to) - first, 0) },
+          (_, i) => first + i,
+        );
+      })
+    : [];
+  return { delivered: runs, ticks };
+}
+
 /** The calendar years a source period's days fall in, one window per stretch,
  * joined where the years meet: a date period draws on the years its first and
  * last days fall in (`2005..2024-06-30` is 2005–2024, #2409). Null when it

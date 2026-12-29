@@ -884,8 +884,8 @@ are proposals approved through that instruction, rather than individual rulings.
   and periods of tables with different grains, read together, are years (#2484; new
   rule, proposed by the implementer). Stretches
   that meet at that grain read as one range (yearly snapshots `2010–2020`); stretches of
-  different grains stay apart (`2018, 2019/2020`). In a yearly table, a gap the
-  server reports inside a year reads as that year too; a gap no whole year fills is the
+  different grains stay apart (`2018, 2019/2020`). In a yearly table, a
+  gap the server reports inside a year reads as that year too; a gap no whole year fills is the
   server's to stop reporting (maintainer, PR #2389, 2026-11-10), except whole delivered
   files a variable is missing from, which an info names by their periods (#2603). Text
   that states delivered years (a list row's, a lane's, a fact's) is read from the catalog periods,
@@ -1070,14 +1070,9 @@ are proposals approved through that instruction, rather than individual rulings.
   and the `VariableRow`, for every register (#1832, maintainer ruling 2026-10-23): no
   hatch, no gap mark and no legend entry. Elections, censuses and other periodic
   deliveries read as delivered years with space between, which is all the catalog knows.
-  On a variable's or group's `Timeline` and a `/project` source timeline, a term, quarter
-  or month without a delivery is empty space too, and words say why: a stretch inside a
-  lane's span that its table delivers nothing in has the tooltip "No delivery in spring
-  2020" over it; the span's focus tooltip and accessible name, and the `Timeline`'s
-  accessible text, list every such stretch. Where a page's tables have several grains,
-  that text names the whole years none of them delivers in. A yearly table's gaps have no
-  words, and a stretch the table delivers without this variable says nothing (#2484; new
-  rule, proposed by the implementer).
+  A term, quarter or month without a delivery is empty space the same way, with no
+  tooltip and no list of gaps: the bars' periods say it (maintainer on #3201,
+  2026-12-29).
 
 - The **axis** spans the data a page draws, not the catalog: from the first to the last
   year of that data, joined with the study window when one is set. A variable or group
@@ -1205,33 +1200,19 @@ are proposals approved through that instruction, rather than individual rulings.
   "why is Persid spread out over two rows per database?" The spelling rule and the
   fold across releases are proposed by the implementer. A steward's yearly
   files of one table are the same column delivered in several files, one box over their
-  years with a gap where a year is not delivered (maintainer 2026-11-04). Spans are
-  drawn at their real half-open dates, so school years abut instead of sharing a year
-  cell; a one-day period (a 31 December snapshot) takes its calendar year, as its text
-  does (#2408, 2026-11-11). A pill always spans its full period at the table's time
-  grain: a yearly test taken in the spring term covers its whole year, quarterly data
-  the quarters it exists for, and a gap shows only where there is no delivery
-  (maintainer, #2661, 2026-11-25). The grain is the table's cadence as the catalog
-  states it (`year`, `half`, `quarter`, `month`), applied as the catalog measures
-  gaps: each delivery (a run of one variable's abutting days in one table and one
-  file or release) covers at least one cadence step from its first day, so a spring
-  term in a yearly table covers its year and an autumn term the twelve months from 1
-  July. Only the end of a delivery's last segment moves, so a split inside it (a
-  changed wording, a rename) keeps its boundary, two files that touch stay two
-  deliveries, and an open end stays open; a one-day snapshot takes its calendar year,
-  and a table with no step (`day`, `irregular`) is drawn at its dates. Where a table with no cadence delivers once in a
-  calendar year and a row's columns cover that delivery, they cover the whole year
-  (#2562, maintainer 2026-11-18). A table with a cadence is drawn at it, so a half-year
-  table's year with an autumn delivery only leaves the spring a gap (#2484, for the
-  school-term tests of gymnasieskolan; narrows #2562, proposed by the implementer). The table's deliveries are its `coverage`, in the project's
-  database where one is named: its spans and releases that document no column, less the
-  stretches with no release. Once means one stretch inside the year, so a school year is
-  never widened (the counting is proposed by the implementer). The drawn period is computed
-  once per page and read by every lane,
-  the rows they pack into and the axis; the years to add and the text keep the
-  catalog's own periods (applying the catalog's cadence rule to the drawing is
-  proposed by the implementer). A `/project` source card keeps the source's cut
-  (#2416). Abutting parts of one name, state and type glyph join into one part before the name is
+  years with a gap where a year is not delivered (maintainer 2026-11-04). Every period is
+  drawn at its real half-open dates, on the lanes and the coverage row alike: a year,
+  school year, term, quarter or month is the interval of its days, so school years abut
+  instead of sharing a year cell (#2408, 2026-11-11), nothing is widened and no table's
+  cadence changes the drawing, so a year with only one of its two terms delivered shows a
+  gap for the other (maintainer on #3201, 2026-12-29: "always draw by date"; replaces the
+  full-period rules of #2661 and #2562). A one-day snapshot (31 December) stands for the
+  period its table is delivered for, its calendar year, as its text does (COS on #3201,
+  2026-12-29; the year for quarterly snapshots too is proposed by the implementer). That
+  interval is made in one place (`snapshotYear`), which the drawing and the words read;
+  the years to add keep the catalog's own periods. A `/project` source card keeps the
+  source's cut (#2416).
+  Abutting parts of one name, state and type glyph join into one part before the name is
   placed, so a column delivered in a file a year reads as one run, across a value-set
   change too (a marker for the change awaits a design trial, maintainer, #2661,
   2026-11-25).

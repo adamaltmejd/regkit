@@ -12,13 +12,7 @@ import {
   type FileOf,
   type TablePeriodMetadata,
 } from "./add_columns";
-import {
-  type Context,
-  type Coverage,
-  errMessage,
-  type OrderCheck,
-  reportPicks,
-} from "./api";
+import { type Context, errMessage, type OrderCheck, reportPicks } from "./api";
 import { count, registerOf } from "./catalog";
 import {
   graphRead,
@@ -114,7 +108,6 @@ export function VariableCoverage(props: {
   context: Context | null;
   tables: readonly TablePeriodMetadata[] | null;
   /** What the register's tables deliver. */
-  coverage: Coverage["tables"];
   validation: OrderCheck | null;
   fileOf: FileOf;
   focus?: string | null;
@@ -174,7 +167,6 @@ export function VariableCoverage(props: {
     tables: props.tables,
     validation: props.validation,
     successions: props.succession.graphs,
-    coverage: props.coverage,
     sharedDays: new Map(
       Object.entries(sharedDays()).flatMap(([table, read]) =>
         read.value ? [[table, read.value] as const] : [],
@@ -312,14 +304,11 @@ export function VariableCoverage(props: {
         >
           <span class="visually-hidden">
             {model().delivered ? `Years ${model().delivered}.` : ""}
-            {model().gaps.length > 0
-              ? ` No delivery in ${model().gaps.join(", ")}.`
-              : ""}
             {model().live
               ? ` Years to add ${yearWindowLabel(model().active)}.`
               : ""}
             {model().live && model().outside.length > 0
-              ? ` Study years with no delivery: ${model().outside.map(yearWindowLabel).join(", ")}.`
+              ? ` No delivery in ${model().outside.map(yearWindowLabel).join(", ")}.`
               : ""}
           </span>
           <LaneGraph

@@ -4,7 +4,12 @@ import type {
   RegisterShow,
   TableShow,
 } from "./api";
-import { catalogPeriodWithin, periodDays, shiftDay } from "./catalog_period";
+import {
+  catalogPeriodWithin,
+  periodDays,
+  shiftDay,
+  snapshotYear,
+} from "./catalog_period";
 import { coveragePeriod, periodCoverageUnion } from "./period";
 import {
   isCatalogBinding,
@@ -366,13 +371,12 @@ export function columnsInSource(
  * one time: successive spellings share a row; columns delivered side by side in
  * one file (a slot's members) take a row each (#2408). One name in releases
  * that share days (a year file and a term file) shares a row over all their
- * days (maintainer, 2026-12-22). Overlap is read on the days a lane draws
- * (`displayedPeriods`). */
+ * days (maintainer, 2026-12-22). Overlap is read on the days a lane draws. */
 export function columnRows(
   columns: readonly VariableColumn[],
-  periodOf: (segment: CatalogSegment) => CatalogPeriod,
 ): VariableColumn[][] {
-  const drawnDays = (segment: CatalogSegment) => periodDays(periodOf(segment));
+  const drawnDays = (segment: CatalogSegment) =>
+    periodDays(snapshotYear(segment.period));
   const first = (column: VariableColumn) =>
     column.segments.reduce(
       (least, segment) =>

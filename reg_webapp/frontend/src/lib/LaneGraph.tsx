@@ -34,8 +34,8 @@ import {
   type LaneModel,
   type LaneSpanModel,
 } from "./lane_model";
+import { coverageMarks } from "./period";
 import type { ProjectStudyWindow } from "./project_data";
-import { coverageMarks } from "./study_window";
 import { EntityPill } from "./ui/EntityPill";
 import { rise } from "./ui/rise";
 import { SensitiveMark } from "./ui/Sensitive";
@@ -929,10 +929,8 @@ function Span(props: {
   // tooltip, over that part; null under focus, which gives every part's. Kept
   // when the pointer leaves, so the tooltip neither moves nor changes while it
   // fades or as the pointer crosses into it, and dropped once it has closed.
-  // A gap under the pointer says only its own time.
   const [hovered, setHovered] = createSignal<{
-    i?: number;
-    gap?: number;
+    i: number;
     node: HTMLElement;
   } | null>(null);
   // A span with no column name (a classification version) carries its years
@@ -973,29 +971,14 @@ function Span(props: {
     // never does, the axis gives them.
     const all = !part ? span.years : types.length === 1 ? types[0].years : "";
     const words = types.map((type) => typeWords(type, all));
-    const any =
-      !!span.gaps?.length ||
-      (span.name
-        ? cut.size > 0 || !!span.types?.length
-        : (!!span.label || !!span.years) && !showYears());
-    const gap = hovered()?.gap;
-    if (gap !== undefined)
-      return {
-        any,
-        shown: true,
-        lines: [],
-        words: [`No delivery in ${span.gaps?.[gap]?.words}`],
-      };
-    const missing = under
-      ? []
-      : (span.gaps ?? []).map((each) => each.words).join(", ");
+    const any = span.name
+      ? cut.size > 0 || !!span.types?.length
+      : (!!span.label || !!span.years) && !showYears();
     return {
       any,
-      shown: span.name
-        ? lines.length > 0 || words.length > 0 || missing.length > 0
-        : any,
+      shown: span.name ? lines.length > 0 || words.length > 0 : any,
       lines,
-      words: missing.length ? [...words, `No delivery in ${missing}`] : words,
+      words,
     };
   });
   /** A part's type glyph; the column glyph where it has no one glyph. */
@@ -1048,20 +1031,6 @@ function Span(props: {
               )}
             </Show>
           </span>
-        )}
-      </For>
-      <For each={props.span.gaps ?? []} keyed={false}>
-        {(gap, i) => (
-          <span
-            class={styles.gap}
-            style={{
-              left: `${(100 * (gap().from - props.span.from)) / (props.span.to - props.span.from)}%`,
-              width: `${(100 * (gap().to - gap().from)) / (props.span.to - props.span.from)}%`,
-            }}
-            onPointerEnter={(event) =>
-              setHovered({ gap: i, node: event.currentTarget })
-            }
-          />
         )}
       </For>
       <Show when={props.span.staged || props.span.blocked}>
@@ -1160,10 +1129,7 @@ function Span(props: {
         <span>
           <Show
             when={props.span.name}
-            fallback={
-              hovered()?.gap === undefined &&
-              (props.span.label ?? props.span.years)
-            }
+            fallback={props.span.label ?? props.span.years}
           >
             <For each={tip().lines} keyed={false}>
               {(column) => (
