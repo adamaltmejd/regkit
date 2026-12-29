@@ -3796,7 +3796,7 @@ There are three sources:
 
 - **census**: the database, read on the platform by `census.R` and exported as rounded
   counts, names and types. A census fact is stale when its object's fingerprint changes
-  (columns, types and row count; outside the steward's stable schemas also a view's
+  (columns and types; outside the steward's stable schemas also row count and a view's
   definition or run-time types), when the object is new, or when
   the census version of that measure changes; a key check also when the declared key
   or its löpnummer marks change; every census fact when the steward's delivery label
