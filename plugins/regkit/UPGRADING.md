@@ -67,6 +67,7 @@ have their old meaning: leave the entry until that catalog moves.
 | bindings under `scb/fob/` in `project_data.json`                        | After 0.125.0: FoB activity status 1960  |
 | `scb/it-anvandning/tillgang-dator-hemma` over 2015                      | After 0.125.0: computer access 2015      |
 | `.regkit/mock/mock_spec.json`                                           | After 0.125.0: mock spec version 4       |
+| `scb/aktieagarstatistik/foretagets-bransch-naringsgren`                | After 0.125.0: shareholder industry codes |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1762,6 +1763,17 @@ in 2013 and 2016: `1` yes, `2` no, `8` don't know, `9` no answer. If a source bi
 `reg-mock generate` refuses a `mock_spec.json` of version 3 (`spec_version`): version 4
 writes each code list once, in `code_lists`, which columns name, and keeps no code labels.
 Run `reg-mock compile` again and commit the new spec. The new format changes no mock data.
+
+## After 0.125.0: shareholder industry codes
+
+The catalog stated `scb/aktieagarstatistik/foretagets-bransch-naringsgren` (`Ng1`) as SNI 2007 in
+every year. Its codes are SNI 92 in 2000–2001, SNI 2002 in 2002–2006 and SNI 2025 in 2026; only
+2007–2025 are SNI 2007. A binding pinned to `class/sni/sni2007` now orders 2007–2025 only: a wider
+source is clipped (`period_clipped`), and one that holds only other years is refused. Remove the pin,
+or split the source by version. If a source holds other years than 2007–2025, run `reg-mock fetch`,
+`compile` and `generate` again, and check the codes in a `filter` on the binding and in `codes`,
+`map` and `weights` in `mock_rules.json`. An analysis that read the other years as SNI 2007 read
+them wrong: tell the researcher.
 
 ## Smaller plugin install (optional)
 
