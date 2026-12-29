@@ -92,6 +92,12 @@ evidence = "python-builder-pre-cutover:curation/classifications/NIVA-GROV.toml:2
 [[statement]]
 kind = "set"
 subject = "barn-ulf: {sun2000_ip,sun2000_maka,sun2000_niva_ip,sun2000_niva_maka} @..2014"
+fields = { sentinels = ["0"] }
+evidence = "COS brief 2026-12-29: an unknown-value marker does not unbind a list, and code 0 is treated alike in ulf/sun2000niva and the three ULF links that stayed.\nThe columns' list labels 0 'Ej gått i skolan', which is not a SUN 2000 level."
+
+[[statement]]
+kind = "set"
+subject = "barn-ulf: {sun2000_ip,sun2000_maka,sun2000_niva_ip,sun2000_niva_maka} @..2014"
 fields = { "classification" = "class/sun/sun2000-niva" }
 evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:46\n\nLegacy exact value-set label: Utbildningsnivå (SUN 2000)"
 
