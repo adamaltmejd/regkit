@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "format": "parquet",
   "layout": "standard",
   "project": {
@@ -25,16 +25,7 @@
           "name": "Kon",
           "type": "integer",
           "length": 1,
-          "codes": [
-            {
-              "code": "1",
-              "label": "Man"
-            },
-            {
-              "code": "2",
-              "label": "Kvinna"
-            }
-          ],
+          "codes": "c07e8428474c8381a75e87d658fe0cf0377b3b871ef45f1c96d28c20d4f7837d",
           "attribute": "sex",
           "map": {
             "female": "2",
@@ -70,16 +61,7 @@
           "name": "Kon",
           "type": "integer",
           "length": 1,
-          "codes": [
-            {
-              "code": "1",
-              "label": "Man"
-            },
-            {
-              "code": "2",
-              "label": "Kvinna"
-            }
-          ],
+          "codes": "c07e8428474c8381a75e87d658fe0cf0377b3b871ef45f1c96d28c20d4f7837d",
           "attribute": "sex",
           "map": {
             "female": "2",
@@ -99,5 +81,13 @@
         }
       ]
     }
-  ]
+  ],
+  "code_lists": {
+    "c07e8428474c8381a75e87d658fe0cf0377b3b871ef45f1c96d28c20d4f7837d": {
+      "codes": [
+        "1",
+        "2"
+      ]
+    }
+  }
 }

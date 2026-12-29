@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "format": "csv",
   "layout": "standard",
   "project": { "name": "Family", "hash": "fixture" },

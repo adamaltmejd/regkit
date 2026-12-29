@@ -2,7 +2,9 @@
 //! project, the saved catalog answers and the rules (crates/reg-mock/DESIGN.md). Closed
 //! and versioned: an unknown field anywhere is a refusal.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::ops::Deref;
+use std::sync::Arc;
 
 use reg_core::manifest::{Encoding, Range, Storage};
 use reg_core::project::{ColumnType, ExtractFormat};
@@ -10,13 +12,17 @@ pub use reg_core::project::{
     DateFormat, DecimalMark, LineEnd, MissingText, Quote, Separator, TextEncoding, TextExtension,
     TextLayout, Unit,
 };
-use serde::{Deserialize, Serialize};
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde_json::Value;
 
 /// The spec `version` this crate writes and reads.
-pub const SPEC_VERSION: u32 = 3;
+pub const SPEC_VERSION: u32 = 4;
 
+/// The document holds one field more than the struct: `code_lists`, which its columns and
+/// pool attributes name (the `Serialize` and `Deserialize` below).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(remote = "Self", deny_unknown_fields)]
 pub struct Spec {
     pub version: u32,
     pub format: ExtractFormat,
@@ -32,6 +38,198 @@ pub struct Spec {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub keys: BTreeMap<String, SpecKeyPool>,
     pub files: Vec<SpecFile>,
+}
+
+impl Spec {
+    /// Every code list a column or a pool attribute names.
+    fn lists_mut(&mut self) -> impl Iterator<Item = &mut Codes> {
+        let columns = self.files.iter_mut().flat_map(|f| &mut f.columns);
+        let attributes = self
+            .keys
+            .values_mut()
+            .flat_map(|p| p.attributes.values_mut());
+        columns
+            .map(|c| &mut c.codes)
+            .chain(attributes.filter_map(|a| match a {
+                SpecPoolAttribute::Code { codes } => Some(codes),
+                SpecPoolAttribute::Date { .. } => None,
+            }))
+    }
+
+    /// Give each name its list of `lists`, shared by the columns that name it.
+    fn resolve(&mut self, lists: BTreeMap<String, CodeList<String>>) -> Result<(), String> {
+        let lists: BTreeMap<String, Arc<Vec<Code>>> = lists
+            .into_iter()
+            .map(|(name, list)| (name, Arc::new(list.into_codes())))
+            .collect();
+        let mut used = BTreeSet::new();
+        for codes in self.lists_mut() {
+            if let Some(name) = codes.name.take() {
+                codes.list = lists
+                    .get(&name)
+                    .ok_or_else(|| format!("no list {name:?} in code_lists"))?
+                    .clone();
+                used.insert(name);
+            }
+        }
+        match lists.keys().find(|name| !used.contains(*name)) {
+            Some(name) => Err(format!("nothing names the list {name:?} of code_lists")),
+            None => Ok(()),
+        }
+    }
+}
+
+impl Serialize for Spec {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        struct Fields<'a>(&'a Spec);
+        impl Serialize for Fields<'_> {
+            fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                Spec::serialize(self.0, serializer)
+            }
+        }
+        #[derive(Serialize)]
+        struct Document<'a> {
+            #[serde(flatten)]
+            fields: Fields<'a>,
+            #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+            code_lists: BTreeMap<String, CodeList<&'a str>>,
+        }
+        // A column without codes leaves its field out, so it names no list.
+        let columns = self.files.iter().flat_map(|f| &f.columns);
+        let attributes = self.keys.values().flat_map(|p| p.attributes.values());
+        let code_lists = columns
+            .map(|c| &c.codes)
+            .filter(|codes| !codes.is_empty())
+            .chain(attributes.filter_map(|a| match a {
+                SpecPoolAttribute::Code { codes } => Some(codes),
+                SpecPoolAttribute::Date { .. } => None,
+            }))
+            .map(|codes| {
+                let list = CodeList::of(codes);
+                (list.name(), list)
+            })
+            .collect();
+        Document {
+            fields: Fields(self),
+            code_lists,
+        }
+        .serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for Spec {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let mut document = Value::deserialize(deserializer)?;
+        let lists = match document
+            .as_object_mut()
+            .and_then(|d| d.remove("code_lists"))
+        {
+            Some(lists) => serde_json::from_value(lists).map_err(D::Error::custom)?,
+            None => BTreeMap::new(),
+        };
+        let mut spec = Spec::deserialize(document).map_err(D::Error::custom)?;
+        spec.resolve(lists).map_err(D::Error::custom)?;
+        Ok(spec)
+    }
+}
+
+/// The codes a column or a pool attribute draws from. The spec writes each distinct list
+/// once, in `code_lists` under the hash of its content, and holds that name here; reading a
+/// spec resolves it, so columns of one list share it in memory too.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Codes {
+    list: Arc<Vec<Code>>,
+    /// The name read from a spec, until [`Spec`]'s reader resolves it.
+    name: Option<String>,
+}
+
+impl Codes {
+    pub(crate) fn to_mut(&mut self) -> &mut Vec<Code> {
+        Arc::make_mut(&mut self.list)
+    }
+
+    fn is_empty(&self) -> bool {
+        self.list.is_empty()
+    }
+}
+
+impl Deref for Codes {
+    type Target = [Code];
+
+    fn deref(&self) -> &[Code] {
+        &self.list
+    }
+}
+
+impl From<Vec<Code>> for Codes {
+    fn from(codes: Vec<Code>) -> Self {
+        Self {
+            list: Arc::new(codes),
+            name: None,
+        }
+    }
+}
+
+impl Serialize for Codes {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&CodeList::of(self).name())
+    }
+}
+
+impl<'de> Deserialize<'de> for Codes {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Ok(Self {
+            list: Arc::default(),
+            name: Some(String::deserialize(deserializer)?),
+        })
+    }
+}
+
+/// One list of `code_lists`: what `generate` reads of it, so no labels. The values and the
+/// missing-value codes each keep their order, which is all a draw depends on.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CodeList<S> {
+    #[serde(default = "Vec::new", skip_serializing_if = "Vec::is_empty")]
+    codes: Vec<S>,
+    #[serde(default = "Vec::new", skip_serializing_if = "Vec::is_empty")]
+    sentinels: Vec<S>,
+}
+
+impl<'a> CodeList<&'a str> {
+    fn of(codes: &'a [Code]) -> Self {
+        let held = |sentinel: bool| {
+            codes
+                .iter()
+                .filter(|c| c.sentinel == sentinel)
+                .map(|c| c.code.as_str())
+                .collect()
+        };
+        Self {
+            codes: held(false),
+            sentinels: held(true),
+        }
+    }
+
+    fn name(&self) -> String {
+        reg_core::sha256_hex(serde_json::to_string(self).expect("strings serialize"))
+    }
+}
+
+impl CodeList<String> {
+    fn into_codes(self) -> Vec<Code> {
+        let code = |sentinel| {
+            move |code| Code {
+                code,
+                label: None,
+                sentinel,
+            }
+        };
+        let codes = self.codes.into_iter().map(code(false));
+        codes
+            .chain(self.sentinels.into_iter().map(code(true)))
+            .collect()
+    }
 }
 
 /// A compiled key pool (simulated event entity below the unit): drawn once per unit and
@@ -56,7 +254,7 @@ pub enum SpecPoolAttribute {
         after: Option<String>,
     },
     /// A code drawn from `codes`.
-    Code { codes: Vec<Code> },
+    Code { codes: Codes },
 }
 
 /// `delivery`: the steward's order file named the files and columns, so they are the
@@ -184,8 +382,8 @@ pub struct SpecColumn {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub length: Option<i64>,
     /// The documented codes a coded column draws from.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub codes: Vec<Code>,
+    #[serde(default, skip_serializing_if = "Codes::is_empty")]
+    pub codes: Codes,
     /// The unit attribute the value comes from, instead of a draw.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attribute: Option<Attribute>,

@@ -117,7 +117,7 @@ fn codes_from_compiles_allowed_lookup_and_refuses_violations() {
             .iter()
             .find(|c| c.name == name)
             .unwrap_or_else(|| panic!("missing column {name}"));
-        assert_eq!(column.codes, expected_codes, "column {name}");
+        assert_eq!(column.codes.to_vec(), expected_codes, "column {name}");
     }
     let printed: Value = serde_json::from_slice(&ok.stdout).expect("warnings JSON");
     let mut warned = located(&printed["warnings"]);

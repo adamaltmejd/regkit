@@ -663,7 +663,7 @@ fn merged_codes(
 ) -> (Vec<Code>, BTreeMap<String, usize>) {
     let mut list: Vec<Code> = Vec::new();
     let mut at_value: BTreeMap<String, usize> = BTreeMap::new();
-    for code in columns.iter().flat_map(|c| &c.column.codes) {
+    for code in columns.iter().flat_map(|c| c.column.codes.iter()) {
         if let Some(&i) = at_value.get(&value(&code.code)) {
             list[i].sentinel |= code.sentinel;
         } else {
@@ -950,7 +950,7 @@ impl Carry<'_> {
             let drawn = columns.iter().all(|c| {
                 let mut column = c.column.clone();
                 if let Some(codes) = &rule.codes {
-                    column.codes.clone_from(codes);
+                    column.codes = codes.clone().into();
                 }
                 amount(&column) && !matches!(zero_code(c.file, &column, c.format), Zero::None)
             });
@@ -1036,7 +1036,7 @@ impl Carry<'_> {
             column.min = min;
             column.quantile_scale = None;
             if let Some(codes) = &rule.codes {
-                column.codes.clone_from(codes);
+                column.codes = codes.clone().into();
             }
             let at = held.file.display_stem();
             resolve_column_quantiles(
