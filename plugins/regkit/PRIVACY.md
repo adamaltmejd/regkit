@@ -64,15 +64,18 @@ register metadata catalog operated by the plugin author: the global catalog at
   - **Read from the catalog.** To show a project, the project page asks the catalog about
     the registers, tables and variables the project names. These are ordinary catalog
     requests, recorded like any other browsing: the usage entry holds the register or
-    table id, and that id can be counted in the monthly totals. For a file it cannot
-    open, the page reads `table`, `variable` and `classification` where each error is,
-    and sends such a value only if it is written like a catalog id of a register, or of
-    a table or variable in one (two or three parts of lowercase letters `a` to `z`,
-    digits and hyphens, with `/` between them); anything else is not sent. From a value
-    written like that the page sends the register part (the first two parts), whether or
-    not the catalog has it, and the usage entry records it, cut to 200 characters and
-    with digits replaced as in search text. A request the catalog refuses is not counted
-    in the monthly totals.
+    table id, and that id can be counted in the monthly totals. Of a project's values,
+    these requests send only text written like a catalog id (of a register, or of a
+    table or variable in one: two or three parts of lowercase letters `a` to `z`,
+    digits and hyphens, with `/` between them); any other value is not sent, and the
+    page shows it as written. The register part (the first two parts) of a `table` in a
+    file the page has opened is asked about when that part is written like an id, even
+    if the rest is not. For a file it cannot open, the page reads `table`, `variable` and
+    `classification` where each error is, and asks about the register part only of a
+    value that is wholly written like an id. An id is sent whether or not the catalog
+    has it, and the usage entry records it, cut to 200 characters and with digits
+    replaced as in search text. A request the catalog refuses is not counted in the
+    monthly totals.
   - **Pick record.** Adding a variable records the variable id, the browser family and
     the country, kept 3 months; the id can also be counted in the monthly totals. An
     `order` call your agent makes over MCP is recorded the same way: beside the request's

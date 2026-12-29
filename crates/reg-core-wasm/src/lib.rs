@@ -33,6 +33,13 @@ pub fn is_register_fqid(s: &str) -> bool {
     matches!(s.parse(), Ok(Fqid::Register { .. } | Fqid::Variable { .. }))
 }
 
+/// Whether `s` is an FQID of any kind (`reg_core::Fqid`).
+#[wasm_bindgen]
+#[must_use]
+pub fn is_fqid(s: &str) -> bool {
+    s.parse::<Fqid>().is_ok()
+}
+
 /// `reg_core::project::check` over JSON text, as the `{ok, issues}` JSON the server's
 /// validate operation writes. Any JSON value is checked (a non-object root is
 /// `invalid_root`); text `serde_json` cannot read (not JSON, or nested past its
