@@ -7,7 +7,7 @@ SOURCES <- list(
       "2021" = "scb_lisa_individer_2021.parquet",
       "2022" = "scb_lisa_individer_2022.parquet"
     ),
-    columns = c(person_id = "PersonNr", sex = "Kon", income = "DispInk04")
+    columns = list(person_id = "PersonNr", sex = "Kon", income = "DispInk04")
   )
 )
 # One source's files, by year. As a `format = "file"` target that always runs, it makes
@@ -22,6 +22,33 @@ source_files <- function(name) {
   file.path(Sys.getenv("REG_DATA"), unname(source$files))
 }
 
+# The name each column of `columns` has in `file`: the one of its listed names that the
+# file holds, ignoring case, as a delivery's column names are case-insensitive. The error
+# lists only the project's names: a file's own column names can hold ids.
+file_columns <- function(file, columns) {
+  have <- arrow::ParquetFileReader$create(file)$GetSchema()$names
+  vapply(
+    names(columns),
+    function(column) {
+      held <- have[tolower(have) %in% tolower(columns[[column]])]
+      if (length(held) != 1L) {
+        stop(
+          basename(file),
+          ": column ",
+          column,
+          ": the file holds ",
+          if (length(held)) "more than one" else "none",
+          " of its names in SOURCES (",
+          paste(columns[[column]], collapse = ", "),
+          ")"
+        )
+      }
+      held
+    },
+    ""
+  )
+}
+
 # One source as a data frame with the project's column names and `year`.
 # simplify: Parquet only; add a reader per format when a delivery needs one.
 read_source <- function(name, files = source_files(name)) {
@@ -29,11 +56,12 @@ read_source <- function(name, files = source_files(name)) {
   frames <- lapply(seq_along(files), function(i) {
     years <- names(source$files)
     year <- if (is.null(years)) "" else years[[i]]
+    stored <- file_columns(files[[i]], source$columns)
     d <- as.data.frame(arrow::read_parquet(
       files[[i]],
-      col_select = unname(source$columns)
+      col_select = unname(stored)
     ))
-    d <- setNames(d[source$columns], names(source$columns))
+    d <- setNames(d[stored], names(stored))
     # arrow gives an int64 column as integer64 when a year holds a value beyond 32 bits,
     # and rbind() then reads those bits as tiny decimals: make it a double, exact below 2^53.
     for (column in names(d)[vapply(d, inherits, logical(1), "integer64")]) {

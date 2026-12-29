@@ -77,13 +77,15 @@ disposable income by sex and year. Read it as a pattern: `src/q001.R`, `src/pipe
 1. **Inputs** (`src/inputs.R`). Add each source to `SOURCES`: its files by year (a file
    that pools years has no year name and maps its own `year` column), as paths inside
    the input folder, and its stored column names by the project's names, from the order
-   answer or the approved `describe_data.R` package (`project-data` skill). A column whose
-   stored name changes between years, in letter case too, needs one `SOURCES` entry per
-   span of years with the same names (`lisa_2015`, `lisa_2016_2018`), each with its own
-   file target and read target, and one target that binds them with `rbind()`. The order
-   answer's `entries` give each spelling's years. A file's year is never parsed from
-   its name. `check_inputs()` reads Parquet metadata: a project with other formats
-   (`.fst`) adapts it with its own mock marker, checked against `REG_MODE`.
+   answer or the approved `describe_data.R` package (`project-data` skill).
+   `read_source()` matches a name in each file ignoring case. A column the delivery
+   renames between years lists every name it has had, in `columns = list(...)`:
+   `sick_days = c("<name>", "<other name>")`; the order answer's `entries` give them. A
+   file holding none of a column's names, or more than one, stops the run. An older
+   `src/inputs.R` takes one exact name per column: replace what follows `SOURCES` with
+   the template's. A file's year is never parsed from its name. `check_inputs()` reads
+   Parquet metadata: a project with other formats (`.fst`) adapts it with its own mock
+   marker, checked against `REG_MODE`.
 2. **Analysis** (the question's file, `src/q<NNN>.R`, named by the ticket's id). A
    function from input rows to person-level rows, never counts or statistics. Put the
    data assertions in it (`stopifnot` on keys, ranges, uniqueness): they run on mock
