@@ -77,7 +77,9 @@ between two entries, also where an entry says to run one:
 2. **Run**, once for all of them: validate and order the project, `reg-mock fetch`,
    `compile` (and `calibrate` where an entry asks) and `generate`, review the column rules in
    `mock_rules.json` where the compiled columns change, `reg-mock describe` where an entry
-   asks for a new `describe_data.R`, and run the pipeline on the mock data.
+   asks for a new `describe_data.R`, and run the pipeline on the mock data. Give `describe`
+   the old script's `--figures` or `--structure-only`: without either it reads every file for
+   figures. The old script's `DESCRIBE_SPEC_JSON` marks `figures` per file and source.
 
 No entry changes the project's cell keys or epoch. The gate's own notes are in
 [export-gate.md][gate], under "What changed" and "Schema migrations".
@@ -116,7 +118,9 @@ file changes. These are the user's to run, before any other entry:
 ## Re-pin the gate files
 
 First read the "What changed" entries for the other files to replace (`cell_key.R` and
-so on). Keep the project's own functions out of files you replace.
+so on). A copy replaces the whole file: first move any function of the project's own in it
+to another file in `src/`, and list that file in `SRC_FILES` in `src/pipeline.R`, which
+sources only the files listed there.
 
 **Runner server (`runner.toml`).** From the project folder, with `reg-export-gate` at the
 latest release:
@@ -146,6 +150,9 @@ pinned file from the plugin instead:
    `POLICY` line and that file's `PINS` entry.
 3. `Rscript run.R` (a mock run).
 4. Tell the researcher to upload `run.R` and every file in `src/`.
+
+**Both.** In the project's `AGENTS.md`, set the versions under "Pins" to those of the files
+now pinned ([export-gate.md][gate]'s table).
 
 ## After 0.119.0: no `weights` on a column the catalog marks not coded
 
@@ -1622,9 +1629,11 @@ Gate 0.16.0 reads `aggregates` schema 6 and policy `aggregates-min10` version 8.
 a mean, a standard deviation or a control mean on 1 or 2 units with a non-zero value
 (`contributors_too_small`), and a count whose cell key is 0. A published 0 on no non-zero
 contributor is flagged `all_zero` for the person approving the export. Change the pipeline
-when the project takes that gate ("Re-pin the gate files"), with the helpers the plugin ships with
-it; a runner server gets the gate with `reg-run update`, and a run awaiting review under
-the old gate is submitted again.
+when the project takes that gate ("Re-pin the gate files"), and copy the `project-setup`
+skill's `template/src/disclosure.R` over `src/disclosure.R`. The copy replaces the file: first
+move any function of the project's own in it to another file in `src/`, listed in
+`SRC_FILES` in `src/pipeline.R` so that it is sourced. A runner server gets the gate with
+`reg-run update`, and a run awaiting review under the old gate is submitted again.
 
 1. In `statistics.parquet`, `statistic` is `mean` or `sd`, and `variable` names what it is
    of: `statistic = "mean_income"` becomes `statistic = "mean"`, `variable = "income"`. Any
@@ -1644,7 +1653,9 @@ the old gate is submitted again.
 4. `reg-mock calibrate` reads a describe package of schema 6 only, and a `describe_data.R`
    generated from now on stops at the start on an older pinned schema: re-pin the gate
    first, then generate it again with `reg-mock describe`.
-5. `reg-run local pipeline`, then read what the mock run suppressed.
+5. Run the pipeline on mock data (`reg-run local pipeline`, or `Rscript run.R`), then read
+   what the gate suppressed: `files[].suppressed` in the export's `receipt.json`. The export
+   is in the folder `reg-run local` prints, or in `output/export` for `run.R`.
 
 ## After 0.125.0: last year on every file
 
@@ -1703,9 +1714,10 @@ activity compensation (skattereduktion för sjuk- och aktivitetsersättning).
 | `scb/fasit` | `skattereduktion-gava` | `SREDSA` (`individregister`) | `skattereduktion-sjuk-aktivitet` | 2018 |
 
 The gift variable has no 2018 left. On a source that holds no other year of it, its binding is refused
-(`outside_availability`); on a wider one it is clipped (`period_clipped`, only an info finding) and no
-longer orders `SREDSA`. Bind `skattereduktion-sjuk-aktivitet` for 2018. An analysis run on the old binding
-used the sickness and activity compensation reduction as the gift reduction: tell the researcher.
+(`outside_availability`): remove it. On a wider one it is clipped (`period_clipped`, only an info finding)
+and no longer orders `SREDSA`. The catalog has no gift reduction for 2018, and
+`skattereduktion-sjuk-aktivitet` is another variable, marked sensitive: bind it only if the researcher says
+the study needs it. An analysis run on the old binding used it as the gift reduction: tell the researcher.
 
 **Narrowed years.** Many columns stated one range of years, wider than what was delivered. Each now
 states its own years, most of them in `scb/fou` (`foretagssektorn`), `scb/innovation-foretag` (CIS)
@@ -1735,9 +1747,14 @@ the source by year if it also covers a later census.
 
 The catalog listed main activity codes (`Anställd`, `Sjukskriven`, …) on
 `scb/it-anvandning/tillgang-dator-hemma` for 2015. It now lists the yes/no codes of the same question
-in 2013 and 2016. If a source binds it over 2015, run `reg-mock fetch`, `compile` and `generate`
-again, and remove activity codes from a `filter` on the binding and from `codes`, `map` and
-`weights` in `mock_rules.json`.
+in 2013 and 2016: `1` yes, `2` no, `8` don't know, `9` no answer. If a source binds it over 2015:
+
+1. Change code in `src/` that reads the 2015 column as main activity, and tell the researcher to redo
+   results made with those labels. No tool refuses such code, and `1` (was `Anställd`) now means yes.
+2. Remove the codes only the activity list held (`3` to `7`, `88`, `99`) from a `filter` on the binding
+   and from `codes`, `map` and `weights` in `mock_rules.json`. Check what those say about `1`, `2` and
+   `8`, which now mean something else.
+3. Run `reg-mock fetch`, `compile` and `generate` again.
 
 ## Smaller plugin install (optional)
 
