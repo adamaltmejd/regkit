@@ -1,36 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "kvartalsomsattning-tjanstesektorn: kommun @2006"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsomsattning-tjanstesektorn: kommunsate"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsomsattning-tjanstesektorn: kommun @2007"
-fields = { "classification" = "class/lkf/lkf2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "lagerstatistik: sni2007"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsomsattning-tjanstesektorn: {ng1,ngs1,sni92}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:22\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, brancher SNI 92"
-
-[[statement]]
-kind = "set"
 subject = "var:anst"
 fields = { "sets" = ["antal-anstallda"] }
 evidence = "Antal anställda enligt FDB är en kandidatdefinierad grupp.\ncatalog:variable_text:32085:13149:13514"
@@ -971,3 +941,39 @@ kind = "set"
 subject = "var:lopnummer-urvalsenheter"
 fields.identifier = true
 evidence = "Identifier: Löpnummer, urvalsenheter is the löpnummer of a firm or authority; a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Löpnummer är identifikationen för företagen i urvalet.\""
+
+[[statement]]
+kind = "set"
+subject = "var:kommun-36"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2006, lkf/lkf2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommunsate"
+fields.classification = "class/lkf/lkf2006"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2006)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:ng1"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:ngs1"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:sni92"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."

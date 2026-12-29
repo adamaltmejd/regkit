@@ -457,120 +457,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/intradet-pa-arbets
 
 [[statement]]
 kind = "set"
-subject = "intradet-gymnasieavgangna: {kommun,lan} @2020-01-01..2020-06-30"
-fields = { "classification" = "class/lkf/lkf2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "intradet-gymnasieavgangna-hogskoleexaminerade: kommun"
-fields = { "classification" = "class/lkf/lkf2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2002.toml:25\n\nLegacy exact value-set label: LKF 2002-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "intradet-gymnasieavgangna: {kommun,lan} @2006-03-01..2006-03-31"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "intradet-hogskoleexaminerade: kommun @2006-03-01..2006-03-31"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "intradet-gymnasieavgangna: {kommun,lan} @2008-03-01..2008-03-31"
-fields = { "classification" = "class/lkf/lkf2008" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:29\n\nLegacy exact value-set label: LKF 2008-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "intradet-hogskoleexaminerade: kommun @2008-03-01..2008-03-31"
-fields = { "classification" = "class/lkf/lkf2008" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:29\n\nLegacy exact value-set label: LKF 2008-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "intradet-gymnasieavgangna: kommun @2010-03-01..2010-03-31"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "intradet-gymnasieavgangna: län"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "intradet-hogskoleexaminerade: <none> where key = 'v36'"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "intradet-gymnasieavgangna: lan @2014-04-01..2014-04-30"
-fields = { "classification" = "class/lkf/lkf2013" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:27\n\nLegacy exact value-set label: LKF 2013-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "intradet-gymnasieavgangna: ssyk_4"
-fields = { "classification" = "class/ssyk/ssyk2012" }
-evidence = "python-builder-pre-cutover:curation/classifications/SSYK2012.toml:38\n\nLegacy exact value-set label: SSYK 2012, 3- och 4-siffernivå"
-
-[[statement]]
-kind = "set"
-subject = "hogskolestuderande: suninr1"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "yh-examinerade: sun4inr"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "hogskolestuderande: sun2000niva"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "intradet-gymnasieavgangna: {forhoutb,hogstutfor}"
-fields = { "classification" = "class/sun/niva-oldv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:34\n\nLegacy exact value-set label: SUN 2000 NivaOld"
-
-[[statement]]
-kind = "set"
-subject = "intradet-hogskoleexaminerade: {sun2000niva_old_far,sun2000niva_old_mor,utbniva_far,utbniva_mor}"
-fields = { "classification" = "class/sun/niva-oldv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:34\n\nLegacy exact value-set label: SUN 2000 NivaOld"
-
-[[statement]]
-kind = "set"
-subject = "hogskolestuderande: sun2020inr"
-fields = { "classification" = "class/sun/sun2020-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-INRIKTNING.toml:18\n\nLegacy exact value-set label: SUN 2020 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "yh-examinerade: sun4inr_utb"
-fields = { "classification" = "class/sun/sun2020-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-INRIKTNING.toml:18\n\nLegacy exact value-set label: SUN 2020 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "intradet-gymnasieavgangna-hogskoleexaminerade: {fr5,ssyk}"
-fields = { "classification" = "class/ssyk/ssyk1996" }
-evidence = "python-builder-pre-cutover:curation/classifications/SSYK96.toml:9\n\nLegacy exact value-set label: Standard för svensk yrkesklassificering 1996"
-
-[[statement]]
-kind = "set"
 subject = "var:age"
 fields = { "sets" = ["alder"] }
 evidence = "Ålder är en demografisk uppgift och ingår i åldersgruppen.\ncatalog:variable_text:29320:19174:19358"
@@ -13590,3 +13476,63 @@ kind = "set"
 subject = "var:huvudsaklig-sysselsattning-hogskoleexaminerade-matveckan"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Main activity in the reference week; code 12 is \"Långtidssjukskriven (>3 månader)\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:faderns-utbildningsniva"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:foraldrarnas-utbildningsniva"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:huvudsaklig-utbildningsinriktning"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning, sun/sun2020-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2002, lkf/lkf2006, lkf/lkf2008, lkf/lkf2010, lkf/lkf2020)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2006, lkf/lkf2008, lkf/lkf2010, lkf/lkf2013, lkf/lkf2020)."
+
+[[statement]]
+kind = "set"
+subject = "var:moderns-utbildningsniva"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun4inr-utb"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning, sun/sun2020-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsniva"
+fields.classification = "class/sun/sun2000-niva"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:yrke-matveckan"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:yrke-och-arbetsuppgifter"
+fields.classification = "class/ssyk/ssyk1996"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."

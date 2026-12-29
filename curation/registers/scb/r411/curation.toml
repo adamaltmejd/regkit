@@ -1,48 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "lediga-jobb-lor: bkommunkod @2024"
-fields = { "classification" = "class/lkf/lkf2024" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "rekryteringserfarenheter-yrke: bkommunkod"
-fields = { "classification" = "class/lkf/lkf2024" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "rekryteringserfarenheter: bkommunkod"
-fields = { "classification" = "class/lkf/lkf2024" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "lediga-jobb-lor: bkommunkod @2025"
-fields = { "classification" = "class/lkf/lkf2025" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2025.toml:21\n\nLegacy exact value-set label: LKF 2025-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "lediga-jobb-lor: ngs1"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "rekryteringserfarenheter-yrke: ngs1"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "rekryteringserfarenheter: ngs1"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
 subject = "var:aktuellt-antal-anstallda"
 fields = { "sets" = ["antal-anstallda"] }
 evidence = "Antal anställda är en gemensam mätstorhet.\ncatalog:variable_text:38932:19723:20454"
@@ -978,3 +936,15 @@ kind = "set"
 subject = "lediga-jobb-lor: var:matmanad"
 fields.row_key = true
 evidence = "Row key: matmanad (Matmanad) is the period of a row; one delivered file holds several months, so the unit id repeats per period and the key is id plus time (maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun-for-arbetsstalle"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-for-statistiken"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

@@ -1525,18 +1525,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/aes.toml:5758\n\nC
 
 [[statement]]
 kind = "set"
-subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: {dropeduclevel,fedlevel,hatlevel} @2016"
-fields = { "classification" = "class/isced/isced2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/ISCED2011.toml:18\n\nLegacy exact value-set label: ISCED 2011 AES"
-
-[[statement]]
-kind = "set"
-subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: {fedfield,hatfield,nfefield1,nfefield2} @2016,2022"
-fields = { "classification" = "class/isced/isced-f2013" }
-evidence = "python-builder-pre-cutover:curation/classifications/ISCED-F2013.toml:18\n\nLegacy exact value-set label: ISCED F 2013"
-
-[[statement]]
-kind = "set"
 subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: fedfield @2011-07-01..2012-06-30"
 fields = { "classification" = "class/sun/sun2000-inriktning" }
 evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
@@ -8984,3 +8972,81 @@ kind = "set"
 subject = "var:upplevd-halsa"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Self-rated health: 'Hur tycker du att din hälsa är i allmänhet?'. SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:dropeduclevel"
+fields.classification = "class/isced/isced2011"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: isced/isced2011)."
+
+[[statement]]
+kind = "set"
+subject = "var:fedfield"
+fields.classification = "class/isced/isced-f2013"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: isced/isced-f2013)."
+
+[[statement]]
+kind = "set"
+subject = "var:fedlevel"
+fields.classification = "class/isced/isced2011"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: isced/isced2011)."
+
+[[statement]]
+kind = "set"
+subject = "var:finr"
+fields.classification = "class/sun/sun2000-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:finr2"
+fields.classification = "class/sun/sun2000-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:hogsta-utbildningsniva-isced"
+fields.classification = "class/isced/isced2011"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: isced/isced2011)."
+
+[[statement]]
+kind = "set"
+subject = "var:inffield"
+fields.classification = "class/sun/sun2000-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:inffield2"
+fields.classification = "class/sun/sun2000-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:infinr3"
+fields.classification = "class/sun/sun2000-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:inriktning-icke-formell-andra-slumpvalda-aktivitet"
+fields.classification = "class/isced/isced-f2013"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: isced/isced-f2013)."
+
+[[statement]]
+kind = "set"
+subject = "var:inriktning-icke-formell-forsta-slumpvalda-aktivitet"
+fields.classification = "class/isced/isced-f2013"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: isced/isced-f2013)."
+
+[[statement]]
+kind = "set"
+subject = "var:nfefield3"
+fields.classification = "class/sun/sun2000-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsinriktning-isced"
+fields.classification = "class/isced/isced-f2013"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: isced/isced-f2013)."

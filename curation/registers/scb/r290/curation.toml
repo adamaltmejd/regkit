@@ -1,72 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "kvartalsutfall-kommuner: kommun @2018"
-fields = { "classification" = "class/lkf/lkf2018" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\n\nLegacy exact value-set label: 2018-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsutfall-kommuner: kommun @2019"
-fields = { "classification" = "class/lkf/lkf2019" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsutfall-regioner: landstingskod @2019"
-fields = { "classification" = "class/lkf/lkf2019" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsutfall-kommuner: kommun @2020"
-fields = { "classification" = "class/lkf/lkf2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsutfall-kommuner: kommun @2021"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsutfall-kommuner: kommun @2022"
-fields = { "classification" = "class/lkf/lkf2022" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsutfall-kommuner: kommun @2023"
-fields = { "classification" = "class/lkf/lkf2023" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsutfall-kommuner: kommun @2024"
-fields = { "classification" = "class/lkf/lkf2024" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsutfall-kommuner: kommun @2016"
-fields = { "classification" = "class/lkf/lkf2016" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsutfall-kommuner: kommun @2017"
-fields = { "classification" = "class/lkf/lkf2017" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kvartalsutfall-kommuner: kommun @2025"
-fields = { "classification" = "class/lkf/lkf2025" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2025.toml:21\n\nLegacy exact value-set label: LKF 2025-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
 subject = "var:aktivering-arbete-anlaggningstillgangar"
 fields = { "sets" = [] }
 evidence = "Identitetsfakta visar överlappande mappningar av RadNr till andra variabler, bland annat rad. Beloppet avser aktivering i kommuners och regioners redovisning.\ncatalog:occurrence:322335\ncatalog:occurrence:322583\ncatalog:occurrence:322833\ncatalog:occurrence:323162"
@@ -2014,3 +1948,15 @@ kind = "set"
 subject = "set:verksamhetens-samlade-intakter"
 fields = { "description" = "Verksamhetens intäkter exklusive interna poster, totalt för kommunens samtliga verksamheter (en summering av driftredovisningens intäkter) respektive landstingets samtliga verksamheter (konto 30–33 och 35–39 i R-Bas), samt därav regionernas trafikrelaterade verksamheter." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description. Maintainer ruling 2026-11-11: the description may be reformulated to fix errors, typos and wording; a group reads as one bigger variable (#2322).\n\nAlla medlemmar är summan av verksamhetens intäkter, för kommuner, landsting och deras trafikverksamhet.\ncatalog:variable_text:42012:16801:20454\ncatalog:variable_text:42013:17897:19723\ncatalog:variable_text:42022:17897:19723\ncatalog:variable_text:42022:19723:20454"
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:landsting"
+fields.classification = "class/lkf/lkf2019"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2019)."

@@ -1,168 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "fs-slutdata-blankettvariabler-ve: jurform"
-fields = { "classification" = "class/jurform/jurform2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-foretagsenhet-ovr: jurform"
-fields = { "classification" = "class/jurform/jurform2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-foretagsenhet: jurform"
-fields = { "classification" = "class/jurform/jurform2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-lokal: jurform"
-fields = { "classification" = "class/jurform/jurform2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-resultatrakning: jurform"
-fields = { "classification" = "class/jurform/jurform2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata: jurform"
-fields = { "classification" = "class/jurform/jurform2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-foretagsenhet: agkat @1997..2001"
-fields = { "classification" = "class/agarkat/agarkat2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/AGARKAT2000.toml:5\n\nLegacy exact value-set label: Standard för indelning efter ägarkategori 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-lokal: agkat @1997..2001"
-fields = { "classification" = "class/agarkat/agarkat2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/AGARKAT2000.toml:5\n\nLegacy exact value-set label: Standard för indelning efter ägarkategori 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata: agkat @1997..2001"
-fields = { "classification" = "class/agarkat/agarkat2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/AGARKAT2000.toml:5\n\nLegacy exact value-set label: Standard för indelning efter ägarkategori 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-blankettvariabler-ve: sektor @2002"
-fields = { "classification" = "class/sektor/sektor2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTOR2000.toml:21\n\nLegacy exact value-set label: Standard för institutionell sektorindelning 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-foretagsenhet-ovr: sektor @1999..2002"
-fields = { "classification" = "class/sektor/sektor2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTOR2000.toml:21\n\nLegacy exact value-set label: Standard för institutionell sektorindelning 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-foretagsenhet: sektor @1999..2002"
-fields = { "classification" = "class/sektor/sektor2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTOR2000.toml:21\n\nLegacy exact value-set label: Standard för institutionell sektorindelning 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-lokal: sektor @1999..2002"
-fields = { "classification" = "class/sektor/sektor2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTOR2000.toml:21\n\nLegacy exact value-set label: Standard för institutionell sektorindelning 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-resultatrakning: sektor @1999..2002"
-fields = { "classification" = "class/sektor/sektor2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTOR2000.toml:21\n\nLegacy exact value-set label: Standard för institutionell sektorindelning 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata: sektor @2002"
-fields = { "classification" = "class/sektor/sektor2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTOR2000.toml:21\n\nLegacy exact value-set label: Standard för institutionell sektorindelning 2000"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-blankettvariabler-ve: {ngs_2,ngs_3,ngs_4,ngs_5}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-foretagsenhet-ovr: {ngs_2,ngs_3,ngs_4,ngs_5}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-foretagsenhet: {ngs_2,ngs_3,ngs_4,ngs_5}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-lokal: {ngs_2,ngs_3,ngs_4,ngs_5}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-resultatrakning: ng_5 where key = 'v4027'"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-resultatrakning: {ngs_2,ngs_3,ngs_4,ngs_5}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata: {ngs_2,ngs_3,ngs_4,ngs_5}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-foretagsenhet-ovr: {ng_2,ng_3,ng_4,ng_5}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:22\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, brancher SNI 92"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-foretagsenhet: {ng_2,ng_3,ng_4,ng_5}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:22\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, brancher SNI 92"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-lokal: {ng_2,ng_3,ng_4,ng_5}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:22\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, brancher SNI 92"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-resultatrakning: ng_5 where key = 'v38041'"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:22\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, brancher SNI 92"
-
-[[statement]]
-kind = "set"
-subject = "fs-slutdata-resultatrakning: {ng_2,ng_3,ng_4}"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:22\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, brancher SNI 92"
-
-[[statement]]
-kind = "set"
 subject = "var:a-region"
 fields = { "sets" = ["geografisk-belagenhet"] }
 evidence = "Regional indelning.\ncatalog:variable_text:12127:9862:12053"
@@ -6257,3 +6095,99 @@ kind = "set"
 subject = "var:gem3361"
 fields = { "facets" = { "tillgang" = { "value" = "mark", "label" = "Mark" }, "del" = { "value" = "totalt", "label" = "Totalt" } } }
 evidence = "Set fault from the #2513 set-description sweep (set-faults list, fixes requested by the Operator 2026-11-17). Axis rule: crates/DESIGN.md \"Sets and tags\" (maintainer 2026-11-13): axes only for a set of more than two members in which some axis value is shared by several members.\n\nEtiketten anger medlemmens värde: Årets anskaffningar av mark\ncatalog:variable_text:19963:9862:12053"
+
+[[statement]]
+kind = "set"
+subject = "var:agarkontroll"
+fields.classification = "class/agarkat/agarkat2000"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2000)."
+
+[[statement]]
+kind = "set"
+subject = "var:juridisk-form"
+fields.classification = "class/jurform/jurform2000"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-sni-2-siffer"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-sni-5-siffer"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-sni5"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgrens-indelning-2-siffrig-sni"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgrens-indelning-pa-3-siffers-sni"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgrens-indelning-pa-4-siffers-sni"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:ngs"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:ngs-3"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:ngs-3-4027"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:ngs-4"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:ngs-4-4027"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:ngs-5"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:sektortillhorighet"
+fields.classification = "class/sektor/sektor2000"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."

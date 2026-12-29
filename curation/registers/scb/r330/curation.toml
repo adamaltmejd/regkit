@@ -1,18 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "aktieagarstatistik: ng1"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "aktieagarstatistik: jurform"
-fields = { "classification" = "class/jurform/jurform2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2000"
-
-[[statement]]
-kind = "set"
 subject = "var:agandetyp"
 fields = { "sets" = [] }
 evidence = "Identitetsfakten och de ändrade värdesätten kräver granskning.\ncatalog:occurrence:2291\ncatalog:occurrence:2314\ncatalog:valueset:10176\ncatalog:valueset:244"
@@ -294,3 +282,15 @@ kind = "set"
 subject = "var:sektortillhorighet"
 fields = { "description" = "Institutionell sektor för aktiebolaget eller aktieägaren, enligt Standard för klassificering av institutionella enheter efter institutionell sektor." }
 evidence = "Maintainer ruling 2026-12-22 (#2431): curate the automatic descriptions that keeping every SCB text removes. SCB lists the column both for the company and for the shareholder.\ncatalog:variable_text:9674:10957:17167\ncatalog:variable_text:9674:17167:20089\ncatalog:variable_text:9674:20089:20819"
+
+[[statement]]
+kind = "set"
+subject = "var:foretagets-bransch-naringsgren"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:juridisk-form"
+fields.classification = "class/jurform/jurform2000"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2000)."

@@ -15,162 +15,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/allmanna-val-nomin
 
 [[statement]]
 kind = "set"
-subject = "kommunfullmaktigeval: {ll,llkk} @2018..2019"
-fields = { "classification" = "class/lkf/lkf2019" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "regionfullmaktigeval: lk @2018"
-fields = { "classification" = "class/lkf/lkf2019" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "regionfullmaktigeval: lk @1991,1994"
-fields = { "classification" = "class/lkf/lkf1991" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\n\nLegacy exact value-set label: LKF 1991-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kommunfullmaktigeval: {ll,llkk} @1991"
-fields = { "classification" = "class/lkf/lkf1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1992.toml:22\n\nLegacy exact value-set label: LKF 1992-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kommunfullmaktigeval: {ll,llkk} @1994"
-fields = { "classification" = "class/lkf/lkf1995" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1995.toml:22\n\nLegacy exact value-set label: LKF 1995-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kommunfullmaktigeval: {ll,llkk} @1998"
-fields = { "classification" = "class/lkf/lkf1999" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1999.toml:25\n\nLegacy exact value-set label: LKF 1999-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "regionfullmaktigeval: lk @1998"
-fields = { "classification" = "class/lkf/lkf1999" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1999.toml:25\n\nLegacy exact value-set label: LKF 1999-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kommunfullmaktigeval: {ll,llkk} @2002"
-fields = { "classification" = "class/lkf/lkf2003" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:24\n\nLegacy exact value-set label: LKF 2003-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "regionfullmaktigeval: lk @2002"
-fields = { "classification" = "class/lkf/lkf2003" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:24\n\nLegacy exact value-set label: LKF 2003-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kommunfullmaktigeval: {ll,llkk} @2006"
-fields = { "classification" = "class/lkf/lkf2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "regionfullmaktigeval: lk @2006"
-fields = { "classification" = "class/lkf/lkf2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kommunfullmaktigeval: {ll,llkk} @2010"
-fields = { "classification" = "class/lkf/lkf2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "regionfullmaktigeval: lk @2010"
-fields = { "classification" = "class/lkf/lkf2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kommunfullmaktigeval: {ll,llkk} @2014"
-fields = { "classification" = "class/lkf/lkf2015" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2015.toml:25\n\nLegacy exact value-set label: LKF 2015-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "regionfullmaktigeval: lk @2014"
-fields = { "classification" = "class/lkf/lkf2015" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2015.toml:25\n\nLegacy exact value-set label: LKF 2015-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kommunfullmaktigeval: sun2000inr"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "regionfullmaktigeval: sun2000inr"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "riksdagsval: sun2000inr"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "kommunfullmaktigeval: sun2000niva"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "regionfullmaktigeval: sun2000niva"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "riksdagsval: sun2000niva"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "kommunfullmaktigeval: sun2000niva_grov"
-fields = { "classification" = "class/sun/niva-grovv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-GROV.toml:27\n\nLegacy exact value-set label: SUN 2000 NivåGrov"
-
-[[statement]]
-kind = "set"
-subject = "regionfullmaktigeval: sun2000niva_grov"
-fields = { "classification" = "class/sun/niva-grovv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-GROV.toml:27\n\nLegacy exact value-set label: SUN 2000 NivåGrov"
-
-[[statement]]
-kind = "set"
-subject = "riksdagsval: {sun2000niva_grov,sun2020niva_grov}"
-fields = { "classification" = "class/sun/niva-grovv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-GROV.toml:27\n\nLegacy exact value-set label: SUN 2000 NivåGrov"
-
-[[statement]]
-kind = "set"
-subject = "riksdagsval: sun2020inr"
-fields = { "classification" = "class/sun/sun2020-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-INRIKTNING.toml:18\n\nLegacy exact value-set label: SUN 2020 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "riksdagsval: sun2020niva"
-fields = { "classification" = "class/sun/sun2020-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-NIVA.toml:21\n\nLegacy exact value-set label: SUN 2020 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
 subject = "var:alder-31-12"
 fields = { "sets" = [] }
 evidence = "Ålder är en demografisk uppgift.\ncatalog:occurrence-locators:variable:2762\ncatalog:variable_text:2762:18993:19358"
@@ -922,3 +766,39 @@ kind = "set"
 subject = "var:slutdatum"
 fields = { "date_encoding" = "yyyymmdd" }
 evidence = "#2674 first pass (maintainer ruling 2026-12-21): the variable's own text states the encoding. SCB export Variabelbeskrivning (not carried by the catalog text): \"Datum angivet i formen ÅÅÅÅMMDD. Informationen finns enbart för dem som har lämnat sitt uppdrag i förtid.\""
+
+[[statement]]
+kind = "set"
+subject = "var:kommunkod-nominering-kommunfullmaktige"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1992, lkf/lkf1995, lkf/lkf1999, lkf/lkf2003, lkf/lkf2007, lkf/lkf2011, lkf/lkf2015, lkf/lkf2019)."
+
+[[statement]]
+kind = "set"
+subject = "var:landstingskod"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1999, lkf/lkf2003, lkf/lkf2007, lkf/lkf2011, lkf/lkf2015, lkf/lkf2019)."
+
+[[statement]]
+kind = "set"
+subject = "var:lanskod-nominering-kommunfullmaktige"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1992, lkf/lkf1995, lkf/lkf1999, lkf/lkf2003, lkf/lkf2007, lkf/lkf2011, lkf/lkf2015, lkf/lkf2019)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsinriktning-4-positioner"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning, sun/sun2020-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsniva-3-positioner"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva, sun/sun2020-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsniva-aggregat-grov"
+fields.classification = "class/sun/niva-grovv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."

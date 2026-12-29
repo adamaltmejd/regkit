@@ -5905,768 +5905,6 @@ fields = { "sensitive" = true }
 evidence = "catalog/source/SCB/lisa-variabellista-total-t-o-m-2024-2025.xlsx:Individ!A704\n\nLISA workbook: Beskrivning / Känslig1; whole occurrence within worksheet family and documented years."
 
 [[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2017"
-fields = { "classification" = "class/lkf/lkf2018" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\n\nLegacy exact value-set label: 2018-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2017"
-fields = { "classification" = "class/lkf/lkf2018" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\n\nLegacy exact value-set label: 2018-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2017"
-fields = { "classification" = "class/lkf/lkf2018" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\n\nLegacy exact value-set label: 2018-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2018"
-fields = { "classification" = "class/lkf/lkf2019" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2018"
-fields = { "classification" = "class/lkf/lkf2019" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2018"
-fields = { "classification" = "class/lkf/lkf2019" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2019"
-fields = { "classification" = "class/lkf/lkf2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2019"
-fields = { "classification" = "class/lkf/lkf2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {agi1astkommun,agi1astlan,agi2astkommun,agi2astlan,agi3astkommun,agi3astlan,astkommun,astlan,kommun,lan} @2019"
-fields = { "classification" = "class/lkf/lkf2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2020"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2020"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {agi1astkommun,agi1astlan,agi2astkommun,agi2astlan,agi3astkommun,agi3astlan,astkommun,astlan,kommun,lan} @2020"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2021"
-fields = { "classification" = "class/lkf/lkf2022" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2021"
-fields = { "classification" = "class/lkf/lkf2022" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {agi1astkommun,agi1astlan,agi2astkommun,agi2astlan,agi3astkommun,agi3astlan,astkommun,astlan,kommun,lan} @2021"
-fields = { "classification" = "class/lkf/lkf2022" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2022"
-fields = { "classification" = "class/lkf/lkf2023" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2022"
-fields = { "classification" = "class/lkf/lkf2023" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {agi1astkommun,agi1astlan,agi2astkommun,agi2astlan,agi3astkommun,agi3astlan,astkommun,astlan,kommun,lan} @2022"
-fields = { "classification" = "class/lkf/lkf2023" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2023"
-fields = { "classification" = "class/lkf/lkf2024" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2023"
-fields = { "classification" = "class/lkf/lkf2024" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {agi1astkommun,agi1astlan,agi2astkommun,agi2astlan,agi3astkommun,agi3astlan,astkommun,astlan,kommun,lan} @2023"
-fields = { "classification" = "class/lkf/lkf2024" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @1990"
-fields = { "classification" = "class/lkf/lkf1991" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\n\nLegacy exact value-set label: LKF 1991-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @1990"
-fields = { "classification" = "class/lkf/lkf1991" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\n\nLegacy exact value-set label: LKF 1991-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @1990"
-fields = { "classification" = "class/lkf/lkf1991" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\n\nLegacy exact value-set label: LKF 1991-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @1991"
-fields = { "classification" = "class/lkf/lkf1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1992.toml:22\n\nLegacy exact value-set label: LKF 1992-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @1991"
-fields = { "classification" = "class/lkf/lkf1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1992.toml:22\n\nLegacy exact value-set label: LKF 1992-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @1991"
-fields = { "classification" = "class/lkf/lkf1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1992.toml:22\n\nLegacy exact value-set label: LKF 1992-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @1992"
-fields = { "classification" = "class/lkf/lkf1993" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1993.toml:22\n\nLegacy exact value-set label: LKF 1993-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @1992"
-fields = { "classification" = "class/lkf/lkf1993" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1993.toml:22\n\nLegacy exact value-set label: LKF 1993-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @1992"
-fields = { "classification" = "class/lkf/lkf1993" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1993.toml:22\n\nLegacy exact value-set label: LKF 1993-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @1993"
-fields = { "classification" = "class/lkf/lkf1994" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1994.toml:22\n\nLegacy exact value-set label: LKF 1994-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @1993"
-fields = { "classification" = "class/lkf/lkf1994" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1994.toml:22\n\nLegacy exact value-set label: LKF 1994-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @1993"
-fields = { "classification" = "class/lkf/lkf1994" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1994.toml:22\n\nLegacy exact value-set label: LKF 1994-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @1994"
-fields = { "classification" = "class/lkf/lkf1995" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1995.toml:22\n\nLegacy exact value-set label: LKF 1995-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @1994"
-fields = { "classification" = "class/lkf/lkf1995" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1995.toml:22\n\nLegacy exact value-set label: LKF 1995-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @1994"
-fields = { "classification" = "class/lkf/lkf1995" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1995.toml:22\n\nLegacy exact value-set label: LKF 1995-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @1995"
-fields = { "classification" = "class/lkf/lkf1996" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1996.toml:23\n\nLegacy exact value-set label: LKF 1996-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @1995"
-fields = { "classification" = "class/lkf/lkf1996" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1996.toml:23\n\nLegacy exact value-set label: LKF 1996-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @1995"
-fields = { "classification" = "class/lkf/lkf1996" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1996.toml:23\n\nLegacy exact value-set label: LKF 1996-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @1996"
-fields = { "classification" = "class/lkf/lkf1997" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1997.toml:23\n\nLegacy exact value-set label: LKF 1997-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @1996"
-fields = { "classification" = "class/lkf/lkf1997" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1997.toml:23\n\nLegacy exact value-set label: LKF 1997-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @1996"
-fields = { "classification" = "class/lkf/lkf1997" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1997.toml:23\n\nLegacy exact value-set label: LKF 1997-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @1997"
-fields = { "classification" = "class/lkf/lkf1998" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1998.toml:23\n\nLegacy exact value-set label: LKF 1998-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @1997"
-fields = { "classification" = "class/lkf/lkf1998" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1998.toml:23\n\nLegacy exact value-set label: LKF 1998-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @1997"
-fields = { "classification" = "class/lkf/lkf1998" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1998.toml:23\n\nLegacy exact value-set label: LKF 1998-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @1998"
-fields = { "classification" = "class/lkf/lkf1999" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1999.toml:25\n\nLegacy exact value-set label: LKF 1999-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @1998"
-fields = { "classification" = "class/lkf/lkf1999" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1999.toml:25\n\nLegacy exact value-set label: LKF 1999-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @1998"
-fields = { "classification" = "class/lkf/lkf1999" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1999.toml:25\n\nLegacy exact value-set label: LKF 1999-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @1999"
-fields = { "classification" = "class/lkf/lkf2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @1999"
-fields = { "classification" = "class/lkf/lkf2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @1999"
-fields = { "classification" = "class/lkf/lkf2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2000"
-fields = { "classification" = "class/lkf/lkf2001" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2001.toml:27\n\nLegacy exact value-set label: LKF 2001-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2000"
-fields = { "classification" = "class/lkf/lkf2001" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2001.toml:27\n\nLegacy exact value-set label: LKF 2001-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2000"
-fields = { "classification" = "class/lkf/lkf2001" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2001.toml:27\n\nLegacy exact value-set label: LKF 2001-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2001"
-fields = { "classification" = "class/lkf/lkf2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2002.toml:25\n\nLegacy exact value-set label: LKF 2002-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2001"
-fields = { "classification" = "class/lkf/lkf2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2002.toml:25\n\nLegacy exact value-set label: LKF 2002-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2001"
-fields = { "classification" = "class/lkf/lkf2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2002.toml:25\n\nLegacy exact value-set label: LKF 2002-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2002"
-fields = { "classification" = "class/lkf/lkf2003" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:24\n\nLegacy exact value-set label: LKF 2003-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2002"
-fields = { "classification" = "class/lkf/lkf2003" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:24\n\nLegacy exact value-set label: LKF 2003-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2002"
-fields = { "classification" = "class/lkf/lkf2003" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:24\n\nLegacy exact value-set label: LKF 2003-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2003"
-fields = { "classification" = "class/lkf/lkf2004" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:26\n\nLegacy exact value-set label: LKF 2004-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2003"
-fields = { "classification" = "class/lkf/lkf2004" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:26\n\nLegacy exact value-set label: LKF 2004-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2003"
-fields = { "classification" = "class/lkf/lkf2004" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:26\n\nLegacy exact value-set label: LKF 2004-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2004"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2004"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2004"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2005"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2005"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2005"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2006"
-fields = { "classification" = "class/lkf/lkf2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2006"
-fields = { "classification" = "class/lkf/lkf2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2006"
-fields = { "classification" = "class/lkf/lkf2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2007"
-fields = { "classification" = "class/lkf/lkf2008" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:29\n\nLegacy exact value-set label: LKF 2008-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2007"
-fields = { "classification" = "class/lkf/lkf2008" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:29\n\nLegacy exact value-set label: LKF 2008-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2007"
-fields = { "classification" = "class/lkf/lkf2008" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:29\n\nLegacy exact value-set label: LKF 2008-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2008"
-fields = { "classification" = "class/lkf/lkf2009" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2008"
-fields = { "classification" = "class/lkf/lkf2009" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2008"
-fields = { "classification" = "class/lkf/lkf2009" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2009"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2009"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2009"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2010"
-fields = { "classification" = "class/lkf/lkf2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2010"
-fields = { "classification" = "class/lkf/lkf2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2010"
-fields = { "classification" = "class/lkf/lkf2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2011"
-fields = { "classification" = "class/lkf/lkf2012" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2011"
-fields = { "classification" = "class/lkf/lkf2012" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2011"
-fields = { "classification" = "class/lkf/lkf2012" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2012"
-fields = { "classification" = "class/lkf/lkf2013" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:27\n\nLegacy exact value-set label: LKF 2013-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2012"
-fields = { "classification" = "class/lkf/lkf2013" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:27\n\nLegacy exact value-set label: LKF 2013-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2012"
-fields = { "classification" = "class/lkf/lkf2013" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:27\n\nLegacy exact value-set label: LKF 2013-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2013"
-fields = { "classification" = "class/lkf/lkf2014" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2014.toml:26\n\nLegacy exact value-set label: LKF 2014-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2013"
-fields = { "classification" = "class/lkf/lkf2014" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2014.toml:26\n\nLegacy exact value-set label: LKF 2014-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2013"
-fields = { "classification" = "class/lkf/lkf2014" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2014.toml:26\n\nLegacy exact value-set label: LKF 2014-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2014"
-fields = { "classification" = "class/lkf/lkf2015" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2015.toml:25\n\nLegacy exact value-set label: LKF 2015-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2014"
-fields = { "classification" = "class/lkf/lkf2015" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2015.toml:25\n\nLegacy exact value-set label: LKF 2015-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,forsamling,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2014"
-fields = { "classification" = "class/lkf/lkf2015" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2015.toml:25\n\nLegacy exact value-set label: LKF 2015-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2015"
-fields = { "classification" = "class/lkf/lkf2016" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2015"
-fields = { "classification" = "class/lkf/lkf2016" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2015"
-fields = { "classification" = "class/lkf/lkf2016" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_kommun @2016"
-fields = { "classification" = "class/lkf/lkf2017" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretag: {org_belkommun,org_satekommun} @2016"
-fields = { "classification" = "class/lkf/lkf2017" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astkommun,astlan,kommun,ku1astkommun,ku1astlan,ku2astkommun,ku2astlan,ku3astkommun,ku3astlan,lan} @2016"
-fields = { "classification" = "class/lkf/lkf2017" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_sni2007"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "foretag: org_sni2007"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "individer: {agi1astsni2007,agi2astsni2007,agi3astsni2007,astsni2007,ku1astsni2007,ku2astsni2007,ku3astsni2007} @2010.."
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astsni2007,ku1astsni2007,ku2astsni2007,ku3astsni2007} @..2009"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "individer: sun2000grp"
-fields = { "classification" = "class/sun/sun2000-grupp" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-GRUPP.toml:18\n\nLegacy exact value-set label: SUN 2000 - Gruppering"
-
-[[statement]]
-kind = "set"
-subject = "individer: sun2000inr"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "individer: sun2000niva"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "individer: sun2000niva_old"
-fields = { "classification" = "class/sun/niva-oldv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:34\n\nLegacy exact value-set label: SUN 2000 NivaOld"
-
-[[statement]]
-kind = "set"
-subject = "individer: sun2020grp_detalj @2010.."
-fields = { "classification" = "class/sun/sun2020-grupp" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-GRUPP.toml:18\n\nLegacy exact value-set label: SUN 2020 - Gruppering - Detaljerad"
-
-[[statement]]
-kind = "set"
-subject = "individer: sun2020grp @2010.."
-fields = { "classification" = "class/sun/sun2020-grupp" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-GRUPP.toml:17\n\nLegacy exact value-set label: SUN 2020 - Gruppering"
-
-[[statement]]
-kind = "set"
-subject = "individer: sun2020inr @2010.."
-fields = { "classification" = "class/sun/sun2020-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-INRIKTNING.toml:18\n\nLegacy exact value-set label: SUN 2020 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "individer: sun2020niva @2010.."
-fields = { "classification" = "class/sun/sun2020-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-NIVA.toml:21\n\nLegacy exact value-set label: SUN 2020 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "individer: sun2020niva_old @2010.."
-fields = { "classification" = "class/sun/niva-oldv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:35\n\nLegacy exact value-set label: SUN 2020 NivaOld"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_sektorkod @1993..2021,2023"
-fields = { "classification" = "class/sektor/sektorkod" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:32\n\nLegacy exact value-set label: Sektor 2000"
-
-[[statement]]
-kind = "set"
-subject = "foretag: org_sektorkod"
-fields = { "classification" = "class/sektor/sektorkod" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:32\n\nLegacy exact value-set label: Sektor 2000"
-
-[[statement]]
-kind = "set"
-subject = "individer: {agi1sektorkod,agi2sektorkod,agi3sektorkod,ku1sektorkod,ku2sektorkod,ku3sektorkod,sektorkod,sektorkodsreg} @2010.."
-fields = { "classification" = "class/sektor/sektorkod" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:32\n\nLegacy exact value-set label: Sektor 2000"
-
-[[statement]]
-kind = "set"
-subject = "individer: {ku1sektorkod,ku2sektorkod,ku3sektorkod} @..2009"
-fields = { "classification" = "class/sektor/sektorkod" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:32\n\nLegacy exact value-set label: Sektor 2000"
-
-[[statement]]
-kind = "set"
-subject = "individer: {sektorkod,sektorkodsreg} @1993..2009"
-fields = { "classification" = "class/sektor/sektorkod" }
-evidence = "python-builder-pre-cutover:curation/classifications/SEKTORKOD.toml:32\n\nLegacy exact value-set label: Sektor 2000"
-
-[[statement]]
-kind = "set"
-subject = "foretag: org_sni2002"
-fields = { "classification" = "class/sni/sni2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2002.toml:27\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning, 2002 Branscher"
-
-[[statement]]
-kind = "set"
-subject = "individer: {ku1ssyk3,ku1ssyk4,ku2ssyk3,ku2ssyk4,ssyk3,ssyk4}"
-fields = { "classification" = "class/ssyk/ssyk1996" }
-evidence = "python-builder-pre-cutover:curation/classifications/SSYK96.toml:9\n\nLegacy exact value-set label: Standard för svensk yrkesklassificering 1996"
-
-[[statement]]
-kind = "set"
-subject = "individer: {agi1ssyk3_2012,agi1ssyk4_2012,agi2ssyk3_2012,agi2ssyk4_2012,ku1ssyk3_2012,ku1ssyk4_2012,ku2ssyk3_2012,ku2ssyk4_2012,ssyk3_2012,ssyk3_2012_j16,ssyk4_2012,ssyk4_2012_j16} @2010.."
-fields = { "classification" = "class/ssyk/ssyk2012" }
-evidence = "python-builder-pre-cutover:curation/classifications/SSYK2012.toml:5\n\nLegacy exact value-set label: Standard för svensk yrkesklassificering 2012"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astsni69,ku1astsni69,ku2astsni69,ku3astsni69} @..2009"
-fields = { "classification" = "class/sni/sni1969" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI69.toml:20\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 69"
-
-[[statement]]
-kind = "set"
-subject = "arbetsstallen: ast_sni92"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "individer: {astsni92,ku1astsni92,ku2astsni92,ku3astsni92} @..2009"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "foretag: org_sni92"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:22\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, brancher SNI 92"
-
-[[statement]]
 kind = "assert"
 subject = "individer: AstSNI2002BJ @2003"
 fact = { "entity" = "occurrence", "fields" = { "label" = "Arbetsställets näringsgren, SNI2002, begränsad nivå (42 grupper), enligt justerad metod", "definition" = "Arbetsställets näringsgren enligt en gruppering av näringsgrenskoder för redovisningsändamål utifrån SNI 2002 (begränsad nivå, 42 grupper), enligt den justerade metod för framställningen av RAMS som infördes fr.o.m. årgång 2004. Uppgiften har tagits fram avseende årgång 2003 för att underlätta jämförelser över tid.", "type" = "text", "sensitive" = false, "identifier" = false } }
@@ -26500,3 +25738,459 @@ kind = "set"
 subject = "set:organisationsnummer-forvarvskalla"
 fields = { "description" = "Organisationsnumret för företaget bakom personens största, näst största respektive tredje största förvärvskälla under året, från kontrolluppgifterna (KU) eller arbetsgivardeklarationerna på individnivå (AGI)." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nMedlemmarna anger organisationsnumret för företaget, per förvärvskälla och källa.\ncatalog:variable_text:44703:17897:20089\ncatalog:variable_text:44716:17897:20089\ncatalog:variable_text:44729:17897:20089\ncatalog:variable_text:45124:7305:17897\ncatalog:variable_text:45136:7305:17897\ncatalog:variable_text:45151:7305:17897"
+
+[[statement]]
+kind = "set"
+subject = "var:agi1astkommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:agi1astlan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:agi2astkommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:agi2astlan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:agi3astkommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:agi3astlan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:ast-sektorkod"
+fields.classification = "class/sektor/sektorkod"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
+
+[[statement]]
+kind = "set"
+subject = "var:forsamling"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun-for-arbetsstalle"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun-for-bostaden"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:ku1astkommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019)."
+
+[[statement]]
+kind = "set"
+subject = "var:ku1astlan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019)."
+
+[[statement]]
+kind = "set"
+subject = "var:ku2astkommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019)."
+
+[[statement]]
+kind = "set"
+subject = "var:ku2astlan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019)."
+
+[[statement]]
+kind = "set"
+subject = "var:ku3astkommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019)."
+
+[[statement]]
+kind = "set"
+subject = "var:ku3astlan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan-arbetsstalle"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-for-statistiken-huvudsaklig-ast-sni2007"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-for-statistiken-huvudsaklig-astsni2007"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-for-statistiken-huvudsaklig-astsni69"
+fields.classification = "class/sni/sni1969"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1969)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-for-statistiken-huvudsaklig-astsni92"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-for-statistiken-huvudsaklig-org-sni2002"
+fields.classification = "class/sni/sni2002"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-for-statistiken-huvudsaklig-org-sni2007"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-for-statistiken-huvudsaklig-org-sni92"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-for-statistiken-nast-storsta-ku2astsni2007"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-for-statistiken-tredje-storsta-ku3astsni2007"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-huvud-arbetsstalle"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-nast-storsta-agi-sni2007"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-nast-storsta-ku"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-nast-storsta-ku-sni69"
+fields.classification = "class/sni/sni1969"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1969)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-storsta-agi-sni2007"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-storsta-forvarvskalla-ku1astsni2007"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-storsta-ku"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-storsta-ku-sni69"
+fields.classification = "class/sni/sni1969"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1969)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-tredje-storsta-agi-sni2007"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-tredje-storsta-ku"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-tredje-storsta-ku-sni69"
+fields.classification = "class/sni/sni1969"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1969)."
+
+[[statement]]
+kind = "set"
+subject = "var:org-belkommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:org-sektorkod"
+fields.classification = "class/sektor/sektorkod"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
+
+[[statement]]
+kind = "set"
+subject = "var:sateskommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991, lkf/lkf1992, lkf/lkf1993, lkf/lkf1994, lkf/lkf1995, lkf/lkf1996, lkf/lkf1997, lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:sektorkod"
+fields.classification = "class/sektor/sektorkod"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
+
+[[statement]]
+kind = "set"
+subject = "var:sektorkod-nast-forvarvskalla"
+fields.classification = "class/sektor/sektorkod"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
+
+[[statement]]
+kind = "set"
+subject = "var:sektorkod-nast-forvarvskalla-agi"
+fields.classification = "class/sektor/sektorkod"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
+
+[[statement]]
+kind = "set"
+subject = "var:sektorkod-storsta-forvarvskalla"
+fields.classification = "class/sektor/sektorkod"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
+
+[[statement]]
+kind = "set"
+subject = "var:sektorkod-storsta-forvarvskalla-agi"
+fields.classification = "class/sektor/sektorkod"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
+
+[[statement]]
+kind = "set"
+subject = "var:sektorkod-tredje-forvarvskalla"
+fields.classification = "class/sektor/sektorkod"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
+
+[[statement]]
+kind = "set"
+subject = "var:sektorkod-tredje-forvarvskalla-agi"
+fields.classification = "class/sektor/sektorkod"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
+
+[[statement]]
+kind = "set"
+subject = "var:sektorkodsreg"
+fields.classification = "class/sektor/sektorkod"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektorkod)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk3"
+fields.classification = "class/ssyk/ssyk1996"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk3-2012"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk3-nast"
+fields.classification = "class/ssyk/ssyk1996"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk3-nast-2012"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk3-nast-2012-agi"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk3-storsta"
+fields.classification = "class/ssyk/ssyk1996"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk3-storsta-2012"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk3-storsta-2012-agi"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk4"
+fields.classification = "class/ssyk/ssyk1996"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk4-2012"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk4-2012-j16"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk4-nast"
+fields.classification = "class/ssyk/ssyk1996"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk4-nast-2012"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk4-nast-2012-agi"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk4-storsta"
+fields.classification = "class/ssyk/ssyk1996"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk4-storsta-2012"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:ssyk4-storsta-2012-agi"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000grp"
+fields.classification = "class/sun/sun2000-grupp"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-grupp)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000inr"
+fields.classification = "class/sun/sun2000-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva"
+fields.classification = "class/sun/sun2000-niva"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-old"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2020grp"
+fields.classification = "class/sun/sun2020-grupp"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-grupp)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2020inr"
+fields.classification = "class/sun/sun2020-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2020niva"
+fields.classification = "class/sun/sun2020-niva"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2020niva-old"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsgrupp-detaljerad-sun-2020"
+fields.classification = "class/sun/sun2020-grupp"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-grupp)."
+
+[[statement]]
+kind = "set"
+subject = "var:yrke-3-sifferniva-huvudsaklig-inkl-harledda-foretagare-2012"
+fields.classification = "class/ssyk/ssyk2012"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."

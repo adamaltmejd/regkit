@@ -29,126 +29,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/yrkeshogskolan.tom
 
 [[statement]]
 kind = "set"
-subject = "sokande: kommun @2020"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "sokande: kommun @2021"
-fields = { "classification" = "class/lkf/lkf2022" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "sokande: kommun @2022"
-fields = { "classification" = "class/lkf/lkf2023" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "sokande: kommun @2023"
-fields = { "classification" = "class/lkf/lkf2024" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "sokande: kommun @2024"
-fields = { "classification" = "class/lkf/lkf2025" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2025.toml:21\n\nLegacy exact value-set label: LKF 2025-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "studerande-source-range-2005-2024: sun2000inr"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "sokande: {gymnasiebakgrund_sun2000niva,sun2000niva}"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "studerande-source-range-2005-2024: {gymnasiebakgrund_sun2000niva,sun2000niva,sun2000niva_1}"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "sokande: {sun2000niva_old,sun2000niva_old_2014,sun2000niva_old_2015,sun2000niva_old_2016,sun2000niva_old_2017,sun2000niva_old_2018}"
-fields = { "classification" = "class/sun/niva-oldv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:34\n\nLegacy exact value-set label: SUN 2000 NivaOld"
-
-[[statement]]
-kind = "set"
-subject = "studerande-source-range-2005-2024: {sun2000niva_old,sun2000niva_old_far,sun2000niva_old_for,sun2000niva_old_mor}"
-fields = { "classification" = "class/sun/niva-oldv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:34\n\nLegacy exact value-set label: SUN 2000 NivaOld"
-
-[[statement]]
-kind = "set"
-subject = "sokande: {sun2000niva_grov,sun2000niva_grov_2014,sun2000niva_grov_2015,sun2000niva_grov_2016,sun2000niva_grov_2017,sun2000niva_grov_2018}"
-fields = { "classification" = "class/sun/niva-grovv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-GROV.toml:27\n\nLegacy exact value-set label: SUN 2000 NivåGrov"
-
-[[statement]]
-kind = "set"
-subject = "studerande-kurser: sun2020inr"
-fields = { "classification" = "class/sun/sun2020-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-INRIKTNING.toml:18\n\nLegacy exact value-set label: SUN 2020 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "studerande-source-range-2005-2024: {sun1inr_utb,sun2020inr,sun4inr_utb}"
-fields = { "classification" = "class/sun/sun2020-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-INRIKTNING.toml:18\n\nLegacy exact value-set label: SUN 2020 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "sokande: {gymnasiebakgrund_sun2020niva,sun2020niva}"
-fields = { "classification" = "class/sun/sun2020-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-NIVA.toml:21\n\nLegacy exact value-set label: SUN 2020 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "studerande-kurser: {gymnasiebakgrund_sun2020niva,sun2020niva}"
-fields = { "classification" = "class/sun/sun2020-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-NIVA.toml:21\n\nLegacy exact value-set label: SUN 2020 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "studerande-source-range-2005-2024: {gymnasiebakgrund_sun2020niva,sun2020niva,sun3niva_utb_beraknad}"
-fields = { "classification" = "class/sun/sun2020-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-NIVA.toml:21\n\nLegacy exact value-set label: SUN 2020 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "sokande: sun2020niva_old"
-fields = { "classification" = "class/sun/niva-oldv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:35\n\nLegacy exact value-set label: SUN 2020 NivaOld"
-
-[[statement]]
-kind = "set"
-subject = "studerande-kurser: {sun2020niva_old,sun2020niva_old_far,sun2020niva_old_for,sun2020niva_old_mor}"
-fields = { "classification" = "class/sun/niva-oldv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:35\n\nLegacy exact value-set label: SUN 2020 NivaOld"
-
-[[statement]]
-kind = "set"
-subject = "studerande-source-range-2005-2024: {sun2020niva_old,sun2020niva_old_far,sun2020niva_old_for,sun2020niva_old_mor} where release = 'r20591'"
-fields = { "classification" = "class/sun/niva-oldv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:35\n\nLegacy exact value-set label: SUN 2020 NivaOld"
-
-[[statement]]
-kind = "set"
-subject = "sokande: sun2020niva_grov"
-fields = { "classification" = "class/sun/niva-grovv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-GROV.toml:28\n\nLegacy exact value-set label: SUN 2020 NivåGrov"
-
-[[statement]]
-kind = "set"
 subject = "var:alder"
 fields = { "sets" = ["alder"] }
 evidence = "Samma källkolumn har överlappande ägare.\ncatalog:occurrence:516089\ncatalog:occurrence:516090"
@@ -2686,3 +2566,183 @@ kind = "set"
 subject = "var:senaste-invandringsdatum"
 fields = { "date_encoding" = "yyyymmdd" }
 evidence = "#2674 first pass (maintainer ruling 2026-12-21): the variable's own text states the encoding. Operationell definition: \"Datum består av årtal, månad och dag. ÅÅÅÅMMDD. Om personen inte invandrat finns inget värde för uppgiften.\""
+
+[[statement]]
+kind = "set"
+subject = "var:folkbokforingskommun-kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "var:gymnasiebakgrund-sun2000niva"
+fields.classification = "class/sun/sun2000-niva"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:gymnasiebakgrund-sun2020niva"
+fields.classification = "class/sun/sun2020-niva"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun-niva-old-mor"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun-niva-old-mor-2"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun1inr-utb"
+fields.classification = "class/sun/sun2020-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000inr"
+fields.classification = "class/sun/sun2000-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva"
+fields.classification = "class/sun/sun2000-niva"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-2"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-grov"
+fields.classification = "class/sun/niva-grovv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-grov-2014"
+fields.classification = "class/sun/niva-grovv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-grov-2015"
+fields.classification = "class/sun/niva-grovv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-grov-2016"
+fields.classification = "class/sun/niva-grovv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-grov-2017"
+fields.classification = "class/sun/niva-grovv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-grov-2018"
+fields.classification = "class/sun/niva-grovv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-old-2014"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-old-2015"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-old-2016"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-old-2017"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-old-2018"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-old-far"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2000niva-old-for"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2020inr"
+fields.classification = "class/sun/sun2020-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2020niva"
+fields.classification = "class/sun/sun2020-niva"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2020niva-grov"
+fields.classification = "class/sun/niva-grovv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2020niva-old"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2020niva-old-far"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun2020niva-old-for"
+fields.classification = "class/sun/niva-oldv1"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun3niva-utb-beraknad"
+fields.classification = "class/sun/sun2020-niva"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:sun4inr-utb"
+fields.classification = "class/sun/sun2020-inriktning"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-inriktning)."

@@ -1,72 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "energi-i-smahus: lan"
-fields = { "classification" = "class/lkf/lkf2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "energi-i-smahus: {forsamling,kommun} @2000"
-fields = { "classification" = "class/lkf/lkf2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "energi-i-smahus: {församling,kommun,län} @2001"
-fields = { "classification" = "class/lkf/lkf2001" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2001.toml:27\n\nLegacy exact value-set label: LKF 2001-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "energi-i-smahus: {församling,kommun,län} @2002"
-fields = { "classification" = "class/lkf/lkf2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2002.toml:25\n\nLegacy exact value-set label: LKF 2002-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "energi-i-smahus: {kommun,län} @2003"
-fields = { "classification" = "class/lkf/lkf2003" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:24\n\nLegacy exact value-set label: LKF 2003-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "energi-i-smahus: kommun1"
-fields = { "classification" = "class/lkf/lkf2004" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:26\n\nLegacy exact value-set label: LKF 2004-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "energi-i-smahus: {församling,kommun,län} @2004"
-fields = { "classification" = "class/lkf/lkf2004" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:26\n\nLegacy exact value-set label: LKF 2004-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "energi-i-smahus: _f_rsamling"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "energi-i-smahus: forsamling @2007"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "energi-i-smahus: kommun @2005..2008"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "energi-i-smahus: {församling,län} @2005..2006"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
 subject = "var:ackumulatortank"
 fields = { "sets" = [] }
 evidence = "Ackumulatortanken är uppvärmningsutrustning.\ncatalog:variable_text:7555:13149:14245"
@@ -1206,3 +1140,27 @@ kind = "set"
 subject = "set:elanvandning"
 fields = { "description" = "Husets totala elanvändning och elanvändningen per kvadratmeter, beräknad som husets totala elanvändning dividerad med husets totala uppvärmda yta, vardera även i klassindelad form." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nFyra medlemmar: total elanvändning och elanvändning per kvadratmeter, vardera i fortlöpande och klassindelad form.\ncatalog:variable_text:15277:10957:14245\ncatalog:variable_text:15278:10957:11323\ncatalog:variable_text:15279:10957:11323"
+
+[[statement]]
+kind = "set"
+subject = "var:forsamling"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2004, lkf/lkf2005)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun-36"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun1"
+fields.classification = "class/lkf/lkf2004"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2004)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005)."

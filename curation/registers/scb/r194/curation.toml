@@ -7,18 +7,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/skolvasendet-kostn
 
 [[statement]]
 kind = "set"
-subject = "kostnader-for-skolvasendet: lan @2013..2014"
-fields = { "classification" = "class/lkf/lkf2014" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2014.toml:26\n\nLegacy exact value-set label: LKF 2014-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "kostnader-for-skolvasendet: lan @2015"
-fields = { "classification" = "class/lkf/lkf2015" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2015.toml:25\n\nLegacy exact value-set label: LKF 2015-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
 subject = "var:antal-elever-skelev"
 fields = { "sets" = ["elevantal"] }
 evidence = "Elevantal ingår i kandidatgruppen.\ncatalog:variable_text:41996:15706:16801"
@@ -750,3 +738,9 @@ kind = "set"
 subject = "set:statsbidrag"
 fields = { "description" = "Statsbidrag som verksamheten finansieras eller delfinansieras med, uppdelat på bidrag för eleverna och bidrag för lokalerna." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nGemensam inledande text om statsbidrag; skillnaden är vad bidraget avser.\ncatalog:variable_text:49172:15706:16801\ncatalog:variable_text:49202:15706:16801"
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2014, lkf/lkf2015)."

@@ -1,54 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "skord-av-potatis: {epot_ordlan,lan,mpot_ordlan,sta_ordlan} @2018"
-fields = { "classification" = "class/lkf/lkf2018" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\n\nLegacy exact value-set label: 2018-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "skord-av-potatis: {epot_ordlan,lan,mpot_ordlan,sta_ordlan} @2019"
-fields = { "classification" = "class/lkf/lkf2019" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "skord-av-potatis: {epot_ordlan,lan,mpot_ordlan,sta_ordlan} @2020"
-fields = { "classification" = "class/lkf/lkf2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "skord-av-potatis: {epot_ordlan,lan,mpot_ordlan,sta_ordlan} @2021"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "skord-av-potatis: {epot_ordlan,lan,mpot_ordlan,sta_ordlan} @2022"
-fields = { "classification" = "class/lkf/lkf2022" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "skord-av-potatis: {epot_ordlan,lan,mpot_ordlan,sta_ordlan} @2024"
-fields = { "classification" = "class/lkf/lkf2024" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "skord-av-potatis: {epot_ordlan,lan,mpot_ordlan,sta_ordlan} @2016"
-fields = { "classification" = "class/lkf/lkf2016" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "skord-av-potatis: {epot_ordlan,lan,mpot_ordlan,sta_ordlan} @2017"
-fields = { "classification" = "class/lkf/lkf2017" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
 subject = "var:areal-akermark"
 fields = { "sets" = [] }
 evidence = "Åkermark är jordbruksmark.\ncatalog:variable_text:42056:19723:20089"
@@ -1960,3 +1912,27 @@ kind = "set"
 subject = "set:skordeomrade"
 fields = { "description" = "Skördeområde enligt indelningen i LBR (koderna 0111–2521). De två första siffrorna anger huvudsakligt län, den tredje hur många län som skär skördeområdet och den fjärde är ett löpnummer inom länet. Variablerna anger skördeområdet där odlingen finns för matpotatis, ekologisk matpotatis och stärkelsepotatis, samt det område där arealen finns och som används vid skattningarna." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nGemensam definition av skördeområdeskoden; skillnaden är gröda och användning.\ncatalog:variable_text:49251:16801:19358\ncatalog:variable_text:49317:16801:19358"
+
+[[statement]]
+kind = "set"
+subject = "var:epot-ordlan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2024)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2024)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan-brukningscentrum-starkelsepotatis"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2024)."
+
+[[statement]]
+kind = "set"
+subject = "var:mpot-ordlan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2024)."

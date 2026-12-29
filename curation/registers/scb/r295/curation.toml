@@ -1,18 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "luftrakenskaper: <none> where key = 'v4027'"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:36\n\nLegacy exact value-set label: SNI 2007 MIR"
-
-[[statement]]
-kind = "set"
-subject = "miljosektorn: nr_agg_2007"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:36\n\nLegacy exact value-set label: SNI 2007 MIR"
-
-[[statement]]
-kind = "set"
 subject = "var:foradlingsvarde-miljo"
 fields = { "sets" = [] }
 evidence = "AE och FV är källkoder som inte är läsbara ordstammar i etiketten.\ncatalog:variable_text:39264:12053:18262"
@@ -138,3 +126,9 @@ kind = "set"
 subject = "miljosektorn: miljoomrade @2003..2019"
 fields = { "operational_definition" = "Visar inom vilket miljöområde produktionen av miljövänliga varor och tjänster görs. Miljöområdet definieras av näringsgren och/eller övrig information." }
 evidence = "Maintainer ruling 2026-12-22 (#2431): where the texts of a column-year mean the same, state SCB's best wording; any doubt keeps all. One row only repeats the subject of its second sentence.\ncatalog:variable_text:46683:12053:18262"
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

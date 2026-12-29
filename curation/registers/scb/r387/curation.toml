@@ -1,12 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "riksbankens-kreditdatabas-krita: legalform"
-fields = { "classification" = "class/jurform/jurform2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2020.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2020"
-
-[[statement]]
-kind = "set"
 subject = "var:countrymap"
 fields = { "sets" = [] }
 evidence = "The counterparty's address country is a geographic location.\ncatalog:variable_text:34880:17532:20089"
@@ -148,3 +142,9 @@ kind = "set"
 subject = "var:instrumentidentifier"
 fields.identifier = true
 evidence = "Identifier: the code of a credit. A serial number or id of a person, firm, case, spell or household is an identifier, flag-more only (audit for #2984 finding 2). Provider definition: \"En kod för att identifiera krediter.\""
+
+[[statement]]
+kind = "set"
+subject = "var:legalform"
+fields.classification = "class/jurform/jurform2020"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2020)."
