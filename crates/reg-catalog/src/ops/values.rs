@@ -854,8 +854,8 @@ impl<'a> Asked<'a> {
 
     /// When `stretches` deliver, cut to the days asked for, in the period grammar: the
     /// intervals the site draws. A one-day snapshot stands for its year
-    /// ([`days::snapshot_year`]); nothing else is widened, so no term or part of a year
-    /// without a delivery is stated.
+    /// ([`days::snapshot_year`]), a quarterly count too, which is a known limit
+    /// (crates/DESIGN.md, "Merged value lists"); nothing else is widened.
     fn periods<'s>(&self, stretches: impl IntoIterator<Item = &'s Stretch>) -> String {
         let stated: Vec<Span> = stretches
             .into_iter()

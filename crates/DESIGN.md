@@ -4195,10 +4195,10 @@ row states its own only where they are fewer, in the period grammar. They are th
 the site draws (`reg_webapp/frontend/DESIGN.md`, "Time"): the days `segments` states,
 joined where they meet, a one-day snapshot standing for its calendar year
 (`reg_core::days::snapshot_year`, which the site reads through `reg-core-wasm`). Nothing
-else is widened, so no term or part of a year without a delivery is stated, and a span that
-fills no year, school year, term, quarter or month is written by date
-(`2011-07-01..2019`). A list
-says which table and column use it only where there are several. Years with no code list are
+else is widened, and a span that fills no year, school year, term, quarter or month is
+written by date (`2011-07-01..2019`). Known limit: a one-day quarterly count states its
+whole year too, so a quarter without a delivery can be stated (`scb/rtb/hushall` 2026
+claims Q4). A list says which table and column use it only where there are several. Years with no code list are
 listed apart (`unlisted`) with the classification named there, so the union never passes for
 the whole period; a classification's own codes are not merged in. Families come newest
 first, and each pages on its own.
