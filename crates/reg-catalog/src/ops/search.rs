@@ -20,7 +20,7 @@ const DEPTH: usize = 1000;
 
 /// The rows named `q` (`?9`) first, then the rank (rule 2) and its ties (rule 3).
 const ORDER: &str =
-    "i.id IN (SELECT value FROM json_each(?9)) DESC, m.tier, m.rank, i.kind, i.sort_key";
+    "i.sort_key IN (SELECT value FROM json_each(?9)) DESC, m.tier, m.rank, i.kind, i.sort_key";
 
 // Keep the original corpus and its scores unchanged. Only description matches that
 // miss the primary index follow it, with base text retained for cross-field ANDs.
@@ -156,9 +156,11 @@ fn search(server: &Server, params: &Params) -> Result<Value, Error> {
     if let Some(tag) = params.get("tag") {
         require_tag(server, &conn, tag)?;
     }
-    let mut page = search_origin(server, params, &conn, "cursor", "reference")?;
+    let named = exact_names(server, params["q"])?;
+    let mut page = search_origin(server, params, &conn, "cursor", "reference", &named)?;
     if let Some(extra) = server.catalog.connect_holdings()? {
-        let supplemental = search_origin(server, params, &extra, "steward_cursor", "steward")?;
+        let supplemental =
+            search_origin(server, params, &extra, "steward_cursor", "steward", &named)?;
         page.steward = Some(StewardSearchPage {
             owner: server.catalog.steward().expect("admitted holdings").owner,
             items: supplemental.items,
@@ -202,6 +204,7 @@ fn search_origin(
     conn: &Connection,
     cursor_name: &str,
     origin: &str,
+    named: &str,
 ) -> Result<SearchPage, Error> {
     let terms = fts::terms(params["q"])?;
     let kind = params
@@ -255,7 +258,6 @@ fn search_origin(
         .map(|tag| format!("tag/{}", tag.trim_prefix("tag/")));
     let filter = search_filter(server, conn, paired)?;
     let (start, end) = period.unzip();
-    let named = exact_names(conn, params["q"], &terms)?;
     let (matches, bound, expression) = matching(terms, |every| {
         Ok(conn.query_row(
             &format!(
@@ -331,33 +333,49 @@ fn matching(
     Ok((ANY_MATCHES, json, terms.join(" OR ")))
 }
 
-/// The ids, as a JSON array, of the register, table and variable rows whose name is `q`,
-/// case and spacing aside. The phrase at the start of `label`, where the builder puts
-/// that name, narrows the rows to read.
-fn exact_names(conn: &Connection, q: &str, terms: &[String]) -> Result<String, Error> {
-    // A term is `"tok"*`: without the stars, the phrase of the whole tokens.
-    let phrase = terms.join(" + ").replace('*', "");
-    let names: Vec<(i64, String)> = rows(
-        conn,
-        "SELECT i.id, n.body
-         FROM search s
-           JOIN search_item i ON i.id = s.rowid
-           JOIN text n ON n.id = CASE i.kind
-             WHEN 'register' THEN (SELECT name_text FROM register WHERE id = i.entity_id)
-             WHEN 'table' THEN (SELECT name_text FROM tbl WHERE id = i.entity_id)
-             WHEN 'variable' THEN (SELECT label_text FROM variable WHERE id = i.entity_id)
-           END
-         WHERE search MATCH ?",
-        [format!("label : ^ {phrase}")],
-        |row| Ok((row.get(0)?, row.get(1)?)),
-    )?;
+/// The public ids, as a JSON array, of the registers, tables and variables named `q`,
+/// case and spacing aside, by the name a hit shows (`name_hits`): in steward mode an id
+/// the reference catalog defines goes by its reference name, never the overlay's.
+fn exact_names(server: &Server, q: &str) -> Result<String, Error> {
+    let terms = fts::terms(q)?;
+    if terms.is_empty() {
+        return Ok("[]".into());
+    }
+    // A term is `"tok"*`: without the stars, the phrase of the whole tokens. The builder
+    // puts an origin's name first in `label`, so the names to compare are those of the
+    // rows that start with it, in either origin; a row's `sort_key` is its public id.
+    let phrase = format!("label : ^ {}", terms.join(" + ").replace('*', ""));
+    let origins = server.catalog.origins()?;
+    let mut found: Vec<(refs::Named, String)> = Vec::new();
+    for conn in &origins {
+        found.extend(rows(
+            conn,
+            "SELECT i.kind, i.sort_key
+             FROM search s JOIN search_item i ON i.id = s.rowid
+             WHERE search MATCH ? AND i.kind IN ('register', 'table', 'variable')",
+            [&phrase],
+            |row| {
+                let kind = match row.get::<_, String>(0)?.as_str() {
+                    "register" => refs::Named::Register,
+                    "table" => refs::Named::Table,
+                    _ => refs::Named::Variable,
+                };
+                Ok((kind, row.get(1)?))
+            },
+        )?);
+    }
+    let shown = refs::names_in(&origins, found.iter().map(|(_, pid)| pid.as_str()))?;
     let key = label_key(q);
-    let ids: Vec<i64> = names
-        .into_iter()
-        .filter(|(_, name)| label_key(name) == key)
-        .map(|(id, _)| id)
+    let named: Vec<&str> = found
+        .iter()
+        .filter(|(kind, pid)| {
+            shown
+                .get(*kind, pid)
+                .is_some_and(|name| label_key(&name) == key)
+        })
+        .map(|(_, pid)| pid.as_str())
         .collect();
-    Ok(serde_json::to_string(&ids).expect("ids serialize"))
+    Ok(serde_json::to_string(&named).expect("ids serialize"))
 }
 
 /// Count and page share all filters. In steward mode a register, table or variable

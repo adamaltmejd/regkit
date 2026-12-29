@@ -51,9 +51,10 @@ params = { q = "string", type = "enum(register|table|variable|code|document)?", 
 result = "Page<SearchHit>"
 errors = ["invalid_ref", "not_found", "retired_ref", "ambiguous_ref", "invalid_period", "invalid_cursor", "stale_cursor"]
 note = """One ranked list per call over primary `search` and fallback `search_description` \
-(FTS5), deduplicated by `search_item.id`. Register, table and variable hits whose stored \
-name is `q` come first: a variable's name is its latest label, the comparison sets case \
-and spacing aside and counts diacritics, and a column name or id is no name. Among them, \
+(FTS5), deduplicated by `search_item.id`. Register, table and variable hits named `q` \
+come first, by the name the hit shows (on a paired steward, the reference's name over an \
+overlay's): a variable's is its latest label, the comparison sets case and spacing aside \
+and counts diacritics, and a column name or id is no name. Among them, \
 and among the rest, primary matches precede fallback matches; \
 within each index order is \
 bm25, then kind, then `sort_key`: there is no type prior. Without `type` \
@@ -63,8 +64,8 @@ every kind ranks together; with `type` that kind only. `register` filters by \
 is one distinct (code, label) pair, not a value set: \
 `register` and `period` do not apply to it and exclude `code` rows from a \
 filtered search. Its value sets come from `values?code=&label=`. The tokenizer is \
-`unicode61 remove_diacritics 2`, so `lan` finds `län` (#2163) and ranks with it by bm25 \
-alone. There are no `set` hits. `q` is at \
+`unicode61 remove_diacritics 2`, so `lan` finds `län` (#2163), and apart from the \
+exact-name rule above it ranks with it by bm25 alone. There are no `set` hits. `q` is at \
 most 200 characters with no NUL; a query with no letter or digit returns no items, not \
 an error. Exact column names are `resolve`. Paging stops at depth 1000. Default limit \
 50, maximum 200. A paired steward returns a separately labelled `steward` group \
