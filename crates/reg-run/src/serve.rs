@@ -1646,13 +1646,50 @@ const REVIEW_CHECKS: &str = "<p>Check before approving:</p>\n\
      weight.</li>\n\
      <li>A Total row whose shown groups leave one out gives that group back by \
      subtraction.</li>\n\
+     <li>For one group, a standard deviation beside the standard error of its mean, the mean \
+     of a square or a logarithm beside the mean and standard deviation, two kinds of standard \
+     deviation, or the R² of a model of group dummies beside the groups' means and standard \
+     deviations give its exact size: never approve those.</li>\n\
+     <li>support.parquet lists the groups each regression term compares, with their sizes. \
+     The pipeline names them, and the gate cannot tell that one is missing: ask the agent \
+     which persons each term rests on, and check that the smallest group the estimate \
+     compares is among them.</li>\n\
+     <li>Everyone in a household, family, workplace or school shares its value, so its mean \
+     needs the number of groups beside the number of persons (unit and n_units). Where unit \
+     is empty or the column is not there, only persons were counted: have the code changed. \
+     A describe run never has it: have the figures of that variable's source left out.</li>\n\
+     <li>A small group shown in several tables, each with other neighbours, gives a \
+     difference in each, and the average of many comes close to its true figure.</li>\n\
+     <li>A changed figure beside its earlier value can show something about the few persons \
+     who made the difference.</li>\n\
+     <li>Where the job's log has a TARGETS WITH WARNINGS line that names steps, their results \
+     are suspect: do not approve until the cause is known.</li>\n\
+     </ul>\n\
+     <p>Other flags on a row, the gate's two first and then the pipeline's:</p>\n\
+     <ul>\n\
+     <li><code>balanced_panel</code>: a count of rows (person-years, say) from which the \
+     exact number of persons follows by division. You decide whether that number may be \
+     known.</li>\n\
+     <li><code>cell_key_zero</code>: a count was removed because its key was 0. On many rows \
+     it is an error in the code, so reject and say so; on one it can, very rarely, be \
+     chance.</li>\n\
+     <li><code>small_group</code>: a group just above 10 persons, or a weighted figure that \
+     rests on few.</li>\n\
+     <li><code>nested_sample</code>: one of several samples that differ by a few persons; the \
+     difference between two of them can show those persons.</li>\n\
+     <li><code>sensitive_outcome</code>: health, crime, ethnicity and the like.</li>\n\
+     <li><code>few_clusters</code>: each cluster weighs much; check what a cluster is.</li>\n\
+     <li><code>discrete_outcome</code>: an outcome with few values in a group of fewer than a \
+     few hundred persons; the exact counts can sometimes be worked out from the figure.</li>\n\
+     <li><code>dominance</code> set by the pipeline: one unit may dominate a variable that \
+     can be negative. Judge it as above.</li>\n\
      </ul>\n";
 
 /// What the approver does with the tables listed below it, while there is a decision.
 fn read_tables(status: Status) -> &'static str {
     if status == Status::AwaitingReview {
-        "<p><strong>Open each table and read its new, changed and flagged rows before you \
-         approve.</strong></p>\n"
+        "<p><strong>Open each table and read its new, changed, removed and flagged rows before \
+         you approve.</strong></p>\n"
     } else {
         ""
     }
