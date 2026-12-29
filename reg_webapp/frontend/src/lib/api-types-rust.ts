@@ -3078,6 +3078,7 @@ export interface operations {
         parameters: {
             query?: {
                 ref?: string;
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
                 period?: string;
                 /** @description Keep only this table: its id, or its name */
                 table?: string;

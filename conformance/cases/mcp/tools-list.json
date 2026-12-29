@@ -3384,6 +3384,7 @@
           "type": "string"
         },
         "period": {
+          "description": "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year)",
           "type": "string"
         },
         "q": {

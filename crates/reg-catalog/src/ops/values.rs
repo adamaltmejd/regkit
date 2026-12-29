@@ -42,7 +42,7 @@ pub const OPERATIONS: &[Operation] = &[
         `classification` version.",
         params: &[
             Param::optional("ref", Type::Ref),
-            Param::optional("period", Type::Period),
+            Param::optional("period", Type::Period).describe(super::PERIOD),
             Param::optional("table", Type::Ref).describe(super::TABLE),
             Param::optional("value_set", Type::Hash),
             Param::optional("value_sets", Type::Strings),
