@@ -34,7 +34,7 @@ mod words;
 
 pub(crate) use rows::StewardKeys;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use reg_core::project::{
     Binding, CatalogSource, ColumnType, ManualSource, ProjectData, Source, StudyWindow,
@@ -342,7 +342,7 @@ fn delivered(
                 variable: c.variable,
                 ordered: clip_ordered(
                     server,
-                    unit,
+                    &unit,
                     &c.requested
                         .iter()
                         .map(|p| p.days(server.open))
@@ -656,17 +656,15 @@ pub struct LogicalOrder {
     /// The school-year tables (delivered 1 July to 30 June) among those `entries` and
     /// `row_keys` read, by public id. A year of such a table is a school year.
     school_year_tables: Vec<String>,
-    /// The sources whose gaps are reported in school years.
+    /// How each source's gaps are reported.
     #[serde(skip)]
-    school_sources: BTreeSet<String>,
+    units: BTreeMap<String, Unit>,
 }
 
 impl LogicalOrder {
-    /// The year unit source `source`'s gaps are reported in.
+    /// How source `source`'s gaps are reported.
     fn unit(&self, source: &str) -> Unit {
-        Unit {
-            school: self.school_sources.contains(source),
-        }
+        self.units.get(source).cloned().unwrap_or_default()
     }
 
     /// Cut `school_year_tables` to the tables the rows read.
@@ -812,7 +810,8 @@ pub struct OrderClip {
     requested: Vec<Period>,
     /// The requested days less the years with no delivery and the days a classification
     /// pin removes: otherwise a requested year delivered on some day reads as ordered
-    /// whole.
+    /// whole. The years a table not delivered year after year skips between its
+    /// releases stay in; `entries` has the delivered days.
     ordered: Vec<Period>,
     /// The variable's position in the source.
     #[serde(skip)]
@@ -902,7 +901,7 @@ fn order_check(
     let mut clips = Vec::new();
     let mut manual = Vec::new();
     let mut school_tables = BTreeSet::new();
-    let mut school_sources = BTreeSet::new();
+    let mut units = BTreeMap::new();
     for (index, source) in project.sources.iter().enumerate() {
         manual.extend(manual_items(server, source));
         let source = match source {
@@ -935,9 +934,7 @@ fn order_check(
         row_keys.extend(checked.row_keys);
         clips.extend(checked.clips);
         school_tables.extend(checked.school_tables);
-        if checked.unit.school {
-            school_sources.insert(source.name.clone());
-        }
+        units.insert(source.name.clone(), checked.unit);
     }
     findings.extend(outside_window(project));
     if project.sources.is_empty() {
@@ -972,7 +969,7 @@ fn order_check(
         clips,
         findings,
         school_year_tables: school_tables.into_iter().collect(),
-        school_sources,
+        units,
     };
     order.keep_read_tables();
     Ok(Ok(order))
@@ -1239,9 +1236,12 @@ fn check_source(
             checked.school_tables.push(s.table.pid.clone());
         }
     }
-    checked.unit = Unit {
+    let mut unit = Unit {
         school: !serving.is_empty() && checked.school_tables.len() == serving.len(),
+        ..Unit::default()
     };
+    unit.skipped = releases::skipped(conn, &serving, composed, &unit)?;
+    checked.unit = unit;
     let scope = window::Scope {
         server,
         conn,
@@ -1253,7 +1253,7 @@ fn check_source(
         requested: &requested,
         named: &named,
         composed,
-        unit: checked.unit,
+        unit: &checked.unit,
     };
     // The days every column has data on and none shares its column on.
     let mut clear = requested.clone();
@@ -1574,17 +1574,19 @@ fn serving(
     Ok((serving, gone, ids))
 }
 
-/// The year unit gaps are reported in: school years (from 1 July) when every table
-/// serving the source is a school-year one ([`releases::school_year`]), else calendar
-/// years, the default.
-#[derive(Clone, Copy, Default)]
+/// How a source's gaps are reported. The year unit is school years (from 1 July) when
+/// every table serving the source is a school-year one ([`releases::school_year`]), else
+/// calendar years, the default.
+#[derive(Clone, Default)]
 pub(super) struct Unit {
     school: bool,
+    /// The years its tables skip between their releases ([`releases::skipped`]).
+    skipped: Vec<(i64, i64)>,
 }
 
 impl Unit {
     /// The unit holding a day, as the year it starts in.
-    pub(super) fn year(self, d: i64) -> i32 {
+    pub(super) fn year(&self, d: i64) -> i32 {
         let iso = iso_day(d);
         let y: i32 = iso[..4].parse().expect("an ISO year");
         let before = if self.school { "07" } else { "01" };
@@ -1592,7 +1594,7 @@ impl Unit {
     }
 
     /// The days of the unit starting in year `y`, half-open.
-    pub(super) fn days(self, y: i32) -> Option<(i64, i64)> {
+    pub(super) fn days(&self, y: i32) -> Option<(i64, i64)> {
         let month_day = if self.school { "07-01" } else { "01-01" };
         let start = |y: i32| reg_core::iso_day_number(&format!("{y:04}-{month_day}"));
         start(y).zip(start(y + 1))
@@ -1600,27 +1602,29 @@ impl Unit {
 }
 
 /// The parts of `gaps` (half-open day numbers, ascending) an order reports, in the
-/// source's [`Unit`]. A unit the request covers whole and `delivered` reaches on some
-/// day reads as delivered, and no whole unit fills its gap, so a finding or clip would
-/// name a year that comes (`reg_webapp/frontend/DESIGN.md` → Time, #2389; #2409). A unit
-/// the request covers whole and nothing delivers is reported whole, so a gap of data
+/// source's [`Unit`]. A year its tables skip is never one of them. A unit the request
+/// covers whole and `delivered` reaches on some day reads as delivered, and no whole unit
+/// fills its gap, so a finding or clip would name a year that comes
+/// (`reg_webapp/frontend/DESIGN.md` → Time, #2389; #2409). A unit the request covers
+/// whole and nothing delivers is reported whole, so a gap of data
 /// held on one day of the year (a 31 December snapshot) names its year (#2392).
 ///
 /// A request for whole calendar years cuts a school year at each end. The half it asks
 /// for is judged by its calendar year: unreported where that year has delivery, else its
 /// school year is named.
 pub(super) fn reported_gaps(
-    unit: Unit,
+    unit: &Unit,
     gaps: &[(i64, i64)],
     requested: &[(i64, i64)],
     delivered: &[(i64, i64)],
 ) -> Vec<(i64, i64)> {
     use reg_core::days::{covered, merge, minus, overlap};
     let delivered = merge(delivered.to_vec());
+    let gaps = minus(gaps, &unit.skipped);
     // Only a unit at a gap's edge can be partly a gap; one inside is a gap whole.
     let mut quiet = Vec::new();
     let mut empty = Vec::new();
-    for &(lo, hi) in gaps {
+    for &(lo, hi) in &gaps {
         for y in [unit.year(lo), unit.year(hi - 1)] {
             let Some(span) = unit.days(y) else {
                 continue;
@@ -1647,7 +1651,7 @@ pub(super) fn reported_gaps(
             }
         }
     }
-    let mut reported = minus(gaps, &merge(quiet));
+    let mut reported = minus(&gaps, &merge(quiet));
     reported.extend(empty);
     merge(reported)
 }
@@ -1673,7 +1677,7 @@ pub(super) fn entry_days(server: &Server, entries: &[OrderEntry]) -> Vec<Interva
 /// (`pinned`) count as data for that rule and are then left out, however few.
 pub(super) fn clip_ordered(
     server: &Server,
-    unit: Unit,
+    unit: &Unit,
     requested: &[(i64, i64)],
     delivered: &[(i64, i64)],
     pinned: &[(i64, i64)],
@@ -1691,7 +1695,7 @@ pub(super) fn clip_ordered(
 
 /// [`reported_gaps`] over inclusive ISO intervals.
 pub(super) fn reported_intervals(
-    unit: Unit,
+    unit: &Unit,
     gaps: &[Interval],
     requested: &[Interval],
     delivered: &[Interval],

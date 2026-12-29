@@ -1,0 +1,379 @@
+{
+  "catalog": {
+    "catalog_version": "dev",
+    "schema_version": "24"
+  },
+  "clips": [
+    {
+      "ordered": [
+        {
+          "end": "1986-01-01",
+          "start": "1973-01-01"
+        }
+      ],
+      "requested": [
+        {
+          "end": "1986-01-01",
+          "start": "1970-01-01"
+        }
+      ],
+      "source": "s",
+      "variable": "demo/val/alfa",
+      "variable_name": "Alfavärde"
+    },
+    {
+      "ordered": [
+        {
+          "end": "1976-01-01",
+          "start": "1974-01-01"
+        },
+        {
+          "end": "1986-01-01",
+          "start": "1977-01-01"
+        }
+      ],
+      "requested": [
+        {
+          "end": "1986-01-01",
+          "start": "1970-01-01"
+        }
+      ],
+      "source": "s",
+      "variable": "demo/val/beta",
+      "variable_name": "Betavärde"
+    },
+    {
+      "ordered": [
+        {
+          "end": "2016-01-01",
+          "start": "2015-01-01"
+        },
+        {
+          "end": "2018-01-01",
+          "start": "2017-01-01"
+        }
+      ],
+      "requested": [
+        {
+          "end": "2018-01-01",
+          "start": "2015-01-01"
+        }
+      ],
+      "source": "t",
+      "variable": "demo/termin/gamma",
+      "variable_name": "Gammavärde"
+    }
+  ],
+  "entries": [
+    {
+      "binding": 0,
+      "classification": null,
+      "delivered_table": "Valregistret",
+      "length": null,
+      "period": {
+        "end": "1974-01-01",
+        "start": "1973-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/val",
+      "release": null,
+      "source": "s",
+      "spelling": "Alfa",
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/val/alfa",
+      "variable_name": "Alfavärde"
+    },
+    {
+      "binding": 0,
+      "classification": null,
+      "delivered_table": "Valregistret",
+      "length": null,
+      "period": {
+        "end": "1977-01-01",
+        "start": "1976-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/val",
+      "release": null,
+      "source": "s",
+      "spelling": "Alfa",
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/val/alfa",
+      "variable_name": "Alfavärde"
+    },
+    {
+      "binding": 0,
+      "classification": null,
+      "delivered_table": "Valregistret",
+      "length": null,
+      "period": {
+        "end": "1980-01-01",
+        "start": "1979-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/val",
+      "release": null,
+      "source": "s",
+      "spelling": "Alfa",
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/val/alfa",
+      "variable_name": "Alfavärde"
+    },
+    {
+      "binding": 0,
+      "classification": null,
+      "delivered_table": "Valregistret",
+      "length": null,
+      "period": {
+        "end": "1983-01-01",
+        "start": "1982-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/val",
+      "release": null,
+      "source": "s",
+      "spelling": "Alfa",
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/val/alfa",
+      "variable_name": "Alfavärde"
+    },
+    {
+      "binding": 0,
+      "classification": null,
+      "delivered_table": "Valregistret",
+      "length": null,
+      "period": {
+        "end": "1986-01-01",
+        "start": "1985-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/val",
+      "release": null,
+      "source": "s",
+      "spelling": "Alfa",
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/val/alfa",
+      "variable_name": "Alfavärde"
+    },
+    {
+      "binding": 1,
+      "classification": null,
+      "delivered_table": "Valregistret",
+      "length": null,
+      "period": {
+        "end": "1980-01-01",
+        "start": "1979-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/val",
+      "release": null,
+      "source": "s",
+      "spelling": "Beta",
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/val/beta",
+      "variable_name": "Betavärde"
+    },
+    {
+      "binding": 1,
+      "classification": null,
+      "delivered_table": "Valregistret",
+      "length": null,
+      "period": {
+        "end": "1983-01-01",
+        "start": "1982-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/val",
+      "release": null,
+      "source": "s",
+      "spelling": "Beta",
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/val/beta",
+      "variable_name": "Betavärde"
+    },
+    {
+      "binding": 1,
+      "classification": null,
+      "delivered_table": "Valregistret",
+      "length": null,
+      "period": {
+        "end": "1986-01-01",
+        "start": "1985-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/val",
+      "release": null,
+      "source": "s",
+      "spelling": "Beta",
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/val/beta",
+      "variable_name": "Betavärde"
+    },
+    {
+      "binding": 0,
+      "classification": null,
+      "delivered_table": "Terminsregistret",
+      "length": null,
+      "period": {
+        "end": "2016-01-01",
+        "start": "2015-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/termin",
+      "release": null,
+      "source": "t",
+      "spelling": "Gamma",
+      "table": "demo/termin",
+      "table_name": "Terminsregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/termin/gamma",
+      "variable_name": "Gammavärde"
+    },
+    {
+      "binding": 0,
+      "classification": null,
+      "delivered_table": "Terminsregistret",
+      "length": null,
+      "period": {
+        "end": "2018-01-01",
+        "start": "2017-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/termin",
+      "release": null,
+      "source": "t",
+      "spelling": "Gamma",
+      "table": "demo/termin",
+      "table_name": "Terminsregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/termin/gamma",
+      "variable_name": "Gammavärde"
+    }
+  ],
+  "findings": [
+    {
+      "code": "period_clipped",
+      "level": "info",
+      "message": "There is no data on demo/val/alfa in demo/val for 1970 to 1972. That part of the period will not be delivered.",
+      "path": "/sources/0/bindings/0",
+      "period": {
+        "end": "1973-01-01",
+        "start": "1970-01-01"
+      },
+      "source": "s",
+      "successor_fqid": null,
+      "successor_name": null,
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "variable": "demo/val/alfa",
+      "variable_name": "Alfavärde"
+    },
+    {
+      "code": "period_clipped",
+      "level": "info",
+      "message": "There is no data on demo/val/beta in demo/val for 1970 to 1973 and 1976. Those parts of the period will not be delivered.",
+      "path": "/sources/0/bindings/1",
+      "period": null,
+      "source": "s",
+      "successor_fqid": null,
+      "successor_name": null,
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "variable": "demo/val/beta",
+      "variable_name": "Betavärde"
+    },
+    {
+      "code": "period_clipped",
+      "level": "info",
+      "message": "There is no data on demo/termin/gamma in demo/termin for 2016. That part of the period will not be delivered.",
+      "path": "/sources/1/bindings/0",
+      "period": {
+        "end": "2017-01-01",
+        "start": "2016-01-01"
+      },
+      "source": "t",
+      "successor_fqid": null,
+      "successor_name": null,
+      "table": "demo/termin",
+      "table_name": "Terminsregistret",
+      "variable": "demo/termin/gamma",
+      "variable_name": "Gammavärde"
+    },
+    {
+      "code": "row_key_undeclared",
+      "level": "info",
+      "message": "demo/val has no stated row identifier, so its file carries only the columns you choose",
+      "path": "/sources/0",
+      "period": null,
+      "source": "s",
+      "successor_fqid": null,
+      "successor_name": null,
+      "table": "demo/val",
+      "table_name": "Valregistret",
+      "variable": null,
+      "variable_name": null
+    },
+    {
+      "code": "row_key_undeclared",
+      "level": "info",
+      "message": "demo/termin has no stated row identifier, so its file carries only the columns you choose",
+      "path": "/sources/1",
+      "period": null,
+      "source": "t",
+      "successor_fqid": null,
+      "successor_name": null,
+      "table": "demo/termin",
+      "table_name": "Terminsregistret",
+      "variable": null,
+      "variable_name": null
+    },
+    {
+      "code": "sensitive_variables",
+      "level": "info",
+      "message": "The catalog's marking of sensitive personal data (GDPR articles 9 and 10) is incomplete, so check every ordered variable; it marks none of them. Research on sensitive personal data needs approval from the Swedish Ethical Review Authority (Etikprövningsmyndigheten).",
+      "path": "",
+      "period": null,
+      "source": null,
+      "successor_fqid": null,
+      "successor_name": null,
+      "table": null,
+      "table_name": null,
+      "variable": null,
+      "variable_name": null
+    }
+  ],
+  "manual": [],
+  "project": {
+    "name": "Order case",
+    "regkit_version": "0.125.0",
+    "schema_version": "11.0.0"
+  },
+  "row_keys": [],
+  "school_year_tables": []
+}
