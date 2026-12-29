@@ -108,6 +108,16 @@ the schema, the policy and, on MONA, `export_gate.R`. `PINS` in `run.R` and `[ga
 `runner.toml` say what the project pinned, not what the plugin has now, and `[gate]` does
 not name `cell_key.R`. If all match, nothing here applies.
 
+**An old `cell_key.R`: tell the researcher before replacing it**, and they decide when. From
+0.7.0 (`CELL_KEY_VERSION` in the file), the new copy gives every cell of up to 2^27 rows
+(about 134 million) the same key, and so the same noise, as before; the next run, mock or
+real, computes again every step that counts with cell keys. Only a larger cell can get
+other noise than an export already holds: its table may then not match the earlier result,
+and the two versions together reveal more than one, so record the overlap for review
+(`research` skill, "Results"). Until the file is replaced, a newly generated
+`describe_data.R` stops on it. A copy below 0.7.0 is older than these entries: follow the
+earlier ones first ("Before you start").
+
 First read the "What changed" entries for the other files to replace (`cell_key.R` and
 so on). A copy replaces the whole file: first move any function of the project's own in it
 to another file in `src/`, and list that file in `SRC_FILES` in `src/pipeline.R`, which

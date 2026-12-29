@@ -19,8 +19,9 @@ before writing the analysis.
 
 - No agent runs where the row-level data is. On MONA the researcher uploads, runs and
   exports; on a runner server the agent submits and a human approves each start and
-  each release. Never ask for a login to such a server, and never use ssh or a remote
-  desktop to it.
+  each release. Never ask for a login to such a server, a server alias or a private path
+  (the MONA folders `project-setup` asks for aside), and never use ssh or a remote desktop
+  to it.
 - A server that is neither MONA nor one with the toolkit's runner is not supported: ask the
   researcher how its runs, reviews and releases are done before writing anything for it.
 - The agent reads code, catalog metadata, mock data and results a human has approved
@@ -322,7 +323,8 @@ rebuilt from margins. Degrees of freedom, adjusted R², the model F, standard p-
 and intervals come from [scripts/derived.R](scripts/derived.R) on the installed export
 (`absorbing =` every model that absorbs fixed effects: it gets no degrees of freedom),
 labelled as derived from the perturbed `n_obs` ([export-gate.md](references/export-gate.md),
-"Importing an export").
+"Importing an export"). Where a real release overlaps an earlier one (the same counts, or
+nearly the same persons), record that in the ticket for the human to review.
 
 Make tables, figures and text locally from `results/`, with the question's script in
 `reports/`. A new sample, grouping or statistic needs a new real run; a change of
