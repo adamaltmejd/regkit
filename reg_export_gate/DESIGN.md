@@ -39,7 +39,10 @@ Three parties, which may share one host; on a shared host the same separation ho
 between the agent's environment and the gate:
 
 - **Agent.** Code, mock data and approved aggregates only. It never sees unreviewed
-  output, check reports (beyond the refusal category code), reviews or logs.
+  output, reviews or logs. Of a check report it sees only the refusal category code and,
+  on a private server, the findings the runner relays: rule, file, column and position,
+  and the declared files' sizes (bytes and rows) beside `too_large`, never a value
+  ([reg-run's note](../crates/reg-run/DESIGN.md), "A refusal's findings").
 - **Data side.** Microdata, the pipeline and the gate. The pipeline sits with the
   microdata; what crosses to the human, and after approval to the agent, is only what
   the gate wrote.
@@ -1846,9 +1849,10 @@ the gate built, and the `created_by` string naming the arrow version. Neither ho
 anything of the author's; the version string means byte identity holds per arrow
 release, not across releases.
 
-A failed check tells the agent only the refusal category code. Each export is checked
-alone: the review ("Review") lists what changed since an approved export for the human,
-but no rule tests one export against another.
+A failed check tells the agent only the refusal category code and, on a private server,
+the findings the runner relays ("Trust boundaries"). Each export is checked alone:
+the review ("Review") lists what changed since an approved export for the human, but no
+rule tests one export against another.
 
 ### Refusal codes and rules
 
@@ -2401,9 +2405,10 @@ the guard. The rest is the runner's:
   the `aggregates` default, whose every count and statistic rests on check-only truths,
   runs there as on MONA.
 
-The trust boundaries stay: the agent receives a status code, and an approved package
-only after a human approves it. The report, the review and the rendered review are the
-human's, on the server or in the runner's review page.
+The trust boundaries stay: the agent receives a status code, with a refusal's relayed
+findings ("Trust boundaries"), and an approved package only after a human approves it.
+The rest of the report, the review and the rendered review are the human's, on the
+server or in the runner's review page.
 
 ## Case corpus
 
@@ -2509,6 +2514,7 @@ tree hash's fixture (files, paths, the shell's hash), which both gates' suites c
 ## Future direction
 
 The agent may later run code on the data and see a strictly limited subset of error
-messages, so it can iterate without a human relaying failures. Not in v1; the v1 agent
-sees only the refusal category code. Any such subset needs its own design for what it
+messages, so it can iterate without a human relaying failures. Not in v1; of a
+refusal the v1 agent sees only the category code and, on a private server, the relayed
+findings ("Trust boundaries"). Any such subset needs its own design for what it
 may reveal.

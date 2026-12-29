@@ -275,8 +275,10 @@ arises. The baseline arguments are optional here: the review page shows the rend
 review, compared with the baseline current when the page is shown, so a gate-time
 review in `.diagnostics/` is a record, and the source of the review flags.
 
-Exit status maps onto the runner's closed status; the runner reads nothing from stdout
-or the report:
+Exit status maps onto the runner's closed status; the runner reads nothing from stdout.
+On a refusal it also reads the report's findings, and the file sizes beside `too_large`,
+and relays them to the agent ([reg-run's note](../reg-run/DESIGN.md), "A refusal's
+findings"):
 
 | Gate exit | stdout | Runner status |
 |---|---|---|
