@@ -3,10 +3,10 @@
     "status": 200,
     "json": {
       "/data/items/*/type": [
-        "document",
         "register",
         "table",
-        "variable"
+        "variable",
+        "document"
       ]
     }
   },

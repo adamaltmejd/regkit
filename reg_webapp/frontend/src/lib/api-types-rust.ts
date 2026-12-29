@@ -333,7 +333,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Search registers, tables, variables, codes and documents by text. A hit matches every word of `q`; when nothing does, hits matching the most words come first. The order is rough: a variable with exactly that name can be far down, so narrow with `register` and `type`. For exact column names use `resolve`. */
+        /** @description Search registers, tables, variables, codes and documents by text. A hit matches every word of `q`; when nothing does, hits matching the most words come first. Registers, tables and variables named exactly `q` (case aside) come before all other hits; the rest of the order is rough, so narrow with `register` and `type`. For exact column names use `resolve`. */
         get: operations["search"];
         put?: never;
         post?: never;

@@ -105,10 +105,10 @@ the project names; don't edit the project's `catalog`.
 
 ## Workflow
 
-1. Find the register first: `search` with `type: register`. Then `search` inside it with
-   `register` and `type: variable`. Swedish terms usually match best. The order of the
-   hits is rough: a variable with exactly the name you asked for can be far down, so read
-   on before you say it is missing.
+1. `search` for the name or words you have; Swedish terms usually match best. Registers,
+   tables and variables named exactly that (case aside) come first. One name is often in
+   many registers, so narrow with `register` (found with `type: register`) and `type`. The
+   order of the other hits is rough: read on before you say something is missing.
 2. `show` the variable or register FQID from the hit.
 3. `values` with the variable as `ref` for its codes by period, `segments` for its forms
    over time and `coverage` for its years.

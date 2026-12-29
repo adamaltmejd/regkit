@@ -1,0 +1,13 @@
+{
+  "note": "Fails if a register, table or variable named `q` stops coming before every other hit, or its name stops matching across case: by rank alone the code (K9, Kust och skärgård nord) and the document come before all three named Kust (operations.toml, `search`). Oracle: the names in the ranking fixture.",
+  "fixture": "ranking",
+  "requests": [
+    {
+      "operation": "search",
+      "path": "/api/search",
+      "query": {
+        "q": "KUST"
+      }
+    }
+  ]
+}

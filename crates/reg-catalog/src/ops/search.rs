@@ -3,6 +3,7 @@
 
 use std::fmt::Write as _;
 
+use reg_core::label_key;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use serde_json::Value;
@@ -17,8 +18,9 @@ const TYPES: &[&str] = &["register", "table", "variable", "code", "document"];
 /// How deep a ranked list pages (`operations.toml`).
 const DEPTH: usize = 1000;
 
-/// The rank (rule 2) and its ties (rule 3).
-const ORDER: &str = "m.tier, m.rank, i.kind, i.sort_key";
+/// The rows named `q` (`?9`, rule 3) first, then the rank (rule 2) and its ties (rule 3).
+const ORDER: &str =
+    "i.id IN (SELECT value FROM json_each(?9)) DESC, m.tier, m.rank, i.kind, i.sort_key";
 
 // Keep the original corpus and its scores unchanged. Only description matches that
 // miss the primary index follow it, with base text retained for cross-field ANDs.
@@ -52,8 +54,9 @@ pub const OPERATIONS: &[Operation] = &[Operation {
     tool: Some("search"),
     description: "Search registers, tables, variables, codes and documents by text. A hit \
             matches every word of `q`; when nothing does, hits matching the most words come \
-            first. The order is rough: a variable with exactly that name can be far down, so \
-            narrow with `register` and `type`. For exact column names use `resolve`.",
+            first. Registers, tables and variables named exactly `q` (case aside) come before \
+            all other hits; the rest of the order is rough, so narrow with `register` and \
+            `type`. For exact column names use `resolve`.",
     params: &[
         Param::required("q", Type::String),
         Param::optional("type", Type::Enum(TYPES)),
@@ -252,6 +255,7 @@ fn search_origin(
         .map(|tag| format!("tag/{}", tag.trim_prefix("tag/")));
     let filter = search_filter(server, conn, paired)?;
     let (start, end) = period.unzip();
+    let named = exact_names(conn, params["q"], &terms)?;
     let (matches, bound, expression) = matching(terms, |every| {
         Ok(conn.query_row(
             &format!(
@@ -282,7 +286,8 @@ fn search_origin(
             end,
             tag,
             sql_int(take + 1),
-            sql_int(offset)
+            sql_int(offset),
+            named
         ],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
     )?;
@@ -324,6 +329,35 @@ fn matching(
     terms.retain(|t| seen.insert(t.clone()));
     let json = serde_json::to_string(&terms).expect("terms serialize");
     Ok((ANY_MATCHES, json, terms.join(" OR ")))
+}
+
+/// The ids, as a JSON array, of the register, table and variable rows whose name is `q`,
+/// case and spacing aside. The phrase at the start of `label`, where the builder puts
+/// that name, narrows the rows to read.
+fn exact_names(conn: &Connection, q: &str, terms: &[String]) -> Result<String, Error> {
+    // A term is `"tok"*`: without the stars, the phrase of the whole tokens.
+    let phrase = terms.join(" + ").replace('*', "");
+    let names: Vec<(i64, String)> = rows(
+        conn,
+        "SELECT i.id, n.body
+         FROM search s
+           JOIN search_item i ON i.id = s.rowid
+           JOIN text n ON n.id = CASE i.kind
+             WHEN 'register' THEN (SELECT name_text FROM register WHERE id = i.entity_id)
+             WHEN 'table' THEN (SELECT name_text FROM tbl WHERE id = i.entity_id)
+             WHEN 'variable' THEN (SELECT label_text FROM variable WHERE id = i.entity_id)
+           END
+         WHERE search MATCH ?",
+        [format!("label : ^ {phrase}")],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )?;
+    let key = label_key(q);
+    let ids: Vec<i64> = names
+        .into_iter()
+        .filter(|(_, name)| label_key(name) == key)
+        .map(|(id, _)| id)
+        .collect();
+    Ok(serde_json::to_string(&ids).expect("ids serialize"))
 }
 
 /// Count and page share all filters. In steward mode a register, table or variable
