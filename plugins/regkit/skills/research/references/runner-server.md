@@ -1,9 +1,9 @@
 # Setting up a runner server
 
 For the person who sets up and owns a server that runs `reg-run serve`. Follow the steps
-in order, on the server, logged in as the account the runner will run as. No step but the
-system libraries needs `sudo`. What you do later, from your laptop, is in
-[runner-human.md](runner-human.md).
+in order, on the server, logged in as the account the runner will run as. Installing R
+and system libraries, and making folders outside your home, may need `sudo`; nothing else
+does. What you do later, from your laptop, is in [runner-human.md](runner-human.md).
 
 Choose the account first. Everyone who runs `reg-run connect` logs in to it over ssh,
 jobs run as it, and it reads the data. The runner does not isolate a job from the
@@ -11,7 +11,8 @@ account's other files.
 
 ## 1. Install the tools
 
-The server needs Linux (x86_64 or arm64), `git`, and two programs from the
+The server needs Linux of Ubuntu 24.04's age or newer (x86_64 or arm64), `git` 2.40 or
+later, and two programs from the
 [latest release](https://github.com/adamaltmejd/regkit/releases/latest): `reg-run` and
 `reg-export-gate`. Download the two files for your platform and `SHA256SUMS` (on the
 laptop, if the server has no internet access, then copy them over), and in their folder:
@@ -149,6 +150,8 @@ path and `KillMode=process`: `reg-run update` refuses another setup. On a server
 systemd, start it by hand or from an `@reboot` line in `crontab`.
 
 Then, on the laptop, `reg-run connect <server>` opens the run list in your browser.
+Approve in a browser profile with no AI agent mode, and never let an agent open the review
+page ([runner-human.md](runner-human.md), "The browser").
 
 ## 6. Later
 

@@ -27,6 +27,11 @@ whatever reg-run does. For a data server, use a login that asks on each use: a s
 key, a Secure Enclave / Touch ID agent (Secretive, 1Password's SSH agent) set to ask on
 every use, or `ssh-add -c`; and set no `ControlPersist` or `ForwardAgent` for it.
 
+If an `sk-ecdsa` key held in the macOS Secure Enclave is not offered over IAP, adding
+`SecurityKeyProvider /usr/lib/ssh-keychain.dylib` and `IdentityAgent none` to that
+host's `~/.ssh/config` block worked in one tested setup; `IdentityAgent none` stops ssh
+using any agent key for that host.
+
 ## The browser
 
 Approve in a browser profile of its own for the runner, with no extension that reads all
