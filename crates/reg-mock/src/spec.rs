@@ -120,13 +120,22 @@ impl Serialize for Spec {
 impl<'de> Deserialize<'de> for Spec {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let mut document = Value::deserialize(deserializer)?;
-        let lists = match document
+        let lists: BTreeMap<String, Value> = match document
             .as_object_mut()
             .and_then(|d| d.remove("code_lists"))
         {
             Some(lists) => serde_json::from_value(lists).map_err(D::Error::custom)?,
             None => BTreeMap::new(),
         };
+        // Each on its own: the reader of the whole spec compares the lists by their
+        // hashes, so it never looks at one under another name.
+        let lists = lists
+            .into_iter()
+            .map(|(name, list)| match crate::from_json(&list) {
+                Ok(list) => Ok((name, list)),
+                Err(e) => Err(D::Error::custom(format!("code_lists/{name}{e}"))),
+            })
+            .collect::<Result<_, _>>()?;
         let mut spec = Spec::deserialize(document).map_err(D::Error::custom)?;
         spec.resolve(lists).map_err(D::Error::custom)?;
         Ok(spec)

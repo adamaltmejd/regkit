@@ -3,9 +3,9 @@
 //! refusal twin, checked against fixture data oracles (`expected_ok.json` and
 //! `expected_refusals.json`). A regression that drops any path check (`..` staying
 //! inside, an absolute path inside the rules folder, or an escaping symlink), reorders
-//! or drops lookup codes, breaks valid multi-line labels, ignores the optional label
-//! column, accepts malformed quoting or empty/duplicate/missing-column CSVs, lets
-//! `codes` and `codes_from` coexist, lets `codes_from` replace a manual column's
+//! or drops lookup codes, breaks valid multi-line labels, accepts malformed quoting or
+//! empty/duplicate/missing-column CSVs, lets `codes` and `codes_from` coexist, lets
+//! `codes_from` replace a manual column's
 //! `manual.codes`, or allows `codes_from` on an identifier fails here. So does a compile
 //! that draws made-up values without saying so (`expected_warnings.json`): a linked column
 //! without codes, a coded number column listing only `.` or a catalog date held as text
