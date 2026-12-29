@@ -1469,6 +1469,7 @@ fn stage(mut catalog: Catalog, scratch: &Path, staged: &Path) -> Result<()> {
                     .part
                     .as_deref()
                     .map_or(Cell::Null, |s| Cell::Text(s.into())),
+                Cell::Int(i64::from(class.current_codes_only)),
             ],
         );
         write_provenance(

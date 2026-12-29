@@ -3465,11 +3465,27 @@ classification, whose codes are wider than the delivered value set.
 | --- | --- | --- |
 | `filter_variable_not_coded` | error | a selected segment has `coded = no`, or is an identifier (a key list is the separate cohort filter, ruling 6) |
 | `filter_type` | error | a prefix on a variable whose catalog type is not `text`, or an exact code that is not an optional `-` and 1 to 18 digits on an `integer` variable (the range the runner binds as `bigint`); other types (`decimal`, `date`, ...) refuse any filter |
-| `filter_code_unknown` | error | an exact code in no checked value set, in either spelling (below), at `.../filter/codes/{k}` |
-| `filter_prefix_unknown` | error | a prefix that starts no code of a checked value set, in either spelling, at `.../filter/prefixes/{k}` |
+| `filter_code_unknown` | error | an exact code in no checked value set, in either spelling (below), where no checked classification holds current codes only, at `.../filter/codes/{k}` |
+| `filter_prefix_unknown` | error | a prefix that starts no code of a checked value set, in either spelling, where no checked classification holds current codes only, at `.../filter/prefixes/{k}` |
+| `filter_code_unlisted` | warning | such a code or prefix where a checked classification holds current codes only (below), at `.../filter/codes/{k}` or `.../prefixes/{k}` |
 | `filter_codes_unchecked` | warning | no selected segment has a value set or classification: the codes are passed on unchecked |
 | `filter_code_spelling` | error | an entry with a dot on a variable stated `undotted` (below), at `.../filter/codes/{k}` or `.../prefixes/{k}` |
 | `filter_spelling_unstated` | warning | the filter selects only one spelling of an entry, at `.../filter/codes/{k}` or `.../prefixes/{k}` |
+
+**Lists of current codes only.** A publisher's list may hold only the codes in use when it
+was fetched, while a column holds the codes in use in its own years (`I84` in ICD-10-SE). A
+classification version states this, `current_codes_only` in
+`curation/classifications.toml` (ICD-10-SE, ICD-11-SE, KVÅ and MDC); it is never inferred,
+and the artifact holds it on `class_version`. NordDRG's DRG list, ICF and KSI also hold
+current codes only, with no column linked to them: each is marked when it is first linked.
+Where any classification version of the selected segments states it, an entry that no
+checked list has is `filter_code_unlisted`, naming the entry and those versions, since a
+retired code cannot be told from a typing error. So it also warns where a column links
+several lists and only some are current-only, and where the selected years split between a
+current-only list and a complete one. The refusal stays where no selected segment links a
+current-only version (a period or a pin that selects complete lists only); the column's own
+value sets change neither. The entry is matched as written, and one with a mark also gets
+`filter_spelling_unstated` on a `text` column. `reg-mock compile` repeats the warning.
 
 **Spelling.** A delivery may write a classification's codes without its marks
 (ICD-10's dot, ICD-8's comma). A gated export from a trial project published no
@@ -3612,7 +3628,9 @@ generator drops a row whose value in the column the filter does not admit (a val
 a unit attribute, or a missing one in a year the column is not held), as the runner
 would. So that few rows are dropped, a filtered column is never missing and draws only
 codes its filter admits. With a value set, it draws from the codes the filter admits; a
-value set with no such code is left as it is, so the file has no rows; without one (`filter_codes_unchecked`), from the exact codes and the prefixes as written
+value set with no such code gets the entries passed on as `filter_code_unlisted`, and
+without any is left as it is, so the file has no rows; without a value set
+(`filter_codes_unchecked`), from the exact codes and the prefixes as written
 (simplify: a prefix is drawn as itself, not completed to a longer code). The filter is
 taken where the file's rows are decided: the manifest's `code_filter` in the delivery
 layout, and in the standard layout the same union rule over the sources sharing the
@@ -4108,8 +4126,8 @@ items, so segments that deliver the same codes share one set, and a segment with
 value set has `value_set: null`. `values` reads a set by its hash, or lists the sets
 holding a code and label. The blank code `""` is an item like any other. Classifications
 (versions, codes) use curated identities. `curation/classifications.toml` holds
-family/version metadata, served names, publisher, existence periods, sentinel codes and
-explicit succession edges. A family is one classification as a researcher knows it (SUN,
+family/version metadata, served names, publisher, existence periods, sentinel codes,
+`current_codes_only` ("Row filters by code") and explicit succession edges. A family is one classification as a researcher knows it (SUN,
 with its level, field, group and aggregate codes; ICD with KS87-P), so its versions can
 run side by side. Each version of a family with several lines states its `part` (SUN's
 "Utbildningsnivå"), and every version of such a family states one, or the build refuses
@@ -4135,9 +4153,9 @@ Such a code does not unbind a list: it is marked a sentinel, by the version's
 `sentinel_codes` or, where the version uses the same digits for something else, by
 `set sentinels` on the list. A column that holds another list (a reporting grouping, a
 survey's own numbering, a list whose other codes mean something else) is not bound, however
-close its label. A list that holds only the current codes of its classification (KVÅ) is not
-linked over earlier years: a filter is checked against the linked lists, so it would refuse
-codes that were then in use.
+close its label. A column may be linked to a list marked as current-only
+(`current_codes_only`), also over earlier years, and its filters then warn of a code the list
+lacks ("Row filters by code").
 
 **Year windows inside an occurrence (#2749, maintainer rulings 2026-12-07).** Some
 source occurrences span several editions: Socialstyrelsen documents a diagnosis column

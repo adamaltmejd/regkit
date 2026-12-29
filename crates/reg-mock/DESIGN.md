@@ -639,7 +639,11 @@ each prefix they are the most specific codes (one above another by the classific
 parents, or that another extends, is a level or a block), written as the delivery does and no longer than the
 column's length, since analysis code must meet the subcodes it will meet in the extract
 (COS 2026-12-24). A prefix with none is drawn as written and warned
-(`prefix_codes_unavailable`): no code is made up. The filtered column
+(`prefix_codes_unavailable`): no code is made up. `compile` also repeats the order
+answer's `filter_code_unlisted` warnings (an entry no code list has, passed on unchecked
+because a list holds current codes only). Where a column's own list has no code the filter
+keeps, those entries are added to it and drawn, so the file has rows; any other list with no
+kept code stays as it is, and the file has none. The filtered column
 draws only the codes the filter admits and is never missing, so few rows are dropped. A
 packed column (the order file's `packed`) draws one to three codes joined by its
 separator, as many as its held width holds, from its code list or, without one, as

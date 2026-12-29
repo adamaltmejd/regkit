@@ -1,7 +1,9 @@
 //! The order check of a binding's code filter (crates/DESIGN.md, "Row filters by code"):
 //! the variable must be coded and not an identifier, its type must hold the entries, and
 //! each entry must name a code of the value sets and classifications its served pieces
-//! carry, in either spelling where a classification writes it with a mark. An entry whose
+//! carry, in either spelling where a classification writes it with a mark. Where one of
+//! those classifications is stated to hold current codes only, an entry none has is
+//! warned of instead. An entry whose
 //! other spelling the filter leaves out is warned of; a variable stated `undotted` has one
 //! spelling, and a dotted entry is refused. The structural layer has already checked the
 //! filter's shape.
@@ -92,6 +94,7 @@ pub(super) fn check(
         }
     }
     let (mut listed, mut classified) = known(conn, composed, coding)?;
+    let current = current_only(conn, composed, coding)?;
     // Refused only where every served piece says so: a successor may not.
     let undotted = coding.iter().all(|c| c.undotted);
     if undotted {
@@ -112,7 +115,7 @@ pub(super) fn check(
     }
     // An integer column holds numbers, which have one spelling.
     found.extend(entries(
-        &Lists::new(filter, &listed, &classified),
+        &Lists::new(filter, &listed, &classified, &current),
         variable,
         &base,
         !types.contains("integer"),
@@ -123,7 +126,8 @@ pub(super) fn check(
 }
 
 /// The findings of each entry: dotted where the variable is written without dots, unknown
-/// to the lists, or with another spelling the filter leaves out, which only `text` has.
+/// to the lists (warned of where one holds current codes only), or with another spelling
+/// the filter leaves out, which only `text` has.
 fn entries(
     lists: &Lists,
     variable: &str,
@@ -153,6 +157,15 @@ fn entries(
             continue;
         }
         match lists.code(code) {
+            Err(Unlisted) if !lists.current.is_empty() => found.extend(retired(
+                lists,
+                variable,
+                (code, false),
+                &path,
+                text,
+                undotted,
+                &issue,
+            )),
             Err(Unlisted) => found.push(issue(
                 IssueLevel::Error,
                 "filter_code_unknown",
@@ -178,6 +191,15 @@ fn entries(
             continue;
         }
         match lists.prefix(prefix) {
+            Err(Unlisted) if !lists.current.is_empty() => found.extend(retired(
+                lists,
+                variable,
+                (prefix, true),
+                &path,
+                text,
+                undotted,
+                &issue,
+            )),
             Err(Unlisted) => found.push(issue(
                 IssueLevel::Error,
                 "filter_prefix_unknown",
@@ -195,6 +217,67 @@ fn entries(
             )),
             Ok(_) => {}
         }
+    }
+    found
+}
+
+/// The warnings of an entry no list has, where a list holds current codes only and so may
+/// have retired it. It is matched as written, so with a mark it also gets the spelling the
+/// filter leaves out, as on a column with no list.
+fn retired(
+    lists: &Lists,
+    variable: &str,
+    (entry, is_prefix): (&str, bool),
+    path: &str,
+    text: bool,
+    undotted: bool,
+    issue: &impl Fn(IssueLevel, &str, String, String) -> Issue,
+) -> Vec<Issue> {
+    let names: Vec<&str> = lists.current.iter().map(String::as_str).collect();
+    let holds = if names.len() == 1 { "holds" } else { "hold" };
+    let names = names.join(" and ");
+    let mut message = if is_prefix {
+        format!(
+            "No code list of {variable} in the requested period has a code starting with \
+             {entry:?}, but {names} {holds} only current codes, so there may be retired codes \
+             under it. The prefix is passed on unchecked."
+        )
+    } else {
+        format!(
+            "{entry:?} is in no code list of {variable} in the requested period, but {names} \
+             {holds} only current codes, so it may be a retired code. It is passed on \
+             unchecked."
+        )
+    };
+    let marked = entry.contains(MARKS);
+    // Where the dot goes is not known for a code no list has: advised where a listed code
+    // has a mark within the entry's length, unless the filter has a dotted spelling of it.
+    let splits = (lists.marked.values().flatten())
+        .any(|code| code.find(MARKS).is_some_and(|at| at < entry.len()));
+    let spelled = (lists.filter.codes.iter().chain(&lists.filter.prefixes))
+        .any(|other| other.contains(MARKS) && other.replace(MARKS, "") == entry);
+    if text && !undotted && !marked && splits && !spelled {
+        message.push_str(" If it is also written with a dot or comma, list that spelling too.");
+    }
+    let mut found = vec![issue(
+        IssueLevel::Warning,
+        "filter_code_unlisted",
+        path.to_owned(),
+        message,
+    )];
+    let other = entry.replace(MARKS, "");
+    let left_out = if is_prefix {
+        !lists.covers(&other)
+    } else {
+        !lists.selects.admits(&other, false)
+    };
+    if text && marked && !other.is_empty() && left_out {
+        found.push(issue(
+            IssueLevel::Warning,
+            "filter_spelling_unstated",
+            path.to_owned(),
+            unstated(variable, entry, &other, is_prefix),
+        ));
     }
     found
 }
@@ -225,6 +308,8 @@ struct Lists<'a> {
     classified: &'a BTreeSet<String>,
     /// The classification codes written with a mark, by how they read without one.
     marked: BTreeMap<String, Vec<&'a str>>,
+    /// The selected class versions that hold current codes only.
+    current: &'a BTreeSet<String>,
 }
 
 impl<'a> Lists<'a> {
@@ -232,6 +317,7 @@ impl<'a> Lists<'a> {
         filter: &'a reg_core::project::CodeFilter,
         listed: &'a BTreeSet<String>,
         classified: &'a BTreeSet<String>,
+        current: &'a BTreeSet<String>,
     ) -> Self {
         let mut marked: BTreeMap<String, Vec<&str>> = BTreeMap::new();
         for code in classified.iter().filter(|c| c.contains(MARKS)) {
@@ -250,6 +336,7 @@ impl<'a> Lists<'a> {
             listed,
             classified,
             marked,
+            current,
         }
     }
 
@@ -330,6 +417,38 @@ fn starts_some(codes: &BTreeSet<String>, prefix: &str) -> bool {
         .is_some_and(|c| c.starts_with(prefix))
 }
 
+/// The pieces' class versions stated to hold current codes only, in the base and, in the
+/// composed view, the holdings database.
+fn current_only(
+    conn: &Connection,
+    composed: bool,
+    coding: &[Coding],
+) -> Result<BTreeSet<String>, Error> {
+    let versions = coding.iter().filter_map(|c| c.class_version.as_deref());
+    let mut current = BTreeSet::new();
+    for db in databases(composed) {
+        let mut stmt = conn.prepare(&format!(
+            "SELECT EXISTS (SELECT 1 FROM {db}.class_version \
+             WHERE pid = ?1 AND current_codes_only)"
+        ))?;
+        for version in versions.clone() {
+            if stmt.query_row([version], |row| row.get(0))? {
+                current.insert(version.to_owned());
+            }
+        }
+    }
+    Ok(current)
+}
+
+/// The base and, in the composed view, the holdings database.
+fn databases(composed: bool) -> &'static [&'static str] {
+    if composed {
+        &["main", "held"]
+    } else {
+        &["main"]
+    }
+}
+
 /// Every code of the pieces' value sets and class versions, and those of the class
 /// versions alone, read by public identity (hash, class version id) in the base and, in the
 /// composed view, the holdings database.
@@ -346,14 +465,9 @@ fn known(
         .iter()
         .filter_map(|c| c.class_version.as_deref())
         .collect();
-    let dbs: &[&str] = if composed {
-        &["main", "held"]
-    } else {
-        &["main"]
-    };
     let mut listed = BTreeSet::new();
     let mut classified = BTreeSet::new();
-    for db in dbs {
+    for db in databases(composed) {
         for (keys, codes, sql) in [
             (
                 &hashes,

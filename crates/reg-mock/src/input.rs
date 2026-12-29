@@ -56,6 +56,16 @@ pub struct LogicalOrder {
     pub row_keys: Vec<RowKeys>,
     /// The tables of `entries` and `row_keys` whose years are school years.
     pub school_year_tables: Vec<String>,
+    pub findings: Vec<Finding>,
+}
+
+#[derive(Deserialize)]
+pub struct Finding {
+    pub code: String,
+    /// The project source's name; `None` for a finding about the whole project.
+    pub source: Option<String>,
+    pub path: String,
+    pub message: String,
 }
 
 #[derive(Deserialize)]

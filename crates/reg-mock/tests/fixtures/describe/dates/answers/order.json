@@ -21,6 +21,7 @@
         "columns": [{ "variable": "scb/komvux/personnr", "spelling": "PersonNr" }]
       }
     ],
+    "findings": [],
     "school_year_tables": []
   },
   "meta": { "api_version": "12.0.0", "generation": "g1" }

@@ -31,3 +31,10 @@ family = "dotted"
 version = "v1"
 value_set = "codes/dotted.csv"
 evidence = "Synthetic ICD-10-like list: sub-codes written with a dot, and one also listed without."
+
+[[classification]]
+family = "current"
+version = "v1"
+value_set = "codes/dotted.csv"
+current_codes_only = true
+evidence = "Synthetic list stated to hold current codes only, with the dotted list's codes."
