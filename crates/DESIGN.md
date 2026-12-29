@@ -1967,6 +1967,18 @@ the order check's to state in its own tests; the rules that shape them:
   or table, so a file overlapping one that has the variable names only the days nothing
   delivers, and overlapping periods read as one (#2617). A gap inside a file, or where no
   file is delivered, still gives nothing.
+- The years a table skips are not reported either. A table is not delivered year after
+  year when more of its primary releases start after a year without one than follow on
+  from the release before (years in the source's unit; releases of the same years count
+  once). The whole years between two of its releases that hold no release and no column
+  of a serving table are then in no `period_clipped`, `coverage_gap` or clip, and a
+  clip's `ordered` does not leave them out; the entries still list only delivered days,
+  and a request for such years alone is still `outside_availability`. Reported as above:
+  years before the first release or after the last, a delivered file without the
+  variable, and a missing year of a table delivered year after year (a tie counts as
+  one). The table's `cadence` does not decide this: it is the greatest common step, so
+  elections three and four years apart read `year`. The limit: a table delivered every
+  other year that misses one delivery says nothing of that year either.
 - A `period_clipped` names another variable that has data in a serving table on the
   clipped days when the catalog links the two: a `continues` edge either way, or the
   same delivered column (the folded column name) in that table. Each is named with the

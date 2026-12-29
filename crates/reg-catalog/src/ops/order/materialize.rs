@@ -1300,7 +1300,7 @@ fn clip(
             };
             let release = lane_gaps.iter().find(|(g, _)| *g == f).map(|(_, r)| r);
             let delivered = release.map_or_else(|| held.clone(), lane);
-            let reported = reported_gaps(unit, &[piece], &asked, &delivered);
+            let reported = reported_gaps(&unit, &[piece], &asked, &delivered);
             release_clipped |= release.is_some() && !reported.is_empty();
             for sub in reported {
                 let mut part = f.clone();
@@ -1347,7 +1347,7 @@ fn clip(
             .any(|c| c.source == source && c.binding == b && !c.pinned.is_empty());
         if pinned
             || release_clipped
-            || !reported_gaps(unit, &minus(&asked, &held), &asked, &held).is_empty()
+            || !reported_gaps(&unit, &minus(&asked, &held), &asked, &held).is_empty()
         {
             let periods = |days: &[Span]| days.iter().map(|&(a, z)| server.period(a, z)).collect();
             clips.push(Clip {
@@ -2274,7 +2274,7 @@ fn source_filter(
     );
     let without = on_delivered(&minus(&held.days[&s], &covered), held.delivered);
     let unit = held.order.unit(name);
-    let without = reported_gaps(unit, &without, &held.asked[&s], &covered);
+    let without = reported_gaps(&unit, &without, &held.asked[&s], &covered);
     if !without.is_empty() {
         return Err(error(
             "filter_column_missing",

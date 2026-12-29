@@ -56,7 +56,7 @@ pub(super) fn files(
     let holds = format!(
         "SELECT EXISTS (SELECT 1 FROM ({}) WHERE variable_id = ?1 AND table_id = ?2
            AND start < ?4 AND end > ?3 AND (release IS NULL OR release = ?5))",
-        segments(scope)
+        segments(scope.composed)
     );
     let mut found = Vec::new();
     for s in scope.serving {

@@ -35,8 +35,8 @@ pub(super) struct Scope<'a> {
     /// The steward's composed view over a base table: its variables' held segments
     /// (reference occurrences) join the base ones.
     pub composed: bool,
-    /// The year unit gaps are reported in.
-    pub unit: Unit,
+    /// How the source's gaps are reported.
+    pub unit: &'a Unit,
 }
 
 /// A binding's findings, entries and clip.
@@ -105,7 +105,7 @@ struct Piece {
 /// In the composed view a base table's held segments join through public ids: a base
 /// variable's (a reference occurrence, never overlapping the base ones) by its base id,
 /// a variable only the holdings database defines by its negated held id (`held_id`).
-pub(super) fn segments(scope: &Scope) -> String {
+pub(super) fn segments(composed: bool) -> String {
     let part = |db: &str, ids: &str, joins: &str| {
         format!(
             "SELECT {ids}, x.start AS start, x.end AS end, sp.exact AS exact, \
@@ -124,7 +124,7 @@ pub(super) fn segments(scope: &Scope) -> String {
         "x.table_id AS table_id, x.variable_id AS variable_id",
         "",
     );
-    if !scope.composed {
+    if !composed {
         return base;
     }
     let held = part(
@@ -373,7 +373,7 @@ fn materialize(
                 &format!(
                     "SELECT EXISTS (SELECT 1 FROM ({}) WHERE variable_id = ?1 \
                      AND table_id = ?2 AND cv_pid = ?3)",
-                    segments(scope)
+                    segments(scope.composed)
                 ),
                 rusqlite::params![variable.id, table, version],
                 |row| row.get(0),
@@ -788,7 +788,7 @@ pub(super) fn in_chain(scope: &Scope, variable: i64) -> Result<bool, Error> {
         let hit: bool = scope.conn.query_row(
             &format!(
                 "SELECT EXISTS (SELECT 1 FROM ({}) WHERE variable_id = ?1 AND table_id = ?2)",
-                segments(scope)
+                segments(scope.composed)
             ),
             [variable, table],
             |row| row.get(0),
@@ -816,7 +816,7 @@ fn served(scope: &Scope, k: usize, variable: i64) -> Result<Served, Error> {
              state, end = ?3, release, coded
              FROM ({}) WHERE variable_id = ?1 AND table_id = ?2
              ORDER BY start",
-            segments(scope)
+            segments(scope.composed)
         ),
         rusqlite::params![variable, s.table.id, scope.server.open.1],
         |row| piece(k, row),
@@ -1153,7 +1153,7 @@ fn covering(
     let linked_ids = linked(scope, at.variable.id)?;
     let own_sql = format!(
         "SELECT DISTINCT exact FROM ({}) WHERE variable_id = ?1 AND table_id = ?2",
-        segments(scope)
+        segments(scope.composed)
     );
     // Same-column candidates by folded name through `segment_fold`.
     let same_sql = "SELECT DISTINCT s.variable_id, v.pid FROM main.name_fold f

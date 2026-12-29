@@ -888,7 +888,8 @@ are proposals approved through that instruction, rather than individual rulings.
   that meet at that grain read as one range (yearly snapshots `2010–2020`); stretches of
   different grains stay apart (`2018, 2019/2020`). In a yearly table, a
   gap the server reports inside a year reads as that year too; a gap no whole year fills is the
-  server's to stop reporting (maintainer, PR #2389, 2026-11-10), except whole delivered
+  server's to stop reporting (maintainer, PR #2389, 2026-11-10), as are the years a table
+  skips between deliveries (crates/DESIGN.md, the clip rule), except whole delivered
   files a variable is missing from, which an info names by their periods (#2603). Text
   that states delivered years (a list row's, a lane's, a fact's) is read from the catalog periods,
   not from the drawing's year cells, so a school-year register reads `1972/1973–2023/2024`
