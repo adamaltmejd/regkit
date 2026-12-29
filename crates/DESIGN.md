@@ -4135,7 +4135,9 @@ Such a code does not unbind a list: it is marked a sentinel, by the version's
 `sentinel_codes` or, where the version uses the same digits for something else, by
 `set sentinels` on the list. A column that holds another list (a reporting grouping, a
 survey's own numbering, a list whose other codes mean something else) is not bound, however
-close its label.
+close its label. A list that holds only the current codes of its classification (KVÅ) is not
+linked over earlier years: a filter is checked against the linked lists, so it would refuse
+codes that were then in use.
 
 **Year windows inside an occurrence (#2749, maintainer rulings 2026-12-07).** Some
 source occurrences span several editions: Socialstyrelsen documents a diagnosis column

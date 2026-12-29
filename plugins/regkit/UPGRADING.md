@@ -53,7 +53,6 @@ have their old meaning: leave the entry until that catalog moves.
 | bindings listed there, in `project_data.json`                           | After 0.125.0: SUN 2000 levels and SNI 2025 `00000` |
 | a binding with `"type"` on a column listed there, or code reading it    | After 0.125.0: amounts typed as numbers  |
 | a binding of an ATC column listed there                                 | After 0.125.0: veterinary ATC codes      |
-| a binding of a `sos/mfr` procedure column                               | After 0.125.0: childbirth procedure codes |
 | a binding of a ULF or Barn-ULF education level column listed there      | After 0.125.0: never attended school     |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
@@ -914,19 +913,6 @@ The columns linked to `class/atc/atc` are `sos/lmed/atc`, `sos/mfr/atc`, `sos/pa
 2. If a source binds one, run `reg-mock fetch`, `compile` and `generate` again: mock data no longer
    draws veterinary codes. Commit `.regkit/mock/answers/classifications/` with the spec, and remove
    a `Q` code from `codes` and `weights` in `mock_rules.json`.
-
-## After 0.125.0: childbirth procedure codes
-
-`sos/mfr/atgardskod-forlosta` and `atgardskod-forlosta-1` to `-12`, `sos/mfr/atgardskod-barnet` and
-`atgardskod-barnet-1` to `-12`, and `sos/mfr/forlossningsoperation` are linked to `class/kva/kva`
-from 2007. The earlier years hold older operation codes and are not linked.
-
-1. A `filter` on one of these, in a source whose period reaches 2007 or later, is refused where a
-   code or prefix is not in KVÅ, also one meant for the earlier years (`filter_code_unknown`,
-   `filter_prefix_unknown`). For such a code, give the years before 2007 their own source, or remove
-   the filter.
-2. Run `reg-mock fetch`, `compile` and `generate` again: mock data draws KVÅ codes in these
-   columns. Check `codes` and `weights` for them in `mock_rules.json`.
 
 ## After 0.125.0: never attended school
 

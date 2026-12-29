@@ -3201,13 +3201,6 @@ subject = "mfr-lmed: atc"
 fields = { classification = "class/atc/atc" }
 evidence = "catalog/source/Socialstyrelsen/Metadata_Medicinska födelseregistret (MFR)_webb.xlsx: 'Metadata - Variabelnivå' row 291\nATC code of a drug used in pregnancy; the link column names FASS.\nApplicability comes only from occurrence set classification statements naming exact versions (crates/DESIGN.md, Value sets and classifications); #2556 binds Socialstyrelsen occurrences that lie wholly within one edition (COS 2026-12-07: whole occurrences only)."
 
-[[statement]]
-kind = "set"
-subject = "mfr: {mflop,bflop,flop,flop1,flop2,flop3,flop4,flop5,flop6,flop7,flop8,flop9,flop10,flop11,flop12,bflop1,bflop2,bflop3,bflop4,bflop5,bflop6,bflop7,bflop8,bflop9,bflop10,bflop11,bflop12} @2007.."
-fields = { classification = "class/kva/kva" }
-evidence = "catalog/source/Socialstyrelsen/Metadata_Medicinska födelseregistret (MFR)_webb.xlsx: 'Metadata - Variabelnivå' rows 29-41, 76-88, 137\nProcedure codes of the delivered woman and the child, one or a string, 'Enligt Socialstyrelsens Klassifikation av vårdåtgärder (KVÅ)'. The procedure columns of PAR use KVÅ from 2007 (PAR 'Metadata - Variabelnivå' rows 56, 129: KKÅ and TÅL 1997-2006).\nYear windows inside an occurrence (#2749, maintainer rulings 2026-12-07): each window lies within its occurrence. COS brief 2026-12-29: link procedure columns where the source shows the code system."
-caveat = "Before 2007 the columns are not bound: operation codes through 1996 ('Kodlista_förlossningssätt': 'Åtgärdskoder 1963-1996'), then KKÅ codes, some retired and not in the KVÅ list (MAH03)."
-
 # Year windows inside occurrences (#2749): the diagnosis codes by the edition years their
 # tables' ICD columns state, outside the 1997 transition year.
 
