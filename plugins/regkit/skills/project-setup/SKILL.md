@@ -74,6 +74,7 @@ rproject.toml  rv/  rv.lock  .Rprofile  air.toml  jarl.toml    R tooling
 src/       flat, text only: what runs on the server
 data/      flat, text only: reference files the project writes (when it has one)
 tests/     local tests on small fixtures
+questions/ one ticket per research question (added later, by the `research` skill)
 reports/   local scripts that make tables and figures from an export (when it has one)
 output/    mock tables; MONA: also a run's export, review copies, manifest, diagnostics (ignored)
 results/   approved exports: MONA by date, committed; runner by run, ignored but for
@@ -110,11 +111,12 @@ results/   approved exports: MONA by date, committed; runner by run, ignored but
    `regkit_version` records the release its order was written against; the local tools
    are always the latest release ([references/local-tools.md](references/local-tools.md)).
 5. **R tooling.** None of it goes to MONA; on a runner server the lockfile is what the
-   server's environment is built from.
+   server's environment is built from. For a runner project, read
+   [references/runner-setup.md](references/runner-setup.md), "R tooling", before `rv init`:
+   the library must be for the server's R minor, from repositories the server allows.
    - Packages with [rv](https://github.com/A2-ai/rv): in the project folder,
      `rv init --add targets --add arrow --add jsonlite --add openssl --add data.table --add haven`,
-     then `rv sync`. On a runner server, add `-r <minor>` to `rv init`, the server's R minor
-     (question 3): a library is per minor, so changing it later syncs everything again.
+     then `rv sync`.
      `arrow` may compile from source (seen on Linux arm64), which takes
      20 minutes or more: run it in the background, as `MAKEFLAGS=-j8 rv sync`.
      `duckdb`, which `describe_data.R` needs, is left out until then, since it can take
@@ -124,19 +126,9 @@ results/   approved exports: MONA by date, committed; runner by run, ignored but
      writes `repositories = []` and the sync fails. Then set one repository in
      `rproject.toml` before the sync:
      `repositories = [{ alias = "PPM", url = "https://packagemanager.posit.co/cran/latest" }]`.
-     On a runner server, list only repositories the server config's `hosts` allow (ask
-     the user): another one fails the server's sync. Commit `rproject.toml`, `rv.lock`, `rv/scripts/` and the `.Rprofile` rv writes. On
+     Commit `rproject.toml`, `rv.lock`, `rv/scripts/` and the `.Rprofile` rv writes. On
      MONA the names are also `PACKAGES` in `run.R`, and a mock run stops if the two lists
-     differ. On a runner server `runner.toml`'s `[environment]` names `rv.lock` and the
-     library `rv/library`.
-   - On a runner server, `r_version` in `rproject.toml` and `rv.lock` must be the server's
-     R minor (the `-r` above): its sync needs an installed R of that minor. The laptop needs
-     that minor before the first sync, and for
-     mock runs (rig or the platform's installer) and `rv` on its `PATH`; the server
-     config's `path` must include rv's folder. Set the job's `cpus` and `memory` in
-     `runner.toml` from question 3: the template's are refused `over_budget` by a
-     smaller server. The server's human also installs the system libraries the packages
-     need (the `research` skill's `references/runner.md`).
+     differ.
    - A run is a mock run unless it is told otherwise: `Rscript run.R` locally on MONA's
      template, `reg-run local pipeline` on a runner's. Add no mode line to `.Rprofile`.
    - Formatting with [air](https://posit-dev.github.io/air/) and linting with
@@ -146,9 +138,10 @@ results/   approved exports: MONA by date, committed; runner by run, ignored but
 
    If `rv` is not installed, say so and ask the user to install it from its page. `air`
    and `jarl` are optional: if one is missing, say so and go on without it. Do not install
-   any of them yourself. A runner project also needs `reg-run`
-   and `reg-export-gate`: [references/local-tools.md](references/local-tools.md) has the
-   check and the install command. A project that already has a package manager (renv,
+   any of them yourself. Every project needs `reg-mock` for its mock data, and a runner
+   project also `reg-run` and `reg-export-gate`:
+   [references/local-tools.md](references/local-tools.md) has the check and the install
+   command. A project that already has a package manager (renv,
    its own `.Rprofile`) keeps it.
 6. **`.gitignore`**, from [template/gitignore](template/gitignore), and the empty
    `tests/` and `.regkit/` folders, keeping its last block (`results/*/`) only for a
@@ -166,94 +159,22 @@ results/   approved exports: MONA by date, committed; runner by run, ignored but
    pointers, not explanations: keep it that short. If the project already has an
    instructions file (`AGENTS.md` or `CLAUDE.md`), add to it; do not replace it or
    write a second one.
-8. **The runner session stays with the human** (a runner project only). While `reg-run
-   connect` runs, reg-run's folder holds the session's tokens: one opens the human socket
-   (the pages and logs, and a browser's login), the other the human git remote. An agent
-   never reads, lists or sends anything in that folder; `submit`, `wait` and git use the
-   agent address with no token. The folder is what `reg-run config-dir` prints:
-   `$XDG_CONFIG_HOME/reg-run` when that is set to an absolute folder, else
-   `~/.config/reg-run`. Write `.claude/settings.json` (merge into an existing one) so
-   Claude Code refuses the default folder, for every collaborator on it:
-
-   ```json
-   {
-     "permissions": {
-       "deny": [
-         "Read(~/.config/reg-run/**)",
-         "Bash(*.config/reg-run*)"
-       ]
-     }
-   }
-   ```
-
-   Then set `REG_RUN_URL` on this machine, never in the committed file, as the `research`
-   skill's `references/runner.md`, "Setting up the remote", says.
-
-   Your own environment may differ from the shell the human runs `connect` in, so do
-   not resolve the folder yourself: ask the human to run `reg-run config-dir` in that
-   shell (in Claude Code, `! reg-run config-dir`, which puts its output here). It prints
-   the folder, and on a second line the folder's real path when a symlink leads there
-   (a `~/.config` linked into a dotfiles repository). For each printed path that is not
-   the default folder, write its pair to `.claude/settings.local.json` (per user: merge
-   into an existing one, and keep it in `.gitignore`): `Read(/<path>/**)`, where a
-   leading `//` is the filesystem root to Claude Code, and `Bash(*<its last two path
-   parts>*)`. For `/x/conf/reg-run` that is `Read(//x/conf/reg-run/**)` and
-   `Bash(*conf/reg-run*)`. The committed file cannot follow one user's setup: tell the
-   human that each collaborator with another folder or a linked one does the same on
-   their own machine. When `reg-run` is not installed yet, write the default pair only
-   and tell the user to rerun this step after installing it.
-
-   The `Read` rule also covers Grep, Glob and the file commands Claude Code can parse.
-   The `Bash` pattern matches the command text only, so it stops an accident (reaching
-   for a token after a 401), not a deliberate one: a path built another way (`cd` into
-   the folder, a variable) evades it. The `Read` rule and this skill's rule are the main guard.
-   Codex has no per-project
-   equivalent: its path read-deny (`deny_read`) is set in the human's own
-   `requirements.toml`, not in the project, so say so to a Codex user and tell them not
-   to give the agent that folder.
-
-   Tell the human which ssh login to use and to approve in a browser profile of its own
-   (the `research` skill's `references/runner-human.md`, "Connecting" and "The browser").
-   An agent outside a sandbox runs as the human and reaches what the human does while
-   `connect` runs (the folder, both local ports, the browser): these rules stop accidents,
-   not a determined agent; the sandbox is the boundary.
-
-### A project whose product is row-level files
-
-On a runner server a project can build row-level files that stay there, a dataset other
-projects read, rather than export aggregates. Its build job declares `export = false` in
-`runner.toml` and writes into `$REG_OUTPUT`, the project's output folder, kept across
-runs; it gets no `$REG_EXPORT` or `$REG_KEYS`, no gate runs, and a job that succeeds ends `finished`.
-`runner.toml` declares `output = true` at its top level (before any table): without it
-no run gets `$REG_OUTPUT`. In a mock run `$REG_OUTPUT` is `.regkit/output/`.
-
-Steps 3 to 5 then change:
-
-- **The pipeline.** The build job has its own targets script, `src/build.R`, laid out as
-  `src/pipeline.R` but sourcing only `inputs.R` and the project's own files, with no key
-  step, no `release` and no `staged`: its last target writes the new version into
-  `$REG_OUTPUT` (below), with `cue = targets::tar_cue(mode = "always")`. The job runs
-  it through the template's runner: `run = "Rscript src/make.R src/build.R"`, `validate`
-  naming `src/build.R` in place of `src/pipeline.R`, and `export = false`.
-- **The gate, only for an exporting job.** `[gate]`, the pinned `cell_key.R`, schema and
-  policy, `src/pipeline.R` with `disclosure.R` and `staging.R`, and `reg-export-gate` on
-  the laptop are needed only when a job of the project still exports (the default
-  `export = true`). A project whose every job has `export = false` leaves them all out.
-
-The server's human sets `output` for the project in the server config and, for each
-project that reads the files, links an entry of that project's data folder to the output
-folder (or to a subfolder in it), then reloads the runner; the runner then never runs the
-two projects at once.
-
-The runner keeps no versions of the output folder: the project does. Build each version
-into a new subfolder, compare it with the previous one, then point a `current` link at it
-in one step (`ln -s <new> current.tmp && mv -T current.tmp current`), never overwriting
-files a reader may be reading, and remove old versions. A second job with the default
-`export = true` may send the comparison's statistics through the gate.
+8. **The runner session stays with the human** (a runner project only). reg-run's folder
+   (`~/.config/reg-run` by default; the human's `reg-run config-dir` prints it) holds the
+   tokens of the human's session: an agent never reads, lists or sends anything in it.
+   Write the `permissions.deny` rules that make Claude Code refuse the folder, and set the
+   runner's address, as [references/runner-setup.md](references/runner-setup.md), "The
+   runner session", says.
 
 Projects use R: the template is R, and reads Parquet files. The toolkit supports no
 other language. If the user's analysis is in another language, say so before writing
 anything.
+
+### A project whose product is row-level files
+
+On a runner server a project can build row-level files that stay there, a dataset other
+projects read, rather than export aggregates. Items 3 to 5 above then change: first read
+[references/runner-setup.md](references/runner-setup.md), the section of this name.
 
 ## 4. An existing project
 
