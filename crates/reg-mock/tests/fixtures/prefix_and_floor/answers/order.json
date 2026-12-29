@@ -31,7 +31,15 @@
       }
     ],
     "school_year_tables": [],
-    "row_keys": []
+    "row_keys": [],
+    "findings": [
+      {
+        "level": "warning",
+        "code": "filter_code_unlisted",
+        "path": "/sources/0/bindings/0/filter/codes/0",
+        "message": "passed on unchecked"
+      }
+    ]
   },
   "meta": { "api_version": "12.0.0", "generation": "g1" }
 }

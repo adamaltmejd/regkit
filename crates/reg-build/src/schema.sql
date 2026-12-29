@@ -242,6 +242,7 @@ CREATE TABLE class_version (
   end         INTEGER NOT NULL,
   valueset_id INTEGER NOT NULL REFERENCES valueset(id),
   part_text   INTEGER REFERENCES text(id),  -- the line inside a family with several (SUN's 'Utbildningsnivå')
+  current_codes_only INTEGER NOT NULL CHECK (current_codes_only IN (0,1)),  -- curated: retired codes are missing
   CHECK (start < end)
 ) STRICT;
 CREATE INDEX class_version_family ON class_version(family_id, start);

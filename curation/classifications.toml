@@ -69,6 +69,7 @@ publisher = "Socialstyrelsen / Nordic Casemix Centre"
 [[classification]]
 family = "icd"
 version = "icd-10-se"
+current_codes_only = true
 value_set = "catalog/source/classifications/sos/icd-10-se.csv"
 evidence = "python-builder-pre-cutover:curation/classifications/ICD-10-SE.toml:1; reviewed D-9 family/version mapping; edition publisher: Socialstyrelsen"
 name = "Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE)"
@@ -192,6 +193,7 @@ publisher = "Socialstyrelsen"
 [[classification]]
 family = "kva"
 version = "kva"
+current_codes_only = true
 value_set = "catalog/source/classifications/sos/kva.csv"
 evidence = "python-builder-pre-cutover:curation/classifications/KVA.toml:12; reviewed D-9 family/version mapping"
 name = "Klassifikation av vårdåtgärder (KVÅ)"
@@ -761,6 +763,7 @@ succeeds = ["class/lkf/lkf2025"]
 [[classification]]
 family = "drg"
 version = "mdc"
+current_codes_only = true
 value_set = "catalog/source/classifications/sos/mdc.csv"
 evidence = "python-builder-pre-cutover:curation/classifications/MDC.toml:1; reviewed D-9 family/version mapping"
 name = "Större diagnosgrupper (MDC, NordDRG)"

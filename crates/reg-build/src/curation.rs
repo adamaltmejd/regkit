@@ -800,6 +800,7 @@ fn inventory(root: &Path, records: &[Record]) -> Result<Applied> {
         class.part.clone_from(&c.part);
         class.publisher.clone_from(&c.publisher);
         class.succeeds.clone_from(&c.succeeds);
+        class.current_codes_only = c.current_codes_only;
         class.sentinel_codes = c
             .sentinel_codes
             .as_ref()

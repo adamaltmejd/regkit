@@ -55,6 +55,9 @@ pub struct Classification {
     pub publisher: Option<String>,
     pub succeeds: Vec<String>,
     pub sentinel_codes: Option<BTreeSet<String>>,
+    /// Not among [`Classification::facts`]: it changes what an order check says, never
+    /// what a statement citing the version means, so it must not move their premises.
+    pub current_codes_only: bool,
 }
 
 impl Classification {
@@ -136,6 +139,7 @@ pub fn classification(statement: &Statement, at: &Locator) -> Result<Classificat
         publisher: None,
         succeeds: Vec::new(),
         sentinel_codes: None,
+        current_codes_only: false,
     })
 }
 

@@ -675,6 +675,7 @@ pub(crate) fn compile_built(
             ctx.delivery_files(manifest, &mut refusals, &mut warnings),
         ),
     };
+    unlisted_codes(&answers.order, &mut warnings);
     let mut built = built;
     ctx.manual_files(layout, &mut built, &mut refusals);
     if layout == Layout::Delivery {
@@ -730,6 +731,27 @@ pub(crate) fn compile_built(
         files,
     };
     Ok((spec, warnings, built, project))
+}
+
+/// The order answer's warnings on filter entries the catalog passed on unchecked, which
+/// the mock then holds as written.
+fn unlisted_codes(order: &Order, warnings: &mut Vec<Warning>) {
+    const CODE: &str = "filter_code_unlisted";
+    let findings: Vec<(&str, &str, &str)> = match order {
+        Order::Logical(order) => (order.findings.iter())
+            .map(|f| (f.code.as_str(), f.path.as_str(), f.message.as_str()))
+            .collect(),
+        Order::Delivery(manifest) => (manifest.findings.iter())
+            .map(|f| (f.code.as_str(), f.path.as_str(), f.message.as_str()))
+            .collect(),
+    };
+    warnings.extend(findings.into_iter().filter(|(code, ..)| *code == CODE).map(
+        |(_, path, message)| Warning {
+            code: CODE,
+            at: path.to_owned(),
+            message: message.to_owned(),
+        },
+    ));
 }
 
 /// A rules entry for each project source, and none for another.

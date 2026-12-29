@@ -47,6 +47,10 @@ pub struct Classification {
     /// Known non-canonical codes in occurrence value sets bound to this version.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sentinel_codes: Option<Vec<String>>,
+    /// The publisher's list holds only the codes in use when it was fetched, so a code
+    /// retired before that is missing from it. Stated, never inferred.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub current_codes_only: bool,
     #[serde(default)]
     pub succeeds: Vec<String>,
 }

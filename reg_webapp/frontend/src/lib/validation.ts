@@ -103,6 +103,7 @@ const TITLES: Readonly<Record<string, string>> = {
   filter_code_unknown: "Code is not in this variable's code list",
   filter_prefix_unknown: "No code starts with this prefix",
   filter_codes_unchecked: "Codes could not be checked",
+  filter_code_unlisted: "Code not in a list of current codes only",
   filter_code_spelling: "Write this code without dots",
   filter_spelling_unstated: "Codes may be written with or without dots",
   filter_column_missing: "A file of this table lacks the filtered column",
