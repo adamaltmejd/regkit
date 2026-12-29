@@ -28,7 +28,9 @@ export function Landing() {
       <header class={styles.hero}>
         <h1 class={styles.title}>Register Research Toolkit</h1>
         <p class={styles.lead}>
-          Tools for agent-assisted work on Swedish microdata.
+          Find variables in Swedish registers, and let an AI agent such as
+          Claude Code or Codex write your analysis code without seeing the real
+          data.
         </p>
       </header>
       <DataHolders />
@@ -121,9 +123,10 @@ function Parts() {
         <section class={[styles.pane, styles.part]}>
           <h3>Write code on mock data</h3>
           <p>
-            On your computer, the plugin sets up a project folder around your
-            data order, <code>project_data.json</code>, and makes mock data with
-            the same tables, columns and codes as the real delivery.
+            On your computer, the regkit plugin for your agent sets up a project
+            folder around your data order, <code>project_data.json</code>, and
+            makes mock data with the same tables, columns and codes as the real
+            delivery.
           </p>
           <p>
             Your agent writes and tests the analysis on the mock data. It never
@@ -232,6 +235,10 @@ function AgentPlugin() {
             </code>
             <code>claude plugin install regkit@regkit</code>
           </Commands>
+          <p>
+            Then start Claude Code in an empty folder and write “Set up a
+            register project”, or type <code>/regkit:project-setup</code>.
+          </p>
         </TabsPanel>
         <TabsPanel value="codex" class={styles.panel}>
           <p>In a terminal:</p>
@@ -242,6 +249,10 @@ function AgentPlugin() {
             </code>
             <code>codex plugin add regkit@regkit</code>
           </Commands>
+          <p>
+            Then start Codex in an empty folder and write “Set up a register
+            project”.
+          </p>
         </TabsPanel>
         <TabsPanel value="other" class={styles.panel}>
           <p>
@@ -263,13 +274,14 @@ function Tools() {
       <h3 id="tools-title">Tools</h3>
       <p>
         Command-line tools that make mock data and run projects on a private
-        research server.
+        research server. The catalog works without them.
       </p>
+      <p>For Macs with Apple silicon and for Linux:</p>
       <Commands label="Homebrew install command">
         <code>brew install adamaltmejd/tap/regkit</code>
       </Commands>
       <p>
-        On Linux without Homebrew, ask your agent to run the plugin's{" "}
+        Without Homebrew, ask your agent to run the plugin's{" "}
         <code>scripts/install.sh</code>. On Windows, use WSL and install with
         Homebrew there.
       </p>

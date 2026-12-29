@@ -13,7 +13,8 @@ folder. In the commands below, `<plugin>` is that root.
   latest release, and whether the plugin is. It exits 1 if anything is
   behind or missing. In Claude Code the plugin also runs this check when a session
   starts and prints only what is behind or missing: it asks GitHub for the latest
-  release at most once a day and checks the local files every time. When Homebrew's
+  release at most once a day and checks the local files every time;
+  `REG_NO_UPDATE_CHECK=1` turns it off. When Homebrew's
   `regkit` is installed, the check compares its version and names any other copy of a
   tool that comes first on `PATH`; tell the user to remove that copy.
 - **Homebrew** (macOS arm64, Linux x86_64 and arm64), the main install:
@@ -26,7 +27,11 @@ folder. In the commands below, `<plugin>` is that root.
   `SHA256SUMS`, and its build attestation when `gh` is signed in, and installs nothing
   if any check fails (exit 2). Run it when a tool is missing or behind, and tell the
   user what it installed. It refuses (exit 2) when Homebrew's `regkit` is installed,
-  since its copies would shadow Homebrew's.
+  since its copies would shadow Homebrew's. `--dir <folder>` installs elsewhere (give it
+  to `--check` too), and `--no-modify-path` leaves the shell's startup files alone. On a
+  network with an egress allowlist, checking attestations also needs
+  `tuf-repo-cdn.sigstore.dev`, `tuf-repo.github.com` and
+  `tmaproduction.blob.core.windows.net`.
 
 An update of the plugin itself is the user's, from the plugin marketplace. On Windows,
 use WSL and install with Homebrew there. On any other platform, build from a checkout

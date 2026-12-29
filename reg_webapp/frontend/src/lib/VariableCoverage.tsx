@@ -350,7 +350,7 @@ export function VariableCoverage(props: {
                     timeline?.focus();
                   }}
                 >
-                  Clear period
+                  Clear years
                 </button>
               </Show>
             }
@@ -428,7 +428,7 @@ export function VariableCoverage(props: {
               }
             >
               {`The deliveries of ${unreadable()
-                .map((table) => props.names.get(table) ?? "a table")
+                .map((table) => props.names.get(table) ?? table)
                 .join(
                   " and ",
                 )} did not load, so nothing can be added or removed there. Retry, or reload the page.`}
@@ -449,7 +449,16 @@ export function VariableCoverage(props: {
               <a class="link" href="/project">
                 project page
               </a>
-              {" to add columns."}
+              {" to add variables."}
+            </p>
+          </Show>
+          <Show when={project().raw === null}>
+            <p class={styles.hint}>
+              {"Create a project on the "}
+              <a class="link" href="/project">
+                project page
+              </a>
+              {" to collect variables."}
             </p>
           </Show>
         </div>

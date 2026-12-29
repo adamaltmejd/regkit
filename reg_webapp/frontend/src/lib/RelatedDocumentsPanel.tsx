@@ -107,7 +107,7 @@ function DocumentRow(props: {
     <p class={styles.meta}>
       {`${
         props.document.kind === "parsed"
-          ? "Parsed text"
+          ? "Text from the document"
           : `PDF, ${bytesLabel(props.document.bytes)}`
       }; ${props.document.licence}`}
     </p>
@@ -121,6 +121,14 @@ function DocumentRow(props: {
       )}
     </Show>
   );
+  // A section shown alone names its document, which a group's heading else says.
+  const title = () => {
+    const { title, document_title } = props.document;
+    const inDocument = props.sourceLink && document_title?.trim();
+    return inDocument && inDocument !== title
+      ? `${title}, in ${inDocument}`
+      : title;
+  };
   return (
     <Show
       when={props.document.kind === "pdf"}
@@ -129,7 +137,7 @@ function DocumentRow(props: {
           class={pageStyles.disclosure}
           headingClass={pageStyles.disclosureHeading}
           buttonClass={pageStyles.disclosureButton}
-          label={<span>{props.document.title}</span>}
+          label={<span>{title()}</span>}
           beside={
             <>
               <Show when={props.sourceLink}>
@@ -185,7 +193,7 @@ function DocumentGroup(props: {
       beside={
         <>
           <p class={styles.meta}>
-            {`Parsed text; ${props.licences.join(", ")}`}
+            {`Text from the document; ${props.licences.join(", ")}`}
           </p>
           <a class={["link", styles.source]} href={props.url} title={props.url}>
             Source

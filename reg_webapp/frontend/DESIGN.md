@@ -248,8 +248,8 @@ attribute and nothing else. Do not pre-build it; design so that it stays that sm
 
 ## Words
 
-The site is a steward site (SWECOV now, IFAU next) and shows only what its steward
-holds. Screens use the researcher's words, never the catalog's internal model
+The site has two builds: a steward's site (SWECOV now, IFAU next), which shows only what
+its steward holds, and regkit.se, the global catalog (below). Screens use the researcher's words, never the catalog's internal model
 (maintainer 2026-11-04, #2066). The steward's own name, description and order
 instructions come from `/api/context`, never from code.
 
@@ -266,6 +266,7 @@ instructions come from `/api/context`, never from code.
   | Group                                                             | groups, part of                        |
   | Row identifier                                                    | row keys                               |
   | Classification, version                                           | class family, vintage                  |
+  | Data holder                                                       | provider, data provider                |
   | Table (in a project)                                              | source                                 |
   | Column, variable                                                  | binding                                |
   | Check                                                             | draft check, catalog check             |
@@ -432,7 +433,7 @@ The shell is a top bar and two browse columns beside a detail pane, not a rail.
   lists, searches and serves only what the steward holds, and every period it returns is
   the years held (crates/DESIGN.md). There is no scope control and no held or unheld
   wording anywhere in the SPA: it filters nothing by that, and reads no such field.
-  The first column, headed "Providers", then the selected register's or group's
+  The first column, headed "Data holders", then the selected register's or group's
   variables, one name per row with no period under it (maintainer 2026-11-04), then the
   detail pane. The open page decides what the first column shows, and nothing in it is
   opened or closed by hand (maintainer 2026-12-22):
@@ -545,7 +546,8 @@ The shell is a top bar and two browse columns beside a detail pane, not a rail.
   is no "Browse the data": the columns are always there on a wide screen, and the menu
   button opens them on a narrow one, maintainer 2026-11-11, #2403); classifications are browsed in the first column, not searched
   (Operator 2026-11-04, maintainer 2026-11-05). Each kind is one request for its first
-  four hits, and the palette follows no cursor. On a steward site the answer holds two
+  four hits, and the palette follows no cursor: a line under the list says when there are
+  more. On a steward site the answer holds two
   lists ranked apart, the catalog's `items` and the steward's own `steward.items`: the
   palette lists the catalog's hits, then the steward's, each in the server's order, a
   place listed once. The two ranks never merge; a list that pages follows each list's
@@ -630,7 +632,7 @@ The shell is a top bar and two browse columns beside a detail pane, not a rail.
   on a press, never on hover. The Install pane holds two short sections with a `border`
   rule between: "Agent plugin", one tab per agent ("Other agents" is the MCP URL and one
   sentence), and "Tools", one sentence on what they are for, the Homebrew command and
-  one short paragraph: on Linux without Homebrew the reader asks their agent to run the
+  one short paragraph: without Homebrew the reader asks their agent to run the
   plugin's `scripts/install.sh` (new rule, proposed by the implementer), and Windows
   users go to WSL and Homebrew there. It names no native Windows
   build (maintainer, 2026-12-21: "we do not test it"). The page never tells a reader to
@@ -951,7 +953,7 @@ are proposals approved through that instruction, rather than individual rulings.
   `accent-bg` between the thumbs, padded 8 px as the shade is, running through every
   lane; the study window's shade stays drawn, so a narrower add window shows the study
   window is larger, and an add window that reaches past the study window extends the
-  stronger band beyond it (maintainer answer on #2399, 2026-11-11). There is no legend. A "Clear period"
+  stronger band beyond it (maintainer answer on #2399, 2026-11-11). There is no legend. A "Clear years"
   floating ghost button drops the period, and stays visible while it differs. It sits
   in the existing gap above the drawing, centred on the selected years and clamped
   inside the track's edges, clear of the axis labels, thumbs and spans. It reserves no
@@ -1049,8 +1051,8 @@ are proposals approved through that instruction, rather than individual rulings.
   more than one version applies on the same days (successive versions give none,
   #2602). That finding's title and the add confirmation state the fact and do not advise a pin, which
   delivers one version only. The pin uses named versions from segments on this table overlapping the
-  source period, plus "Not pinned" to clear it. A stored pin outside those candidates
-  remains named and marked "not delivered in this period". Versions use a scrolling
+  source period, plus "Any version" to clear it. A stored pin outside those candidates
+  remains named and marked "not delivered in these years". Versions use a scrolling
   listbox, never chips. These controls also appear in plain rows where the drawing is not shown (the table did not load, or the period is invalid).
 
 - A variable whose **availability is narrower** than the window is information, not a
@@ -1091,7 +1093,7 @@ are proposals approved through that instruction, rather than individual rulings.
   data is drawn. A year-independent span (no start and no end, a timeless table's)
   begins at the axis start on a lane (and ends at its end, never past it), so its column
   stays pickable; a `VariableRow` has no dated years for it, so it draws a bare track
-  read as "No dated delivery." and does not count toward the axis. A one-year axis takes
+  read as "No years stated." and does not count toward the axis. A one-year axis takes
   a second year, the one before where the one after would pass the catalog's last year.
   A page's drawings share its one year range, so they compare by year, not pixel for
   pixel: a `VariableRow`'s bar column and the `Timeline` each have their own gutters. A
@@ -1369,8 +1371,8 @@ are proposals approved through that instruction, rather than individual rulings.
   count is the tables the register page offers as its table filter, counted on one
   table too (implementer proposals: the headings' words, the four-line cut, the 40rem
   list width, the single-table count).
-  Assistive technology reads "Delivered <years>", an open end as "from 1952" or "through
-  1990" as the period says it, never the axis bound ("No dated delivery." for a bare
+  Assistive technology reads "Years <years>", an open end as "from 1952" or "through
+  1990" as the period says it, never the axis bound ("No years stated." for a bare
   track) and, when bound, ", in the project"; the axis is decorative. Adding starts from
   the variable page, where the coverage `LaneGraph`, add window and add bar show which
   tables and years are added.
@@ -1576,7 +1578,7 @@ grow new visual language meanwhile.
   page), and leads with its glyph: "▲ Has warnings" in `warn`, "✕ Has problems" in `err`
   (a file that fails the structure check, or a project the catalog refuses to order;
   maintainer, 2026-12-09: one word for both, and project_data.json stays downloadable); not yet checked or in flight it is a plain `text-muted`
-  "Checking" with no glyph; a draft with no tables yet is the same plain "Empty", never
+  "Checking" with no glyph; a draft with no tables yet is the same plain "No tables yet", never
   an error, since nothing has gone wrong. A check that did not run (a rate limit, the
   network) is the same plain "Check did not run", never "Has problems": it says nothing
   about the project. A database not yet chosen, when nothing else is wrong, is the same
@@ -1610,7 +1612,7 @@ grow new visual language meanwhile.
   no period, and neither its card nor its link states years: the source's would claim
   the ones between, which its message leaves out. A finding that covers several of a table's columns
   names them ("Variable:" for one), more than four behind an "N variables" disclosure;
-  until the names land it shows a `Skeleton`, then "Name unavailable" for one still
+  until the names land it shows a `Skeleton`, then the id of one still
   missing (new rule, proposed by the implementer). A finding the server gives `columns`
   (a quality note, an unconfirmed end of coverage, the sensitive data note) names them in
   column pills, in its title after a colon and in its link between the table and the
@@ -1662,7 +1664,11 @@ grow new visual language meanwhile.
   not name keeps its finding and has no link; the card's other columns keep their
   years. Under the buttons, the steward's `order_instructions` from
   `/api/context` as sent (its own line breaks, no markdown, never text from code), then
-  the verdict, "Tables" (one card per table) and "What will be delivered". A card's
+  the verdict, "Tables" (one card per table) and "What will be delivered". On regkit.se,
+  which orders nothing, a line in that place says so and what the file is for, and the
+  last section is headed "Data in this project", with a note under a row identifier that is a
+  personal identity number (a variable named `personnr`, or `personnr-` and whose it is):
+  these are normally delivered as serial numbers. A card's
   column years load with its own table, not with other cards: a column the catalog does
   not know shows its own error and leaves the card's other columns their years, and
   adding or removing a column reloads no other (#2232). There is one check and no button
@@ -1689,7 +1695,7 @@ grow new visual language meanwhile.
   previous check's answer (not a check that did not run) with `aria-busy`; the banner's
   plain `text-muted` "Checking" shows in its place only when there is none, or when a
   table or column was added, removed or moved since, so
-  the earlier findings would sit on the wrong card. A draft with no tables is "Empty"
+  the earlier findings would sit on the wrong card. A draft with no tables has "No tables yet"
   and is not checked. "What will be delivered" is the order the catalog would serve,
   shown only when the project can be ordered: per table its name and years, each column
   as a column pill (with its years only where they differ from the table's) beside the
@@ -1903,7 +1909,7 @@ grow new visual language meanwhile.
   no "Loading…" line beside it. A name still loading inside a heading or link is a
   `NameSkeleton`: the inline line plus visually hidden text ("Loading table name"), so
   the heading keeps a name. Loading is not failure: only a settled miss shows the
-  fallback (a table's join key, "Variable name unavailable"), and only after the names
+  fallback (a table's join key, a variable's id), and only after the names
   the project check gives: a variable this steward does not offer has no page to read a
   name from, so its finding and the order name it (#2220). A source card's timeline
   region shows one info `StatusRow`, "Loading years…", in place of the graph while it

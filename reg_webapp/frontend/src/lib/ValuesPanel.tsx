@@ -484,7 +484,7 @@ function FamilyEntry(props: FamilyProps) {
   const sources = () => sourceNames(props.family);
   const longScope = () => scope(props.uses).length > 4;
   const name = () =>
-    sources().toSorted((a, b) => a.length - b.length)[0] ?? "Unnamed value set";
+    sources().toSorted((a, b) => a.length - b.length)[0] ?? "Unnamed code list";
   return (
     <Disclosure
       class={styles.entry}
@@ -603,9 +603,7 @@ function Tables(props: {
       const own = scopeKey(uses);
       return own === whole ? "" : own;
     }).map(([own, same]) => ({
-      names: same
-        .map(([table]) => props.names.get(table) ?? "Table name unavailable")
-        .join("; "),
+      names: same.map(([table]) => props.names.get(table) ?? table).join("; "),
       uses: own ? same[0][1] : null,
     }));
   };
@@ -724,8 +722,7 @@ function FamilyBody(
     scopeDetails?: boolean;
   },
 ) {
-  const tableName = (table: string) =>
-    props.names.get(table) ?? "Table name unavailable";
+  const tableName = (table: string) => props.names.get(table) ?? table;
   const differs = () => {
     const { differing, codes } = props.family;
     return differing === codes
@@ -782,11 +779,14 @@ function FamilyBody(
           when={props.sources.length > 4}
           fallback={
             <p class={styles.muted}>
-              {`${props.sources.length === 1 ? "Source name" : "Source names"}: ${props.sources.join("; ")}`}
+              {`${props.sources.length === 1 ? "Name of the code list" : "Names of the code lists"} at the data holder: ${props.sources.join("; ")}`}
             </p>
           }
         >
-          <Disclosure buttonClass={styles.contextButton} label="Source names">
+          <Disclosure
+            buttonClass={styles.contextButton}
+            label="Names of the code lists at the data holder"
+          >
             {() => (
               <ul class={[pageStyles.plainList, styles.muted]}>
                 <For each={props.sources}>{(name) => <li>{name}</li>}</For>

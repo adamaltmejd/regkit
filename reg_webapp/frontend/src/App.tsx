@@ -184,7 +184,7 @@ export function App() {
       </Boundary>
       <Show when={context().error}>
         <StatusRow tone="error" live="alert" class={styles.contextError}>
-          {`The deployment details did not load (${context().error}). Reload the page to try again.`}
+          {`The site's settings did not load (${context().error}). Reload the page to try again.`}
         </StatusRow>
       </Show>
       {/* The home page has no register to list, so no variables column;
@@ -194,7 +194,7 @@ export function App() {
         data-browser-open={browserOpen() ? "" : undefined}
         data-page={onHome() ? (REGKIT_SITE ? "start" : "home") : undefined}
       >
-        <Boundary what="The provider list" class={styles.browse}>
+        <Boundary what="The list of data holders" class={styles.browse}>
           <BrowseTree
             id={REGISTER_BROWSER}
             class={styles.browse}

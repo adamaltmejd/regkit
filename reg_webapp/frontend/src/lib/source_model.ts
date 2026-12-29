@@ -164,7 +164,7 @@ export function sourceModel({
     const name =
       names.get(id) ??
       findings.map((issue) => issueNames(issue).get(id)).find(Boolean) ??
-      "Variable name unavailable";
+      id;
     const onTable = (segments.get(id) ?? []).filter(
       (segment) => segment.table === source.table,
     );
@@ -309,7 +309,7 @@ export function sourceModel({
       graph && stored && wholeYears?.length !== 1
         ? wholeYears
           ? "Moving a thumb replaces these years with one span."
-          : "Moving a thumb replaces this period with whole years."
+          : "Moving a thumb replaces these dates with whole years."
         : null,
     releases: {
       years: catalogPeriodRuns(shared.flatMap((days) => days.periods)),

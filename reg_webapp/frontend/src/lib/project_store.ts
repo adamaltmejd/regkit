@@ -65,7 +65,7 @@ function replace(raw: string | null, persist: boolean): void {
       else localStorage.setItem(SAVED_KEY, lastDownloaded);
     } catch {
       storageError =
-        "The browser could not save this draft. Download project_data.json to keep it.";
+        "The browser could not save this project. Download project_data.json to keep it.";
     }
   }
   publish({
@@ -109,7 +109,7 @@ function follow(event: StorageEvent): void {
     publish({
       ...snapshot,
       storageError:
-        "The browser could not read its saved draft, so this tab may be out of date. Reload the page.",
+        "The browser could not read the saved project, so this tab may be out of date. Reload the page.",
     });
   }
 }
@@ -230,7 +230,7 @@ export function startDraftLifecycle(): void {
     publish({
       ...snapshot,
       storageError:
-        "The browser could not read its saved draft. Open project_data.json to continue.",
+        "The browser could not read the saved project. Open project_data.json to continue.",
     });
   }
 }

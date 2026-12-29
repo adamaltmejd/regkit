@@ -446,7 +446,7 @@ export function ProviderColumn(props: {
           ? null
           : filtering()
             ? `No variables match “${needle().trim()}”. Clear the filter to list them all.`
-            : "This provider lists no variables."
+            : "This data holder lists no variables."
       }
       class={props.class}
       scroller={(element) => {

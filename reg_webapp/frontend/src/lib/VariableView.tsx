@@ -222,7 +222,7 @@ function VariablePage(props: {
             value: (
               <EntityPill
                 entity="table"
-                name={names().get(oneTable() ?? "") ?? "Table name unavailable"}
+                name={names().get(oneTable() ?? "") ?? oneTable() ?? ""}
                 href={catalogHref(oneTable() ?? "")}
               />
             ),

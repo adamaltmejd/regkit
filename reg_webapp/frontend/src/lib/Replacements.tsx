@@ -66,8 +66,7 @@ export function Replacements(props: {
     const register = registerOf(fqid);
     if (register === props.register) return "";
     // Unnamed while the register loads (`""`).
-    const name =
-      props.registerNames.get(register) ?? "Register name unavailable";
+    const name = props.registerNames.get(register) ?? register;
     return name && ` in ${name}`;
   };
   return (

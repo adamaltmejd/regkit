@@ -13,9 +13,8 @@ bundles five skills:
   | `project-setup`              | Skill: sets up a project folder, new or existing: research spec, run script, pipeline layout, pinned export gate, agent instructions.               |
   | `research`                   | Skill: the work in a set-up project: questions, analyses, mock runs, batches for MONA or another server, and importing approved results.            |
 
-Start a project with `project-setup`; projects are written in R. The catalog tools need
-nothing beyond the plugin. Mock data needs the `reg-mock` binary, and a project's
-pipeline and export gate need R where they run; a project on a private server with the
+Projects are written in R. The catalog tools need nothing beyond the plugin. Mock data
+needs the `reg-mock` binary, and a project's pipeline and export gate need R where they run; a project on a private server with the
 toolkit's runner also needs the `reg-run` and `reg-export-gate` binaries ("Local tools"
 below). Locally the project template uses [rv](https://github.com/A2-ai/rv) for
 packages, [air](https://posit-dev.github.io/air/) for formatting and
@@ -27,14 +26,7 @@ says what an existing project changes.
 ## Install
 
 The plugin ships with the toolkit's releases and has their version: both clients install
-it from the tag `plugin`, which each release moves. To update it:
-
-```sh
-claude plugin marketplace update regkit && claude plugin update regkit@regkit
-codex plugin marketplace upgrade && codex plugin add regkit@regkit
-```
-
-Codex needs the `add`: `upgrade` alone can report an older plugin as up to date.
+it from the tag `plugin`, which each release moves.
 
 ### Claude Code
 
@@ -45,25 +37,38 @@ claude plugin marketplace add adamaltmejd/regkit --sparse .claude-plugin plugins
 claude plugin install regkit@regkit
 ```
 
-`--sparse` fetches the plugin's folders alone. The in-session `/plugin marketplace add`
-has no such option and downloads the whole repository.
-
 The tools appear as `mcp__plugin_regkit_catalog__<tool>`, and the skills as
 `/regkit:<skill>`.
 
 ### Codex
 
-Add the marketplace from the public GitHub repo and install the plugin:
+In a terminal:
 
-```bash
+```sh
 codex plugin marketplace add adamaltmejd/regkit --sparse .agents/plugins --sparse plugins/regkit
 codex plugin add regkit@regkit
 ```
 
+### First step
+
+Open your agent in an empty folder, or in the folder of a project you already have, and
+write "Set up a register project". In Claude Code you can also type
+`/regkit:project-setup`.
+
+### Update
+
+```sh
+claude plugin marketplace update regkit && claude plugin update regkit@regkit
+codex plugin marketplace upgrade && codex plugin add regkit@regkit
+```
+
+Codex needs the `add`: `upgrade` alone can report an older plugin as up to date.
+
 ### Local tools
 
-`reg-mock`, `reg-run` and `reg-export-gate` always run at the latest release. Install
-them with [Homebrew](https://brew.sh) on macOS arm64, Linux x86_64 and Linux arm64:
+`reg-mock`, `reg-run` and `reg-export-gate` always run at the latest release. The catalog
+works without them. They run on Macs with Apple silicon and on Linux (x86_64 and arm64);
+install them with [Homebrew](https://brew.sh):
 
 ```sh
 brew install adamaltmejd/tap/regkit
@@ -74,22 +79,12 @@ not run them itself. A sandboxed agent without access to GitHub cannot install t
 tools, so install them before it starts. On Windows, use WSL and install with Homebrew
 there.
 
-Without Homebrew, the plugin's `scripts/install.sh` installs or updates them in
-`~/.local/bin` on the same platforms. It refuses when Homebrew's `regkit` is installed,
-since its copies would shadow Homebrew's. It checks each file against the release's `SHA256SUMS`,
-and its build attestation when `gh` is signed in. Checking attestations reaches the
-Sigstore TUF hosts (`tuf-repo-cdn.sigstore.dev`, `tuf-repo.github.com`) and GitHub's
-attestation storage, `tmaproduction.blob.core.windows.net`, so a network with an egress
-allowlist must allow all three.
+Without Homebrew, ask the agent to run the plugin's installer, which puts them in
+`~/.local/bin` and checks each download against the release. On any other platform, such
+as an Intel Mac, build them from a checkout (`cargo build --release -p <tool>`).
 
-`--check` prints whether the tools are at the latest release instead (exit 1 if
-anything is behind), `--dir` installs elsewhere, and `--no-modify-path` leaves the
-shell's startup files alone. With Homebrew's `regkit` installed, `--check` checks its
-version and names any other copy of a tool that comes first on `PATH`. In Claude Code
-the plugin runs the check when a session starts and prints only what is behind or
-missing: it asks GitHub for the latest release
-at most once a day and checks the local files every time; `REG_NO_UPDATE_CHECK=1` turns
-it off.
+In Claude Code the plugin checks for updates when a session starts and says what is behind
+or missing; `REG_NO_UPDATE_CHECK=1` turns that off.
 
 Without Homebrew and without the plugin, download the binaries for your platform from the
 [latest release](https://github.com/adamaltmejd/regkit/releases/latest),
