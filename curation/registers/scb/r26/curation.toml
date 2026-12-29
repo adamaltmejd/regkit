@@ -908,6 +908,24 @@ evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2000.toml
 
 [[statement]]
 kind = "set"
+subject = "jobbregistret: jurform @2009..2021"
+fields = { "classification" = "class/jurform/jurform2000" }
+evidence = "The 2009-2021 rows carry the list of 1999-2005: 36 of its 37 codes are codes of Juridisk form 2000 with that version's labels (84 is \"Landsting\", which the 2020 version calls \"Regioner\"), and 00 is unknown."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstallen: jurform @1999..2021"
+fields = { "classification" = "class/jurform/jurform2000" }
+evidence = "Same list as the jobs register's column: 36 of its 37 codes are codes of Juridisk form 2000 with that version's labels, and 00 is unknown."
+
+[[statement]]
+kind = "set"
+subject = "individer: jurform @1999..2021"
+fields = { "classification" = "class/jurform/jurform2000" }
+evidence = "Same list as the jobs register's column: 36 of its 37 codes are codes of Juridisk form 2000 with that version's labels, and 00 is unknown."
+
+[[statement]]
+kind = "set"
 subject = "fad-arbetsstallen: {jurform1,jurform2}"
 fields = { "classification" = "class/jurform/jurform2020" }
 evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2020.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2020"
@@ -947,6 +965,12 @@ kind = "set"
 subject = "jobbregistret: sektor @1999..2008"
 fields = { "classification" = "class/sektor/sektor2000" }
 evidence = "python-builder-pre-cutover:curation/classifications/SEKTOR2000.toml:21\n\nLegacy exact value-set label: Standard för institutionell sektorindelning 2000"
+
+[[statement]]
+kind = "set"
+subject = "jobbregistret: sektor @2009..2013"
+fields = { "classification" = "class/sektor/sektor2000" }
+evidence = "The 2009-2013 rows carry the list of 1999-2008, which SCB names for 1999-2013: 45 of its 46 codes are codes of the 2000 institutional sector standard with the same labels, and 000 is unknown."
 
 [[statement]]
 kind = "set"

@@ -15942,6 +15942,12 @@ evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\
 
 [[statement]]
 kind = "set"
+subject = "individer-16-84-ar-ulf: ba0040 @1990"
+fields = { "classification" = "class/lkf/lkf1990" }
+evidence = "The 1990 column carries the list of 1991, which SCB names LKF 1989, 1990 and 1991: all 2,592 codes are in LKF 1990, and the three editions hold the same codes."
+
+[[statement]]
+kind = "set"
 subject = "individer-16-84-ar-ulf: ba0040 @1993"
 fields = { "classification" = "class/lkf/lkf1993" }
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1993.toml:22\n\nLegacy exact value-set label: LKF 1993-01-01/ Län, kommuner och församlingar"

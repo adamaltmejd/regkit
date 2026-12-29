@@ -56,6 +56,12 @@ evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\
 
 [[statement]]
 kind = "set"
+subject = "fastigheter: lan @2020-01-01"
+fields = { "classification" = "class/lkf/lkf2020" }
+evidence = "The 2020 county column carries the same 21 codes as the property table's other years and as the owner and tax unit tables' 2020 columns, which are bound to the edition of each year."
+
+[[statement]]
+kind = "set"
 subject = "taxeringsenheter: {kommun,lan} @2020-01-01"
 fields = { "classification" = "class/lkf/lkf2020" }
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"

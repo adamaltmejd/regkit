@@ -217,6 +217,18 @@ evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\
 
 [[statement]]
 kind = "set"
+subject = "bransch-kommun-ar: ng1 @2019..2025"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "The annual table carries the list of the monthly table's ng1: 821 of its 822 codes are codes of SNI 2007, and 00000 is unknown."
+
+[[statement]]
+kind = "set"
+subject = "arbetsstalle-manad: jeng1 @2007..2018"
+fields = { "classification" = "class/sni/sni2007" }
+evidence = "The 2007-2018 row carries the list of the column's 2019-2025 rows: 821 of its 822 codes are codes of SNI 2007, and 00000 is unknown. SCB's list name also mentions SNI92 and SNI2002, but the codes are SNI 2007's."
+
+[[statement]]
+kind = "set"
 subject = "bransch-kommun-ar: ng169"
 fields = { "classification" = "class/sni/sni1969" }
 evidence = "python-builder-pre-cutover:curation/classifications/SNI69.toml:20\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 69"

@@ -163,6 +163,12 @@ evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\
 
 [[statement]]
 kind = "set"
+subject = "registerdata-for-integration: kommun @1997..2005"
+fields = { "classification" = "class/lkf/lkf2007" }
+evidence = "The 1997-2005 rows carry the list of 2006, named \"LKF 2007-01-01\": its 290 codes and labels are those of LKF 2007, with Heby (0331) in Uppsala county, so these years are stated in the 2007 division."
+
+[[statement]]
+kind = "set"
 subject = "var:ald1"
 fields = { "sets" = ["alder"] }
 evidence = "Åldersgruppering och ålder tillhör samma grupp; variabeln mäter ålder.\ncatalog:occurrence-locators:variable:41384\ncatalog:variable_text:41380:19358:19723\ncatalog:variable_text:41380:9862:18993"
