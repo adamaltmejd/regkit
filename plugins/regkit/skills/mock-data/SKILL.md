@@ -258,6 +258,6 @@ every file. Right after setup the pipeline has no analysis and reads none: `comp
 - To make the mock closer for a specific test, add a post-step in the project that edits
   the generated files; keep it in the project's own code, not in the spec. It must keep
   each file's `reg_mock` metadata, which `arrow::write_parquet(df, ...)`
-  drops (the next mock run stops: `the mock label does not match the mode`): write an
+  drops (the next mock run stops: `<file> is not marked as mock data, and this is a mock run`): write an
   Arrow Table that carries the original's `$metadata`.
 - Geometry, uuid and binary columns, and SQL storage the runner refuses, are refused.

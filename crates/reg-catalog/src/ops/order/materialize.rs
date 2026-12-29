@@ -329,7 +329,7 @@ fn build(
             findings.push(at(
                 "file_name_unsafe",
                 format!(
-                    "The stored file name {:?} of table {:?} is {reason}.",
+                    "The stored file name {:?} of table {:?} is invalid: {reason}.",
                     holding.file_name, holding.label
                 ),
             ));

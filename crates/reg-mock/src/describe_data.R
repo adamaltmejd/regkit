@@ -2811,8 +2811,9 @@ run_describe <- function() {
       p <- file.path("src", nm)
       if (!file.exists(p) || file_hash_lf(p) != cfg$PINS[[nm]]) {
         stop(
-          "src/", nm, " differs from the version this project is pinned to: upload the ",
-          "project's own copy again, unedited"
+          "src/", nm, " is missing or differs from the version this project is pinned to: ",
+          "upload the project's own copy again, unedited. After a plugin upgrade, upload ",
+          "run.R too"
         )
       }
     }
