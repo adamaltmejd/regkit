@@ -4190,12 +4190,13 @@ refused (`Type::Strings`); the most on one page today is 101.
 `period` and `table`, answers the codes of every list `segments` places there in one call,
 through the same families. Each family states the years the variable uses its lists and a
 row states its own only where they are fewer, in the period grammar. They are calendar
-years, as the site reads them, not the days `segments` states: a list stated for one day a
-year holds that year, and a school year stays one. A list says which table and column use it
-only where there are several. Years with no code list are listed apart (`unlisted`) with the
-classification named there, so the union never passes for the whole period; a
-classification's own codes are not merged in. Families come newest first, and each pages on
-its own.
+years, as the site reads them, not the days `segments` states: spans that meet are joined
+first, then a run of school years (1 July to 30 June) stays one and any other run is read as
+the calendar years it falls in, so a list stated for one day a year holds that year. A list
+says which table and column use it only where there are several. Years with no code list are
+listed apart (`unlisted`) with the classification named there, so the union never passes for
+the whole period; a classification's own codes are not merged in. Families come newest
+first, and each pages on its own.
 
 **`schema` states the latest.** A line's type, length and value set are those of its latest
 segment in the period, and `varies` names those that differ between its segments.

@@ -166,7 +166,7 @@ http = ["GET /api/values"]
 tool = "values"
 params = { ref = "ref?", period = "period?", table = "ref?", value_set = "hash?", value_sets = "string[]?", classification = "ref?", compare = "ref?", code = "string?", label = "string?", level = "string?", parent = "string?", q = "string?", limit = "limit?", cursor = "cursor?" }
 result = "with `ref`: `variable`, `families` (as for `value_sets`, each also with its `period` and each list with `used`, rows with a `period` where narrower) and `unlisted` ([{`classification`?, `used`}]); else Page<ValueItem> plus `value_set` (ValueSetRef) and `total` (matches of `q` in the whole set); with `value_sets`: `families`, each its `value_sets` (ValueSetRef), `codes`, `differing`, a page of merged rows (`items`, `next_cursor`) and their `total`; with `code`: Page<ValueSetRef>, ordered by hash; with `compare`: Page<ValueChange> plus `counts`, `classification` and `compare`"
-errors = ["invalid_parameter", "invalid_ref", "not_found", "retired_ref", "ambiguous_ref", "invalid_period", "invalid_cursor", "stale_cursor"]
+errors = ["invalid_parameter", "invalid_ref", "not_found", "retired_ref", "ambiguous_ref", "invalid_period", "table_is_register", "invalid_cursor", "stale_cursor"]
 note = """Four modes. By variable: `ref`, narrowed by `period` and `table` (which only go \
 with it), answers as families, as `value_sets` does below, the lists of the rows `segments` \
 serves there (on a steward, the held rows), ordered by the last use, and the families \
@@ -194,7 +194,8 @@ references and that hold that (code, label) pair, as `[ValueSetRef]` ordered by 
 (`search_code_valueset`); this is the drill-down from a `code` search hit, and each \
 set's variables follow from `segments`' value set. Exactly one of `value_set`, \
 `value_sets`, `classification`, `code` and `ref`, otherwise `invalid_parameter`; `label` is valid only \
-with `code`; `level`, `parent` and `q` apply to the content mode only. In content \
+with `code`; `level` and `parent` apply to the content mode only, and `q` to it, `ref` \
+and `value_sets`. In content \
 mode items are in \
 `ord` order (`vs_item` PK). The blank code `""` is an item like any other; a segment \
 without a value set has `value_set: null` and is never asked here by content. `level` narrows to \

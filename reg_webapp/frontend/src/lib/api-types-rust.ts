@@ -2219,8 +2219,8 @@ export interface components {
              */
             items: components["schemas"]["FamilyRow"][];
             /**
-             * @description The rows after `items`: the same request with this as `cursor`, and with
-             *     `value_sets` (not `ref`) set to this family's hashes, in this order.
+             * @description Continues the rows after `items`, as `cursor`. With `ref`, repeat the same request.
+             *     With `value_sets`, set it to this family's hashes, in the order given here.
              */
             next_cursor: string | null;
             /**

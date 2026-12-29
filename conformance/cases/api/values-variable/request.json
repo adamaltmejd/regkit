@@ -61,6 +61,14 @@
       "operation": "values",
       "path": "/api/values",
       "query": {
+        "ref": "demo/sg/poang",
+        "table": "demo/sg"
+      }
+    },
+    {
+      "operation": "values",
+      "path": "/api/values",
+      "query": {
         "code": "5",
         "period": "2019"
       }

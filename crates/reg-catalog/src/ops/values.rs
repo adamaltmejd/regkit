@@ -2,7 +2,6 @@
 //! value sets as merged tables, or the value sets that hold a (code, label) pair.
 
 use std::cmp::Reverse;
-use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use reg_core::days::{self, Span};
@@ -212,8 +211,8 @@ pub struct ValueFamily {
     items: Vec<FamilyRow>,
     /// The rows in the whole table, or those matching `q`.
     total: usize,
-    /// The rows after `items`: the same request with this as `cursor`, and with
-    /// `value_sets` (not `ref`) set to this family's hashes, in this order.
+    /// Continues the rows after `items`, as `cursor`. With `ref`, repeat the same request.
+    /// With `value_sets`, set it to this family's hashes, in the order given here.
     #[schema(required = true)]
     next_cursor: Option<String>,
 }
@@ -735,34 +734,24 @@ fn merged(server: &Server, params: &Params) -> Result<Value, Error> {
 }
 
 /// The rows of a variable's list that have a value set, by its hash.
-type Listing<'s> = Vec<(String, Vec<&'s Stretch>)>;
+type Listing<'s> = Vec<(&'s str, Vec<&'s Stretch>)>;
 
 /// The rows of a variable's list that have no value set, by their classification version.
 type Unlisting<'s> = BTreeMap<Option<&'s str>, Vec<&'s Stretch>>;
 
-/// `stretches` by their value set's hash (by content, since a steward's origins number one
-/// list apart), the list used last last, so a code with two labels reads them in the order
-/// they held; and those with no value set.
-fn by_list<'s>(
-    origins: &[Connection],
-    stretches: &'s [Stretch],
-) -> Result<(Listing<'s>, Unlisting<'s>), Error> {
-    let mut coded: BTreeMap<String, Vec<&Stretch>> = BTreeMap::new();
+/// `stretches` by their value set, the list used last last, so a code with two labels
+/// reads them in the order they held; and those with no value set.
+fn by_list(stretches: &[Stretch]) -> (Listing<'_>, Unlisting<'_>) {
+    let mut coded: BTreeMap<&str, Vec<&Stretch>> = BTreeMap::new();
     let mut unlisting = Unlisting::new();
-    let mut hash_of: HashMap<(usize, i64), String> = HashMap::new();
     for stretch in stretches {
-        let Some(id) = stretch.valueset_id else {
-            let classification = stretch.classification.as_deref();
-            unlisting.entry(classification).or_default().push(stretch);
-            continue;
-        };
-        let hash = match hash_of.entry((stretch.origin, id)) {
-            Entry::Occupied(read) => read.into_mut(),
-            Entry::Vacant(unread) => {
-                unread.insert(shape::value_set(&origins[stretch.origin], id)?.set.hash)
-            }
-        };
-        coded.entry(hash.clone()).or_default().push(stretch);
+        match stretch.list.as_deref() {
+            Some(hash) => coded.entry(hash).or_default().push(stretch),
+            None => unlisting
+                .entry(stretch.classification.as_deref())
+                .or_default()
+                .push(stretch),
+        }
     }
     let mut coded: Vec<_> = coded.into_iter().collect();
     coded.sort_by_key(|(_, used)| {
@@ -771,7 +760,7 @@ fn by_list<'s>(
             used.iter().map(|s| s.start).max(),
         )
     });
-    Ok((coded, unlisting))
+    (coded, unlisting)
 }
 
 /// What a variable request asks about: its days, and whether its rows are in more than one
@@ -798,18 +787,19 @@ impl<'a> Asked<'a> {
     }
 
     /// The years `stretches` fall in, cut to the days asked for, in the period grammar:
-    /// what the site says of them. A school year (1 July to 1 July) stays one, an open
-    /// end open.
+    /// what the site says of them. Spans that meet are joined first; then a school year
+    /// (1 July to 1 July) stays one, any other span is widened to its calendar years, and
+    /// an open end stays open.
     fn years<'s>(&self, stretches: impl IntoIterator<Item = &'s Stretch>) -> String {
         let open = self.server.open;
         let year = |day: i64| -> i32 { iso_day(day)[..4].parse().expect("an ISO year") };
         let first_day = |year: i32| {
             reg_core::iso_day_number(&format!("{year:04}-01-01")).expect("a year's first day")
         };
-        let claimed = stretches
+        let spans = stretches.into_iter().map(|s| (s.start, s.end)).collect();
+        let claimed = days::merge(spans)
             .into_iter()
-            .map(|s| {
-                let (start, end) = (s.start, s.end);
+            .map(|(start, end)| {
                 if [start, end]
                     .iter()
                     .all(|&day| iso_day(day).ends_with("-07-01"))
@@ -845,7 +835,10 @@ impl<'a> Asked<'a> {
         }
         by.into_values()
             .map(|own| {
-                let last = own.iter().max_by_key(|s| s.end).expect("a row");
+                let last = own
+                    .iter()
+                    .max_by_key(|s| (s.end, s.start, &s.column))
+                    .expect("a row");
                 ListUse {
                     table: self.several_tables.then(|| last.table.clone()),
                     column: self.several_columns.then(|| last.column.clone()),
@@ -883,8 +876,8 @@ fn by_variable(server: &Server, params: &Params) -> Result<Value, Error> {
     let mut stretches = segments::stretches(&origins, &hit.pid, table.as_deref())?;
     stretches.retain(|s| s.start < days.1 && days.0 < s.end);
     let asked = Asked::new(server, days, &stretches);
-    let (coded, unlisting) = by_list(&origins, &stretches)?;
-    let hashes: Vec<&str> = coded.iter().map(|(hash, _)| hash.as_str()).collect();
+    let (coded, unlisting) = by_list(&stretches);
+    let hashes: Vec<&str> = coded.iter().map(|(hash, _)| *hash).collect();
     let mut texts = Texts::default();
     let lists = listed(server, &hashes, &mut texts)?;
     let mut tables = tables(params, &lists, &texts);

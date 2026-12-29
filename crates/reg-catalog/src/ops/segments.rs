@@ -317,12 +317,13 @@ pub(super) fn classified(
         .collect())
 }
 
-/// What `values` reads of one row of a variable's list: where it is, over which
-/// `[start, end)` days, and what codes it.
+/// What `values` reads of a variable's list: the `[start, end)` days over which one value
+/// set (or, with none, one classification version) codes it in one table under one column
+/// name.
 pub(super) struct Stretch {
-    /// Index of the database origin `valueset_id` belongs to.
-    pub(super) origin: usize,
-    pub(super) valueset_id: Option<i64>,
+    /// The value set's hash.
+    pub(super) list: Option<String>,
+    /// The classification version of rows with no value set.
     pub(super) classification: Option<String>,
     pub(super) table: String,
     pub(super) column: String,
@@ -330,24 +331,63 @@ pub(super) struct Stretch {
     pub(super) end: i64,
 }
 
-/// The rows of `variable`'s list as `segments` places them, in `table` when given.
+/// The rows of `variable`'s list as `segments` places them, in `table` when given, joined
+/// where they meet: a row is cut where its wording, form or file changes, which says
+/// nothing of the years a list holds, and a school year cut in January is one.
 pub(super) fn stretches(
     origins: &[Connection],
     variable: &str,
     table: Option<&str>,
 ) -> Result<Vec<Stretch>, Error> {
-    Ok(listed(origins, variable, table, None)?
-        .into_iter()
-        .map(|row| Stretch {
-            origin: row.origin,
-            valueset_id: row.valueset_id,
-            classification: row.segment.classification,
+    let mut stretches = Vec::new();
+    // By content, since a steward's origins number one list apart.
+    let mut hashes: HashMap<(usize, i64), String> = HashMap::new();
+    for row in listed(origins, variable, table, None)? {
+        let list = match row.valueset_id.map(|id| hashes.entry((row.origin, id))) {
+            None => None,
+            Some(Entry::Occupied(read)) => Some(read.get().clone()),
+            Some(Entry::Vacant(unread)) => {
+                let hash: String = origins[row.origin]
+                    .prepare_cached("SELECT hash FROM valueset WHERE id = ?")?
+                    .query_row([unread.key().1], |hit| hit.get(0))?;
+                Some(unread.insert(hash).clone())
+            }
+        };
+        stretches.push(Stretch {
+            classification: row.segment.classification.filter(|_| list.is_none()),
+            list,
             table: row.segment.table,
             column: row.segment.column,
             start: row.start,
             end: row.end,
-        })
-        .collect())
+        });
+    }
+    let folded = |s: &Stretch| reg_core::fold_identity(&s.column);
+    stretches.sort_by_cached_key(|s| {
+        (
+            s.list.clone(),
+            s.classification.clone(),
+            s.table.clone(),
+            folded(s),
+            s.start,
+            s.end,
+            s.column.clone(),
+        )
+    });
+    stretches.dedup_by(|next, run| {
+        let joined = next.list == run.list
+            && next.classification == run.classification
+            && next.table == run.table
+            && folded(next) == folded(run)
+            && next.start <= run.end;
+        // Under the column name written last.
+        if joined && next.end >= run.end {
+            run.end = next.end;
+            run.column = std::mem::take(&mut next.column);
+        }
+        joined
+    });
+    Ok(stretches)
 }
 
 /// The variables `values` names, each resolved in its own origin (as a ref is), in
