@@ -43,7 +43,9 @@ register metadata catalog operated by the plugin author: the global catalog at
 - **The catalog browser** (on regkit.se and the stewards' hosts) handles a project draft in
   four ways:
   - **Kept in the browser.** The draft is saved in the browser's local storage, on your
-    machine only.
+    machine only. So are the copy you last downloaded, to show whether the draft has
+    changed since, and a count of the page's recent requests to the catalog, to stay under
+    the server's limit.
   - **Sent for checking.** While a project is open in the browser, the browser sends it
     to the catalog's server to check it. A project with tables is sent whole: each time
     the site is opened or reloaded, about a third of a second after each edit, and when
@@ -63,7 +65,10 @@ register metadata catalog operated by the plugin author: the global catalog at
     requests, recorded like any other browsing: the usage entry holds the register or
     table id, and that id can be counted in the monthly totals.
   - **Pick record.** Adding a variable records the variable id, the browser family and
-    the country, kept 3 months; the id can also be counted in the monthly totals.
+    the country, kept 3 months; the id can also be counted in the monthly totals. An
+    `order` call your agent makes over MCP is recorded the same way: beside the request's
+    own entry, one entry for each variable in the project (at most 100), with the client
+    family in place of the browser's.
 
   The `data.swecov.se` website also uses Cloudflare Web Analytics, which sets no cookie.
 - **Sites with a password.** A data steward's site that asks for a password sets one
@@ -92,6 +97,12 @@ register metadata catalog operated by the plugin author: the global catalog at
   signed in, the installer also checks each file's build attestation, which contacts
   GitHub and Sigstore (`tuf-repo-cdn.sigstore.dev`, `tuf-repo.github.com` and
   `tmaproduction.blob.core.windows.net`).
+- **The runner (`reg-run`).** Its commands talk to the research server you name, over
+  your own ssh connection, and to no server of the plugin author. They send the code you
+  push and your commands, and bring back status codes, a person's notes and the results a
+  person has approved. `reg-run update` asks GitHub for the toolkit's release, through the
+  GitHub CLI, and copies it to that server. On the server, the runner downloads R packages
+  from the package repositories its owner allows.
 - The plugin is designed so that row-level MONA data must not leave MONA. Only aggregate
   statistics may be exported, and the researcher remains responsible for reviewing every
   export before it leaves MONA.
