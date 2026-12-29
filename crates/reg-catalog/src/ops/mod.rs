@@ -326,7 +326,8 @@ impl Param {
 }
 
 /// The description of a [`Type::Period`] parameter.
-const PERIOD: &str = "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year)";
+const PERIOD: &str = "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30, HT2019 or VT2019 (autumn or \
+    spring term) or LA2019 (the school year 2019/20)";
 /// The description of a `table` that narrows an answer.
 const TABLE: &str = "Keep only this table: its id, or its name";
 

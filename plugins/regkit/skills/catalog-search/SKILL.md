@@ -67,11 +67,15 @@ order holds no sensitive personal data on the strength of it.
   table or variable name, matched case-insensitively; a slug matches only where it is
   also the name. A bare name that matches several entities fails with `ambiguous_ref`;
   repeat the call with one of the candidates' FQIDs.
-- **Periods.** `period` takes `2019`, `2015..2019`, `LA2019`, `2019-03` or
-  `2019-01-01..2019-06-30`. `diff` takes `from` and `to` in the same grammar.
+- **Periods.** `period` takes `2019`, `2015..2019`, `2019-03`, `2019-Q1`, `2019-H1`,
+  `2019-01-01..2019-06-30`, a school term (`HT2019` is July to December 2019, `VT2019`
+  January to June) or a school year (`LA2019` is July 2019 to June 2020). `diff` takes
+  `from` and `to` in the same grammar.
 - **Reading years.** A period with `start` and `end` ends the day before `end`: `end`
   2025-01-01 means through 2024, and `end` null that no end is stated. Written
-  `2011..2024`, the last year is included.
+  `2011..2024`, the last year is included. `values` writes each `period` in the
+  grammar above, as fine as the table is delivered: `2000-05,2000-11` is those two months,
+  not the year.
 - **Paging.** Open-ended lists return `{"items": [...], "next_cursor": ...}`. Pass
   `next_cursor` back as `cursor`; `limit` defaults to 50 (max 200).
 
@@ -106,8 +110,8 @@ the project names; don't edit the project's `catalog`.
    hits is rough: a variable with exactly the name you asked for can be far down, so read
    on before you say it is missing.
 2. `show` the variable or register FQID from the hit.
-3. `values` with the variable as `ref` for its codes by year, `segments` for its forms over
-   time and `coverage` for its years.
+3. `values` with the variable as `ref` for its codes by period, `segments` for its forms
+   over time and `coverage` for its years.
 4. To see what two tables join on, compare their columns with `schema`: `row_key: true`
    marks the ids of a row. `graph` holds history and lineage, not joins.
 
