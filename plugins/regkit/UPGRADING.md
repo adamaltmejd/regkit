@@ -1824,7 +1824,7 @@ hold numbers.
 
 | `binding.variable` under `scb/`                                                  | Years now numbers |
 | -------------------------------------------------------------------------------- | ----------------- |
-| `fou/arbetskraftskostnader`, `fou/konsultarvoden`, `fou/summa-fou-utgifter`, `fou/ovriga-driftkostnader-utom-konsultarvoden`, and `fou/finansieringskalla-…` for the EU framework programmes, other EU funds, foreign state units, foreign units in the own group and own funds | 2005–2013 (operating costs also 1999) |
+| `fou/arbetskraftskostnader`, `fou/konsultarvoden`, `fou/summa-fou-utgifter`, `fou/ovriga-driftkostnader-utom-konsultarvoden`, and `fou/finansieringskalla-…` for the EU framework programmes, other EU funds, foreign state units and own funds | 2005–2013 (operating costs also 1999) |
 | `fou/finansieringskalla-…` for military authorities, Swedish companies in the own group, foreign units in the own group and other international organisations | 2005–2011 |
 | `innovation-foretag/utgifter-…`, `innovation-foretag/totala-innovationsutgifter`, `innovation-foretag/innovationsutgifter-…` | the survey waves up to 2010–2012 that were text, and 2016–2020 |
 | `gymnasieskola-betyg/kurspoang`                                                  | 1997/98–2003/04   |
