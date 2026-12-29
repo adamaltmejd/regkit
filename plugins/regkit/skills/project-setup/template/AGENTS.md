@@ -40,45 +40,35 @@ results/           approved exports: MONA by date; runner results/<run>/ (ignore
 
 ## A batch on MONA
 
-1. A mock run: `Rscript run.R` (mock unless `DATA_DIR` exists, so always locally). It
-   ends with the export gate and prints a source id. A new package also goes in
-   `PACKAGES` in `run.R`; say so to the researcher, because `run.R` is then uploaded
-   again.
-2. Commit, then a mock run from the clean checkout that passes the gate.
-3. The researcher uploads every file in `src/`, empties `src\` in
-   `<MONA code folder, e.g. //micro.intra/projekt/P1234$/P1234_Gem/project>`, moves the
-   uploaded files into it (a new or changed `data/` file into `data\`, and deletes from
-   `data\` a file removed from `data/`) and submits `run.R` to the batch runner. A run
-   stops on a file in `src/` that `SRC_FILES` in `src/pipeline.R` does not list.
-4. The source id in the log equals the mock run's, and the researcher reports the
-   `TARGETS WITH WARNINGS` line below it (names only). The researcher checks the
-   `BASELINE` line, reviews `output\review\` (`_changes.csv` first), zips
-   `output\export\` and exports it.
-5. At import, the receipt's SHA-256 goes on a new line of `src/approved.txt`: the next
-   run reviews only what changed since that export.
+The `research` skill, "A batch on MONA", has the whole procedure.
+
+1. `Rscript run.R` until it passes the export gate, always a mock run on this machine.
+2. Commit. With nothing uncommitted (`git status` shows nothing), `Rscript run.R` once more
+   in this folder. Write the commit and the source id it prints in the ticket.
+3. The researcher replaces the files in `src\` in
+   `<MONA code folder, e.g. //micro.intra/projekt/P1234$/P1234_Gem/project>` with those in
+   `src/` and submits `run.R` (the skill's `references/mona.md`, "The order of work").
+4. The researcher compares the source id, tells you which steps gave warnings (names only),
+   reviews the export and sends it out (`references/mona-review.md`).
+5. Import it once the researcher has approved it for you to read (the skill, "Results").
 
 ## A batch on the runner
 
-1. A mock run: `reg-run local pipeline` (mock data, the server's contract, the gate). It
-   prints the status the server would give; `awaiting_review` is a pass (`finished` for
-   a job with `export = false`).
-2. Commit, push to the runner: `git push runner HEAD:agent/<name>` (the remote is
-   `$REG_RUN_URL/git/<project>.git`); `submit` and `wait` read `REG_RUN_URL` too. When
-   `printenv REG_RUN_URL` is empty, it is set on this machine to `reg-run connect`'s agent
-   address, `http://127.0.0.1:7651`, never in a committed file. Ask before editing a
-   settings file (`research` skill, `references/runner.md`, "Setting up the remote", for
-   Claude Code and Codex). Never port 7650.
-3. `reg-run submit <project> agent/<name> pipeline` prints the run id;
-   `reg-run wait <id>` waits. A human approves the start and later the release. On
-   `approved` the package is in `results/<id>/` and the run in `results/manifest.json`
-   (written by `wait`, never by hand): commit the manifest. Every branch shares the
-   cache: before trying a change to an expensive step, add `--cache trial` to `submit`,
-   or the shared result is overwritten. When the lockfile changes or a step reads a file
-   `targets` does not track, use a cache name not used before: `targets` does not notice
-   a package update (`research` skill, `references/runner.md`, "The cache").
-4. A status other than `approved` is all there is: a code, perhaps the server's message
-   for the job's exit code, and perhaps a human's note.
-   Reproduce it on mock data. Never ask for the log, and never open the review UI.
+The `research` skill, "A batch on a runner server", has the whole procedure;
+`references/runner.md` there has the remote and `REG_RUN_URL` ("Setting up the remote"), the
+status codes, and what to do before trying an expensive step or changing the lockfile ("The
+cache").
+
+1. `reg-run local pipeline` until it ends `awaiting_review` (`finished` for a job with
+   `export = false`).
+2. Commit, then `git push runner HEAD:agent/<name>`.
+3. `reg-run submit <project> agent/<name> pipeline` prints the run id.
+4. `reg-run wait <id>`. A human approves the start and later the release; never open the
+   review UI.
+5. Commit `results/manifest.json`, which `wait` writes; never edit it.
+
+A run that fails gives you a code, perhaps a short message and perhaps a human's note, and
+nothing else. Reproduce it on mock data.
 
 ## Pins
 
