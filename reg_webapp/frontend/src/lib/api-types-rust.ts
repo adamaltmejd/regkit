@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/codes/{ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A classification version's codes, whole and without labels, grouped by the code one level up: what a program draws or checks codes with. `values` with `classification` pages them with their labels. */
+        get: operations["codes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/context": {
         parameters: {
             query?: never;
@@ -375,6 +392,18 @@ export interface components {
          * @enum {string}
          */
         Change: "added" | "removed" | "relabelled";
+        /** @description A classification version's codes without labels, in the order `values` lists them. */
+        ClassificationCodes: {
+            /** @description The version's fqid. */
+            classification: string;
+            /**
+             * @description One group per code one level up, so that a parent is named once; a flat
+             *     classification is one group.
+             */
+            groups: components["schemas"]["CodeGroup"][];
+            /** @description The codes among them that mark a missing value. */
+            sentinels?: string[];
+        };
         /**
          * @description Keep a row whose `column` equals one of `codes` or starts with one of `prefixes`
          *     (crates/DESIGN.md, "Row filters by code"). Built by [`CodeFilter::new`]: both lists
@@ -384,6 +413,12 @@ export interface components {
             codes: string[];
             column: string;
             prefixes: string[];
+        };
+        /** @description The codes one level below one code. */
+        CodeGroup: {
+            codes: string[];
+            /** @description The code one level up; absent for the codes with none. */
+            parent?: string;
         };
         CodeRun: {
             /** @description Every code the row stands for, by length and then number. */
@@ -2383,6 +2418,43 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Show"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+            /** @description An error in `api/errors.toml` */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: components["schemas"]["Error"];
+                        meta: components["schemas"]["Meta"];
+                    };
+                };
+            };
+        };
+    };
+    codes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ClassificationCodes"];
                         meta: components["schemas"]["Meta"];
                     };
                 };

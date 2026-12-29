@@ -14,9 +14,9 @@ drives it lives in `plugins/regkit`.
 - **Not a server capability.** The hosted MCP exposes metadata only. Mock generation
   runs in the `reg-mock` binary on the researcher's machine, offline.
 - **Network in `order` and `fetch` only.** `reg-mock fetch` saves the catalog's answers
-  verbatim from its MCP tools into the project, where they are committed; `compile`,
-  `generate` and `calibrate` read only files. Output then depends only on files in the
-  project.
+  verbatim, from its MCP tools and, for whole classification code lists, its HTTP API,
+  into the project, where they are committed; `compile`, `generate` and `calibrate` read
+  only files. Output then depends only on files in the project.
 
 ## Two contracts, one crate
 
@@ -52,8 +52,8 @@ What `compile` and `generate` hold to; each rule names its one place in the code
 
 1. **Answers are whole and current** (`load_answers`, `compile`): one catalog
    generation, the order answer for this project (`check_answers_hash`), every page of
-   every answer (numbered `-0001`, ..., the last with `next_cursor: null`), each value
-   set's codes once and `n_items` of them, ISO periods. Anything else is refused.
+   every paged answer (numbered `-0001`, ..., the last with `next_cursor: null`), each
+   value set's codes once and `n_items` of them, ISO periods. Anything else is refused.
 2. **A physical column is resolved once** (`Context::resolve`). Its references (the
    variables it delivers, and row keys) are gathered first: in the delivery layout the
    order file's column, in the standard layout one name in one table-year file. There a
@@ -74,7 +74,8 @@ What `compile` and `generate` hold to; each rule names its one place in the code
      reference's table, else, for a reference without a binding only, any table (a
      person id carried from another register). None for a reference is
      `segment_missing`.
-   - *codes*: every code of every value set of those segments, once.
+   - *codes*: every code of every value set of those segments, once; with none that is a
+     value, the linked classifications' ("Codes from a classification", below).
    - *identifier and length*: the earliest segment's.
 3. **Years** (`delivery_files`, `standard_files`): a delivery file holds the union of
    its references' years, and every column is read over all of them, as the runner does.
@@ -132,7 +133,8 @@ reads: `fetch --order-file` writes that one.
 
 `reg-mock fetch --catalog URL --project FILE --mode order|materialize --out DIR [--order-file FILE]` (#2446)
 saves into `DIR` every answer compile reads (below), each a `tools/call`'s
-`structuredContent` (the document the HTTP operation returns), written pretty-printed
+`structuredContent` (the document the HTTP operation returns) or, for a classification's
+codes, the HTTP answer itself, written pretty-printed
 with sorted keys so a re-fetch of an unchanged catalog is byte-identical and its diff
 reviewable. `URL` is a catalog's MCP endpoint, the plugin's `catalog_url`: mode `order`
 for the global catalog, `materialize` for a steward's, which knows the delivery's names.
@@ -148,21 +150,27 @@ the fetch with the server's `catalog_mismatch`; fetch has no check of its own.
 - **Calls** (`fetch.rs`): the order answer; `segments` once per table with up to 200 of
   the variables the order reads there, and once per row-key (materialize: unbound)
   variable, whose table may hold no segment of it; then `values` for each value set
-  those segments name. For a variable the project filters by prefix, a segment with a
-  classification and no value set also gets `values` of that classification with `q`,
-  once per classification and search, saved under `prefixes/`. `q` is the prefix's
-  first two characters, since a classification can write a dot after them that the
-  delivery leaves out (`F32.0` for the prefix `F320`). These searches are asked again on
-  every fetch. Every listing is followed to its last page, 200 items a page.
+  those segments name; then each classification version whole, once, for the segments
+  that link one and name no value set holding a code for a value (none, or missing-value
+  codes alone), saved as `classifications/<version, / written _>.json`. A segment the
+  catalog marks not coded or an identifier asks for none. Every listing is followed to
+  its last page, 200 items a page.
   The hosted rate limit (200 calls, then one a second) answers 429 with `Retry-After`,
   which fetch waits out, up to 30 times a call. A successful fetch ends by stating its
   calls, the time it waited on the limit and its total time.
+- **Whole classifications** (#2675) come from `GET /api/codes/{ref}` beside the MCP
+  endpoint (so `URL` must end in `/mcp`), with the same sign-in, retries and refusals:
+  codes, their parents and the missing-value codes, no labels, in one answer. There is no
+  MCP tool, since ICD-10-SE's 39,000 codes must not reach an agent's context; paging
+  them through `values` would be 195 calls. A column's own value set still comes from
+  `values`, with its labels, which `calibrate` shows the researcher in its draft.
 - **Kept value sets**: `values` calls are about half of a large project's fetch (64 of
   121 for a steward order of 24 sources, 2026-12-21), so a value set is not asked again
   when its saved pages are still its whole answer: that hash's values pages, the cursor
   chain ending in `null`, `n_items` distinct codes, and the order answer's whole `meta`
   (catalog generation and steward holdings included). The hash alone is not enough: it covers codes, labels and
-  parents, not the sentinel flags. #2448 would fold the calls into one.
+  parents, not the sentinel flags. #2448 would fold the calls into one. A saved
+  classification is likewise kept while its `meta` is the order answer's.
 - **The project sent** is saved as `fetched_project.json`, so `compile` can tell which
   project edits leave the answers current (below).
 - **Steward sign-in** (#2569): a steward behind Cloudflare Access takes a service token,
@@ -195,7 +203,7 @@ the fetch with the server's `catalog_mismatch`; fetch has no check of its own.
   (`order_file_in_answers`): it could replace `manifest.json`. A steward's site makes the same file ("Generate order",
   `reg_webapp/DESIGN.md`).
 - **All or nothing**: the earlier answers (`order.json`, `manifest.json`, `segments/`,
-  `values/`, `prefixes/`, `fetched_project.json`) are replaced only once every answer has arrived, and the saved set is then
+  `values/`, `classifications/`, `fetched_project.json`) are replaced only once every answer has arrived, and the saved set is then
   read as compile reads it, so a catalog redeployed during the fetch is refused there
   (`mixed_generations`), not at compile.
 - **Refusals**: `order_on_steward` (above); the catalog's error as `catalog_refused`, its code and message first,
@@ -211,8 +219,9 @@ the fetch with the server's `catalog_mismatch`; fetch has no check of its own.
 answer, `order.json` (the `order` tool's `order`, any catalog) or `manifest.json` (its
 `materialize_order`, a steward's), plus every page under `segments/` (`segments` with
 the table as `ref` and its variables as `variable`, and with the variable as `ref` where
-its table has none, for a row key from another register) and `values/` (`values` by `value_set`, each answer's
-pages named `<answer>-0001.json`, `-0002.json`, ..., as `fetch` writes them).
+its table has none, for a row key from another register), `values/` (`values` by `value_set`, each answer's
+pages named `<answer>-0001.json`, `-0002.json`, ..., as `fetch` writes them) and
+`classifications/` (`GET /api/codes/{ref}`, one file a version).
 A page left out (numbering with a gap, or a last page whose `next_cursor` is not null),
 answers from different catalog generations, an order answer for another project
 (`answers_stale`), and a value set whose saved pages do not hold each of its
@@ -318,6 +327,21 @@ their one home.
 
 Their `unit` and `unit_key` live in `project_data.json`, while their population, rows and
 column rules stay in `mock_rules.json` by source name, as for every source.
+
+**Codes from a classification** (#2675, `draw_classified`). A column the catalog links
+to a classification but lists no code for a value draws from the whole of it: the most
+specific codes (below, `codes_under`) as the delivery writes them and its storage and
+length hold (in a packed column, none holding its separator), beside the column's own
+missing-value codes, each as often as the next
+without `weights`. A project that selects codes states them (`codes`, `codes_from`,
+`weights`), since any one of 39,000 is otherwise rare; `compile` says so
+(`codes_drawn`). There is no size limit: a list is saved once per version and written
+once in the spec (a 20-year patient order: 1.7 MB of saved lists, ICD-10-SE 1.2 MB of
+it, and 38 calls; 2026-12-29). Nothing is drawn where something else says what the column
+holds: a role, an identifier or key, a date encoding, or a rule's `codes`, `codes_from`
+(whatever they hold), `quantiles` or `zero_rate`; nor under a code filter, which draws as under "Generate", nor in a column
+the catalog marks coded without linking a classification. A linked version with no saved
+list is refused (`classification_missing`).
 
 **Rules.** A file delivering several sources needs their unit, population, rows and
 text layout to agree (`file_sources_disagree`, `layout_disagrees`), and the sources
@@ -441,11 +465,11 @@ it draws letters or amounts, unless a date encoding or a native date type draws 
 `date_unstated`: every segment types the column `date` or `datetime`, the mock draws
 letters or amounts, and neither catalog nor project states how the date is written (an
 encoding the storage cannot hold warns as `date_encoding_unused` instead, date
-`quantiles` draw dates, and a boolean takes no encoding). `codes_unstated`: a segment
+`quantiles` draw dates, and a boolean takes no encoding). `codes_drawn`: a column drawn
+from its classification ("Codes from a classification"). `codes_unstated`: a segment
 says `coded = yes` or links a classification, and catalog, project and rules give no code
-for a value; also a catalog date drawn from missing-value codes alone, which no encoding
-changes. The warning names the links. A link is the vocabulary, not the column's list,
-and says nothing of how the delivery spells a code, so nothing is drawn from it. One
+for a value and none can be drawn from a link; also a catalog date drawn from
+missing-value codes alone, which no encoding changes. The warning names the links. One
 warning per source and column, at its place in the rules. A column the catalog says
 nothing about gets none: names are not guessed from.
 
@@ -602,8 +626,8 @@ runner's SQL does, on the held storage: as numbers on integer and float storage 
 refused (`filter_storage`), and on the code as drawn, before a project's type override converts it. Without a value set the
 filtered column draws the filter's codes and, under each prefix, the linked
 classification's codes (`codes_under` in `compile.rs`), those its storage holds; with none left, its rows are all dropped. Under
-each prefix they are the most specific codes (one that another extends or names as its
-parent is a level or a block), written as the delivery does and no longer than the
+each prefix they are the most specific codes (one above another by the classification's
+parents, or that another extends, is a level or a block), written as the delivery does and no longer than the
 column's length, since analysis code must meet the subcodes it will meet in the extract
 (COS 2026-12-24). A prefix with none is drawn as written and warned
 (`prefix_codes_unavailable`): no code is made up. The filtered column
@@ -928,6 +952,9 @@ the current value and nothing is reconstructed.
   share noted: the package says nothing about the tail, so no prefix rule invents one. A
   suppressed `(other)` keeps the current weights, since the named codes' shares are unknown
   without it.
+- **A drawn column** keeps drawing the classification where the published codes hold none
+  for a value, or its `(other)` is suppressed and the entry has `weights`. Where the
+  package replaces no `weights` on it, it takes no `zero_rate` or `quantiles` either.
 - **Unread values.** A number column's `unread` rows are in the total of both shares, as neither
   missing nor 0, and `number_values` says how many there are.
 - **Years.** Rules have no year and the package pools codes and quantiles, so those are

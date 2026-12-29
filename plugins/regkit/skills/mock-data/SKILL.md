@@ -55,11 +55,13 @@ reg-mock fetch --catalog <catalog-mcp-url> --project project_data.json \
 ```
 
 `fetch` sends the project to the catalog's MCP tools and saves the order answer, every
-segment page for each column, and every page of each value set, unchanged, with the
-project it sent (`fetched_project.json`). It replaces the answers saved before only once
-all have arrived, and waits out the hosted rate limit, so a very large project takes about
-a second per call once the limit's burst is used up. Value sets saved from the same
-catalog release are kept, not asked again, so fetching into the same `--out` is faster
+segment page for each column, every page of each value set and, for a column linked to a
+classification (ICD, ATC, KVÅ) without a list of its own, the classification's codes
+(`classifications/`, up to about 1 MB each), unchanged, with the project it sent
+(`fetched_project.json`). It replaces the answers saved before only once all have
+arrived, and waits out the hosted rate limit, so a very large project takes about a
+second per call once the limit's burst is used up. Value sets and classifications saved
+from the same catalog release are kept, not asked again, so fetching into the same `--out` is faster
 than the first fetch. A refusal is JSON on stderr, exit 2, as for compile;
 `catalog_refused` items carry the catalog's own findings, errors first, each with its
 level and code; only the errors block, and the warnings and notes listed with them say
@@ -159,10 +161,26 @@ A column renamed within a year gets one mock column per name, and `compile` warn
 from the described package, and state it as the binding's `stored.name`: the two become
 one column. Leave them if the delivery really holds both.
 
+A diagnosis, procedure or ATC column the catalog links to a classification but lists no
+codes for draws from the whole classification, its most specific codes, each as often as
+the next, and `compile` warns `codes_drawn`. A study of one diagnosis then meets it on
+almost no row: state the codes it selects and their shares, with `codes` and `weights`
+(or `codes_from`) in the rules, and tell the researcher what the others are drawn from.
+
+```json
+"HDIA": {
+  "codes": [{ "code": "I219" }, { "code": "J450" }, { "code": "K359" }],
+  "weights": { "I219": 0.05, "(other)": 0.95 }
+}
+```
+
+`weights` without `codes` reweights the classification's codes:
+`{ "weights": { "I219": 0.05, "(other)": 0.95 } }` keeps all of them.
+
 `compile` also warns of a column it fills with made-up values (stdout, exit 0), naming
-where the fix goes. `codes_unstated`: a coded column without a code for a value (no list,
-as is common for diagnosis and ATC columns, or missing-value codes alone, which may then
-be all the mock draws); write its codes in the rules. `date_unstated`: a date held as
+where the fix goes. `codes_unstated`: a coded column without a code for a value (no list
+and no classification to draw from, or missing-value codes alone, which may then be all
+the mock draws); write its codes in the rules. `date_unstated`: a date held as
 text or a number with nothing stating how it is written; read that from the described
 package or ask the researcher, never guess. Fix those the analysis uses and tell the
 researcher about the rest.
@@ -291,6 +309,8 @@ every file. Right after setup the pipeline has no analysis and reads none: `comp
 
 ## Limits
 
+- Codes drawn from a whole classification are any of it: an external-cause column can
+  hold a disease code, and an ATC column a veterinary one.
 - The data are plausible in shape, not in content: values within a column are drawn
   independently, so no relation between columns (income by age, diagnosis by sex)
   survives beyond the population's age, sex, county, deaths and parents. Never read a result off

@@ -16,7 +16,7 @@ use ureq::http::Uri;
 
 use crate::Refusal;
 use crate::compile::{FETCHED_PROJECT, load_answers};
-use crate::input::{Envelope, LogicalOrder, SegmentPage, ValuesPage};
+use crate::input::{ClassificationCodes, Envelope, LogicalOrder, SegmentPage, ValuesPage};
 
 /// Which order answer to save: the logical order (any catalog) as `order.json`, or a
 /// steward's order file, with the delivery's own names, as `manifest.json`.
@@ -330,8 +330,7 @@ impl Catalog {
     }
 
     /// One `tools/call`: its `structuredContent`, the document the HTTP API returns.
-    /// Retries a 408, 429 or 5xx gateway reply, as `curl --retry` did, after its
-    /// `Retry-After` (one second without one).
+    /// Retried as `Catalog::exchange` states.
     ///
     /// # Errors
     ///
@@ -363,10 +362,7 @@ impl Catalog {
             "params": { "name": tool, "arguments": arguments },
         })
         .to_string();
-        let network = |e: ureq::Error| vec![Refusal::new("network", &self.url, e.to_string())];
-        let mut attempt = 1;
-        self.calls.set(self.calls.get() + 1);
-        let (status, text, evidence) = loop {
+        let (status, text, evidence) = self.exchange(&self.url, || {
             let mut request = self
                 .agent
                 .post(&self.url)
@@ -375,43 +371,11 @@ impl Catalog {
             for (name, value) in self.credential.iter().flat_map(Credential::headers) {
                 request = request.header(name, value);
             }
-            let mut response = request.send(&body).map_err(network)?;
-            let status = response.status().as_u16();
-            let evidence = access_evidence(&response, status, self.credential.is_some());
-            if matches!(status, 408 | 429 | 500 | 502 | 503 | 504) && attempt < ATTEMPTS {
-                let wait = response
-                    .headers()
-                    .get("retry-after")
-                    .and_then(|v| v.to_str().ok()?.trim().parse().ok())
-                    .unwrap_or(1u64);
-                let wait = Duration::from_secs(wait.min(60));
-                std::thread::sleep(wait);
-                if status == 429 {
-                    self.waited.set(self.waited.get() + wait);
-                }
-                attempt += 1;
-                continue;
-            }
-            let text = response
-                .body_mut()
-                .with_config()
-                .limit(MAX_ANSWER_BYTES)
-                .read_to_string()
-                .map_err(network)?;
-            break (status, text, evidence);
-        };
-        let at = format!("{}: {tool}", self.url);
-        let reply: Value = serde_json::from_str(&text).map_err(|_| {
-            if let Some(sign_in) = evidence {
-                return vec![self.access_refusal(&at, status, sign_in)];
-            }
-            let start: String = self.redact(&text).chars().take(300).collect();
-            vec![Refusal::new(
-                "catalog_unreadable",
-                &at,
-                format!("HTTP {status}, not a JSON-RPC reply: {start}"),
-            )]
+            request.send(&body)
         })?;
+        let at = format!("{}: {tool}", self.url);
+        let reply: Value = serde_json::from_str(&text)
+            .map_err(|_| vec![self.not_json(&at, status, evidence, &text, "a JSON-RPC reply")])?;
         if let Some(error) = reply.get("error") {
             return Err(vec![Refusal::new(
                 "catalog_unreadable",
@@ -436,6 +400,105 @@ impl Catalog {
                 ),
             )]),
         }
+    }
+
+    /// A classification version's whole code list: `GET /api/codes/{ref}` beside the MCP
+    /// endpoint, since no tool sends one (#2675). Retried as [`Catalog::call`] is.
+    ///
+    /// # Errors
+    ///
+    /// As [`Catalog::call`]; also `catalog_unreadable` for a URL that does not end in
+    /// `/mcp`.
+    pub fn codes(&self, version: &str) -> Result<Value, Vec<Refusal>> {
+        self.codes_unredacted(version).map_err(|r| self.redacted(r))
+    }
+
+    fn codes_unredacted(&self, version: &str) -> Result<Value, Vec<Refusal>> {
+        let Some(origin) = self.url.trim_end_matches('/').strip_suffix("/mcp") else {
+            return Err(vec![Refusal::new(
+                "catalog_unreadable",
+                &self.url,
+                "the catalog URL must end in /mcp: the code lists are read beside it",
+            )]);
+        };
+        let url = format!("{origin}/api/codes/{version}");
+        let (status, text, evidence) = self.exchange(&url, || {
+            let mut request = self.agent.get(&url);
+            for (name, value) in self.credential.iter().flat_map(Credential::headers) {
+                request = request.header(name, value);
+            }
+            request.call()
+        })?;
+        let document: Value = serde_json::from_str(&text)
+            .map_err(|_| vec![self.not_json(&url, status, evidence, &text, "a catalog answer")])?;
+        match status {
+            200 => Ok(document),
+            _ if document["error"].is_object() => Err(catalog_refusals(&url, &document)),
+            _ => Err(vec![Refusal::new(
+                "catalog_unreadable",
+                &url,
+                format!("HTTP {status}, not a catalog answer"),
+            )]),
+        }
+    }
+
+    /// One request to `url`: its status, its body and whether it is a sign-in refusal.
+    /// Retries a 408, 429 or 5xx gateway reply, as `curl --retry` did, after its
+    /// `Retry-After` (one second without one).
+    fn exchange(
+        &self,
+        url: &str,
+        send: impl Fn() -> Result<ureq::http::Response<ureq::Body>, ureq::Error>,
+    ) -> Result<(u16, String, Option<SignIn>), Vec<Refusal>> {
+        let network = |e: ureq::Error| vec![Refusal::new("network", url, e.to_string())];
+        let mut attempt = 1;
+        self.calls.set(self.calls.get() + 1);
+        loop {
+            let mut response = send().map_err(network)?;
+            let status = response.status().as_u16();
+            let evidence = access_evidence(&response, status, self.credential.is_some());
+            if matches!(status, 408 | 429 | 500 | 502 | 503 | 504) && attempt < ATTEMPTS {
+                let wait = response
+                    .headers()
+                    .get("retry-after")
+                    .and_then(|v| v.to_str().ok()?.trim().parse().ok())
+                    .unwrap_or(1u64);
+                let wait = Duration::from_secs(wait.min(60));
+                std::thread::sleep(wait);
+                if status == 429 {
+                    self.waited.set(self.waited.get() + wait);
+                }
+                attempt += 1;
+                continue;
+            }
+            let text = response
+                .body_mut()
+                .with_config()
+                .limit(MAX_ANSWER_BYTES)
+                .read_to_string()
+                .map_err(network)?;
+            return Ok((status, text, evidence));
+        }
+    }
+
+    /// The refusal for a reply that is not `expected`, or not JSON at all.
+    fn not_json(
+        &self,
+        at: &str,
+        status: u16,
+        evidence: Option<SignIn>,
+        text: &str,
+        expected: &str,
+    ) -> Refusal {
+        if let Some(sign_in) = evidence {
+            return self.access_refusal(at, status, sign_in);
+        }
+        let start: String = self.redact(text).chars().take(300).collect();
+        Refusal::new(
+            "catalog_unreadable",
+            at,
+            format!("HTTP {status}, not {expected}: {start}"),
+        )
     }
 
     /// The reply is a sign-in refusal, not JSON: the steward is behind Cloudflare Access
@@ -553,11 +616,10 @@ pub struct Fetched {
 /// Save every answer `compile` reads into `out`: the order answer, every page of
 /// `segments` per table (its variables in batches) and per variable without a binding
 /// (a row key may be another register's), every page of each value set those
-/// segments use, for a variable filtered by prefix the classification codes under each
-/// prefix where its segments give no value set, and the project they were asked for.
-/// Pages are named
-/// `<answer>-0001.json`, ... A value set saved by a fetch from the same catalog is not
-/// asked again. Replaces the answers saved before only once all are fetched, then checks
+/// segments use, the whole code list of each classification a segment links without a
+/// code for a value (#2675), and the project they were asked for. Pages are named
+/// `<answer>-0001.json`, ... A value set or code list saved by a fetch from the same
+/// catalog is not asked again. Replaces the answers saved before only once all are fetched, then checks
 /// them as `compile` will.
 ///
 /// # Errors
@@ -610,15 +672,10 @@ fn fetch_answers(
         "order",
         &json!({ "operation": mode.operation(), "project": project }),
     )?;
-    let Refs {
-        tables,
-        unbound,
-        bound,
-    } = match mode {
+    let Refs { tables, unbound } = match mode {
         Mode::Order => logical_refs(&parse::<LogicalOrder>(&order, mode.file())?),
         Mode::Materialize => delivery_refs(&parse::<Manifest>(&order, mode.file())?),
     };
-    let filtered = prefix_queries(project, &bound);
     // The order file the runner reads is the answer's `data`, unwrapped.
     let bare = order_file.map(|path| (path, format!("{:#}\n", order["data"])));
     let meta = order["meta"].clone();
@@ -637,44 +694,52 @@ fn fetch_answers(
         calls.push(("variable", args([("ref", json!(variable))])));
     }
     let mut hashes = BTreeSet::new();
-    let mut searches = BTreeSet::new();
+    // (classification version, the value set beside it) of the coded segments.
+    let mut linked = BTreeSet::new();
     for (i, (kind, arguments)) in calls.into_iter().enumerate() {
         let name = format!("segments/{:04}-{kind}", i + 1);
         for (path, page) in pages(catalog, "segments", &arguments, &name, &mut saved)? {
             let page: SegmentPage = parse(&page, &path)?;
             for segment in page.items {
-                if let Some(set) = segment.value_set {
-                    hashes.insert(set.hash);
-                } else if let Some(classification) = segment.classification
-                    && let Some(queries) = filtered.get(&segment.variable)
+                let set = segment.value_set.map(|s| s.hash);
+                hashes.extend(set.clone());
+                if let Some(classification) = segment.classification
+                    && segment.coded.as_deref() != Some("no")
+                    && segment.identifier != Some(true)
                 {
-                    searches.extend(queries.iter().map(|q| (classification.clone(), q.clone())));
+                    linked.insert((classification, set));
                 }
             }
         }
     }
     let mut kept = 0;
+    // The value sets that hold a code for a value, not only missing-value codes.
+    let mut listed = BTreeSet::new();
     for hash in hashes {
-        if let Some(pages) = saved_values(out, &hash, &meta) {
-            kept += pages.len();
-            saved.extend(pages);
-            continue;
+        let start = saved.len();
+        if let Some(held) = saved_values(out, &hash, &meta) {
+            kept += held.len();
+            saved.extend(held);
+        } else {
+            let arguments = args([("value_set", json!(hash))]);
+            let name = format!("values/{hash}");
+            pages(catalog, "values", &arguments, &name, &mut saved)?;
         }
-        let arguments = args([("value_set", json!(hash))]);
-        pages(
-            catalog,
-            "values",
-            &arguments,
-            &format!("values/{hash}"),
-            &mut saved,
-        )?;
+        for (path, page) in &saved[start..] {
+            let page: ValuesPage = parse(page, &path.display().to_string())?;
+            if page.items.iter().any(|item| !item.sentinel) {
+                listed.insert(hash.clone());
+            }
+        }
     }
-
-    for (i, (classification, q)) in searches.into_iter().enumerate() {
-        let arguments = args([("classification", json!(classification)), ("q", json!(q))]);
-        let name = format!("prefixes/{:04}", i + 1);
-        pages(catalog, "values", &arguments, &name, &mut saved)?;
-    }
+    // The classifications of the segments without a code for a value: compile draws a
+    // column from them, and a code filter's prefixes are matched in them.
+    let wanted: BTreeSet<String> = linked
+        .into_iter()
+        .filter(|(_, set)| set.as_ref().is_none_or(|hash| !listed.contains(hash)))
+        .map(|(classification, _)| classification)
+        .collect();
+    kept += save_codes(catalog, out, wanted, &meta, &mut saved)?;
 
     // The order file is no answer: inside `out` it could replace one (the saved
     // `manifest.json`), or be read as a stray answer later. Refused before any write.
@@ -705,6 +770,44 @@ fn fetch_answers(
     Ok(Fetched { answers, kept })
 }
 
+/// Add each classification version's code list to `saved`, the one `out` holds where it is
+/// still current, and count those kept.
+fn save_codes(
+    catalog: &Catalog,
+    out: &Path,
+    versions: BTreeSet<String>,
+    meta: &Value,
+    saved: &mut Vec<(PathBuf, Value)>,
+) -> Result<usize, Vec<Refusal>> {
+    let mut kept = 0;
+    for version in versions {
+        let name = PathBuf::from(format!(
+            "classifications/{}.json",
+            version.replace('/', "_")
+        ));
+        if let Some(held) = saved_codes(out, &name, &version, meta) {
+            kept += 1;
+            saved.push((name, held));
+        } else {
+            let document = catalog.codes(&version)?;
+            let at = name.display().to_string();
+            let list: ClassificationCodes = parse(&document, &at)?;
+            if list.classification != version {
+                return Err(vec![Refusal::new(
+                    "answer_invalid",
+                    at,
+                    format!(
+                        "the catalog answered with the codes of {} when asked for {version}",
+                        list.classification
+                    ),
+                )]);
+            }
+            saved.push((name, document));
+        }
+    }
+    Ok(kept)
+}
+
 fn io(path: &Path, e: &std::io::Error) -> Vec<Refusal> {
     vec![Refusal::io(path, e)]
 }
@@ -716,7 +819,7 @@ fn replace_answers(out: &Path, saved: Vec<(PathBuf, Value)>) -> Result<(), Vec<R
         "manifest.json",
         "segments",
         "values",
-        "prefixes",
+        "classifications",
         FETCHED_PROJECT,
     ];
     for stale in stale {
@@ -773,6 +876,14 @@ fn saved_values(out: &Path, hash: &str, meta: &Value) -> Option<Vec<(PathBuf, Va
     None
 }
 
+/// A classification's code list as an earlier fetch saved it at `name` in `out`, when it
+/// still is that version's answer: with the order answer's `meta`, so the same catalog.
+fn saved_codes(out: &Path, name: &Path, version: &str, meta: &Value) -> Option<Value> {
+    let document: Value = serde_json::from_slice(&std::fs::read(out.join(name)).ok()?).ok()?;
+    let data = ClassificationCodes::deserialize(&document["data"]).ok()?;
+    (document["meta"] == *meta && data.classification == version).then_some(document)
+}
+
 fn args<const N: usize>(pairs: [(&str, Value); N]) -> Map<String, Value> {
     pairs.into_iter().map(|(k, v)| (k.to_owned(), v)).collect()
 }
@@ -783,46 +894,12 @@ struct Refs {
     tables: BTreeMap<String, Vec<String>>,
     /// The variables of its row keys, which may have no segment in their table.
     unbound: BTreeSet<String>,
-    /// Each (source, binding index, variable) the order places for a binding.
-    bound: Vec<(String, usize, String)>,
-}
-
-/// Variable → the `values` searches for the prefixes the project filters it by. A search
-/// asks for a prefix's first two characters, since a classification can write a dot
-/// after them that the prefix leaves out (`F32.0` for `F320`); compile matches the rest.
-/// simplify: a one- or two-character prefix, or a letter, can page through many codes;
-/// ask the catalog for a prefix search if a fetch is slow on it.
-fn prefix_queries(
-    project: &Value,
-    bound: &[(String, usize, String)],
-) -> BTreeMap<String, BTreeSet<String>> {
-    let mut queries: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for (source, binding, variable) in bound {
-        let Some(prefixes) = project["sources"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .find(|s| s["name"] == source.as_str())
-            .and_then(|s| s["bindings"][binding]["filter"]["prefixes"].as_array())
-        else {
-            continue;
-        };
-        queries.entry(variable.clone()).or_default().extend(
-            prefixes
-                .iter()
-                .filter_map(Value::as_str)
-                .map(|p| p.chars().take(2).collect()),
-        );
-    }
-    queries
 }
 
 fn logical_refs(order: &LogicalOrder) -> Refs {
     let mut tables: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut unbound = BTreeSet::new();
-    let mut bound = Vec::new();
     for entry in &order.entries {
-        bound.push((entry.source.clone(), entry.binding, entry.variable.clone()));
         tables
             .entry(entry.table.clone())
             .or_default()
@@ -840,14 +917,12 @@ fn logical_refs(order: &LogicalOrder) -> Refs {
     Refs {
         tables: into_lists(tables),
         unbound,
-        bound,
     }
 }
 
 fn delivery_refs(manifest: &Manifest) -> Refs {
     let mut tables: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut unbound = BTreeSet::new();
-    let mut bound = Vec::new();
     // A manual column's references place no variable: the project states its facts.
     for (r, variable) in manifest
         .files
@@ -860,17 +935,13 @@ fn delivery_refs(manifest: &Manifest) -> Refs {
             .entry(r.table.clone())
             .or_default()
             .insert(variable.clone());
-        match r.binding {
-            Some(binding) => bound.push((r.source.clone(), binding, variable.clone())),
-            None => {
-                unbound.insert(variable.clone());
-            }
+        if r.binding.is_none() {
+            unbound.insert(variable.clone());
         }
     }
     Refs {
         tables: into_lists(tables),
         unbound,
-        bound,
     }
 }
 

@@ -1,5 +1,6 @@
 //! `values`: a value set's items by content, a variable's codes over a period or several
-//! value sets as merged tables, or the value sets that hold a (code, label) pair.
+//! value sets as merged tables, or the value sets that hold a (code, label) pair; and
+//! `codes`: a classification version's whole code list, over HTTP only.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -20,11 +21,12 @@ use super::{
 };
 use crate::{Code, Error, rows};
 
-pub const OPERATIONS: &[Operation] = &[Operation {
-    name: "values",
-    paths: &["/api/values"],
-    tool: Some("values"),
-    description: "Codes and labels. For a variable's codes give `ref` (the variable), with \
+pub const OPERATIONS: &[Operation] = &[
+    Operation {
+        name: "values",
+        paths: &["/api/values"],
+        tool: Some("values"),
+        description: "Codes and labels. For a variable's codes give `ref` (the variable), with \
         `period` and `table` to narrow: the (code, label) rows of every list it uses there, \
         as one table per family of lists that are versions of one another, newest first, \
         each with its years. A row applies through its family's `period`, or through its \
@@ -39,26 +41,39 @@ pub const OPERATIONS: &[Operation] = &[Operation {
         blank code is a code like any other. `compare` with `classification` lists the \
         codes added, removed and relabelled from the `compare` version to the \
         `classification` version.",
-    params: &[
-        Param::optional("ref", Type::Ref),
-        Param::optional("period", Type::Period),
-        Param::optional("table", Type::Ref),
-        Param::optional("value_set", Type::Hash),
-        Param::optional("value_sets", Type::Strings),
-        Param::optional("classification", Type::Ref),
-        Param::optional("compare", Type::Ref),
-        Param::optional("code", Type::String),
-        Param::optional("label", Type::String),
-        Param::optional("level", Type::String),
-        Param::optional("parent", Type::String),
-        Param::optional("q", Type::String),
-        Param::optional("limit", Type::Limit),
-        Param::optional("cursor", Type::Cursor),
-    ],
-    cache: Cache::Minute,
-    run: values,
-    result,
-}];
+        params: &[
+            Param::optional("ref", Type::Ref),
+            Param::optional("period", Type::Period),
+            Param::optional("table", Type::Ref),
+            Param::optional("value_set", Type::Hash),
+            Param::optional("value_sets", Type::Strings),
+            Param::optional("classification", Type::Ref),
+            Param::optional("compare", Type::Ref),
+            Param::optional("code", Type::String),
+            Param::optional("label", Type::String),
+            Param::optional("level", Type::String),
+            Param::optional("parent", Type::String),
+            Param::optional("q", Type::String),
+            Param::optional("limit", Type::Limit),
+            Param::optional("cursor", Type::Cursor),
+        ],
+        cache: Cache::Minute,
+        run: values,
+        result,
+    },
+    Operation {
+        name: "codes",
+        paths: &["/api/codes/{ref}"],
+        tool: None,
+        description: "A classification version's codes, whole and without labels, \
+            grouped by the code one level up: what a program draws or checks codes with. \
+            `values` with `classification` pages them with their labels.",
+        params: &[Param::required("ref", Type::Ref)],
+        cache: Cache::Minute,
+        run: codes,
+        result: component::<ClassificationCodes>,
+    },
+];
 
 /// A variable's codes, one value set's items, several value sets' families, the value sets
 /// that hold a pair, or two versions' code changes. `anyOf`, not `oneOf`: an empty page
@@ -78,6 +93,29 @@ fn result(components: &mut Components) -> RefOr<Schema> {
             .item(changes)
             .build(),
     ))
+}
+
+/// A classification version's codes without labels, in the order `values` lists them.
+#[derive(Serialize, ToSchema)]
+pub struct ClassificationCodes {
+    /// The version's fqid.
+    classification: String,
+    /// One group per code one level up, so that a parent is named once; a flat
+    /// classification is one group.
+    groups: Vec<CodeGroup>,
+    /// The codes among them that mark a missing value.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    sentinels: Vec<String>,
+}
+
+/// The codes one level below one code.
+#[derive(Serialize, ToSchema)]
+pub struct CodeGroup {
+    /// The code one level up; absent for the codes with none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    parent: Option<String>,
+    codes: Vec<String>,
 }
 
 /// A variable's codes over the years asked for.
@@ -323,6 +361,34 @@ fn values(server: &Server, params: &Params) -> Result<Value, Error> {
         content(server, &conn, params, valueset_id, level)?
     };
     Ok(page)
+}
+
+/// A classification version's whole code list.
+fn codes(server: &Server, params: &Params) -> Result<Value, Error> {
+    let conn = server.catalog.connect_for_ref(params["ref"])?;
+    let (classification, valueset_id) = class_version(&conn, params["ref"])?;
+    let mut groups: Vec<CodeGroup> = Vec::new();
+    let mut group_of: HashMap<Option<String>, usize> = HashMap::new();
+    let mut sentinels = Vec::new();
+    for (item, _) in load_items(&conn, valueset_id, false)? {
+        if item.sentinel {
+            sentinels.push(item.code.clone());
+        }
+        let at = *group_of.entry(item.parent.clone()).or_insert_with(|| {
+            groups.push(CodeGroup {
+                parent: item.parent,
+                codes: Vec::new(),
+            });
+            groups.len() - 1
+        });
+        groups[at].codes.push(item.code);
+    }
+    Ok(serde_json::to_value(ClassificationCodes {
+        classification,
+        groups,
+        sentinels,
+    })
+    .expect("codes serialize"))
 }
 
 /// The id of the value set with `hash`.

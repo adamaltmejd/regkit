@@ -215,6 +215,20 @@ without `classification`, or beside any other parameter but `limit` and `cursor`
 `invalid_parameter` naming `compare`."""
 
 [[operation]]
+name = "codes"
+http = ["GET /api/codes/{ref}"]
+params = { ref = "ref" }
+result = "`classification`, `groups` ([{`parent`?, `codes` [string]}]) and `sentinels`? ([string])"
+errors = ["invalid_ref", "not_found", "retired_ref", "ambiguous_ref"]
+note = """One classification version's whole code list, without labels, in one call, for a \
+program that draws from it (`reg-mock fetch`, #2675). The ref is a class version; a \
+family or any other ref is invalid_ref. Codes keep the order `values` lists them in, \
+grouped by the code one level up (a flat classification is one group without `parent`), \
+and `sentinels` names the missing-value codes among them, absent when there is none. No \
+MCP tool: ICD-10-SE is about 39,000 codes, which must not land in an agent's context; an \
+agent reads `values`, a page at a time."""
+
+[[operation]]
 name = "graph"
 http = ["GET /api/graph/{ref}"]
 tool = "graph"

@@ -1,0 +1,14 @@
+{
+  "data": {
+    "classification": "class/icd/icd-10-se",
+    "groups": [
+      { "codes": ["05"] },
+      { "parent": "05", "codes": ["F30-F39"] },
+      { "parent": "F30-F39", "codes": ["F32", "F33"] },
+      { "parent": "F32", "codes": ["F32.0", "F32.3", "F32.9"] },
+      { "parent": "F32.3", "codes": ["F32.3A"] },
+      { "parent": "F33", "codes": ["F33.0"] }
+    ]
+  },
+  "meta": { "generation": "g1" }
+}

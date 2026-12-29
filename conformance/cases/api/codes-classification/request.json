@@ -1,0 +1,9 @@
+{
+  "note": "Fails if `codes` stops answering a class version's whole list in one call, grouped by the code one level up (the codes with none in a group without `parent`), with no labels and no empty `sentinels`; or if a ref that is no class version stops being invalid_ref, or an unknown one not_found. Oracle: the webapp-dev fixture's code list, inputs/codes/inriktning-2000.csv (0, 1, 2, 5, and 52 under 5).",
+  "fixture": "webapp-dev",
+  "requests": [
+    {"operation": "codes", "path": "/api/codes/class/demo-utb/v2000-inr"},
+    {"operation": "codes", "path": "/api/codes/class/demo-utb"},
+    {"operation": "codes", "path": "/api/codes/class/demo-utb/v1900"}
+  ]
+}

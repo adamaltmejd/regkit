@@ -161,7 +161,7 @@ impl Codes {
         Arc::make_mut(&mut self.list)
     }
 
-    fn is_empty(&self) -> bool {
+    pub(crate) fn is_empty(&self) -> bool {
         self.list.is_empty()
     }
 }

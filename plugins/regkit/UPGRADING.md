@@ -68,6 +68,7 @@ have their old meaning: leave the entry until that catalog moves.
 | `scb/it-anvandning/tillgang-dator-hemma` over 2015                      | After 0.125.0: computer access 2015      |
 | `.regkit/mock/mock_spec.json`                                           | After 0.125.0: mock spec version 4       |
 | `scb/aktieagarstatistik/foretagets-bransch-naringsgren`                | After 0.125.0: shareholder industry codes |
+| `.regkit/mock/answers/`                                                | After 0.125.0: mock codes from classifications |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1774,6 +1775,18 @@ or split the source by version. If a source holds other years than 2007–2025, 
 `compile` and `generate` again, and check the codes in a `filter` on the binding and in `codes`,
 `map` and `weights` in `mock_rules.json`. An analysis that read the other years as SNI 2007 read
 them wrong: tell the researcher.
+
+## After 0.125.0: mock codes from classifications
+
+A column the catalog links to a classification (ICD, ATC, KVÅ) but lists no codes for now
+draws from the classification's codes without a rule. `reg-mock fetch` saves each such
+classification whole in `.regkit/mock/answers/classifications/`. Nothing reads
+`.regkit/mock/answers/prefixes/` any more: delete it.
+`compile` refuses answers saved before (`classification_missing`) where a column needs a
+list: run `reg-mock fetch`, `compile` and `generate` again, and commit the answers and the
+spec. Each drawn code is as likely as the next (`codes_drawn`): where the analysis selects
+codes, state them in `mock_rules.json` (`codes`, `codes_from` or `weights`). An analysis
+step that expected made-up values in such a column now reads codes.
 
 ## Smaller plugin install (optional)
 

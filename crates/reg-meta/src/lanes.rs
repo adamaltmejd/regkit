@@ -5,8 +5,8 @@
 
 use tokio::sync::Semaphore;
 
-/// `show` of a provider or a classification, and a provider's `rows`, whose answers grow
-/// with the catalog.
+/// `show` of a provider or a classification, a provider's `rows` and a
+/// classification's `codes`, whose answers grow with the catalog.
 static LARGE: Semaphore = Semaphore::const_new(1);
 /// Every other operation and download.
 pub static QUICK: Semaphore = Semaphore::const_new(4);
@@ -22,6 +22,8 @@ pub fn of(op: &str, query: &[(String, String)]) -> &'static Semaphore {
                 "show" => !value.contains('/') || value.starts_with("class/"),
                 // The lists `show` of a provider leaves out.
                 "rows" => !value.contains('/'),
+                // A whole classification: tens of thousands of codes.
+                "codes" => true,
                 _ => false,
             }
     });

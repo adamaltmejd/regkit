@@ -113,9 +113,6 @@ pub struct ValueSetRef {
     /// The set's size, on a values page.
     #[serde(default)]
     pub n_items: Option<usize>,
-    /// The classification version the set is, on a values page.
-    #[serde(default)]
-    pub classification: Option<String>,
 }
 
 /// A page of `GET /api/values?value_set=…`.
@@ -132,7 +129,22 @@ pub struct ValueItem {
     pub code: String,
     pub label: Option<String>,
     pub sentinel: bool,
-    /// The code one level up, in a hierarchical set.
+}
+
+/// `GET /api/codes/{ref}`: a classification version's whole list, without labels.
+#[derive(Deserialize)]
+pub struct ClassificationCodes {
+    pub classification: String,
+    pub groups: Vec<CodeGroup>,
+    /// The missing-value codes among them.
+    #[serde(default)]
+    pub sentinels: Vec<String>,
+}
+
+#[derive(Deserialize)]
+pub struct CodeGroup {
+    /// The code one level up; absent for the codes with none.
     #[serde(default)]
     pub parent: Option<String>,
+    pub codes: Vec<String>,
 }

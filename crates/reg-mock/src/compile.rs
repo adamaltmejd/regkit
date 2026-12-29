@@ -17,7 +17,7 @@ use serde_json::Value;
 use crate::dates;
 use crate::distinct;
 use crate::generate::{Kind, Zero, never_missing_by_default};
-use crate::input::{Envelope, LogicalOrder, Segment, SegmentPage, ValuesPage};
+use crate::input::{ClassificationCodes, Envelope, LogicalOrder, Segment, SegmentPage, ValuesPage};
 use crate::rules::{
     CodesFrom, ColumnRules, DEFAULT_NULL_RATE, KeyPoolRules, PoolAttributeRules, Rules,
     check_version,
@@ -43,18 +43,17 @@ pub struct Answers {
     pub segments: Vec<Segment>,
     /// Value set hash → its codes, in the catalog's order.
     pub values: BTreeMap<String, Vec<Code>>,
-    /// Classification version → the codes its saved searches found (`prefixes/`).
+    /// Classification version → its whole code list (`classifications/`).
     pub classified: Classified,
     /// The project `fetch` sent for them ([`FETCHED_PROJECT`]); `None` for answers saved
     /// by hand.
     pub sent: Option<ProjectData>,
 }
 
-/// A classification's codes under the filter prefixes `fetch` searched for, by code.
+/// A classification's codes, by code.
 pub type Classified = BTreeMap<String, BTreeMap<String, ClassCode>>;
 
 pub struct ClassCode {
-    pub label: Option<String>,
     pub sentinel: bool,
     /// The code one level up, in a hierarchical classification.
     pub parent: Option<String>,
@@ -65,7 +64,7 @@ pub(crate) const FETCHED_PROJECT: &str = "fetched_project.json";
 
 /// Read a directory of saved answers: `order.json` (`POST /api/project/order`) or
 /// `manifest.json` (`POST /api/project/materialize`), and every page under
-/// `segments/`, `values/` and `prefixes/`.
+/// `segments/`, `values/` and `classifications/`.
 ///
 /// # Errors
 ///
@@ -143,7 +142,7 @@ pub fn load_answers(dir: &Path) -> Result<Answers, Refusal> {
             ));
         }
     }
-    let classified = load_classified(&dir.join("prefixes"), &mut generations)?;
+    let classified = load_classified(&dir.join("classifications"), &mut generations)?;
     let mut generations = generations.into_iter();
     let generation = generations.next().unwrap_or_default();
     if generations.next().is_some() {
@@ -163,28 +162,19 @@ pub fn load_answers(dir: &Path) -> Result<Answers, Refusal> {
     })
 }
 
-/// The classification searches saved under `dir`, as one code list a classification.
+/// The classification code lists saved under `dir`, by version.
 fn load_classified(dir: &Path, generations: &mut BTreeSet<String>) -> Result<Classified, Refusal> {
     let mut classified = Classified::new();
-    for (path, page) in pages::<ValuesPage>(dir, generations, |p| p.next_cursor.as_deref())? {
-        let Some(classification) = page.value_set.classification else {
-            return Err(Refusal::new(
-                "answer_invalid",
-                path.display().to_string(),
-                "not a values answer for a classification; save the response document \
-                 unchanged",
-            ));
-        };
-        let codes = classified.entry(classification).or_default();
-        for item in page.items {
-            codes.insert(
-                item.code,
-                ClassCode {
-                    label: item.label,
-                    sentinel: item.sentinel,
-                    parent: item.parent,
-                },
-            );
+    for path in json_files(dir)? {
+        let list: ClassificationCodes = read_answer(&path, generations)?;
+        let sentinels: BTreeSet<String> = list.sentinels.into_iter().collect();
+        let codes = classified.entry(list.classification).or_default();
+        for group in list.groups {
+            for code in group.codes {
+                let sentinel = sentinels.contains(&code);
+                let parent = group.parent.clone();
+                codes.insert(code, ClassCode { sentinel, parent });
+            }
         }
     }
     Ok(classified)
@@ -1489,6 +1479,7 @@ impl<'a> Context<'a> {
             && !(delivery_column && catalog_type_class == Some(CatalogSemanticClass::Date));
         let links: BTreeSet<String> = segments
             .iter()
+            .filter(|s| s.coded.as_deref() != Some("no"))
             .filter_map(|s| s.classification.clone())
             .collect();
         let says_coded =
@@ -2269,6 +2260,11 @@ pub(crate) struct BuiltColumnMeta {
     /// A reference reads the column as part of its table's row key, or a steward's order
     /// file marks it as a key (it marks none a binding orders).
     pub(crate) row_key: bool,
+    /// The column's rules state `codes` or `codes_from`.
+    pub(crate) stated_codes: bool,
+    /// The column's codes for a value are its classifications', for want of its own
+    /// ([`draw_classified`]).
+    pub(crate) drawn: bool,
 }
 
 /// What a column's references say it holds, beside its name in the file.
@@ -2858,6 +2854,9 @@ fn apply_rules(
     let mut matched_period_col: BTreeSet<String> = BTreeSet::new();
     let mut matched_period_end: BTreeSet<String> = BTreeSet::new();
     let mut runner_sources: BTreeSet<String> = BTreeSet::new();
+    let mut drawn_lists = Vec::new();
+    // Classification versions a column would draw from, with no saved code list.
+    let mut unsaved = BTreeSet::new();
     for Built {
         file,
         column_sources,
@@ -2975,7 +2974,7 @@ fn apply_rules(
             .iter_mut()
             .zip(column_sources.iter())
             .zip(column_refs.iter())
-            .zip(column_meta.iter())
+            .zip(column_meta.iter_mut())
             .zip(column_origins.iter())
         {
             let folded_name = reg_core::fold_identity(&column.name);
@@ -3040,6 +3039,7 @@ fn apply_rules(
             column.null_rate = column_rules.null_rate;
             column.zero_rate = column_rules.zero_rate;
             column.weights.clone_from(&column_rules.weights);
+            meta.stated_codes = column_rules.codes.is_some() || column_rules.codes_from.is_some();
             column.quantiles = column_rules.quantiles;
             if column_rules.quantiles.is_some() {
                 resolve_column_quantiles(
@@ -3115,7 +3115,22 @@ fn apply_rules(
             }
         }
         let file_at = file.display_stem();
-        for (column, meta) in file.columns.iter_mut().zip(column_meta.iter()) {
+        for (column, meta) in file.columns.iter_mut().zip(column_meta.iter_mut()) {
+            let filtered = file
+                .code_filter
+                .as_ref()
+                .is_some_and(|f| f.column == column.name);
+            // Under a code filter, `admit` has drawn what there is to draw.
+            if !filtered {
+                draw_classified(
+                    column,
+                    meta,
+                    file_format,
+                    classified,
+                    &mut drawn_lists,
+                    &mut unsaved,
+                );
+            }
             let at = format!("{file_at}/{}", column.name);
             // Text holds a code that spells an empty cell as written; no other type can.
             if Kind::of(column, file_format).is_ok_and(|kind| kind != Kind::Text) {
@@ -3141,6 +3156,14 @@ fn apply_rules(
     }
     for ((source, column), prefixes) in &unlisted_prefixes {
         warnings.push(prefix_warning(source, column, prefixes));
+    }
+    for version in unsaved {
+        refusals.push(Refusal::new(
+            "classification_missing",
+            format!("classifications/{version}"),
+            "a column draws its codes from this classification, whose list is not saved: \
+             run `reg-mock fetch` again",
+        ));
     }
     for source in &project.sources {
         check_matched_source(
@@ -4284,9 +4307,9 @@ pub(crate) fn amount(column: &SpecColumn) -> bool {
         && column.key_attribute.is_none()
 }
 
-/// Advisory warnings on columns the mock has no real value for though the catalog says
-/// what they hold (`compile`, stdout, exit 0), one per source and column, where the rules
-/// or the project go:
+/// Advisory warnings on coded and date columns (`compile`, stdout, exit 0), one per source
+/// and column, where the rules or the project go:
+/// - `codes_drawn`: a column drawn from its classification ([`draw_classified`]);
 /// - `date_unstated`: a catalog date held as text or a number, with no date encoding;
 /// - `codes_unstated`: a coded column with no code for a value, and a catalog date drawn
 ///   from missing-value codes alone.
@@ -4302,6 +4325,14 @@ fn draw_warnings(built: &[Built], format: ExtractFormat, warnings: &mut Vec<Warn
             .zip(&b.column_sources)
             .zip(&b.column_meta)
         {
+            if meta.drawn {
+                for source in sources {
+                    if seen.insert(("codes_drawn", source, &column.name)) {
+                        warnings.push(drawn_warning(source, column, meta, &file));
+                    }
+                }
+                continue;
+            }
             // A role, or a code for a value, fixes what the column draws.
             if is_protected_column(column)
                 || column.attribute.is_some()
@@ -5573,10 +5604,98 @@ fn admit(
     unlisted
 }
 
+/// What narrows a column's classifications to its list ([`codes_under`]), so that columns
+/// alike share one.
+#[derive(PartialEq)]
+struct Narrowed {
+    links: BTreeSet<String>,
+    undotted: bool,
+    format: ExtractFormat,
+    dtype: ColumnType,
+    storage: Option<Storage>,
+    length: Option<i64>,
+    packed: Option<String>,
+}
+
+/// A column the catalog links to a classification but lists no code for a value draws the
+/// classification's (#2675): the most specific codes it can hold, beside its own
+/// missing-value codes. Not where something else says what it holds: a role, an
+/// identifier or key, a date encoding, or a rule's `codes`, `codes_from` (whatever they
+/// hold), `quantiles` or `zero_rate`.
+/// A linked version whose list is not saved goes in `unsaved`.
+fn draw_classified(
+    column: &mut SpecColumn,
+    meta: &mut BuiltColumnMeta,
+    format: ExtractFormat,
+    classified: &Classified,
+    lists: &mut Vec<(Narrowed, Codes)>,
+    unsaved: &mut BTreeSet<String>,
+) {
+    let Some(links) = meta.coded.as_ref().filter(|links| !links.is_empty()) else {
+        return;
+    };
+    if is_protected_column(column)
+        || meta.stated_codes
+        || column.attribute.is_some()
+        || column.key.is_some()
+        || column.key_attribute.is_some()
+        || column.encoding.is_some()
+        || column.quantiles.is_some()
+        || column.zero_rate.is_some()
+        || crate::spec::non_sentinel_codes(&column.codes)
+            .next()
+            .is_some()
+    {
+        return;
+    }
+    let absent: Vec<&String> = links
+        .iter()
+        .filter(|v| !classified.contains_key(*v))
+        .collect();
+    if !absent.is_empty() {
+        unsaved.extend(absent.into_iter().cloned());
+        return;
+    }
+    let narrowed = Narrowed {
+        links: links.clone(),
+        undotted: meta.undotted,
+        format,
+        dtype: column.dtype,
+        storage: column.storage.clone(),
+        length: column.length,
+        packed: column.packed.clone(),
+    };
+    let drawn = if let Some((_, codes)) = lists.iter().find(|(n, _)| *n == narrowed) {
+        codes.clone()
+    } else {
+        let codes = Codes::from(codes_under("", column, meta, format, classified));
+        lists.push((narrowed, codes.clone()));
+        codes
+    };
+    if drawn.is_empty() {
+        return;
+    }
+    column.codes = if column.codes.is_empty() {
+        drawn
+    } else {
+        let own: BTreeSet<&str> = column.codes.iter().map(|c| c.code.as_str()).collect();
+        let mut all: Vec<Code> = drawn
+            .iter()
+            .filter(|c| !own.contains(c.code.as_str()))
+            .cloned()
+            .collect();
+        all.extend(column.codes.iter().cloned());
+        all.into()
+    };
+    meta.drawn = true;
+}
+
 /// The most specific codes under `prefix` in the classifications the column links, as the
 /// delivery writes them (without dots where the catalog says so), no longer than the
-/// column's length, and that it holds. A code another of them extends, or names as its
-/// parent, is a level, not a delivered value (`F32` over `F320`, a block `F30-F39`).
+/// column's length, and that it holds. A code above another of them by the
+/// classification's parents, or that another extends, is a level, not a delivered value
+/// (`F32` over `F320`, a chapter `05` or a block `F30-F39`). A packed column holds none
+/// that contains its separator.
 fn codes_under(
     prefix: &str,
     column: &SpecColumn,
@@ -5591,7 +5710,7 @@ fn codes_under(
         .or(column.length)
         .and_then(|w| usize::try_from(w).ok())
         .filter(|w| *w > 0);
-    let mut out = BTreeMap::new();
+    let mut out = BTreeSet::new();
     for codes in meta
         .coded
         .iter()
@@ -5608,32 +5727,63 @@ fn codes_under(
                 let fits = !info.sentinel
                     && written.starts_with(prefix)
                     && width.is_none_or(|w| written.chars().count() <= w)
+                    && column
+                        .packed
+                        .as_deref()
+                        .is_none_or(|s| !written.contains(s))
                     && crate::generate::holds(column, format, &written);
                 fits.then_some((written, (code.as_str(), info)))
             })
             .collect();
-        let parents: BTreeSet<&str> = fitting
-            .values()
-            .filter_map(|(_, info)| info.parent.as_deref())
-            .collect();
+        // Every level above a code that fits, by the classification's parents, through
+        // levels that do not fit (a 7-character block between a chapter and its codes).
+        let mut above = BTreeSet::new();
+        for (_, info) in fitting.values() {
+            let mut parent = info.parent.as_deref();
+            while let Some(code) = parent.filter(|code| above.insert(*code)) {
+                parent = codes.get(code).and_then(|c| c.parent.as_deref());
+            }
+        }
         // In sorted order a code's extensions follow it directly.
-        let mut sorted = fitting.iter().peekable();
-        while let Some((written, (code, info))) = sorted.next() {
-            let extended = sorted
+        let mut leaves = fitting
+            .iter()
+            .filter(|(_, (code, _))| !above.contains(code))
+            .map(|(written, _)| written)
+            .peekable();
+        while let Some(written) = leaves.next() {
+            if !leaves
                 .peek()
-                .is_some_and(|(next, _)| next.starts_with(written.as_str()));
-            if !extended && !parents.contains(code) {
-                out.insert(written.clone(), info.label.clone());
+                .is_some_and(|next| next.starts_with(written.as_str()))
+            {
+                out.insert(written.clone());
             }
         }
     }
     out.into_iter()
-        .map(|(code, label)| Code {
+        .map(|code| Code {
             code,
-            label,
+            label: None,
             sentinel: false,
         })
         .collect()
+}
+
+/// The warning on a column drawn from its classification ([`draw_classified`]).
+fn drawn_warning(source: &str, column: &SpecColumn, meta: &BuiltColumnMeta, file: &str) -> Warning {
+    let name = &column.name;
+    let n = crate::spec::non_sentinel_codes(&column.codes).count();
+    let links: Vec<&str> = meta.coded.iter().flatten().map(String::as_str).collect();
+    Warning {
+        code: "codes_drawn",
+        at: format!("/sources/{source}/columns/{name}"),
+        message: format!(
+            "{name} has no code list in the catalog, so the mock draws from the {n} codes of {} \
+             (first in {file}), each as often as the next without `weights`: any one code is \
+             rare, so where the analysis selects codes, state them in mock_rules.json (`codes`, \
+             `codes_from` or `weights`)",
+            links.join(", ")
+        ),
+    }
 }
 
 /// The warning on a filtered column drawn as the prefixes themselves.
