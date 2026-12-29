@@ -17,7 +17,10 @@ pages use the current API. The earlier SPA is archived on
 The browser keeps one working `project_data.json` in localStorage, opened from a file
 (there is no paste field). WASM checks every opened file and edit before it becomes a
 typed draft. Rejected input stays unchanged for download or discard; no migration is
-attempted, and its structural issues are listed in full under the verdict. Opening a
+attempted, and its structural issues are listed in full under the verdict. Its values
+are unchecked text, and the catalog records what it is asked, so the name reads
+(`catalog_names.ts`) send only what reg-core's FQID grammar reads as a register, table
+or variable id; anything else is not sent. Opening a
 replacement or discarding the working copy asks first. Download remains available if
 browser persistence fails.
 

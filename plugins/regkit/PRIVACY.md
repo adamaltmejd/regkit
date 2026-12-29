@@ -65,11 +65,14 @@ register metadata catalog operated by the plugin author: the global catalog at
     the registers, tables and variables the project names. These are ordinary catalog
     requests, recorded like any other browsing: the usage entry holds the register or
     table id, and that id can be counted in the monthly totals. For a file it cannot
-    open, the page asks about what the file has as `table` and `variable` where each
-    error is, whatever is written there: the text up to its second `/` is sent as a
-    register id and recorded in the usage entry, cut to 200 characters and with digits
-    and email addresses replaced as in search text. A request the catalog refuses is not
-    counted in the monthly totals.
+    open, the page reads `table`, `variable` and `classification` where each error is,
+    and sends such a value only if it is written like a catalog id of a register, or of
+    a table or variable in one (two or three parts of lowercase letters `a` to `z`,
+    digits and hyphens, with `/` between them); anything else is not sent. From a value
+    written like that the page sends the register part (the first two parts), whether or
+    not the catalog has it, and the usage entry records it, cut to 200 characters and
+    with digits replaced as in search text. A request the catalog refuses is not counted
+    in the monthly totals.
   - **Pick record.** Adding a variable records the variable id, the browser family and
     the country, kept 3 months; the id can also be counted in the monthly totals. An
     `order` call your agent makes over MCP is recorded the same way: beside the request's

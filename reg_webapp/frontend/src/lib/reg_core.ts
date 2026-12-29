@@ -16,6 +16,7 @@ import init, {
   check_project,
   fold_identity,
   initSync,
+  is_register_fqid,
   merge,
   overlap,
   project_schema_version,
@@ -63,6 +64,13 @@ export function foldIdentity(text: string): string {
 export function projectSchemaVersion(): string {
   requireReady();
   return project_schema_version();
+}
+
+/** `reg_core::Fqid`: whether `text` is the id of a register, or of a table or
+ * variable in one. */
+export function isRegisterFqid(text: string): boolean {
+  requireReady();
+  return is_register_fqid(text);
 }
 
 /** The server's structural door (`reg_core::project::check`) over `json`: the one

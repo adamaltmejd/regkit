@@ -16,6 +16,7 @@ import {
 } from "./api";
 import { registerOf, registerOfPath } from "./catalog";
 import { listeners } from "./listeners";
+import { isRegisterFqid } from "./reg_core";
 
 /** One cached catalog read. `value` is null until it lands and STAYS null when it
  * failed; `loading` tells those two apart (the caller's `aria-busy`, and a settled
@@ -409,7 +410,10 @@ export function registerSubjectNames(
   return names;
 }
 
-/** Resolve display names through the same register read used by the browser. */
+/** Resolve display names through the same register read used by the browser.
+ * Only a catalog id is asked about, here and in `catalogNameRead`: a rejected
+ * project file's `table`, `variable` and `classification` arrive as written, and
+ * the catalog records what it is asked (plugins/regkit/PRIVACY.md). */
 export function catalogNames(
   refs: readonly string[],
 ): ReadonlyMap<string, string> {
@@ -420,7 +424,7 @@ export function catalogNames(
       names.set(ref, classificationLabel(ref));
       continue;
     }
-    registers.add(registerOf(ref));
+    if (isRegisterFqid(ref)) registers.add(registerOf(ref));
   }
   for (const ref of registers) {
     const register = registerRead(ref).value;
@@ -438,6 +442,7 @@ export function catalogNameRead(ref: string | null): Read<string> {
   if (ref.startsWith("class/")) {
     return { value: classificationLabel(ref), loading: false };
   }
+  if (!isRegisterFqid(ref)) return UNASKED;
   const state = registerRead(registerOf(ref));
   return {
     value: registerSubjectNames(state.value).get(ref) ?? null,
