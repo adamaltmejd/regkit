@@ -238,19 +238,25 @@ export function issuePlace(
   }
   const path = parseJsonPointer(issue.path);
   const sources = objectOf(root)?.sources;
+  // A structural issue names no source or variable: a search for none would take
+  // the first entry that lacks the field.
   const source = Array.isArray(sources)
     ? path[0] === "sources"
       ? sources[Number(path[1])]
-      : sources.find((source) => objectOf(source)?.name === issue.source)
+      : typeof issue.source === "string"
+        ? sources.find((source) => objectOf(source)?.name === issue.source)
+        : null
     : null;
   const object = objectOf(source);
   const bindings = object?.bindings;
   const binding = Array.isArray(bindings)
     ? path[2] === "bindings"
       ? bindings[Number(path[3])]
-      : bindings.find(
-          (binding) => objectOf(binding)?.variable === issue.variable,
-        )
+      : typeof issue.variable === "string"
+        ? bindings.find(
+            (binding) => objectOf(binding)?.variable === issue.variable,
+          )
+        : null
     : null;
   const bindingObject = objectOf(binding);
   return {
