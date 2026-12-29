@@ -48,22 +48,28 @@ register metadata catalog operated by the plugin author: the global catalog at
     the server's limit.
   - **Sent for checking.** While a project is open in the browser, the browser sends it
     to the catalog's server to check it. A project with tables is sent whole: each time
-    the site is opened or reloaded, about a third of a second after each edit, and when
-    you press "Generate order" on a data steward's site. A project without tables is sent
+    the site is opened or reloaded, when you open a project file, about a third of a
+    second after each edit, when you press "Retry", and when you press "Generate order"
+    on a data steward's site. A project without tables is sent
     whole in the same way if it was made for another catalog than the site's. On the page
-    of a variable or a group, the browser also sends, when the page opens and when the
-    project changes, the project's name, study years and settings with that page's
-    variables and what the project already holds from the tables on that page (their
-    years, deliveries and unit, and those variables' own settings), to see which can be
-    added. Each request is recorded only as a usage entry
+    of a variable or a group, the browser also sends, when the page opens, when the
+    project changes, when you change "Years to add" and when you press "Retry", the
+    project's name, study years and settings with that page's variables and everything
+    the project holds for the tables on that page except their other variables: their
+    years, deliveries, unit and unit key, the folder, file names and file layout entered
+    for them, and those variables' own settings. This is to see which can be added. Each request is recorded only as a usage entry
     (above) with the request statistics: none of the draft's variables or other content,
     and the draft itself is not stored. Keep personal data and confidential material out
     of a draft you open in the hosted browser.
   - **Read from the catalog.** To show a project, the project page asks the catalog about
-    the registers, tables and variables the project names. For a file it cannot open, it
-    asks about the registers the file's error messages name. These are ordinary catalog
+    the registers, tables and variables the project names. These are ordinary catalog
     requests, recorded like any other browsing: the usage entry holds the register or
-    table id, and that id can be counted in the monthly totals.
+    table id, and that id can be counted in the monthly totals. For a file it cannot
+    open, the page asks about what the file has as `table` and `variable` where each
+    error is, whatever is written there: the text up to its second `/` is sent as a
+    register id and recorded in the usage entry, cut to 200 characters and with digits
+    and email addresses replaced as in search text. A request the catalog refuses is not
+    counted in the monthly totals.
   - **Pick record.** Adding a variable records the variable id, the browser family and
     the country, kept 3 months; the id can also be counted in the monthly totals. An
     `order` call your agent makes over MCP is recorded the same way: beside the request's

@@ -428,7 +428,7 @@ export function VariableCoverage(props: {
               }
             >
               {`The deliveries of ${unreadable()
-                .map((table) => props.names.get(table) ?? "a table")
+                .map((table) => props.names.get(table) ?? table)
                 .join(
                   " and ",
                 )} did not load, so nothing can be added or removed there. Retry, or reload the page.`}
