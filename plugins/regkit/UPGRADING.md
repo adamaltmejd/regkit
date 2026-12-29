@@ -22,7 +22,7 @@ have their old meaning: leave the entry until that catalog moves.
 | The project has                                                         | Apply                                    |
 | ----------------------------------------------------------------------- | ---------------------------------------- |
 | local tools or the Codex plugin from 0.122.0 or older                   | After 0.122.0: repository renamed        |
-| pins unlike [export-gate.md][gate]'s table                              | "Re-pin the gate files"                  |
+| pinned files in `src/`: hash every one, `cell_key.R` too                | "Re-pin the gate files"                  |
 | bindings under `scb/frida/` in `project_data.json`                      | After 0.122.0: FRIDA bindings            |
 | bindings under `scb/ulf/` in `project_data.json`                        | After 0.122.0: ULF bindings              |
 | `scb/fou/`, `scb/oljeleveranser-kommunvis/` or `riksarkivet/a1/`        | After 0.122.0: other bindings            |
@@ -102,6 +102,23 @@ file changes. These are the user's to run, before any other entry:
 
 ## Re-pin the gate files
 
+Every project with pinned files compares all of them with [export-gate.md][gate]'s table,
+whatever release it comes from: `sha256sum` (macOS: `shasum -a 256`) on `src/cell_key.R`,
+the schema, the policy and, on MONA, `export_gate.R`. `PINS` in `run.R` and `[gate]` in
+`runner.toml` say what the project pinned, not what the plugin has now, and `[gate]` does
+not name `cell_key.R`. If all match, nothing here applies.
+
+**An old `cell_key.R`: tell the researcher before replacing it**, and they decide when. From
+0.7.0 (`CELL_KEY_VERSION` in the file), the new copy gives every cell of up to 2^27 rows
+(about 134 million) the same key, and so the same noise, as before; the next run, mock or
+real, computes again every step that counts with cell keys. Only a larger cell can get
+other noise than an export already holds: its table may then not match the earlier result,
+and the two versions together reveal more than one, so record the overlap for review
+(`research` skill, "Results"). Until the file is replaced, a newly generated
+`describe_data.R` stops on it. On MONA, a researcher who wants to wait puts off the whole
+re-pin, since the new `run.R` pins the new file. A copy below 0.7.0 is older than these
+entries: follow the earlier ones first ("Before you start").
+
 First read the "What changed" entries for the other files to replace (`cell_key.R` and
 so on). A copy replaces the whole file: first move any function of the project's own in it
 to another file in `src/`, and list that file in `SRC_FILES` in `src/pipeline.R`, which
@@ -112,7 +129,8 @@ latest release:
 
 1. `reg-export-gate stock --out src` writes the gate's `aggregates.schema.json` and
    `aggregates-min10.policy.json` over the copies in `src/`. A schema or policy the
-   project wrote under another name is not touched.
+   project wrote under another name is not touched. It does not write `cell_key.R`: copy
+   that from the `project-setup` skill's `pinned/` into `src/`.
 2. `sha256sum src/aggregates.schema.json src/aggregates-min10.policy.json` (macOS:
    `shasum -a 256`).
 3. In `runner.toml`, set `version` (the file's own `"version"`) and `sha256` in both

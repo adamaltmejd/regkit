@@ -19,8 +19,9 @@ before writing the analysis.
 
 - No agent runs where the row-level data is. On MONA the researcher uploads, runs and
   exports; on a runner server the agent submits and a human approves each start and
-  each release. Never ask for a login to such a server, and never use ssh or a remote
-  desktop to it.
+  each release. Never ask for a login to such a server, a server alias or a private path
+  (the MONA folders `project-setup` asks for aside), and never use ssh or a remote desktop
+  to it.
 - A server that is neither MONA nor one with the toolkit's runner is not supported: ask the
   researcher how its runs, reviews and releases are done before writing anything for it.
 - The agent reads code, catalog metadata, mock data and results a human has approved
@@ -48,6 +49,11 @@ before writing the analysis.
   and the check, never a value.
 - A mock run shows that the code runs. It is never a result, and never stands in for a real
   one that is missing.
+- An unreadable directory, invalid input or failed assertion stops the run. Never retry in
+  the other mode.
+- Before reading mock inputs, check that they are invented: `mock_manifest.json` lists what
+  `reg-mock` wrote, and its Parquet and `.dta` files carry its mark. A mode flag, folder or
+  file name is not enough.
 - reg-run's folder (`reg-run config-dir` prints it; `~/.config/reg-run/` by default)
   is the human's alone: while `reg-run connect` runs it holds the session's tokens.
   Never read, list or use anything in it, even to get past a 401: `submit`, `wait` and
@@ -317,7 +323,8 @@ rebuilt from margins. Degrees of freedom, adjusted R², the model F, standard p-
 and intervals come from [scripts/derived.R](scripts/derived.R) on the installed export
 (`absorbing =` every model that absorbs fixed effects: it gets no degrees of freedom),
 labelled as derived from the perturbed `n_obs` ([export-gate.md](references/export-gate.md),
-"Importing an export").
+"Importing an export"). Where a real release overlaps an earlier one (the same counts, or
+nearly the same persons), record that in the ticket for the human to review.
 
 Make tables, figures and text locally from `results/`, with the question's script in
 `reports/`. A new sample, grouping or statistic needs a new real run; a change of
