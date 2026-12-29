@@ -133,7 +133,11 @@ impl<'de> Deserialize<'de> for Spec {
             .into_iter()
             .map(|(name, list)| match crate::from_json(&list) {
                 Ok(list) => Ok((name, list)),
-                Err(e) => Err(D::Error::custom(format!("code_lists/{name}{e}"))),
+                Err(e) => {
+                    // A path error leads with "/" or ":"; a serde message has neither.
+                    let colon = if e.starts_with(['/', ':']) { "" } else { ": " };
+                    Err(D::Error::custom(format!("code_lists/{name}{colon}{e}")))
+                }
             })
             .collect::<Result<_, _>>()?;
         let mut spec = Spec::deserialize(document).map_err(D::Error::custom)?;
