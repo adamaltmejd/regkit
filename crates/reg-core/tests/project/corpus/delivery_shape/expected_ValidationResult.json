@@ -34,7 +34,7 @@
       "level": "error",
       "code": "delivery_path_invalid",
       "path": "/sources/1/delivery/path",
-      "message": "delivery 'path' '../escape' is invalid: not slug spelling"
+      "message": "delivery 'path' '../escape' is invalid: a file or folder name may hold only a-z, A-Z, 0-9 and `_ - . ,`, and must start with a letter, a digit or `_`"
     },
     {
       "level": "error",
@@ -52,7 +52,7 @@
       "level": "error",
       "code": "file_name_invalid",
       "path": "/sources/1/delivery/files/2019-01",
-      "message": "delivery file name 'bad/name' is invalid: not slug spelling"
+      "message": "delivery file name 'bad/name' is invalid: a file or folder name may hold only a-z, A-Z, 0-9 and `_ - . ,`, and must start with a letter, a digit or `_`"
     },
     {
       "level": "error",

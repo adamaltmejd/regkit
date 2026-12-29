@@ -95,6 +95,23 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
     }
     names_out
   }
+  check_label <- function(file, labelled) {
+    if (labelled == mock) {
+      return(invisible())
+    }
+    stop(
+      file,
+      if (mock) {
+        paste0(
+          " is not marked as mock data, and this is a mock run: generate it again with ",
+          "reg-mock, or keep its metadata when you rewrite it"
+        )
+      } else {
+        " is mock data, and this is a real run: put the delivered file in its place"
+      },
+      call. = FALSE
+    )
+  }
   read_magic <- function(path) {
     tryCatch(
       suppressWarnings({
@@ -131,7 +148,7 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
   for (folder in folders) {
     rel_manifest <- if (folder == ".") "mock_manifest.json" else paste0(folder, "/mock_manifest.json")
     manifest <- file.path(dir, folder, "mock_manifest.json")
-    here <- if (length(files)) tolower(basename(files[dirname(files) == folder])) else character()
+    here <- files[dirname(files) == folder]
     if (mock) {
       if (!file.exists(manifest)) {
         stop(
@@ -142,13 +159,25 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
         )
       }
       listed <- read_manifest(manifest, rel_manifest)
-      if (!all(here %in% listed)) {
-        stop("a mock input file is not in its folder's mock_manifest.json", call. = FALSE)
+      unlisted <- here[!tolower(basename(here)) %in% listed]
+      if (length(unlisted)) {
+        stop(
+          "not listed in the mock_manifest.json beside it: ",
+          paste(unlisted, collapse = ", "),
+          ". Generate the mock data again with reg-mock, or add the file to that list",
+          call. = FALSE
+        )
       }
     } else if (file.exists(manifest)) {
       listed <- read_manifest(manifest, rel_manifest)
-      if (any(here %in% listed)) {
-        stop("a real-mode input is listed in its folder's mock_manifest.json", call. = FALSE)
+      mocked <- here[tolower(basename(here)) %in% listed]
+      if (length(mocked)) {
+        stop(
+          "the mock_manifest.json beside it lists it as mock data, and this is a real run: ",
+          paste(mocked, collapse = ", "),
+          ". Put the delivered files in a folder without mock data",
+          call. = FALSE
+        )
       }
     }
   }
@@ -184,7 +213,7 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
         next
       }
       labelled <- "reg_mock" %in% names(res$meta)
-      if (labelled != mock) stop(file, ": the mock label does not match the mode", call. = FALSE)
+      check_label(file, labelled)
     } else if (has_dta || ext == "dta") {
       res <- read_dta_header(path)
       if (!isTRUE(res$ok)) {
@@ -192,7 +221,7 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
         next
       }
       labelled <- identical(attr(res$hdr, "label"), MOCK_DTA_LABEL)
-      if (labelled != mock) stop(file, ": the mock label does not match the mode", call. = FALSE)
+      check_label(file, labelled)
     } else if (ext %in% unmarked_ext) {
       next
     } else {
@@ -202,7 +231,7 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
         next
       }
       labelled <- "reg_mock" %in% names(res$meta)
-      if (labelled != mock) stop(file, ": the mock label does not match the mode", call. = FALSE)
+      check_label(file, labelled)
     }
   }
   invisible(unreadable)

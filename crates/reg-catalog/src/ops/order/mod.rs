@@ -457,10 +457,11 @@ fn catalog_mismatch(server: &Server, project: &ProjectData) -> Option<Issue> {
 fn structural(value: &Value) -> Result<ProjectData, Error> {
     reg_core::project::check(value).map_err(|result| {
         let issues: Vec<Issue> = result.issues.into_iter().map(Issue::from).collect();
+        let plural = if issues.len() == 1 { "" } else { "s" };
         Error::new(
             Code::ProjectInvalid,
             format!(
-                "The project is structurally invalid ({} issues).",
+                "The project is structurally invalid ({} issue{plural}).",
                 issues.len()
             ),
             vec![serde_json::to_value(issues).expect("issues serialize")],
@@ -480,10 +481,11 @@ fn blocked(server: &Server, findings: Vec<Issue>) -> Result<Error, Error> {
         .filter(|f| f.level == IssueLevel::Error)
         .count();
     let findings = named_issues(server, findings)?;
+    let plural = if findings.len() == 1 { "" } else { "s" };
     Ok(Error::new(
         Code::OrderBlocked,
         format!(
-            "The order is blocked by errors ({errors} of {} findings).",
+            "The order is blocked by errors ({errors} of {} finding{plural}).",
             findings.len()
         ),
         vec![serde_json::to_value(findings).expect("findings serialize")],

@@ -14,6 +14,10 @@
 
 #[path = "lock_closure.rs"]
 mod lock_closure;
+/// `REG_SHOWN_VERSION`, for `--version`. Not hashed: a release version must not move the
+/// digest.
+#[path = "../reg-mock/build.rs"]
+mod shown_version;
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -27,6 +31,7 @@ use sha2::{Digest, Sha256};
 const EXTRA: [&str; 0] = [];
 
 fn main() {
+    shown_version::main();
     let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let root = normalize(&manifest_dir.join("../.."));
     let lock_path = root.join("Cargo.lock");

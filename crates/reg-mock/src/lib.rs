@@ -89,7 +89,11 @@ impl Refusal {
     /// `io`: `path` could not be read or written.
     #[must_use]
     pub fn io(path: &std::path::Path, error: &std::io::Error) -> Self {
-        Self::new("io", path.display().to_string(), error.to_string())
+        let message = match error.kind() {
+            std::io::ErrorKind::NotFound => "no such file or folder".to_owned(),
+            _ => error.to_string(),
+        };
+        Self::new("io", path.display().to_string(), message)
     }
 }
 

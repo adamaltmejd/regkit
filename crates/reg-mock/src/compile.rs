@@ -62,6 +62,10 @@ pub struct ClassCode {
 /// The file beside the saved answers that holds the project they were fetched for.
 pub(crate) const FETCHED_PROJECT: &str = "fetched_project.json";
 
+/// How to mend saved answers that are missing, incomplete or outdated.
+const FETCH_AGAIN: &str =
+    "run `reg-mock fetch` again with this project_data.json (same --mode and --out)";
+
 /// Read a directory of saved answers: `order.json` (`POST /api/project/order`) or
 /// `manifest.json` (`POST /api/project/materialize`), and every page under
 /// `segments/`, `values/` and `classifications/`.
@@ -77,12 +81,21 @@ pub fn load_answers(dir: &Path) -> Result<Answers, Refusal> {
     let order = match (logical.exists(), delivery.exists()) {
         (true, false) => Order::Logical(read_answer(&logical, &mut generations)?),
         (false, true) => Order::Delivery(Box::new(read_manifest(&delivery, &mut generations)?)),
-        _ => {
+        (both, _) => {
+            let message = if both {
+                format!("this folder holds both order.json and manifest.json: {FETCH_AGAIN}")
+            } else if dir.exists() {
+                "no saved catalog answers here: run `reg-mock fetch` with this folder as --out"
+                    .to_owned()
+            } else {
+                "no such folder: correct --answers, or run `reg-mock fetch` with this folder \
+                 as --out"
+                    .to_owned()
+            };
             return Err(Refusal::new(
                 "order_answer_missing",
                 dir.display().to_string(),
-                "save exactly one of order.json (the order answer) and manifest.json (the \
-                 materialize answer)",
+                message,
             ));
         }
     };
@@ -137,8 +150,9 @@ pub fn load_answers(dir: &Path) -> Result<Answers, Refusal> {
             return Err(Refusal::new(
                 "values_incomplete",
                 format!("values/{hash}"),
-                "the saved pages of this value set do not hold each code once: save every \
-                 page of the unfiltered values answer, once each",
+                format!(
+                    "the saved answers do not hold each code of this value set once: {FETCH_AGAIN}"
+                ),
             ));
         }
     }
@@ -149,7 +163,7 @@ pub fn load_answers(dir: &Path) -> Result<Answers, Refusal> {
         return Err(Refusal::new(
             "mixed_generations",
             dir.display().to_string(),
-            "the saved answers come from different catalog generations: save them all again",
+            format!("the saved answers come from different catalog releases: {FETCH_AGAIN}"),
         ));
     }
     Ok(Answers {
@@ -202,7 +216,9 @@ fn check_periods<'a>(
     Err(Refusal::new(
         "answer_invalid",
         path.display().to_string(),
-        "a period bound is not an ISO day; save the response document unchanged",
+        format!(
+            "not as `reg-mock fetch` saved it (a period bound is not an ISO day): {FETCH_AGAIN}"
+        ),
     ))
 }
 
@@ -229,7 +245,9 @@ fn pages<T: DeserializeOwned>(
             return Err(Refusal::new(
                 "answer_invalid",
                 path.display().to_string(),
-                "name each saved page <answer>-NNNN.json, numbered from 0001",
+                format!(
+                    "not a file `reg-mock fetch` saved (<answer>-0001.json, ...): {FETCH_AGAIN}"
+                ),
             ));
         };
         answers.entry(name).or_default().push((number, path));
@@ -245,8 +263,7 @@ fn pages<T: DeserializeOwned>(
                 return Err(Refusal::new(
                     "answers_incomplete",
                     format!("{}/{name}", dir.display()),
-                    "a page of this answer is missing: save every page, following next_cursor \
-                     until it is null",
+                    format!("a page of this answer is missing: {FETCH_AGAIN}"),
                 ));
             }
             out.push((path, page));
@@ -291,7 +308,7 @@ fn read_manifest(path: &Path, generations: &mut BTreeSet<String>) -> Result<Mani
             at,
             format!(
                 "the saved order file is version {version}, the runner reads version \
-                 {}: save the materialize answer again",
+                 {}: {FETCH_AGAIN}",
                 manifest::MANIFEST_VERSION
             ),
         ));
@@ -320,7 +337,7 @@ fn decode_answer<T: DeserializeOwned>(
         Refusal::new(
             "answer_invalid",
             at,
-            format!("not a saved catalog answer of this kind ({e}); save the response document unchanged"),
+            format!("not as `reg-mock fetch` saved it ({e}): {FETCH_AGAIN}"),
         )
     })?;
     generations.insert(envelope.meta.generation);
@@ -586,8 +603,9 @@ pub(crate) fn check_answers_hash(
         return Err(Refusal::new(
             "answers_stale",
             "order",
-            "the saved order answer is for another version of the project: save the answers \
-             again for this project_data.json",
+            format!(
+                "the saved catalog answers are for another version of project_data.json: {FETCH_AGAIN}"
+            ),
         ));
     }
     Ok(hash)
@@ -1029,8 +1047,7 @@ impl<'a> Context<'a> {
                     refusals.push(Refusal::new(
                         "answer_invalid",
                         file.name.clone(),
-                        "the order file's delivery is not a period: save the materialize \
-                         answer again",
+                        format!("the order file's delivery is not a period: {FETCH_AGAIN}"),
                     ));
                     None
                 })
@@ -1065,16 +1082,14 @@ impl<'a> Context<'a> {
                             Err(code) => refusals.push(Refusal::new(
                                 code,
                                 format!("{}/{}", file.name, column.name),
-                                "the order file's period column has no storage type mocks \
-                                 write: save the materialize answer again",
+                                format!("the order file's period column has no storage type mocks write: {FETCH_AGAIN}"),
                             )),
                         }
                     } else {
                         refusals.push(Refusal::new(
                             "column_unplaced",
                             format!("{}/{}", file.name, column.name),
-                            "the order file has a column that places no variable and is not \
-                             a row key: save the materialize answer again",
+                            format!("the order file has a column that places no variable and is not a row key: {FETCH_AGAIN}"),
                         ));
                     }
                     continue;
@@ -1342,10 +1357,8 @@ impl<'a> Context<'a> {
                     "segment_missing",
                     format!("{}/{}/{}", r.source, r.table, r.name),
                     format!(
-                        "save the segments answer for {} with variable={} into segments/, \
-                         or for a variable of another register its own answer \
-                         (segments/{})",
-                        r.table, r.variable, r.variable
+                        "the saved answers do not describe {} in {}: {FETCH_AGAIN}",
+                        r.variable, r.table
                     ),
                 ));
                 return None;
@@ -1415,7 +1428,8 @@ impl<'a> Context<'a> {
                     "values_missing",
                     at,
                     format!(
-                        "save every page of the values answer for value_set={hash} into values/"
+                        "the saved answers lack this column's codes (value set {hash}): \
+                         {FETCH_AGAIN}"
                     ),
                 ));
                 return None;
@@ -1876,8 +1890,7 @@ impl<'a> Context<'a> {
                 refusals.push(Refusal::new(
                     "column_unplaced",
                     at,
-                    "the order file has a column entered by hand that the project does not \
-                     enter at that place: save the materialize answer again",
+                    format!("the order file has a column entered by hand that the project does not enter at that place: {FETCH_AGAIN}"),
                 ));
                 return None;
             };
@@ -3161,8 +3174,7 @@ fn apply_rules(
         refusals.push(Refusal::new(
             "classification_missing",
             format!("classifications/{version}"),
-            "a column draws its codes from this classification, whose list is not saved: \
-             run `reg-mock fetch` again",
+            format!("a column draws its codes from this classification, whose list is not saved: {FETCH_AGAIN}"),
         ));
     }
     for source in &project.sources {
@@ -3880,14 +3892,22 @@ pub(crate) fn is_protected_column(column: &SpecColumn) -> bool {
     column.protected || column.is_id()
 }
 
+/// The role that fixes what `column` draws, if it has one, worded to follow "this column".
+fn fixed_role(column: &SpecColumn) -> Option<&'static str> {
+    if is_protected_column(column) {
+        Some("is an identifier or a key column")
+    } else if column.attribute.is_some() {
+        Some("takes its values from the person or company it describes (`attribute`)")
+    } else if column.key.is_some() || column.key_attribute.is_some() {
+        Some("takes its values from a key pool (`key` or `key_attribute`)")
+    } else {
+        None
+    }
+}
+
 /// Whether `column` holds free values: no codes, and no role that fixes what it draws.
 fn uncoded_plain(column: &SpecColumn) -> bool {
-    !is_protected_column(column)
-        && column.attribute.is_none()
-        && column.key.is_none()
-        && column.key_attribute.is_none()
-        && column.packed.is_none()
-        && column.codes.is_empty()
+    fixed_role(column).is_none() && column.packed.is_none() && column.codes.is_empty()
 }
 
 /// Optional `statistics` override on `(source_name, binding_idx)` in `project_data.json`.
@@ -4064,18 +4084,19 @@ fn check_weights(column: &SpecColumn, at: &dyn Fn() -> String, refusals: &mut Ve
     let Some(weights) = &column.weights else {
         return;
     };
-    let coded = !column.codes.is_empty()
-        && !is_protected_column(column)
-        && column.attribute.is_none()
-        && column.key.is_none()
-        && column.key_attribute.is_none();
-    if !coded {
-        refusals.push(Refusal::new(
-            "weights_not_coded",
-            at(),
-            "weights applies to a coded column that is neither an identifier, a key column, \
-             a unit attribute nor a key pool column",
-        ));
+    let misplaced = if let Some(role) = fixed_role(column) {
+        Some(format!("this column {role}: remove `weights`"))
+    } else if column.codes.is_empty() {
+        Some(
+            "this column has no codes: state its codes, or use `quantiles` where it holds \
+             numbers or dates"
+                .to_owned(),
+        )
+    } else {
+        None
+    };
+    if let Some(message) = misplaced {
+        refusals.push(Refusal::new("weights_not_coded", at(), message));
         return;
     }
     if weights.is_empty() {
@@ -4114,7 +4135,7 @@ fn check_weights(column: &SpecColumn, at: &dyn Fn() -> String, refusals: &mut Ve
     }
     if !sentinels.is_empty() {
         let msg = format!(
-            "weights names missing-value sentinel code(s) ({}): control missingness with \
+            "weights names missing-value code(s) ({}): control missingness with \
              `null_rate` instead of `weights`",
             sentinels.join(", ")
         );
@@ -4153,8 +4174,8 @@ fn check_weights_totals(
         refusals.push(Refusal::new(
             "weights_invalid",
             at(),
-            "`(other)` has positive weight, but this column has no unlisted non-sentinel codes: \
-             remove `(other)` or omit a non-sentinel code so `(other)` has codes to spread over",
+            "`weights` already lists every code (missing-value codes do not count), so \
+             `(other)` has nothing to share: remove `(other)`",
         ));
         return;
     }
@@ -4164,7 +4185,8 @@ fn check_weights_totals(
         refusals.push(Refusal::new(
             "weights_invalid",
             at(),
-            "weights must assign positive finite total weight to at least one non-sentinel code",
+            "weights must sum to a finite number above 0 over this column's codes \
+             (missing-value codes do not count)",
         ));
     }
 }
@@ -4199,15 +4221,23 @@ pub(crate) fn check_quantiles(
     let scale = column
         .quantile_scale
         .or_else(|| default_quantile_scale(column, kind));
-    let type_matches = scale.is_some_and(|s| quantile_scale_fits_kind(s, kind));
-    if !uncoded_plain(column) || !type_matches {
-        refusals.push(Refusal::new(
-            "quantiles_not_numeric",
-            at(),
-            "quantiles applies to an uncoded numeric or date column (integer, decimal, date \
-             or datetime with compatible storage) that is neither an identifier, a key column, \
-             a unit attribute nor a key pool column",
-        ));
+    let misplaced = if let Some(role) = fixed_role(column) {
+        Some(format!("this column {role}: remove `quantiles`"))
+    } else if column.packed.is_some() {
+        Some("this column holds several codes in one value: remove `quantiles`".to_owned())
+    } else if !column.codes.is_empty() {
+        Some("this column has codes: use `weights` instead of `quantiles`".to_owned())
+    } else if !scale.is_some_and(|s| quantile_scale_fits_kind(s, kind)) {
+        Some(format!(
+            "`quantiles` needs a column of numbers or dates, stored as such, and this one is \
+             of type {}: remove `quantiles`, or correct the column's type in project_data.json",
+            column.dtype.as_str()
+        ))
+    } else {
+        None
+    };
+    if let Some(message) = misplaced {
+        refusals.push(Refusal::new("quantiles_not_numeric", at(), message));
         return;
     }
     let values = q.as_array();
@@ -5468,7 +5498,7 @@ fn check_spell(file: &SpecFile, column: &SpecColumn, refusals: &mut Vec<Refusal>
                 at(),
                 format!(
                     "the spell range {} to {} is not two ISO days, the first on or before \
-                     the second: save the materialize answer again and compile",
+                     the second: {FETCH_AGAIN}, then compile",
                     range.from.as_deref().unwrap_or("(open)"),
                     range.to.as_deref().unwrap_or("(open)"),
                 ),

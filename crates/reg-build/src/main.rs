@@ -1,21 +1,5 @@
-//! `reg-build`: the catalog builder (`crates/DESIGN.md`, "The catalog builder").
-//!
-//! ```text
-//! reg-build read  --inputs DIR --curation DIR --out DIR [--assets DIR]
-//! reg-build build --inputs DIR --curation DIR --out FILE [--assets DIR] [--report FILE]
-//!                 [--findings FILE] [--catalog-version V] [--release]
-//! reg-build lock [REGISTER...] --inputs DIR --curation DIR [--assets DIR] [--base FILE]
-//! reg-build verify FILE [--previous FILE]
-//! reg-build compare FILE --previous FILE
-//! reg-build verify FILE --catalog FILE --steward-repo DIR
-//! reg-build holdings --base FILE --steward NAME --steward-repo DIR --config FILE
-//!                    --out FILE [--report FILE] [--findings FILE]
-//! reg-build holdings --rebase HOLDINGS --base FILE --steward NAME --steward-repo DIR
-//!                    --config FILE --out FILE
-//! reg-build pin --steward-repo DIR --config FILE
-//! reg-build diff [--holdings] OLD NEW [--json] [-n N]
-//! reg-build restamp FILE --catalog-version V --out FILE
-//! ```
+//! `reg-build`: the catalog builder (`crates/DESIGN.md`, "The catalog builder"). [`USAGE`]
+//! lists its commands.
 //!
 //! `read` writes each input's `<name>.jsonl` frame and `<name>.warnings` under `--out`.
 //! `build` writes the catalog to `--out`, the JSON report to `--report` and the findings
@@ -93,8 +77,52 @@ struct Provider {
     url: Option<String>,
 }
 
+const USAGE: &str = "\
+reg-build: builds and checks the catalog database
+usage: reg-build COMMAND ARGUMENTS
+       reg-build --help | --version
+  read      write each input as JSON Lines
+              --inputs DIR --curation DIR --out DIR [--assets DIR]
+  build     build the catalog
+              --inputs DIR --curation DIR --out FILE [--assets DIR] [--report FILE]
+              [--findings FILE] [--catalog-version V (default dev)] [--release]
+  lock      renew the curation locks, of every register or those named
+              [REGISTER...] --inputs DIR --curation DIR [--assets DIR] [--base FILE]
+  verify    check a catalog, or a data holder's database against its catalog
+              FILE [--previous FILE]
+              FILE --catalog FILE --steward-repo DIR
+  compare   check only the ids against an earlier release
+              FILE --previous FILE
+  diff      list what differs; exit 0 same, 1 different, 2 error
+              [--holdings] OLD NEW [--json] [-n N (listed per section, default 20)]
+  restamp   write a copy under another version
+              FILE --catalog-version V --out FILE
+  holdings  build a data holder's database, or pair one with a restamped catalog
+              --base FILE --steward NAME --steward-repo DIR --config FILE --out FILE
+              [--report FILE] [--findings FILE]
+              --rebase HOLDINGS --base FILE --steward NAME --steward-repo DIR
+              --config FILE --out FILE
+  pin       renew the input digests in a data holder's config
+              --steward-repo DIR --config FILE
+";
+
+/// Whether the arguments ask for the usage: `-h` or `--help` alone or right after a
+/// command, or `help` alone or as a command's only argument (elsewhere it can be a name).
+fn wants_help() -> bool {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    match args[..] {
+        ["help" | "-h" | "--help"] => true,
+        [command, "help"] | [command, "-h" | "--help", ..] => COMMANDS.contains(&command),
+        _ => false,
+    }
+}
+
+const COMMANDS: [&str; 9] = [
+    "read", "build", "lock", "verify", "compare", "diff", "restamp", "holdings", "pin",
+];
+
 struct Args {
-    command: String,
     inputs: PathBuf,
     curation: PathBuf,
     out: PathBuf,
@@ -114,10 +142,7 @@ struct BuildRefusal {
     details: Vec<String>,
 }
 
-fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args> {
-    let command = args
-        .next()
-        .ok_or("usage: reg-build read|build|lock|verify|compare|holdings|pin|diff|restamp ARGS")?;
+fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<Args> {
     let (mut inputs, mut curation, mut out, mut assets, mut report, mut findings, mut version) =
         (None, None, None, None, None, None, None);
     let mut release = false;
@@ -153,7 +178,6 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args> {
         need(out, "--out")?
     };
     Ok(Args {
-        command,
         inputs: need(inputs, "--inputs")?,
         curation: need(curation, "--curation")?,
         out,
@@ -905,34 +929,41 @@ fn restamp(mut args: impl Iterator<Item = String>) -> Result<()> {
 }
 
 fn main() -> ExitCode {
-    timing::start();
-    let mut args = std::env::args().skip(1).peekable();
-    // `diff` has its own exit codes (1 = the catalogs differ, 2 = error).
-    if args.next_if_eq("diff").is_some() {
-        return diff::run(&args.collect::<Vec<_>>());
+    if wants_help() {
+        print!("{USAGE}");
+        return ExitCode::SUCCESS;
     }
-    let result = if args.next_if_eq("holdings").is_some() {
-        holdings::run(args)
-    } else if args.next_if_eq("pin").is_some() {
-        holdings::pin_args(args)
-    } else if args.next_if_eq("restamp").is_some() {
-        restamp(args)
-    } else if args.next_if_eq("compare").is_some() {
-        compare(args)
-    } else if args.next_if_eq("verify").is_some() {
-        let args: Vec<String> = args.collect();
-        if args.iter().any(|arg| arg == "--catalog") {
-            holdings::verify_args(args.into_iter())
-        } else {
-            verify_file(args.into_iter())
+    timing::start();
+    let mut args = std::env::args().skip(1);
+    let command = args.next();
+    let result = match command.as_deref() {
+        // `diff` has its own exit codes (1 = the catalogs differ, 2 = error).
+        Some("diff") => return diff::run(&args.collect::<Vec<_>>()),
+        Some("--version") => {
+            println!("reg-build {}", env!("REG_SHOWN_VERSION"));
+            Ok(())
         }
-    } else {
-        parse_args(args).and_then(|args| match args.command.as_str() {
-            "read" => read(&args),
-            "build" => build_with_provenance(&args, None, None),
-            "lock" => lock(&args),
-            other => Err(format!("unknown command {other:?}").into()),
-        })
+        Some("holdings") => holdings::run(args),
+        Some("pin") => holdings::pin_args(args),
+        Some("restamp") => restamp(args),
+        Some("compare") => compare(args),
+        Some("verify") => {
+            let args: Vec<String> = args.collect();
+            if args.iter().any(|arg| arg == "--catalog") {
+                holdings::verify_args(args.into_iter())
+            } else {
+                verify_file(args.into_iter())
+            }
+        }
+        Some("read") => parse_args("read", args).and_then(|args| read(&args)),
+        Some("build") => {
+            parse_args("build", args).and_then(|args| build_with_provenance(&args, None, None))
+        }
+        Some("lock") => parse_args("lock", args).and_then(|args| lock(&args)),
+        Some(other) => {
+            Err(format!("unknown command {other:?}; `reg-build --help` lists them").into())
+        }
+        None => Err(format!("usage: reg-build {} ARGUMENTS", COMMANDS.join("|")).into()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,

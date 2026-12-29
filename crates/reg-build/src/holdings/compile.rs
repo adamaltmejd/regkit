@@ -862,7 +862,7 @@ pub(super) fn write(
             // case-insensitive collision is an exact one here.
             reg_core::manifest::safe_file_name(&file_name).map_err(|reason| {
                 format!(
-                    "holdings_filename_invalid: locator={}: file name {file_name:?} is {reason}",
+                    "holdings_filename_invalid: locator={}: file name {file_name:?} is invalid: {reason}",
                     authored.locator
                 )
             })?;
