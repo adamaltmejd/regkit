@@ -542,16 +542,18 @@ own code, and what the first review after it shows. Copy replaced files from the
 
 - **Replace unchanged:** the schema and policy (versions 6 and 8), and on MONA
   `export_gate.R` and `run.R` for its `PINS`; on a runner server the two `[gate]` lines of
-  `runner.toml`, then `reg-run update <server>`. `src/disclosure.R` from the template,
-  keeping the project's own functions out of it.
+  `runner.toml`, then `reg-run update <server>`. `src/disclosure.R` from the template:
+  first move any function of the project's own in it to another file in `src/`, listed in
+  `SRC_FILES` in `src/pipeline.R`.
 - **In the project's code:** name each statistic `mean` or `sd` with its `variable`;
   merge `dominance_shares()` on every statistic's rows and on a control mean's row
   (`shares = FALSE` only for a variable that can be negative)
   ([UPGRADING.md](../../../UPGRADING.md), "After 0.125.0: export gate 0.16.0").
 - **What changed:** a mean, standard deviation or control mean on 1 or 2 units with a
   non-zero value is suppressed, as is a count with a cell key of 0; new review flags.
-- **First review after it:** every `statistics.parquet` row is new (its keys gained
-  `variable`), and suppressed figures show as changed.
+- **First review after it:** `statistics.parquet` is not compared with the approved export
+  (its columns gained `variable`): every row is new and none is listed as removed, so a newly
+  suppressed statistic is not marked as a change. In the other files it shows as changed.
 
 ### Plugin 0.39.0: cell key 0.8.0
 
