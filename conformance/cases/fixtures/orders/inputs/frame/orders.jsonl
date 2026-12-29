@@ -84,7 +84,7 @@
 {"kind":"occurrence","provider":"demo","register":"und","table":"tva","release":"t2020","column":"Ink","source_key":"k1","label":"Inkomst","dtype":"int"}
 {"kind":"link","relation":"continues","subject":{"kind":"table","provider":"demo","register":"und","table":"tva"},"object":{"kind":"table","provider":"demo","register":"und","table":"ett"}}
 {"kind":"register","provider":"demo","register":"opn","name":"Öppna registret"}
-{"kind":"occurrence","provider":"demo","register":"opn","table":"","column":"Y","source_key":"k1","label":"Värde","dtype":"int","from":"2018-01-01"}
+{"kind":"occurrence","provider":"demo","register":"opn","table":"","column":"Y","source_key":"k1","label":"Värde","dtype":"int","from":"2018-07-01"}
 {"kind":"register","provider":"demo","register":"tid","name":"Tidlösa registret"}
 {"kind":"occurrence","provider":"demo","register":"tid","table":"","column":"Kod","source_key":"k1","label":"Kod","dtype":"char","length":2}
 {"kind":"register","provider":"demo","register":"rep","name":"Ersättningsregistret"}
@@ -251,7 +251,7 @@
 {"kind":"occurrence","provider":"demo","register":"over","table":"","release":"o2020h1","column":"Annan","source_key":"k2","label":"Annan","dtype":"int"}
 {"kind":"occurrence","provider":"demo","register":"over","table":"","release":"o2020q2","column":"Kod","source_key":"k1","label":"Kod","dtype":"int"}
 {"kind":"occurrence","provider":"demo","register":"over","table":"","release":"o2020h2","column":"Kod","source_key":"k1","label":"Kod","dtype":"int"}
-{"kind":"occurrence","provider":"demo","register":"opn","table":"","column":"Z","source_key":"k2","label":"Antal","dtype":"int","from":"2018-01-01"}
+{"kind":"occurrence","provider":"demo","register":"opn","table":"","column":"Z","source_key":"k2","label":"Antal","dtype":"int","from":"2018-07-01"}
 {"kind":"register","provider":"demo","register":"skift","name":"Skiftregistret"}
 {"kind":"table","provider":"demo","register":"skift","table":"gammal","name":"Läsårstabell"}
 {"kind":"table","provider":"demo","register":"skift","table":"ny","name":"Årstabell"}
