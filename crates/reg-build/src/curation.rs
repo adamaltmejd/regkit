@@ -800,6 +800,7 @@ fn inventory(root: &Path, records: &[Record]) -> Result<Applied> {
         class.part.clone_from(&c.part);
         class.publisher.clone_from(&c.publisher);
         class.succeeds.clone_from(&c.succeeds);
+        class.list_names.clone_from(&c.list_names);
         class.sentinel_codes = c
             .sentinel_codes
             .as_ref()
@@ -1034,6 +1035,67 @@ pub(super) struct Sentinels {
     pub locator: reg_frame::Locator,
     pub statement: String,
     pub inventory: Option<reg_frame::Locator>,
+}
+
+/// Give each column-year of a declared variable the version its list names choose, as a
+/// claim of the declaring statement. A period statement's version or window stands.
+fn bind_declared_versions(records: &mut [Record], applied: &mut Applied) -> Result<()> {
+    let (declared, mut overrides): (Vec<_>, Vec<_>) = std::mem::take(&mut applied.overrides)
+        .into_iter()
+        .partition(|claim| claim.change.field == reg_resolve::curation::DECLARED);
+    let declaring = declared
+        .iter()
+        .filter_map(|claim| {
+            let row = claim.change.identity.as_ref()?;
+            let column = (&row.table, &row.release, &row.column, &row.source_key);
+            Some(((&claim.change.locator, column), claim))
+        })
+        .collect::<BTreeMap<_, _>>();
+    let chosen = {
+        let sets = value_sets(records);
+        let versions = crate::versions::Versions::new(
+            &applied.classifications,
+            &sets,
+            sentinel_codes(&applied.sentinels),
+        );
+        let mut chosen = Vec::new();
+        for (index, record) in records.iter().enumerate() {
+            let Record::Occurrence(row) = record else {
+                continue;
+            };
+            let Some(reference) = &row.classification_declared else {
+                continue;
+            };
+            if row.classification.is_some() || !row.classification_windows.is_empty() {
+                continue;
+            }
+            if let Ok(version) = versions.choose(reference, row)?.version {
+                chosen.push((index, version));
+            }
+        }
+        chosen
+    };
+    for (index, version) in chosen {
+        let Record::Occurrence(row) = &mut records[index] else {
+            unreachable!("versions are chosen for occurrences")
+        };
+        let column = (&row.table, &row.release, &row.column, &row.source_key);
+        let claim = declaring
+            .get(&(&row.locator, column))
+            .ok_or("classification declaration without a claim")?;
+        overrides.push(reg_resolve::provenance::Claim {
+            change: reg_resolve::curation::apply::Change {
+                field: "classification".into(),
+                value: Some(version.clone()),
+                source_value: None,
+                ..claim.change.clone()
+            },
+            statement: claim.statement.clone(),
+        });
+        row.classification = Some(version);
+    }
+    applied.overrides = overrides;
+    Ok(())
 }
 
 /// Each value set by its hash; of several records with one hash the last stands.
@@ -2447,6 +2509,7 @@ fn run_selected(
         }
         crate::timing::done(&format!("curation stage {stage:?}"), stage_start);
     }
+    bind_declared_versions(&mut records, &mut result)?;
     let t = std::time::Instant::now();
     if !result.links.is_empty() {
         let resolved = resolve_catalog(root, retired, &records, &result)
@@ -2759,7 +2822,18 @@ pub(super) fn complete_findings(
     }
     crate::timing::done("findings: curate links", t);
     let t = std::time::Instant::now();
-    crate::proposals::generate(&mut resolved, &applied.classifications, &sets, &linked)?;
+    let versions = crate::versions::Versions::new(
+        &applied.classifications,
+        &sets,
+        sentinel_codes(&applied.sentinels),
+    );
+    crate::proposals::generate(
+        &mut resolved,
+        &applied.classifications,
+        &sets,
+        &versions,
+        &linked,
+    )?;
     crate::timing::done("findings: proposals", t);
     Ok(resolved)
 }

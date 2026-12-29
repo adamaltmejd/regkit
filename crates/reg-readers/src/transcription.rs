@@ -147,6 +147,8 @@ pub fn read(
                     length: None,
                     date_encoding: None,
                     valueset: valueset.clone(),
+                    value_set_names: Default::default(),
+                    classification_declared: None,
                     classification: None,
                     classification_windows: Vec::new(),
                     population_valuesets: Vec::new(),

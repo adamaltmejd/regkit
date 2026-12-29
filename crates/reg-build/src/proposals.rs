@@ -9,6 +9,7 @@ use reg_resolve::curation::apply::Classification;
 use reg_resolve::{Finding, Resolved, ResolvedOccurrence, Subject};
 
 use crate::link::{Entity, Linked};
+use crate::versions::Versions;
 
 mod classification;
 mod row_keys;
@@ -17,10 +18,12 @@ pub fn generate(
     registers: &mut [Resolved],
     classes: &[Classification],
     sets: &BTreeMap<&str, &ValueSet>,
+    versions: &Versions<'_>,
     linked: &Linked,
 ) -> Result<(), String> {
     continuations(registers, linked)?;
     row_keys::generate(registers)?;
+    classification::declarations(registers, versions)?;
     classification::generate(registers, classes, sets)
 }
 

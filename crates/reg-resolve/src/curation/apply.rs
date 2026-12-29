@@ -55,6 +55,8 @@ pub struct Classification {
     pub publisher: Option<String>,
     pub succeeds: Vec<String>,
     pub sentinel_codes: Option<BTreeSet<String>>,
+    /// The exact source names of this version's code lists. Not a catalog fact.
+    pub list_names: Vec<String>,
 }
 
 impl Classification {
@@ -136,6 +138,7 @@ pub fn classification(statement: &Statement, at: &Locator) -> Result<Classificat
         publisher: None,
         succeeds: Vec::new(),
         sentinel_codes: None,
+        list_names: Vec::new(),
     })
 }
 
@@ -700,9 +703,14 @@ pub fn apply(
                 }
             }
         }
-        Statement::Set { fields, .. } => {
+        Statement::Set {
+            subject, fields, ..
+        } => {
             let window = super::classification_window_scope(statement);
-            apply_fields(records, fields, window, at, premise, &context, &mut out)?;
+            let declares = matches!(subject, Address::Variable(_));
+            apply_fields(
+                records, fields, window, declares, at, premise, &context, &mut out,
+            )?;
         }
         Statement::Assert { subject, fact, .. } => {
             let register = records
@@ -1362,13 +1370,17 @@ fn apply_fields(
     records: &[Record],
     fields: &reg_frame::statement::SetFields,
     window: Option<&PeriodSet>,
+    declares: bool,
     at: &Locator,
     premise: &Premise,
     context: &crate::OccurrenceContext<'_>,
     out: &mut Applied,
 ) -> Result<(), String> {
     let metadata_fields = fields;
-    let fields = stated_fields(fields);
+    let mut fields = stated_fields(fields);
+    if declares && let Some(reference) = fields.remove("classification") {
+        fields.insert(super::DECLARED.to_owned(), reference);
+    }
     let mut selected = false;
     for (index, record) in records.iter().enumerate() {
         let before = tree(record);
@@ -1413,6 +1425,7 @@ fn apply_fields(
                         | "role"
                         | "row_key"
                         | "classification"
+                        | super::DECLARED
                         | "notice"
                         | "long_format"
                 ),

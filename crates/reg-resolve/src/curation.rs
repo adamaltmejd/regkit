@@ -60,10 +60,14 @@ pub fn variable_level_setter(statement: &Statement) -> Option<&str> {
                     | "definition"
                     | "special_values"
                     | "code_spelling"
+                    | "classification"
             )
         }))
     .then_some(variable)
 }
+
+/// The field a `var:` `set classification` states: the variable's declaration.
+pub const DECLARED: &str = "classification_declared";
 
 /// What names a selected column, whatever input row states it.
 pub const IDENTITY_FIELDS: [&str; 5] = ["table", "release", "key", "spelling", "period"];
@@ -198,6 +202,8 @@ fn sources(records: &[Record], ledger: &Ledger) -> Vec<Source> {
             // so no premise holds either.
             fields.remove("quality_note");
             fields.remove("source_sensitive");
+            // The version choice reads the list names after curation.
+            fields.remove("value_set_names");
             let items = match record {
                 Record::ValueSet(v) => {
                     fields.remove("items");
@@ -929,7 +935,19 @@ fn effects(statement: &Statement) -> BTreeSet<String> {
         Statement::Set { fields, .. } if fields.value_set_drop.is_some() => {
             BTreeSet::from(["value_set".into()])
         }
-        Statement::Set { fields, .. } => stated_fields(fields).into_keys().collect(),
+        // A variable's declaration and an occurrence's version are two facts: the
+        // latter wins where both speak.
+        Statement::Set {
+            subject, fields, ..
+        } => stated_fields(fields)
+            .into_keys()
+            .map(|field| match field.as_str() {
+                "classification" if matches!(subject, Address::Variable(_)) => {
+                    DECLARED.to_owned()
+                }
+                _ => field,
+            })
+            .collect(),
         Statement::Assert { fact, .. } => match fact {
             AssertFact::Occurrence { fields } | AssertFact::Table { fields } => {
                 stated_fields(fields).into_keys().collect()
@@ -2146,7 +2164,9 @@ pub fn resolve(
                 )?
             };
             let mut objects = objects;
+            // A declaration's reference is checked where the version is chosen.
             if let Statement::Set { fields: values, .. } = statement
+                && !matches!(address, Address::Variable(_))
                 && let Some(reference) = &values.classification
             {
                 let facts = references

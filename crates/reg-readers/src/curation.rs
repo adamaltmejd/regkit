@@ -49,6 +49,9 @@ pub struct Classification {
     pub sentinel_codes: Option<Vec<String>>,
     #[serde(default)]
     pub succeeds: Vec<String>,
+    /// The exact names the source gives code lists of this version.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub list_names: Vec<String>,
 }
 
 pub struct LocatedClassification {
@@ -86,6 +89,7 @@ pub fn load_classifications(root: &Path) -> Result<Vec<LocatedClassification>, R
     let lines = Lines::new(&text);
     let mut out = Vec::new();
     let mut seen = BTreeMap::new();
+    let mut named = BTreeMap::new();
     for raw in inventory.classification {
         let line = lines.at(raw.span().start);
         let at = format!("{name}:{line}");
@@ -106,6 +110,22 @@ pub fn load_classifications(root: &Path) -> Result<Vec<LocatedClassification>, R
                 &at,
                 "classification evidence and value_set must not be blank",
             ));
+        }
+        // A name chooses one version of a declared classification.
+        for name in &c.list_names {
+            if name.trim().is_empty() {
+                return Err(error(&at, "classification list_names must not be blank"));
+            }
+            if let Some(previous) = named.insert((c.family.clone(), name.clone()), line) {
+                return Err(error(
+                    &at,
+                    format!(
+                        "list name {name:?} already names a version of {:?} at {name_}:{previous}",
+                        c.family,
+                        name_ = path.display(),
+                    ),
+                ));
+            }
         }
         c.succeeds.sort();
         c.succeeds.dedup();
