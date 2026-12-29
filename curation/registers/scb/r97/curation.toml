@@ -33620,3 +33620,9 @@ kind = "set"
 subject = "var:wngr1"
 fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "individregister: WNGR1 @1996-01-01..1999-12-31"
+fields = { sentinels = ["96"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

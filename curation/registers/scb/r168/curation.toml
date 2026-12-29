@@ -8587,3 +8587,15 @@ kind = "set"
 subject = "var:sektortillhorighet"
 fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."
+
+[[statement]]
+kind = "set"
+subject = "fek-slutdata-lokal: Nglve @2008-01-01..2008-12-31"
+fields = { sentinels = ["72210", "74140"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "fek-slutdata-lokal: Nglve @2009-01-01..2009-12-31"
+fields = { sentinels = ["74140"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

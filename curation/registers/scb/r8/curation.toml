@@ -3648,3 +3648,75 @@ kind = "set"
 subject = "var:naringsgrenskod-sni-2002"
 fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
+
+[[statement]]
+kind = "set"
+subject = "bussar: SNI92 @1993-12-31..1993-12-31"
+fields = { sentinels = ["02010"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "bussar: SNI92 @1980-12-31..1980-12-31,1981-12-31..1981-12-31,1982-12-31..1982-12-31,1983-12-31..1983-12-31,1984-12-31..1984-12-31,1985-12-31..1985-12-31,1986-12-31..1986-12-31,1987-12-31..1987-12-31,1988-12-31..1988-12-31,1989-12-31..1989-12-31,1990-12-31..1990-12-31,1991-12-31..1991-12-31,1992-12-31..1992-12-31"
+fields = { sentinels = ["83100"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "lastbilar: SNI92 @1993-12-31..1993-12-31,1994-12-31..1994-12-31"
+fields = { sentinels = ["01250", "02010"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "lastbilar: SNI92 @1980-12-31..1980-12-31,1981-12-31..1981-12-31,1982-12-31..1982-12-31,1983-12-31..1983-12-31,1984-12-31..1984-12-31,1985-12-31..1985-12-31,1987-12-31..1987-12-31,1988-12-31..1988-12-31,1989-12-31..1989-12-31,1990-12-31..1990-12-31,1991-12-31..1991-12-31,1992-12-31..1992-12-31"
+fields = { sentinels = ["83100"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "motorcyklar: SNI92 @1993-12-31..1993-12-31,1994-12-31..1994-12-31"
+fields = { sentinels = ["01250", "02010"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "personbilar: SNI92 @1993-12-31..1993-12-31,1994-12-31..1994-12-31"
+fields = { sentinels = ["01250", "02010"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "personbilar: SNI92 @1986-12-31..1986-12-31,1987-12-31..1987-12-31,1988-12-31..1988-12-31,1989-12-31..1989-12-31,1990-12-31..1990-12-31,1991-12-31..1991-12-31,1992-12-31..1992-12-31"
+fields = { sentinels = ["83100"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "slapvagnar: SNI92 @1993-12-31..1993-12-31,1994-12-31..1994-12-31"
+fields = { sentinels = ["01250", "02010"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "slapvagnar: SNI92 @1980-12-31..1980-12-31,1981-12-31..1981-12-31,1982-12-31..1982-12-31,1983-12-31..1983-12-31,1984-12-31..1984-12-31,1985-12-31..1985-12-31,1986-12-31..1986-12-31,1987-12-31..1987-12-31,1988-12-31..1988-12-31,1989-12-31..1989-12-31,1990-12-31..1990-12-31,1991-12-31..1991-12-31,1992-12-31..1992-12-31"
+fields = { sentinels = ["83100"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "terrangskotrar: SNI92 @1993-12-31..1993-12-31,1994-12-31..1994-12-31"
+fields = { sentinels = ["01250", "02010"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "terrangskotrar: SNI92 @1980-12-31..1980-12-31,1981-12-31..1981-12-31,1982-12-31..1982-12-31,1983-12-31..1983-12-31,1984-12-31..1984-12-31,1985-12-31..1985-12-31,1986-12-31..1986-12-31,1987-12-31..1987-12-31,1988-12-31..1988-12-31,1989-12-31..1989-12-31,1991-12-31..1991-12-31,1992-12-31..1992-12-31"
+fields = { sentinels = ["83100"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "traktorer: SNI92 @1993-12-31..1993-12-31,1994-12-31..1994-12-31"
+fields = { sentinels = ["01250", "02010"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

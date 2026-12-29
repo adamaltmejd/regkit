@@ -122662,3 +122662,21 @@ kind = "set"
 subject = "var:yrke-pa-4-sifferniva-huvudsakliga-sysselsattningen"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "aktiebolag: BSNI2007 @2010-01-01..2010-12-31"
+fields = { sentinels = ["1"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "bolagsverket: BSNI2007 @2009-01-01..2009-12-31"
+fields = { sentinels = ["92729"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "individtabeller: BKUNGR @2003-01-01..2003-12-31"
+fields = { sentinels = ["72201"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

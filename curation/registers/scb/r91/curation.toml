@@ -703,3 +703,9 @@ kind = "set"
 subject = "var:naringsgren-sni-92"
 fields.classification = "class/sni/sni1992"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-privat-sektor: RESNI_2007 @2009-01-01..2009-12-31"
+fields = { sentinels = ["20101"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

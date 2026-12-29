@@ -656,3 +656,15 @@ kind = "set"
 subject = "var:utbildningsniva-3-positioner"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
+
+[[statement]]
+kind = "set"
+subject = "lonestrukturstatistik-hela-ekonomin: sni2007 @2008-01-01..2008-12-31"
+fields = { sentinels = ["75112", "75114", "75225", "75226", "92513"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "lonestrukturstatistik-hela-ekonomin: sni2007 @2009-01-01..2009-12-31"
+fields = { sentinels = ["75112", "80301"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

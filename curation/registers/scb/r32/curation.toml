@@ -6590,3 +6590,15 @@ kind = "set"
 subject = "var:lan-arbetsstalle"
 fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1981, lkf/lkf1986, lkf/lkf1991)."
+
+[[statement]]
+kind = "set"
+subject = "individ: ArbStLan @1990-01-01..1990-12-31"
+fields = { sentinels = ["99"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "vy-fob: ArbStLan @1990-01-01..1990-12-31"
+fields = { sentinels = ["99"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

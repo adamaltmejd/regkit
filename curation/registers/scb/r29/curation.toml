@@ -20499,3 +20499,87 @@ kind = "set"
 subject = "var:yrke-ssyk4-storsta"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-befolkningen: BKUNGR @1993-01-01..1995-12-31"
+fields = { sentinels = ["01250"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-befolkningen: KUSNI @1991-01-01..1992-12-31"
+fields = { sentinels = ["83100"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-befolkningen: MAKEBOST @1991-01-01..1991-12-31"
+fields = { sentinels = ["99"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-familjemedlemmar-yrke-lon: LAN @1998-01-01..1999-12-31"
+fields = { sentinels = ["15"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-familjemedlemmar-yrke-lon: SSYK @1998-01-01..2003-12-31"
+fields = { sentinels = ["124"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-taxeringshushall: BKUNGR @1993-01-01..1995-12-31"
+fields = { sentinels = ["01250"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-taxeringshushall: KUSNI @1987-01-01..1992-12-31"
+fields = { sentinels = ["83100"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-taxeringshushall: MAKEBOST @1991-01-01..1991-12-31"
+fields = { sentinels = ["99"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-yrke-och-lon: SSYK @1999-01-01..2003-12-31"
+fields = { sentinels = ["124", "1310", "3120", "5140"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-yrke-och-lon: SSYK @2004-01-01..2004-12-31"
+fields = { sentinels = ["5140"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "panelurval-yrke-och-lon: YRKE @1997-01-01..1997-12-31"
+fields = { sentinels = ["124"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "tillaggsurval-utrikesfodda-taxeringshushall: BKUNGR @1993-01-01..1995-12-31"
+fields = { sentinels = ["01250"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "tillaggsurval-utrikesfodda-taxeringshushall: KUSNI @1987-01-01..1992-12-31"
+fields = { sentinels = ["83100"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "tillaggsurval-utrikesfodda-taxeringshushall: MAKEBOST @1991-01-01..1991-12-31"
+fields = { sentinels = ["99"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

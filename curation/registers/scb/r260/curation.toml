@@ -3844,3 +3844,9 @@ kind = "set"
 subject = "var:utbort"
 fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016)."
+
+[[statement]]
+kind = "set"
+subject = "sokande-antagna-1985-1993: HGYLÄN @1991-01-01..1991-12-31"
+fields = { sentinels = ["99"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

@@ -833,3 +833,15 @@ kind = "set"
 subject = "var:ng"
 fields.classification = "class/sni/sni2007"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "register-over-manatlig-elstatistik: Kommun @2008-01-01..2016-12-31"
+fields = { sentinels = ["1300", "1700"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "register-over-manatlig-elstatistik: Kommun @2007-01-01..2007-12-31"
+fields = { sentinels = ["1917"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

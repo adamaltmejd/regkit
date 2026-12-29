@@ -947,3 +947,15 @@ kind = "set"
 subject = "var:yrkesuppgift"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996, ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "lonestrukturstatistik-statlig-sektor: SSYK @2003-01-01..2003-12-31"
+fields = { sentinels = ["2450", "3120", "4110", "9120"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "lonestrukturstatistik-statlig-sektor: Sun @1996-01-01..1997-12-31"
+fields = { sentinels = ["36688"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

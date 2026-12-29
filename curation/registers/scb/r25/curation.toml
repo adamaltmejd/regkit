@@ -29893,3 +29893,9 @@ kind = "set"
 subject = "var:utbildningens-niva-och-inriktning"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun1996)."
+
+[[statement]]
+kind = "set"
+subject = "individer-och-dodsbon: KUSNI @1988-01-01..1989-12-31"
+fields = { sentinels = ["83100"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

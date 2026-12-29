@@ -4811,3 +4811,21 @@ kind = "set"
 subject = "var:utbildningsniva-sun-2020-komplett-3-stallig"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
+
+[[statement]]
+kind = "set"
+subject = "foretag: FtgSni69 @1985-01-01..1993-12-31"
+fields = { sentinels = ["83100"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "foretag: FtgSni92 @1989-01-01..1995-12-31"
+fields = { sentinels = ["01250", "02010"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "individer: AstLan @1990-01-01..1990-12-31"
+fields = { sentinels = ["99"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

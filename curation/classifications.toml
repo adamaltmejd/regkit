@@ -117,6 +117,7 @@ family = "isced"
 version = "isced-f2013"
 list_names = ["ISCED-F 2013 - Inriktning", "ISCED F 2013"]
 value_set = "catalog/source/classifications/isced-f2013.csv"
+sentinel_codes = ["-1", "-2"]
 evidence = "python-builder-pre-cutover:curation/classifications/ISCED-F2013.toml:1; reviewed D-9 family/version mapping"
 name = "ISCED Fields of Education and Training 2013"
 family_name = "International Standard Classification of Education (ISCED)"
@@ -200,7 +201,7 @@ family = "lkf"
 version = "lkf1980"
 list_names = ["LKF 1980-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1980.csv"
-sentinel_codes = ["058313", "999999"]
+sentinel_codes = ["058313", "999999", "099999"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1980.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1980"
 family_name = "Län, kommuner och församlingar"
@@ -213,7 +214,7 @@ family = "lkf"
 version = "lkf1981"
 list_names = ["LKF 1981-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1981.csv"
-sentinel_codes = ["99", "9999"]
+sentinel_codes = ["99", "9999", "0113", "0124", "0131", "0137", "0141", "0147", "0174", "0189", "01AA", "0313", "0322", "0344", "03AA", "0436", "04AA", "0505", "0515", "05AA", "0605", "0608", "0615", "0620", "0621", "06AA", "0788", "0808", "0859", "0908", "0979", "10AA", "1123", "1124", "1229", "1288", "12AA", "13AA", "1414", "1426", "14AA", "1554", "15AA", "1619", "1621", "166280", "1708", "1710", "1714", "17AA", "1816", "1830", "18AA", "1963", "2001", "2020", "2030", "2069", "2088", "20AA", "2143", "2213", "2219", "22AA", "2318", "2329", "2420", "2509", "2561", "2564", "25AA", "999999", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1981.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1981"
 family_name = "Län, kommuner och församlingar"
@@ -226,6 +227,7 @@ family = "lkf"
 version = "lkf1982"
 list_names = ["LKF 1982-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1982.csv"
+sentinel_codes = ["0117", "0128", "01AA", "03AA", "04AA", "05AA", "06AA", "07AA", "08AA", "10AA", "12AA", "13AA", "15AA", "16AA", "17AA", "18AA", "20AA", "21AA", "25AA", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1982.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1982"
 family_name = "Län, kommuner och församlingar"
@@ -238,6 +240,7 @@ family = "lkf"
 version = "lkf1983"
 list_names = ["LKF 1983-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1983.csv"
+sentinel_codes = ["01AA", "03AA", "04AA", "05AA", "06AA", "07AA", "08AA", "10AA", "11AA", "12AA", "13AA", "14AA", "15AA", "16AA", "17AA", "18AA", "20AA", "21AA", "22AA", "23AA", "24AA", "25AA", "26AA", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1983.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1983"
 family_name = "Län, kommuner och församlingar"
@@ -250,6 +253,7 @@ family = "lkf"
 version = "lkf1984"
 list_names = ["LKF 1984-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1984.csv"
+sentinel_codes = ["01AA", "03AA", "04AA", "05AA", "06AA", "07AA", "08AA", "10AA", "11AA", "12AA", "13AA", "14AA", "15AA", "16AA", "17AA", "18AA", "19AA", "20AA", "21AA", "22AA", "23AA", "24AA", "25AA", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1984.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1984"
 family_name = "Län, kommuner och församlingar"
@@ -262,6 +266,7 @@ family = "lkf"
 version = "lkf1985"
 list_names = ["LKF 1985-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1985.csv"
+sentinel_codes = ["01AA", "03AA", "04AA", "05AA", "06AA", "07AA", "08AA", "11AA", "12AA", "13AA", "14AA", "15AA", "16AA", "17AA", "20AA", "21AA", "22AA", "23AA", "24AA", "25AA", "26AA", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1985.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1985"
 family_name = "Län, kommuner och församlingar"
@@ -274,7 +279,7 @@ family = "lkf"
 version = "lkf1986"
 list_names = ["LKF 1986-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1986.csv"
-sentinel_codes = ["******", "99", "9999", "999999"]
+sentinel_codes = ["******", "99", "9999", "999999", "01AA", "03AA", "06AA", "07AA", "08AA", "11AA", "13AA", "14AA", "15AA", "17AA", "20AA", "21AA", "22AA", "23AA", "24AA", "25AA", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1986.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1986"
 family_name = "Län, kommuner och församlingar"
@@ -287,7 +292,7 @@ family = "lkf"
 version = "lkf1987"
 list_names = ["LKF 1987-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1987.csv"
-sentinel_codes = ["******", "00", "1111", "99", "999999"]
+sentinel_codes = ["******", "00", "1111", "99", "999999", "01AA", "03AA", "06AA", "07AA", "08AA", "11AA", "12AA", "13AA", "15AA", "17AA", "18AA", "203401", "20AA", "21AA", "23AA", "24AA", "25AA", "9999", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1987.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1987"
 family_name = "Län, kommuner och församlingar"
@@ -300,7 +305,7 @@ family = "lkf"
 version = "lkf1988"
 list_names = ["LKF 1988-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1988.csv"
-sentinel_codes = ["******", "00", "99", "999999"]
+sentinel_codes = ["******", "00", "99", "999999", "01AA", "02", "03AA", "048080", "06AA", "07AA", "08AA", "10AA", "11AA", "12AA", "13AA", "14AA", "15AA", "17AA", "18AA", "19AA", "2020", "20AA", "21AA", "22AA", "23AA", "24AA", "25AA", "9999", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1988.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1988"
 family_name = "Län, kommuner och församlingar"
@@ -313,7 +318,7 @@ family = "lkf"
 version = "lkf1989"
 list_names = ["LKF 1989-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1989.csv"
-sentinel_codes = ["*****", "******", "99", "999999"]
+sentinel_codes = ["*****", "******", "99", "999999", "018002", "018003", "01AA", "03AA", "06AA", "07AA", "11AA", "12AA", "13AA", "15AA", "17AA", "18AA", "19AA", "20AA", "21AA", "25AA", "9999", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1989.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1989"
 family_name = "Län, kommuner och församlingar"
@@ -326,7 +331,7 @@ family = "lkf"
 version = "lkf1990"
 list_names = ["LKF 1990-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1990.csv"
-sentinel_codes = ["******", "99", "999999"]
+sentinel_codes = ["******", "99", "999999", "01AA", "03AA", "06AA", "07AA", "10AA", "11AA", "12AA", "15AA", "17AA", "18AA", "19AA", "20AA", "21AA", "25AA", "9999", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1990.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1990"
 family_name = "Län, kommuner och församlingar"
@@ -339,7 +344,7 @@ family = "lkf"
 version = "lkf1991"
 list_names = ["LKF 1991-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1991.csv"
-sentinel_codes = ["******", "0000", "9999", "999999"]
+sentinel_codes = ["******", "0000", "9999", "999999", "01AA", "03AA", "06AA", "07AA", "10AA", "11AA", "12AA", "15AA", "17AA", "18AA", "19AA", "20AA", "21AA", "24AA", "25AA", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1991"
 family_name = "Län, kommuner och församlingar"
@@ -352,7 +357,7 @@ family = "lkf"
 version = "lkf1992"
 list_names = ["LKF 1992-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1992.csv"
-sentinel_codes = ["******", "00", "0000", "99", "9999", "999999"]
+sentinel_codes = ["******", "00", "0000", "99", "9999", "999999", "012505", "06AA", "11AA", "128107", "12AA", "19AA", "208002", "20AA", "21AA", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1992.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1992"
 family_name = "Län, kommuner och församlingar"
@@ -365,7 +370,7 @@ family = "lkf"
 version = "lkf1993"
 list_names = ["LKF 1993-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1993.csv"
-sentinel_codes = ["******", "00", "0000", "99", "9999", "999999"]
+sentinel_codes = ["******", "00", "0000", "99", "9999", "999999", "01AA", "06AA", "11AA", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1993.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1993"
 family_name = "Län, kommuner och församlingar"
@@ -378,7 +383,7 @@ family = "lkf"
 version = "lkf1994"
 list_names = ["LKF 1994-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1994.csv"
-sentinel_codes = ["******", "00", "0000", "99", "9999", "999999"]
+sentinel_codes = ["******", "00", "0000", "99", "9999", "999999", "01AA", "03AA", "05AA", "07AA", "10AA", "11AA", "15AA", "17AA", "20AA", "22AA", "23AA", "24AA", "25AA", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1994.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1994"
 family_name = "Län, kommuner och församlingar"
@@ -391,7 +396,7 @@ family = "lkf"
 version = "lkf1995"
 list_names = ["LKF 1995-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1995.csv"
-sentinel_codes = ["******", "00", "0000", "99", "9999", "999999"]
+sentinel_codes = ["******", "00", "0000", "99", "9999", "999999", "01AA", "03AA", "06AA", "07AA", "1515", "158318", "15AA", "17AA", "188020", "20AA", "21AA", "22AA", "23AA", "24AA", "80", "9101", "9108", "9205", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1995.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1995"
 family_name = "Län, kommuner och församlingar"
@@ -404,7 +409,7 @@ family = "lkf"
 version = "lkf1996"
 list_names = ["LKF 1996-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1996.csv"
-sentinel_codes = ["******", "00", "0000", "2088", "99", "9999", "999999"]
+sentinel_codes = ["******", "00", "0000", "2088", "99", "9999", "999999", "019898", "0199", "01AA", "03AA", "05AA", "06AA", "07AA", "10AA", "15AA", "20AA", "21AA", "22AA", "23AA", "25AA", "3000", "80", "8000", "8888", "AAAA"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1996.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1996"
 family_name = "Län, kommuner och församlingar"
@@ -417,7 +422,7 @@ family = "lkf"
 version = "lkf1997"
 list_names = ["LKF 1997-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1997.csv"
-sentinel_codes = ["******", "00", "0000", "99", "9999", "99999", "999999"]
+sentinel_codes = ["******", "00", "0000", "99", "9999", "99999", "999999", "0161", "0199", "0317", "80", "8000", "91", "9108", "92", "9205"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1997.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1997"
 family_name = "Län, kommuner och församlingar"
@@ -430,7 +435,7 @@ family = "lkf"
 version = "lkf1998"
 list_names = ["LKF 1998-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1998.csv"
-sentinel_codes = ["******", "00", "0000", "000000", "99", "9999", "999999"]
+sentinel_codes = ["******", "00", "0000", "000000", "99", "9999", "999999", "0199", "1999", "3000", "80", "8000", "98", "9800"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1998.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1998"
 family_name = "Län, kommuner och församlingar"
@@ -443,7 +448,7 @@ family = "lkf"
 version = "lkf1999"
 list_names = ["LKF 1999-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf1999.csv"
-sentinel_codes = ["******", "00", "0000", "000000", "0199", "9800", "99", "9900", "9999"]
+sentinel_codes = ["******", "00", "0000", "000000", "0199", "9800", "99", "9900", "9999", "80", "8000", "98"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1999.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 1999"
 family_name = "Län, kommuner och församlingar"
@@ -456,7 +461,7 @@ family = "lkf"
 version = "lkf2000"
 list_names = ["LKF 2000-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2000.csv"
-sentinel_codes = ["00", "0000", "000000", "0199", "80", "8000", "9800", "99", "9900", "9999"]
+sentinel_codes = ["00", "0000", "000000", "0199", "80", "8000", "9800", "99", "9900", "9999", "01FK", "02", "0900", "1400", "1560", "1585", "1800", "2100", "22FK", "2300", "24FK", "52", "54", "55", "56", "60", "8888", "AR", "AT", "AU", "BE", "BO", "CA", "CH", "CL", "CN", "DE", "DK", "EE", "ES", "ET", "FI", "FR", "GB", "GR", "HK", "HU", "IE", "IN", "IS", "IT", "JM", "JP", "KE", "KR", "LV", "MO", "MX", "MY", "NL", "NO", "NZ", "PH", "PL", "PT", "RU", "SG", "SN", "TH", "TR", "TW", "US", "UY", "VE", "ZA", "ZZ"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2000"
 family_name = "Län, kommuner och församlingar"
@@ -469,7 +474,7 @@ family = "lkf"
 version = "lkf2001"
 list_names = ["LKF 2001-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2001.csv"
-sentinel_codes = ["0", "00", "0000", "000000", "0199", "80", "8000", "9800", "99", "9900", "9999"]
+sentinel_codes = ["0", "00", "0000", "000000", "0199", "80", "8000", "9800", "99", "9900", "9999", "01FK", "0300", "0900", "1400", "1585", "1800", "2100", "22FK", "2300", "23FK", "24FK", "25FK", "8888", "AR", "AT", "AU", "BE", "BO", "BR", "CA", "CH", "CL", "CN", "DK", "DO", "FI", "FR", "GB", "GR", "IE", "IL", "IN", "IS", "IT", "JP", "KP", "KR", "LV", "MO", "MX", "MY", "NL", "NO", "NZ", "PE", "PH", "PL", "PR", "PT", "RU", "SG", "TH", "TW", "US", "VE", "ZA", "ZZ"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2001.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2001"
 family_name = "Län, kommuner och församlingar"
@@ -482,7 +487,7 @@ family = "lkf"
 version = "lkf2002"
 list_names = ["LKF 2002-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2002.csv"
-sentinel_codes = ["0", "00", "0000", "000000", "0199", "9800", "99", "9900", "9999"]
+sentinel_codes = ["0", "00", "0000", "000000", "0199", "9800", "99", "9900", "9999", "0300", "0400", "1200", "1400", "1800", "1900", "2100", "2300", "80", "8000"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2002.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2002"
 family_name = "Län, kommuner och församlingar"
@@ -495,7 +500,7 @@ family = "lkf"
 version = "lkf2003"
 list_names = ["LKF 2003-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2003.csv"
-sentinel_codes = ["00", "0000", "000000", "0199", "9800", "99", "9900", "9999"]
+sentinel_codes = ["00", "0000", "000000", "0199", "9800", "99", "9900", "9999", "0100", "0300", "033035", "038035", "048414", "1166", "1168", "129013", "129109", "1400", "1800", "1900", "2100", "2300", "2400", "80", "8000"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2003"
 family_name = "Län, kommuner och församlingar"
@@ -508,7 +513,7 @@ family = "lkf"
 version = "lkf2004"
 list_names = ["LKF 2004-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2004.csv"
-sentinel_codes = ["00", "0000", "000000", "0199", "9108", "9800", "99", "9900", "9999", "NULL"]
+sentinel_codes = ["00", "0000", "000000", "0199", "9108", "9800", "99", "9900", "9999", "NULL", "0100", "0300", "1160", "1166", "1168", "1182", "1183", "128730", "129013", "129109", "129110", "1400", "149315", "1680", "1683", "1686", "1800", "1900", "2100", "21FK", "2300", "2699", "80", "8000", "8888", "9101", "9102", "9205"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2004"
 family_name = "Län, kommuner och församlingar"
@@ -521,7 +526,7 @@ family = "lkf"
 version = "lkf2005"
 list_names = ["LKF 2005-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2005.csv"
-sentinel_codes = ["0", "00", "0000", "000000", "0199", "2762", "80", "9800", "99", "9900", "9999"]
+sentinel_codes = ["0", "00", "0000", "000000", "0199", "2762", "80", "9800", "99", "9900", "9999", "0100", "0300", "0400", "1000", "1300", "1400", "1423", "1800", "1900", "2000", "2300", "30", "31", "32", "8000", "88", "8888"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2005"
 family_name = "Län, kommuner och församlingar"
@@ -534,7 +539,7 @@ family = "lkf"
 version = "lkf2006"
 list_names = ["LKF 2006-01-01/ Län, kommuner och församlingar", "LKF 2006 med tillägg"]
 value_set = "catalog/source/classifications/lkf2006.csv"
-sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "1111", "2762", "9800", "99", "9900", "9993", "9994", "9999", "NULL"]
+sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "1111", "2762", "9800", "99", "9900", "9993", "9994", "9999", "NULL", "0100", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "0218", "0241", "0248", "0251", "0258", "0400", "1000", "1300", "1410", "1423", "1622", "1700", "180", "184", "2228", "2300", "2400", "80", "8000", "[NULL]"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2006"
 family_name = "Län, kommuner och församlingar"
@@ -547,7 +552,17 @@ family = "lkf"
 version = "lkf2007"
 list_names = ["LKF 2007-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2007.csv"
-sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999"]
+delivered_codes = [
+  { delivered = "1", book = ["01"] },
+  { delivered = "3", book = ["03"] },
+  { delivered = "4", book = ["04"] },
+  { delivered = "5", book = ["05"] },
+  { delivered = "6", book = ["06"] },
+  { delivered = "7", book = ["07"] },
+  { delivered = "8", book = ["08"] },
+  { delivered = "9", book = ["09"] },
+]
+sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "0218", "0241", "0248", "0251", "0252", "0258", "0400", "1300", "1410", "1622", "1700", "1824", "2228", "80", "8000", "8888"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2007"
 family_name = "Län, kommuner och församlingar"
@@ -560,7 +575,10 @@ family = "lkf"
 version = "lkf2008"
 list_names = ["LKF 2008-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2008.csv"
-sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999", "NULL"]
+delivered_codes = [
+  { delivered = "1", book = ["01"] },
+]
+sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999", "NULL", "00UV", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "0218", "0241", "0248", "0251", "0252", "0258", "1410", "1622", "1824", "1917", "2228", "2699", "331", "612", "614", "621", "72", "73", "80", "8000", "81", "8888", "UV00", "UVUV"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2008"
 family_name = "Län, kommuner och församlingar"
@@ -573,7 +591,17 @@ family = "lkf"
 version = "lkf2009"
 list_names = ["LKF 2009-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2009.csv"
-sentinel_codes = ["0", "00", "0000", "0141", "0147", "0199", "99", "9900", "9999", "NULL", "[NULL]"]
+delivered_codes = [
+  { delivered = "1", book = ["01"] },
+  { delivered = "3", book = ["03"] },
+  { delivered = "4", book = ["04"] },
+  { delivered = "5", book = ["05"] },
+  { delivered = "6", book = ["06"] },
+  { delivered = "7", book = ["07"] },
+  { delivered = "8", book = ["08"] },
+  { delivered = "9", book = ["09"] },
+]
+sentinel_codes = ["0", "00", "0000", "0141", "0147", "0199", "99", "9900", "9999", "NULL", "[NULL]", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "0218", "0241", "0248", "0251", "0252", "0258", "1410", "1622", "1824", "1917", "2228", "2699", "80", "8000", "91", "9108"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2009"
 family_name = "Län, kommuner och församlingar"
@@ -586,7 +614,7 @@ family = "lkf"
 version = "lkf2010"
 list_names = ["LKF 2010-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2010.csv"
-sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999", "NULL", "[NULL]"]
+sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999", "NULL", "[NULL]", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "019900", "0218", "0241", "0248", "0251", "0252", "0258", "1410", "16", "1622", "1824", "1917", "2228", "2699", "80", "8000", "999999"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2010"
 family_name = "Län, kommuner och församlingar"
@@ -599,7 +627,7 @@ family = "lkf"
 version = "lkf2011"
 list_names = ["LKF 2011-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2011.csv"
-sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999"]
+sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "019900", "0218", "0241", "0248", "0251", "0252", "0258", "1410", "1622", "1824", "1917", "2228", "80", "8000", "999999"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2011"
 family_name = "Län, kommuner och församlingar"
@@ -612,7 +640,7 @@ family = "lkf"
 version = "lkf2012"
 list_names = ["LKF 2012-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2012.csv"
-sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999"]
+sentinel_codes = ["0", "00", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "0218", "0241", "0248", "0251", "0252", "0258", "128103", "128126", "129317", "1410", "1622", "1824", "1917", "212103", "2228", "56203", "56204", "80", "8000", "999999"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2012"
 family_name = "Län, kommuner och församlingar"
@@ -625,7 +653,23 @@ family = "lkf"
 version = "lkf2013"
 list_names = ["LKF 2013-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2013.csv"
-sentinel_codes = ["00", "000", "000.", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999"]
+delivered_codes = [
+  { delivered = "0100", book = ["01"] },
+  { delivered = "0300", book = ["03"] },
+  { delivered = "0400", book = ["04"] },
+  { delivered = "0600", book = ["06"] },
+  { delivered = "0700", book = ["07"] },
+  { delivered = "0800", book = ["08"] },
+  { delivered = "1200", book = ["12"] },
+  { delivered = "1400", book = ["14"] },
+  { delivered = "1800", book = ["18"] },
+  { delivered = "1900", book = ["19"] },
+  { delivered = "2000", book = ["20"] },
+  { delivered = "2100", book = ["21"] },
+  { delivered = "2200", book = ["22"] },
+  { delivered = "2300", book = ["23"] },
+]
+sentinel_codes = ["00", "000", "000.", "0000", "000000", "0141", "0147", "0199", "99", "9900", "9999", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "019900", "0218", "0241", "0248", "0251", "0252", "0258", "1410", "1622", "1824", "1917", "2228", "80", "8000", "999999", "NULL"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2013"
 family_name = "Län, kommuner och församlingar"
@@ -638,7 +682,22 @@ family = "lkf"
 version = "lkf2014"
 list_names = ["LKF 2014-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2014.csv"
-sentinel_codes = ["0", "00", "0000", "0141", "0147", "0199", "99", "9900", "9999", "NULL"]
+delivered_codes = [
+  { delivered = "0100", book = ["01"] },
+  { delivered = "0300", book = ["03"] },
+  { delivered = "0600", book = ["06"] },
+  { delivered = "0700", book = ["07"] },
+  { delivered = "0800", book = ["08"] },
+  { delivered = "1000", book = ["10"] },
+  { delivered = "1200", book = ["12"] },
+  { delivered = "1400", book = ["14"] },
+  { delivered = "1800", book = ["18"] },
+  { delivered = "2000", book = ["20"] },
+  { delivered = "2200", book = ["22"] },
+  { delivered = "2300", book = ["23"] },
+  { delivered = "2400", book = ["24"] },
+]
+sentinel_codes = ["0", "00", "0000", "0141", "0147", "0199", "99", "9900", "9999", "NULL", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "018000", "019900", "0218", "0241", "0248", "0251", "0252", "0258", "1", "1410", "1622", "1824", "1917", "2228", "80", "8000", "88", "99999"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2014.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2014"
 family_name = "Län, kommuner och församlingar"
@@ -651,7 +710,21 @@ family = "lkf"
 version = "lkf2015"
 list_names = ["LKF 2015-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2015.csv"
-sentinel_codes = ["0", "00", "0000", "0141", "0147", "0199", "99", "9900", "9999"]
+delivered_codes = [
+  { delivered = "0100", book = ["01"] },
+  { delivered = "0300", book = ["03"] },
+  { delivered = "0600", book = ["06"] },
+  { delivered = "0700", book = ["07"] },
+  { delivered = "0800", book = ["08"] },
+  { delivered = "1000", book = ["10"] },
+  { delivered = "1200", book = ["12"] },
+  { delivered = "1400", book = ["14"] },
+  { delivered = "1700", book = ["17"] },
+  { delivered = "1800", book = ["18"] },
+  { delivered = "2000", book = ["20"] },
+  { delivered = "2200", book = ["22"] },
+]
+sentinel_codes = ["0", "00", "0000", "0141", "0147", "0199", "99", "9900", "9999", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "0218", "0241", "0248", "0251", "0252", "0258", "1410", "1622", "1824", "1917", "2228", "80", "8000", "88"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2015.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2015"
 family_name = "Län, kommuner och församlingar"
@@ -664,7 +737,22 @@ family = "lkf"
 version = "lkf2016"
 list_names = ["LKF 2016-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2016.csv"
-sentinel_codes = ["0", "00", "000", "000.", "0000", "0097", "0098", "0099", "0141", "0147", "0199", "99", "9900", "9999", "[BLANK]"]
+delivered_codes = [
+  { delivered = "0100", book = ["01"] },
+  { delivered = "0600", book = ["06"] },
+  { delivered = "0700", book = ["07"] },
+  { delivered = "0800", book = ["08"] },
+  { delivered = "1000", book = ["10"] },
+  { delivered = "1200", book = ["12"] },
+  { delivered = "1300", book = ["13"] },
+  { delivered = "1400", book = ["14"] },
+  { delivered = "1700", book = ["17"] },
+  { delivered = "1800", book = ["18"] },
+  { delivered = "2000", book = ["20"] },
+  { delivered = "2200", book = ["22"] },
+  { delivered = "2500", book = ["25"] },
+]
+sentinel_codes = ["0", "00", "000", "000.", "0000", "0097", "0098", "0099", "0141", "0147", "0199", "99", "9900", "9999", "[BLANK]", "0001", "0002", "0143", "0144", "0145", "0146", "0148", "0149", "0178", "0190", "0218", "0241", "0248", "0251", "0252", "0258", "1410", "1622", "1824", "1917", "2228", "2852", "3996", "486", "608", "8122", "821", "860", "884"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2016"
 family_name = "Län, kommuner och församlingar"
@@ -677,7 +765,23 @@ family = "lkf"
 version = "lkf2017"
 list_names = ["LKF 2017-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2017.csv"
-sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999"]
+delivered_codes = [
+  { delivered = "0100", book = ["01"] },
+  { delivered = "0300", book = ["03"] },
+  { delivered = "0600", book = ["06"] },
+  { delivered = "0700", book = ["07"] },
+  { delivered = "0800", book = ["08"] },
+  { delivered = "1000", book = ["10"] },
+  { delivered = "1200", book = ["12"] },
+  { delivered = "1300", book = ["13"] },
+  { delivered = "1400", book = ["14"] },
+  { delivered = "1800", book = ["18"] },
+  { delivered = "1900", book = ["19"] },
+  { delivered = "2000", book = ["20"] },
+  { delivered = "2200", book = ["22"] },
+  { delivered = "2500", book = ["25"] },
+]
+sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "0143", "0144", "0146", "0148", "0149", "0178", "0218", "0241", "0248", "1410", "80", "8000"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2017"
 family_name = "Län, kommuner och församlingar"
@@ -690,7 +794,24 @@ family = "lkf"
 version = "lkf2018"
 list_names = ["2018-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2018.csv"
-sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "NULL"]
+delivered_codes = [
+  { delivered = "0100", book = ["01"] },
+  { delivered = "0300", book = ["03"] },
+  { delivered = "0400", book = ["04"] },
+  { delivered = "0600", book = ["06"] },
+  { delivered = "0700", book = ["07"] },
+  { delivered = "0800", book = ["08"] },
+  { delivered = "1000", book = ["10"] },
+  { delivered = "1200", book = ["12"] },
+  { delivered = "1400", book = ["14"] },
+  { delivered = "1700", book = ["17"] },
+  { delivered = "1800", book = ["18"] },
+  { delivered = "2000", book = ["20"] },
+  { delivered = "2100", book = ["21"] },
+  { delivered = "2200", book = ["22"] },
+  { delivered = "2300", book = ["23"] },
+]
+sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "NULL", "0144", "0146", "0149", "0178", "0218", "0241", "0248"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2018"
 family_name = "Län, kommuner och församlingar"
@@ -703,7 +824,21 @@ family = "lkf"
 version = "lkf2019"
 list_names = ["2019-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2019.csv"
-sentinel_codes = ["00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999"]
+delivered_codes = [
+  { delivered = "0100", book = ["01"] },
+  { delivered = "0300", book = ["03"] },
+  { delivered = "0600", book = ["06"] },
+  { delivered = "0700", book = ["07"] },
+  { delivered = "0800", book = ["08"] },
+  { delivered = "1000", book = ["10"] },
+  { delivered = "1200", book = ["12"] },
+  { delivered = "1300", book = ["13"] },
+  { delivered = "1400", book = ["14"] },
+  { delivered = "2100", book = ["21"] },
+  { delivered = "2200", book = ["22"] },
+  { delivered = "2300", book = ["23"] },
+]
+sentinel_codes = ["00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "0144", "0146", "0149", "0178", "0218", "0241", "0248", "80", "8000"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2019"
 family_name = "Län, kommuner och församlingar"
@@ -716,7 +851,18 @@ family = "lkf"
 version = "lkf2020"
 list_names = ["2020-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2020.csv"
-sentinel_codes = ["0", "00", "0000", "0199", "99", "9900", "9999"]
+delivered_codes = [
+  { delivered = "0100", book = ["01"] },
+  { delivered = "0500", book = ["05"] },
+  { delivered = "0600", book = ["06"] },
+  { delivered = "0800", book = ["08"] },
+  { delivered = "1000", book = ["10"] },
+  { delivered = "1200", book = ["12"] },
+  { delivered = "1300", book = ["13"] },
+  { delivered = "1400", book = ["14"] },
+  { delivered = "2200", book = ["22"] },
+]
+sentinel_codes = ["0", "00", "0000", "0199", "99", "9900", "9999", "058411", "126004", "128207", "128314", "128509", "144501", "144702", "148808", "149007", "149008", "232605", "80", "8000", "98"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2020"
 family_name = "Län, kommuner och församlingar"
@@ -729,7 +875,28 @@ family = "lkf"
 version = "lkf2021"
 list_names = ["2021-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2021.csv"
-sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999"]
+delivered_codes = [
+  { delivered = "0001", book = ["01"] },
+  { delivered = "0003", book = ["03"] },
+  { delivered = "0004", book = ["04"] },
+  { delivered = "0005", book = ["05"] },
+  { delivered = "0006", book = ["06"] },
+  { delivered = "0007", book = ["07"] },
+  { delivered = "0008", book = ["08"] },
+  { delivered = "0010", book = ["10"] },
+  { delivered = "0013", book = ["13"] },
+  { delivered = "0014", book = ["14"] },
+  { delivered = "0017", book = ["17"] },
+  { delivered = "0018", book = ["18"] },
+  { delivered = "0019", book = ["19"] },
+  { delivered = "0020", book = ["20"] },
+  { delivered = "0021", book = ["21"] },
+  { delivered = "0022", book = ["22"] },
+  { delivered = "0023", book = ["23"] },
+  { delivered = "0024", book = ["24"] },
+  { delivered = "0025", book = ["25"] },
+]
+sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "058411", "126004", "128207", "128314", "128509", "144501", "144702", "148808", "149007", "149008", "176202", "1917", "232605", "580", "781", "80", "8000", "88"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2021"
 family_name = "Län, kommuner och församlingar"
@@ -742,7 +909,7 @@ family = "lkf"
 version = "lkf2022"
 list_names = ["2022-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2022.csv"
-sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "88", "98", "99", "9900", "9999"]
+sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "88", "98", "99", "9900", "9999", "058411", "126004", "128207", "128314", "128509", "144501", "144702", "148808", "149007", "149008", "176202", "1917", "232605", "580", "781", "80", "8000"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2022"
 family_name = "Län, kommuner och församlingar"
@@ -755,7 +922,7 @@ family = "lkf"
 version = "lkf2023"
 list_names = ["2023-01-01 /Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2023.csv"
-sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9990", "9999"]
+sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9990", "9999", "058411", "126004", "126400", "128207", "128314", "128509", "144501", "144702", "148808", "149007", "149008", "176202", "1917", "232605", "580", "781", "80", "8000", "98"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2023"
 family_name = "Län, kommuner och församlingar"
@@ -768,7 +935,7 @@ family = "lkf"
 version = "lkf2024"
 list_names = ["2024-01-01 /Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2024.csv"
-sentinel_codes = ["0", "00", "0000", "00000", "98", "99", "9900", "9999", "NULL"]
+sentinel_codes = ["0", "00", "0000", "00000", "98", "99", "9900", "9999", "NULL", "058411", "126004", "128207", "128314", "128509", "144501", "144702", "148808", "149007", "149008", "176202", "1917", "232605", "80", "8000"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2024"
 family_name = "Län, kommuner och församlingar"
@@ -781,7 +948,7 @@ family = "lkf"
 version = "lkf2025"
 list_names = ["LKF 2025-01-01 /Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2025.csv"
-sentinel_codes = ["00", "0000", "99", "9900", "9999"]
+sentinel_codes = ["00", "0000", "99", "9900", "9999", "058411", "126004", "128207", "128314", "128509", "144501", "144702", "148808", "149007", "149008", "176202", "1917", "232605"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2025.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2025"
 family_name = "Län, kommuner och församlingar"
@@ -816,6 +983,10 @@ family = "sun"
 version = "niva-grovv1"
 list_names = ["SUN 2000 NivåGrov", "SUN 2020 NivåGrov"]
 value_set = "catalog/source/classifications/niva-grov.csv"
+delivered_codes = [
+  { delivered = "KL", book = ["K", "L"] },
+]
+sentinel_codes = ["999", "NULL"]
 evidence = "python-builder-pre-cutover:curation/classifications/NIVA-GROV.toml:15; reviewed D-9 family/version mapping"
 name = "Utbildningsnivå – aggregat ”Grov” (5 nivåer)"
 family_name = "Svensk utbildningsnomenklatur (SUN)"
@@ -829,7 +1000,7 @@ family = "sun"
 version = "niva-oldv1"
 list_names = ["SUN 2000 NivaOld", "SUN 2020 NivaOld"]
 value_set = "catalog/source/classifications/niva-old.csv"
-sentinel_codes = ["*", "-", "0", "9", "NULL"]
+sentinel_codes = ["*", "-", "0", "9", "NULL", "8"]
 evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:15; reviewed D-9 family/version mapping"
 name = "Utbildningsnivå – aggregat ”Old” (7 nivåer)"
 family_name = "Svensk utbildningsnomenklatur (SUN)"
@@ -869,7 +1040,7 @@ family = "sni"
 version = "sni2002"
 list_names = ["Standard för svensk näringsgrensindelning, 2002 Branscher", "Standard för svensk näringsgrensindelning, 2002, Aktiviteter", "SNI 2002, Aktiviteter, alternativ"]
 value_set = "catalog/source/classifications/sni2002.csv"
-sentinel_codes = [".", "0", "00", "000", "0000", "00000", "X", "XX", "XXXX", "XXXXX", "xxx"]
+sentinel_codes = [".", "0", "00", "000", "0000", "00000", "X", "XX", "XXXX", "XXXXX", "xxx", "00009", "1", "18122", "2", "25620", "41200", "47714", "5", "68201", "70100", "70210", "70220", "72190", "79110", "80100", "85310", "85320", "85600", "92000", "99999"]
 evidence = "python-builder-pre-cutover:curation/classifications/SNI2002.toml:1; reviewed D-9 family/version mapping"
 name = "Svensk standard för näringsgrensindelning 2002"
 family_name = "Svensk standard för näringsgrensindelning (SNI)"
@@ -883,7 +1054,75 @@ family = "sni"
 version = "sni2007"
 list_names = ["SNI 2007, Aktiviteter, alternativ", "SNI 2007, Branscher, alternativ", "SNI 2007, Branscher Huvudgrupp, alternativ", "Standard för svensk näringsgrensindelning 2007, Aktiviteter", "Standard för svensk näringsgrensindelning 2007, Branscher", "SNI 2007, grov redovisningsnivå", "SNI 2007, konjunkturstatistik, variant", "SNI 2007 MIR", "Näringsgrupp SNI2007", "Två-siffrig kod på grov avdelningsnivå, SNI2007", "Branschgruppering enligt SNI2007, som används för redovsning", "BlTyp SNI2007", "NR:s näringsgrensindelning SNI 2007", "NR:s näringsgrensindelning SNI2007", "NR:s näringsgrensindelning SNI 2007, IVP2008", "RAMS AstSni07"]
 value_set = "catalog/source/classifications/sni2007.csv"
-sentinel_codes = ["0", "00", "000", "0000", "00000", "000000", "G99", "NULL", "U99", "XX", "XXXX", "XXXXX", "xxx"]
+delivered_codes = [
+  { delivered = "0100", book = ["01"] },
+  { delivered = "0200", book = ["02"] },
+  { delivered = "030", book = ["03"] },
+  { delivered = "0300", book = ["03"] },
+  { delivered = "0700", book = ["07"] },
+  { delivered = "100", book = ["10"] },
+  { delivered = "10820", book = ["1082"] },
+  { delivered = "13920", book = ["1392"] },
+  { delivered = "14100", book = ["141"] },
+  { delivered = "17110", book = ["1711"] },
+  { delivered = "180", book = ["18"] },
+  { delivered = "1800", book = ["18"] },
+  { delivered = "2", book = ["02"] },
+  { delivered = "2800", book = ["28"] },
+  { delivered = "3100", book = ["310"] },
+  { delivered = "32100", book = ["321"] },
+  { delivered = "3520", book = ["352"] },
+  { delivered = "36000", book = ["3600"] },
+  { delivered = "410", book = ["41"] },
+  { delivered = "420", book = ["42"] },
+  { delivered = "430", book = ["43"] },
+  { delivered = "460", book = ["46"] },
+  { delivered = "46730", book = ["4673"] },
+  { delivered = "470", book = ["47"] },
+  { delivered = "5000", book = ["50"] },
+  { delivered = "510", book = ["51"] },
+  { delivered = "5100", book = ["51"] },
+  { delivered = "520", book = ["52"] },
+  { delivered = "530", book = ["53"] },
+  { delivered = "5300", book = ["53"] },
+  { delivered = "5500", book = ["55"] },
+  { delivered = "5600", book = ["56"] },
+  { delivered = "580", book = ["58"] },
+  { delivered = "5810", book = ["581"] },
+  { delivered = "5820", book = ["582"] },
+  { delivered = "610", book = ["61"] },
+  { delivered = "6100", book = ["61"] },
+  { delivered = "6200", book = ["620"] },
+  { delivered = "630", book = ["63"] },
+  { delivered = "6300", book = ["63"] },
+  { delivered = "650", book = ["65"] },
+  { delivered = "6600", book = ["66"] },
+  { delivered = "6900", book = ["69"] },
+  { delivered = "7100", book = ["71"] },
+  { delivered = "720", book = ["72"] },
+  { delivered = "7300", book = ["73"] },
+  { delivered = "74200", book = ["7420"] },
+  { delivered = "770", book = ["77"] },
+  { delivered = "7700", book = ["77"] },
+  { delivered = "7800", book = ["78"] },
+  { delivered = "8100", book = ["81"] },
+  { delivered = "8200", book = ["82"] },
+  { delivered = "82100", book = ["821"] },
+  { delivered = "840", book = ["84"] },
+  { delivered = "8400", book = ["84"] },
+  { delivered = "84110", book = ["8411"] },
+  { delivered = "850", book = ["85"] },
+  { delivered = "8500", book = ["85"] },
+  { delivered = "860", book = ["86"] },
+  { delivered = "870", book = ["87"] },
+  { delivered = "880", book = ["88"] },
+  { delivered = "90300", book = ["9003"] },
+  { delivered = "9400", book = ["94"] },
+  { delivered = "950", book = ["95"] },
+  { delivered = "9500", book = ["95"] },
+  { delivered = "9800", book = ["98"] },
+]
+sentinel_codes = ["0", "00", "000", "0000", "00000", "000000", "G99", "NULL", "U99", "XX", "XXXX", "XXXXX", "xxx", "00009", "04", "21850", "34", "48", "9999", "X", "[NULL]"]
 evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:1; reviewed D-9 family/version mapping"
 name = "Svensk standard för näringsgrensindelning 2007"
 family_name = "Svensk standard för näringsgrensindelning (SNI)"
@@ -907,7 +1146,94 @@ family = "sni"
 version = "sni1969"
 list_names = ["Svensk standard för näringsgrensindelning, SNI 69", "SNI 69, AKU", "SNI69_6"]
 value_set = "catalog/source/classifications/sni69.csv"
-sentinel_codes = ["0", "00000", "000000", "NULL"]
+delivered_codes = [
+  { delivered = "1000", book = ["1"] },
+  { delivered = "1100", book = ["11"] },
+  { delivered = "1200", book = ["12"] },
+  { delivered = "1300", book = ["130"] },
+  { delivered = "2000", book = ["2"] },
+  { delivered = "2300", book = ["230"] },
+  { delivered = "2900", book = ["290"] },
+  { delivered = "3000", book = ["3"] },
+  { delivered = "3100", book = ["31"] },
+  { delivered = "3110", book = ["311"] },
+  { delivered = "3120", book = ["312"] },
+  { delivered = "3130", book = ["313"] },
+  { delivered = "3200", book = ["32"] },
+  { delivered = "3210", book = ["321"] },
+  { delivered = "3230", book = ["323"] },
+  { delivered = "3300", book = ["33"] },
+  { delivered = "3310", book = ["331"] },
+  { delivered = "3400", book = ["34"] },
+  { delivered = "3410", book = ["341"] },
+  { delivered = "3500", book = ["35"] },
+  { delivered = "3510", book = ["351"] },
+  { delivered = "3520", book = ["352"] },
+  { delivered = "3550", book = ["355"] },
+  { delivered = "3600", book = ["36"] },
+  { delivered = "3690", book = ["369"] },
+  { delivered = "3700", book = ["37"] },
+  { delivered = "3800", book = ["38"] },
+  { delivered = "3810", book = ["381"] },
+  { delivered = "3820", book = ["382"] },
+  { delivered = "3830", book = ["383"] },
+  { delivered = "3840", book = ["384"] },
+  { delivered = "3850", book = ["385"] },
+  { delivered = "3900", book = ["390"] },
+  { delivered = "4000", book = ["4"] },
+  { delivered = "4100", book = ["410"] },
+  { delivered = "5000", book = ["50"] },
+  { delivered = "5010", book = ["501"] },
+  { delivered = "6000", book = ["6"] },
+  { delivered = "6100", book = ["61"] },
+  { delivered = "6110", book = ["611"] },
+  { delivered = "6120", book = ["612"] },
+  { delivered = "6130", book = ["613"] },
+  { delivered = "6140", book = ["614"] },
+  { delivered = "6200", book = ["62"] },
+  { delivered = "6220", book = ["622"] },
+  { delivered = "6230", book = ["623"] },
+  { delivered = "6240", book = ["624"] },
+  { delivered = "6250", book = ["625"] },
+  { delivered = "6300", book = ["63"] },
+  { delivered = "63200", book = ["6320"] },
+  { delivered = "7000", book = ["7"] },
+  { delivered = "7100", book = ["71"] },
+  { delivered = "7110", book = ["711"] },
+  { delivered = "7120", book = ["712"] },
+  { delivered = "7130", book = ["713"] },
+  { delivered = "7190", book = ["719"] },
+  { delivered = "72000", book = ["7200"] },
+  { delivered = "8000", book = ["8"] },
+  { delivered = "8100", book = ["810"] },
+  { delivered = "81000", book = ["810"] },
+  { delivered = "82000", book = ["8200"] },
+  { delivered = "8300", book = ["83"] },
+  { delivered = "83100", book = ["8310"] },
+  { delivered = "8320", book = ["832"] },
+  { delivered = "9000", book = ["9"] },
+  { delivered = "91000", book = ["9100"] },
+  { delivered = "9101", book = ["91001"] },
+  { delivered = "9102", book = ["91002"] },
+  { delivered = "9103", book = ["91003"] },
+  { delivered = "9104", book = ["91004"] },
+  { delivered = "92000", book = ["9200"] },
+  { delivered = "9300", book = ["93"] },
+  { delivered = "93100", book = ["9310"] },
+  { delivered = "93200", book = ["9320"] },
+  { delivered = "9330", book = ["933"] },
+  { delivered = "93400", book = ["9340"] },
+  { delivered = "93500", book = ["9350"] },
+  { delivered = "9390", book = ["939"] },
+  { delivered = "9400", book = ["94"] },
+  { delivered = "9410", book = ["941"] },
+  { delivered = "94200", book = ["9420"] },
+  { delivered = "94900", book = ["9490"] },
+  { delivered = "9500", book = ["95"] },
+  { delivered = "9510", book = ["951"] },
+  { delivered = "9590", book = ["959"] },
+]
+sentinel_codes = ["0", "00000", "000000", "NULL", "0330", "0420", "0934", "1101", "1212", "2711", "290100", "29659", "3010", "311110", "311790", "311800", "311900", "3150", "321120", "321200", "321300", "321900", "322040", "322050", "322090", "3221", "3223", "331100", "331110", "331120", "331190", "341110", "341120", "341900", "342010", "342040", "351120", "3516", "352900", "354090", "3570", "369920", "369990", "382990", "3890", "390900", "3910", "39310", "3940", "3942", "4120", "4130", "41910", "5016", "50303", "5040", "5100", "5200", "52620", "5913", "5920", "6011", "61233", "61611", "61619", "62290", "62710", "6290", "6330", "6350", "6380", "6399", "6420", "7119", "71200", "7330", "7700", "8220", "8230", "831000", "83301", "8340", "8426", "9010", "9040", "9108", "9111", "9113", "9140", "9210", "9220", "9230", "9240", "9303", "9304", "9341", "9380", "9430", "9990", "9999"]
 evidence = "python-builder-pre-cutover:curation/classifications/SNI69.toml:1; reviewed D-9 family/version mapping"
 name = "Svensk standard för näringsgrensindelning 1969"
 family_name = "Svensk standard för näringsgrensindelning (SNI)"
@@ -919,7 +1245,11 @@ family = "sni"
 version = "sni1992"
 list_names = ["Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter", "Svensk standard för näringsgrensindelning, brancher SNI 92", "SNI, 92, detaljgrupp"]
 value_set = "catalog/source/classifications/sni92.csv"
-sentinel_codes = ["00", "000", "0000", "00000", "NULL"]
+delivered_codes = [
+  { delivered = "01250", book = ["0125"] },
+  { delivered = "02010", book = ["0201"] },
+]
+sentinel_codes = ["00", "000", "0000", "00000", "NULL", "24310", "27911", "29659", "29740", "32220", "51820", "51879", "52411", "52620", "55000", "60249", "62232", "71200", "73200", "74156", "74879", "75100", "80101", "80102", "80125", "85310", "90021", "91300", "93310", "99999"]
 evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:1; reviewed D-9 family/version mapping"
 name = "Svensk standard för näringsgrensindelning 1992"
 family_name = "Svensk standard för näringsgrensindelning (SNI)"
@@ -932,7 +1262,242 @@ family = "ssyk"
 version = "ssyk2012"
 list_names = ["Standard för svensk yrkesklassificering 2012", "SSYK 2012, 3- och 4-siffernivå", "SSYK 2012, alla nivåer", "SSYK 2012 (4-siffrig)", "SSYK2012_4", "Yrke (SSYK 2012) 4-siffrig"]
 value_set = "catalog/source/classifications/ssyk2012.csv"
-sentinel_codes = ["***", "****", "*****", "0000", "88", "8888", "99", "9991", "9992", "9993", "9994", "9995", "9996", "9997", "9999", "NULL", "X", "XX", "XXX", "XXXX", "bortfall"]
+delivered_codes = [
+  { delivered = "011x", book = ["011"] },
+  { delivered = "01xx", book = ["01"] },
+  { delivered = "021x", book = ["021"] },
+  { delivered = "02xx", book = ["02"] },
+  { delivered = "031x", book = ["031"] },
+  { delivered = "03xx", book = ["03"] },
+  { delivered = "0xxx", book = ["0"] },
+  { delivered = "110", book = ["0110", "11"] },
+  { delivered = "111x", book = ["111"] },
+  { delivered = "112x", book = ["112"] },
+  { delivered = "11xx", book = ["11"] },
+  { delivered = "1210", book = ["121"] },
+  { delivered = "121x", book = ["121"] },
+  { delivered = "1220", book = ["122"] },
+  { delivered = "122x", book = ["122"] },
+  { delivered = "123x", book = ["123"] },
+  { delivered = "1240", book = ["124"] },
+  { delivered = "124x", book = ["124"] },
+  { delivered = "1250", book = ["125"] },
+  { delivered = "125x", book = ["125"] },
+  { delivered = "1290", book = ["129"] },
+  { delivered = "129x", book = ["129"] },
+  { delivered = "12xx", book = ["12"] },
+  { delivered = "1310", book = ["131"] },
+  { delivered = "131x", book = ["131"] },
+  { delivered = "1320", book = ["132"] },
+  { delivered = "132x", book = ["132"] },
+  { delivered = "1330", book = ["133"] },
+  { delivered = "133x", book = ["133"] },
+  { delivered = "1340", book = ["134"] },
+  { delivered = "134x", book = ["134"] },
+  { delivered = "1350", book = ["135"] },
+  { delivered = "135x", book = ["135"] },
+  { delivered = "1360", book = ["136"] },
+  { delivered = "136x", book = ["136"] },
+  { delivered = "1370", book = ["137"] },
+  { delivered = "137x", book = ["137"] },
+  { delivered = "138x", book = ["138"] },
+  { delivered = "13xx", book = ["13"] },
+  { delivered = "1410", book = ["141"] },
+  { delivered = "141x", book = ["141"] },
+  { delivered = "1420", book = ["142"] },
+  { delivered = "142x", book = ["142"] },
+  { delivered = "1490", book = ["149"] },
+  { delivered = "149x", book = ["149"] },
+  { delivered = "14xx", book = ["14"] },
+  { delivered = "1510", book = ["151"] },
+  { delivered = "151x", book = ["151"] },
+  { delivered = "1520", book = ["152"] },
+  { delivered = "152x", book = ["152"] },
+  { delivered = "1530", book = ["153"] },
+  { delivered = "153x", book = ["153"] },
+  { delivered = "154x", book = ["154"] },
+  { delivered = "1590", book = ["159"] },
+  { delivered = "159x", book = ["159"] },
+  { delivered = "15xx", book = ["15"] },
+  { delivered = "1610", book = ["161"] },
+  { delivered = "161x", book = ["161"] },
+  { delivered = "16xx", book = ["16"] },
+  { delivered = "1710", book = ["171"] },
+  { delivered = "171x", book = ["171"] },
+  { delivered = "1720", book = ["172"] },
+  { delivered = "172x", book = ["172"] },
+  { delivered = "1730", book = ["173"] },
+  { delivered = "173x", book = ["173"] },
+  { delivered = "1740", book = ["174"] },
+  { delivered = "174x", book = ["174"] },
+  { delivered = "1790", book = ["179"] },
+  { delivered = "179x", book = ["179"] },
+  { delivered = "17xx", book = ["17"] },
+  { delivered = "1xxx", book = ["1"] },
+  { delivered = "210", book = ["0210"] },
+  { delivered = "211x", book = ["211"] },
+  { delivered = "212x", book = ["212"] },
+  { delivered = "213x", book = ["213"] },
+  { delivered = "214x", book = ["214"] },
+  { delivered = "216x", book = ["216"] },
+  { delivered = "217x", book = ["217"] },
+  { delivered = "218x", book = ["218"] },
+  { delivered = "21xx", book = ["21"] },
+  { delivered = "221x", book = ["221"] },
+  { delivered = "222x", book = ["222"] },
+  { delivered = "223x", book = ["223"] },
+  { delivered = "224x", book = ["224"] },
+  { delivered = "225x", book = ["225"] },
+  { delivered = "226x", book = ["226"] },
+  { delivered = "227x", book = ["227"] },
+  { delivered = "228x", book = ["228"] },
+  { delivered = "22xx", book = ["22"] },
+  { delivered = "2310", book = ["231"] },
+  { delivered = "231x", book = ["231"] },
+  { delivered = "232x", book = ["232"] },
+  { delivered = "233x", book = ["233"] },
+  { delivered = "234x", book = ["234"] },
+  { delivered = "235x", book = ["235"] },
+  { delivered = "23xx", book = ["23"] },
+  { delivered = "241x", book = ["241"] },
+  { delivered = "242x", book = ["242"] },
+  { delivered = "243x", book = ["243"] },
+  { delivered = "24xx", book = ["24"] },
+  { delivered = "251x", book = ["251"] },
+  { delivered = "25xx", book = ["25"] },
+  { delivered = "261x", book = ["261"] },
+  { delivered = "262x", book = ["262"] },
+  { delivered = "264x", book = ["264"] },
+  { delivered = "265x", book = ["265"] },
+  { delivered = "266x", book = ["266"] },
+  { delivered = "267x", book = ["267"] },
+  { delivered = "26xx", book = ["26"] },
+  { delivered = "2xxx", book = ["2"] },
+  { delivered = "310", book = ["0310"] },
+  { delivered = "311x", book = ["311"] },
+  { delivered = "312x", book = ["312"] },
+  { delivered = "315x", book = ["315"] },
+  { delivered = "31xx", book = ["31"] },
+  { delivered = "321x", book = ["321"] },
+  { delivered = "323x", book = ["323"] },
+  { delivered = "324x", book = ["324"] },
+  { delivered = "325x", book = ["325"] },
+  { delivered = "32xx", book = ["32"] },
+  { delivered = "331x", book = ["331"] },
+  { delivered = "332x", book = ["332"] },
+  { delivered = "333x", book = ["333"] },
+  { delivered = "334x", book = ["334"] },
+  { delivered = "335x", book = ["335"] },
+  { delivered = "336x", book = ["336"] },
+  { delivered = "33xx", book = ["33"] },
+  { delivered = "341x", book = ["341"] },
+  { delivered = "342x", book = ["342"] },
+  { delivered = "343x", book = ["343"] },
+  { delivered = "344x", book = ["344"] },
+  { delivered = "345x", book = ["345"] },
+  { delivered = "34xx", book = ["34"] },
+  { delivered = "351x", book = ["351"] },
+  { delivered = "352x", book = ["352"] },
+  { delivered = "35xx", book = ["35"] },
+  { delivered = "3xxx", book = ["3"] },
+  { delivered = "411x", book = ["411"] },
+  { delivered = "41xx", book = ["41"] },
+  { delivered = "421x", book = ["421"] },
+  { delivered = "422x", book = ["422"] },
+  { delivered = "42xx", book = ["42"] },
+  { delivered = "432x", book = ["432"] },
+  { delivered = "43xx", book = ["43"] },
+  { delivered = "441x", book = ["441"] },
+  { delivered = "442x", book = ["442"] },
+  { delivered = "443x", book = ["4430"] },
+  { delivered = "44xx", book = ["44"] },
+  { delivered = "4xxx", book = ["4"] },
+  { delivered = "511x", book = ["511"] },
+  { delivered = "512x", book = ["512"] },
+  { delivered = "513x", book = ["513"] },
+  { delivered = "514x", book = ["514"] },
+  { delivered = "515x", book = ["515"] },
+  { delivered = "516x", book = ["516"] },
+  { delivered = "51xx", book = ["51"] },
+  { delivered = "522x", book = ["522"] },
+  { delivered = "523x", book = ["523"] },
+  { delivered = "524x", book = ["524"] },
+  { delivered = "52xx", book = ["52"] },
+  { delivered = "531x", book = ["531"] },
+  { delivered = "532x", book = ["532"] },
+  { delivered = "533x", book = ["533"] },
+  { delivered = "534x", book = ["534"] },
+  { delivered = "535x", book = ["535"] },
+  { delivered = "53xx", book = ["53"] },
+  { delivered = "541x", book = ["541"] },
+  { delivered = "54xx", book = ["54"] },
+  { delivered = "5xxx", book = ["5"] },
+  { delivered = "611x", book = ["611"] },
+  { delivered = "612x", book = ["612"] },
+  { delivered = "613x", book = ["613"] },
+  { delivered = "61xx", book = ["61"] },
+  { delivered = "621x", book = ["621"] },
+  { delivered = "622x", book = ["622"] },
+  { delivered = "62xx", book = ["62"] },
+  { delivered = "6xxx", book = ["6"] },
+  { delivered = "711x", book = ["711"] },
+  { delivered = "712x", book = ["712"] },
+  { delivered = "713x", book = ["713"] },
+  { delivered = "71xx", book = ["71"] },
+  { delivered = "721x", book = ["721"] },
+  { delivered = "722x", book = ["722"] },
+  { delivered = "723x", book = ["723"] },
+  { delivered = "72xx", book = ["72"] },
+  { delivered = "731x", book = ["731"] },
+  { delivered = "732x", book = ["732"] },
+  { delivered = "73xx", book = ["73"] },
+  { delivered = "741x", book = ["741"] },
+  { delivered = "742x", book = ["742"] },
+  { delivered = "74xx", book = ["74"] },
+  { delivered = "752x", book = ["752"] },
+  { delivered = "753x", book = ["753"] },
+  { delivered = "75xx", book = ["75"] },
+  { delivered = "761x", book = ["761"] },
+  { delivered = "76xx", book = ["76"] },
+  { delivered = "7xxx", book = ["7"] },
+  { delivered = "811x", book = ["811"] },
+  { delivered = "812x", book = ["812"] },
+  { delivered = "813x", book = ["813"] },
+  { delivered = "814x", book = ["814"] },
+  { delivered = "815x", book = ["815"] },
+  { delivered = "816x", book = ["816"] },
+  { delivered = "817x", book = ["817"] },
+  { delivered = "818x", book = ["818"] },
+  { delivered = "819x", book = ["819"] },
+  { delivered = "81xx", book = ["81"] },
+  { delivered = "821x", book = ["821"] },
+  { delivered = "82xx", book = ["82"] },
+  { delivered = "831x", book = ["831"] },
+  { delivered = "832x", book = ["832"] },
+  { delivered = "833x", book = ["833"] },
+  { delivered = "834x", book = ["834"] },
+  { delivered = "835x", book = ["835"] },
+  { delivered = "83xx", book = ["83"] },
+  { delivered = "8xxx", book = ["8"] },
+  { delivered = "911x", book = ["911"] },
+  { delivered = "912x", book = ["912"] },
+  { delivered = "91xx", book = ["91"] },
+  { delivered = "921x", book = ["921"] },
+  { delivered = "92xx", book = ["92"] },
+  { delivered = "931x", book = ["931"] },
+  { delivered = "932x", book = ["932"] },
+  { delivered = "933x", book = ["933"] },
+  { delivered = "93xx", book = ["93"] },
+  { delivered = "941x", book = ["941"] },
+  { delivered = "94xx", book = ["94"] },
+  { delivered = "952x", book = ["952"] },
+  { delivered = "95xx", book = ["95"] },
+  { delivered = "961x", book = ["961"] },
+  { delivered = "962x", book = ["962"] },
+  { delivered = "96xx", book = ["96"] },
+  { delivered = "9xxx", book = ["9"] },
+]
+sentinel_codes = ["***", "****", "*****", "0000", "88", "8888", "99", "9991", "9992", "9993", "9994", "9995", "9996", "9997", "9999", "NULL", "X", "XX", "XXX", "XXXX", "bortfall", "215x", "9998"]
 evidence = "python-builder-pre-cutover:curation/classifications/SSYK2012.toml:1; reviewed D-9 family/version mapping"
 name = "Standard för svensk yrkesklassificering 2012"
 family_name = "Standard för svensk yrkesklassificering (SSYK)"
@@ -946,7 +1511,105 @@ family = "ssyk"
 version = "ssyk1996"
 list_names = ["Standard för svensk yrkesklassificering 1996", "SSYK 96, alternativ", "SSYK 96, AKU Yrkesgrupp", "SSYK 96, AKU Undergrupp", "Yrke (SSYK 1996) 4-siffrig", "SSYK-koder i LINDA"]
 value_set = "catalog/source/classifications/ssyk96.csv"
-sentinel_codes = ["***", "****", ".", "000", "0000", "041", "0413", "2140", "2410", "2420", "2490", "3110", "4210", "5220", "7210", "7230", "7340", "8120", "8140", "8250", "8260", "8280", "88", "888", "8888", "99", "999", "9999", "XX", "XXXX", "[BLANK]", "xxx"]
+delivered_codes = [
+  { delivered = "110", book = ["0110"] },
+  { delivered = "11xx", book = ["11"] },
+  { delivered = "1220", book = ["122"] },
+  { delivered = "122x", book = ["122"] },
+  { delivered = "1230", book = ["123"] },
+  { delivered = "12xx", book = ["12"] },
+  { delivered = "1310", book = ["131"] },
+  { delivered = "131x", book = ["131"] },
+  { delivered = "1xxx", book = ["1"] },
+  { delivered = "2110", book = ["211"] },
+  { delivered = "2120", book = ["212"] },
+  { delivered = "2130", book = ["213"] },
+  { delivered = "213x", book = ["213"] },
+  { delivered = "214x", book = ["214"] },
+  { delivered = "21xx", book = ["21"] },
+  { delivered = "2210", book = ["221"] },
+  { delivered = "221x", book = ["221"] },
+  { delivered = "2220", book = ["222"] },
+  { delivered = "2230", book = ["223"] },
+  { delivered = "223x", book = ["223"] },
+  { delivered = "2320", book = ["232"] },
+  { delivered = "232x", book = ["232"] },
+  { delivered = "2350", book = ["235"] },
+  { delivered = "23xx", book = ["23"] },
+  { delivered = "241x", book = ["241"] },
+  { delivered = "2430", book = ["243"] },
+  { delivered = "2440", book = ["244"] },
+  { delivered = "2450", book = ["245"] },
+  { delivered = "24xx", book = ["24"] },
+  { delivered = "311x", book = ["311"] },
+  { delivered = "3120", book = ["312"] },
+  { delivered = "3130", book = ["313"] },
+  { delivered = "3140", book = ["314"] },
+  { delivered = "3150", book = ["315"] },
+  { delivered = "31xx", book = ["31"] },
+  { delivered = "3210", book = ["321"] },
+  { delivered = "3220", book = ["322"] },
+  { delivered = "3230", book = ["323"] },
+  { delivered = "3410", book = ["341"] },
+  { delivered = "3420", book = ["342"] },
+  { delivered = "3430", book = ["343"] },
+  { delivered = "3440", book = ["344"] },
+  { delivered = "3460", book = ["346"] },
+  { delivered = "3470", book = ["347"] },
+  { delivered = "34xx", book = ["34"] },
+  { delivered = "4110", book = ["411"] },
+  { delivered = "4130", book = ["413"] },
+  { delivered = "4220", book = ["422"] },
+  { delivered = "422x", book = ["422"] },
+  { delivered = "5110", book = ["511"] },
+  { delivered = "5120", book = ["512"] },
+  { delivered = "5130", book = ["513"] },
+  { delivered = "5140", book = ["514"] },
+  { delivered = "514x", book = ["514"] },
+  { delivered = "5150", book = ["515"] },
+  { delivered = "522x", book = ["522"] },
+  { delivered = "6110", book = ["611"] },
+  { delivered = "6120", book = ["612"] },
+  { delivered = "6150", book = ["615"] },
+  { delivered = "7110", book = ["711"] },
+  { delivered = "7120", book = ["712"] },
+  { delivered = "712x", book = ["712"] },
+  { delivered = "7130", book = ["713"] },
+  { delivered = "7140", book = ["714"] },
+  { delivered = "71xx", book = ["71"] },
+  { delivered = "7220", book = ["722"] },
+  { delivered = "723x", book = ["723"] },
+  { delivered = "7240", book = ["724"] },
+  { delivered = "72xx", book = ["72"] },
+  { delivered = "7310", book = ["731"] },
+  { delivered = "7320", book = ["732"] },
+  { delivered = "7410", book = ["741"] },
+  { delivered = "7420", book = ["742"] },
+  { delivered = "7430", book = ["743"] },
+  { delivered = "7440", book = ["744"] },
+  { delivered = "8110", book = ["811"] },
+  { delivered = "812x", book = ["812"] },
+  { delivered = "814x", book = ["814"] },
+  { delivered = "81xx", book = ["81"] },
+  { delivered = "8210", book = ["821"] },
+  { delivered = "8220", book = ["822"] },
+  { delivered = "822x", book = ["822"] },
+  { delivered = "8230", book = ["823"] },
+  { delivered = "823x", book = ["823"] },
+  { delivered = "826x", book = ["826"] },
+  { delivered = "8270", book = ["827"] },
+  { delivered = "827x", book = ["827"] },
+  { delivered = "828x", book = ["828"] },
+  { delivered = "82xx", book = ["82"] },
+  { delivered = "8310", book = ["831"] },
+  { delivered = "8320", book = ["832"] },
+  { delivered = "832x", book = ["832"] },
+  { delivered = "8330", book = ["833"] },
+  { delivered = "8xxx", book = ["8"] },
+  { delivered = "9120", book = ["912"] },
+  { delivered = "9140", book = ["914"] },
+]
+sentinel_codes = ["***", "****", ".", "000", "0000", "041", "0413", "2140", "2410", "2420", "2490", "3110", "4210", "5220", "7210", "7230", "7340", "8120", "8140", "8250", "8260", "8280", "88", "888", "8888", "99", "999", "9999", "XX", "XXXX", "[BLANK]", "xxx", "0001", "0003", "0008", "0012", "0025", "0031", "0046", "0069", "0071", "0086", "0088", "0104", "012", "013", "014", "022", "025", "04", "0412", "0603", "0642", "099", "0990", "100", "1000", "114", "1240", "1241", "1251", "1252", "1253", "1263", "1264", "1267", "1385", "173", "2150", "2332", "2333", "2445", "2446", "3139", "3163", "3165", "3169", "320", "3200", "330", "3300", "3326", "3330", "334", "3340", "400", "4000", "4115", "4225", "431", "44", "477", "516", "6000", "700", "7000", "7245", "727", "7436", "8131", "8161", "8165", "89", "900", "9000", "910", "9100", "9131", "9133", "9151", "9152", "9153", "916", "9211", "944", "95", "9511", "9512", "9513", "9970", "9990", "9992", "9997", "K", "KO", "KOD", "KODA", "X", "XXX"]
 evidence = "python-builder-pre-cutover:curation/classifications/SSYK96.toml:1; reviewed D-9 family/version mapping"
 name = "Standard för svensk yrkesklassificering 1996"
 family_name = "Standard för svensk yrkesklassificering (SSYK)"
@@ -958,7 +1621,119 @@ family = "sun"
 version = "sun1996"
 list_names = ["SUN 1996", "SUN 1996, 5 positioner, brutto"]
 value_set = "catalog/source/classifications/sun1996.csv"
-sentinel_codes = ["***", "*****", "00000"]
+delivered_codes = [
+  { delivered = "1100", book = ["01100"] },
+  { delivered = "1110", book = ["01110"] },
+  { delivered = "1120", book = ["01120"] },
+  { delivered = "1130", book = ["01130"] },
+  { delivered = "1188", book = ["01188"] },
+  { delivered = "1199", book = ["01199"] },
+  { delivered = "1888", book = ["01888"] },
+  { delivered = "1999", book = ["01999"] },
+  { delivered = "2000", book = ["02000"] },
+  { delivered = "2010", book = ["02010"] },
+  { delivered = "2020", book = ["02020"] },
+  { delivered = "2030", book = ["02030"] },
+  { delivered = "2040", book = ["02040"] },
+  { delivered = "2050", book = ["02050"] },
+  { delivered = "2060", book = ["02060"] },
+  { delivered = "2070", book = ["02070"] },
+  { delivered = "2088", book = ["02088"] },
+  { delivered = "2099", book = ["02099"] },
+  { delivered = "2100", book = ["02100"] },
+  { delivered = "2188", book = ["02188"] },
+  { delivered = "2199", book = ["02199"] },
+  { delivered = "2200", book = ["02200"] },
+  { delivered = "2210", book = ["02210"] },
+  { delivered = "2220", book = ["02220"] },
+  { delivered = "2288", book = ["02288"] },
+  { delivered = "2299", book = ["02299"] },
+  { delivered = "2300", book = ["02300"] },
+  { delivered = "2310", book = ["02310"] },
+  { delivered = "2320", book = ["02320"] },
+  { delivered = "2330", book = ["02330"] },
+  { delivered = "2388", book = ["02388"] },
+  { delivered = "2399", book = ["02399"] },
+  { delivered = "2400", book = ["02400"] },
+  { delivered = "2410", book = ["02410"] },
+  { delivered = "2420", book = ["02420"] },
+  { delivered = "2488", book = ["02488"] },
+  { delivered = "2499", book = ["02499"] },
+  { delivered = "2599", book = ["02599"] },
+  { delivered = "2888", book = ["02888"] },
+  { delivered = "2999", book = ["02999"] },
+  { delivered = "3000", book = ["03000"] },
+  { delivered = "3001", book = ["03001"] },
+  { delivered = "3002", book = ["03002"] },
+  { delivered = "3003", book = ["03003"] },
+  { delivered = "3004", book = ["03004"] },
+  { delivered = "3008", book = ["03008"] },
+  { delivered = "3009", book = ["03009"] },
+  { delivered = "3099", book = ["03099"] },
+  { delivered = "3100", book = ["03100"] },
+  { delivered = "3110", book = ["03110"] },
+  { delivered = "3120", book = ["03120"] },
+  { delivered = "3188", book = ["03188"] },
+  { delivered = "3199", book = ["03199"] },
+  { delivered = "3410", book = ["03410"] },
+  { delivered = "3420", book = ["03420"] },
+  { delivered = "3430", book = ["03430"] },
+  { delivered = "3488", book = ["03488"] },
+  { delivered = "3499", book = ["03499"] },
+  { delivered = "3510", book = ["03510"] },
+  { delivered = "3520", book = ["03520"] },
+  { delivered = "3599", book = ["03599"] },
+  { delivered = "3888", book = ["03888"] },
+  { delivered = "3999", book = ["03999"] },
+  { delivered = "4000", book = ["04000"] },
+  { delivered = "4001", book = ["04001"] },
+  { delivered = "4002", book = ["04002"] },
+  { delivered = "4003", book = ["04003"] },
+  { delivered = "4004", book = ["04004"] },
+  { delivered = "4008", book = ["04008"] },
+  { delivered = "4009", book = ["04009"] },
+  { delivered = "4010", book = ["04010"] },
+  { delivered = "4011", book = ["04011"] },
+  { delivered = "4012", book = ["04012"] },
+  { delivered = "4018", book = ["04018"] },
+  { delivered = "4019", book = ["04019"] },
+  { delivered = "4020", book = ["04020"] },
+  { delivered = "4021", book = ["04021"] },
+  { delivered = "4022", book = ["04022"] },
+  { delivered = "4023", book = ["04023"] },
+  { delivered = "4024", book = ["04024"] },
+  { delivered = "4025", book = ["04025"] },
+  { delivered = "4026", book = ["04026"] },
+  { delivered = "4028", book = ["04028"] },
+  { delivered = "4029", book = ["04029"] },
+  { delivered = "4030", book = ["04030"] },
+  { delivered = "4031", book = ["04031"] },
+  { delivered = "4038", book = ["04038"] },
+  { delivered = "4039", book = ["04039"] },
+  { delivered = "4040", book = ["04040"] },
+  { delivered = "4041", book = ["04041"] },
+  { delivered = "4042", book = ["04042"] },
+  { delivered = "4049", book = ["04049"] },
+  { delivered = "4050", book = ["04050"] },
+  { delivered = "4051", book = ["04051"] },
+  { delivered = "4052", book = ["04052"] },
+  { delivered = "4053", book = ["04053"] },
+  { delivered = "4058", book = ["04058"] },
+  { delivered = "4059", book = ["04059"] },
+  { delivered = "4081", book = ["04081"] },
+  { delivered = "4088", book = ["04088"] },
+  { delivered = "4091", book = ["04091"] },
+  { delivered = "4092", book = ["04092"] },
+  { delivered = "4099", book = ["04099"] },
+  { delivered = "4400", book = ["04400"] },
+  { delivered = "4488", book = ["04488"] },
+  { delivered = "4499", book = ["04499"] },
+  { delivered = "4510", book = ["04510"] },
+  { delivered = "4520", book = ["04520"] },
+  { delivered = "4888", book = ["04888"] },
+  { delivered = "4999", book = ["04999"] },
+]
+sentinel_codes = ["***", "*****", "00000", "00003", "00007", "00999", "01000", "01099", "03500", "03659", "09400", "09999", "11111", "17613", "18121", "24200", "36410", "37800", "46682", "46700", "46869", "64238", "66630", "84100", "90000", "949", "959", "969", "979"]
 evidence = "python-builder-pre-cutover:curation/classifications/SUN1996.toml:1; reviewed D-9 family/version mapping"
 name = "Svensk utbildningsnomenklatur 1996"
 family_name = "Svensk utbildningsnomenklatur (SUN)"
@@ -985,7 +1760,7 @@ family = "sun"
 version = "sun2000-inriktning"
 list_names = ["SUN 2000 - Utbildningsinriktning", "SUN2000Inriktning"]
 value_set = "catalog/source/classifications/sun2000-inriktning.csv"
-sentinel_codes = ["*", "****", "9", "977", "977z", "988", "988z", "998z", "[BLANK]"]
+sentinel_codes = ["*", "****", "9", "977", "977z", "988", "988z", "998z", "[BLANK]", "888", "955z", "966z", "99"]
 evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:1; reviewed D-9 family/version mapping"
 name = "Svensk utbildningsnomenklatur 2000 — Utbildningsinriktning"
 family_name = "Svensk utbildningsnomenklatur (SUN)"
@@ -999,7 +1774,7 @@ family = "sun"
 version = "sun2000-niva"
 list_names = ["SUN 2000 - Utbildningsnivå", "Utbildningsnivå (SUN 2000)", "SUN2000Niva"]
 value_set = "catalog/source/classifications/sun2000-niva.csv"
-sentinel_codes = ["*", "***", "400", "405", "88", "888", "9", "97", "977", "988", "99", "M", "NULL", "[BLANK]"]
+sentinel_codes = ["*", "***", "400", "405", "88", "888", "9", "97", "977", "988", "99", "M", "NULL", "[BLANK]", "21", "7"]
 evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:16; reviewed D-9 family/version mapping. Two-digit level: SCB, Befolkningens utbildning (UREG) 2010 (UF0506_DO_2010), value set SUN 2000 - Utbildningsnivå, 2 positioner."
 name = "Svensk utbildningsnomenklatur 2000 — Utbildningsnivå"
 family_name = "Svensk utbildningsnomenklatur (SUN)"
@@ -1027,7 +1802,7 @@ family = "sun"
 version = "sun2020-inriktning"
 list_names = ["SUN 2020 - Utbildningsinriktning"]
 value_set = "catalog/source/classifications/sun2020-inriktning.csv"
-sentinel_codes = ["*", "000", "NULL"]
+sentinel_codes = ["*", "000", "NULL", "955z", "966z", "977z", "988", "988z", "998", "998z", "9999"]
 evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-INRIKTNING.toml:1; reviewed D-9 family/version mapping"
 name = "Svensk utbildningsnomenklatur 2020 — Utbildningsinriktning"
 family_name = "Svensk utbildningsnomenklatur (SUN)"
@@ -1041,7 +1816,7 @@ family = "sun"
 version = "sun2020-niva"
 list_names = ["SUN 2020 - Utbildningsnivå"]
 value_set = "catalog/source/classifications/sun2020-niva.csv"
-sentinel_codes = ["400", "405", "88", "97", "99", "999"]
+sentinel_codes = ["400", "405", "88", "97", "99", "999", "888", "9", "977", "988", "NULL"]
 evidence = "python-builder-pre-cutover:curation/classifications/SUN2020-NIVA.toml:1; reviewed D-9 family/version mapping"
 name = "Svensk utbildningsnomenklatur 2020 — Utbildningsnivå"
 family_name = "Svensk utbildningsnomenklatur (SUN)"

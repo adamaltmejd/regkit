@@ -19628,3 +19628,105 @@ kind = "set"
 subject = "var:yrkesbenamning-i-tidigare-arbete"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "aku-1987-mars-2005: AlSSYK4 @1997-01-01..1998-12-31"
+fields = { sentinels = ["2320", "3230", "8320", "9120"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-1987-mars-2005: AlSSYK4 @1999-01-01..1999-12-31"
+fields = { sentinels = ["2320", "3230", "8320"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-1987-mars-2005: AlSSYK4 @2000-01-01..2001-12-31"
+fields = { sentinels = ["2320", "8320"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-1987-mars-2005: BiSSYK4 @1997-01-01..1997-12-31"
+fields = { sentinels = ["2320", "3230", "5150"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-1987-mars-2005: BiSSYK4 @1998-01-01..1999-12-31"
+fields = { sentinels = ["2320", "3230"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-1987-mars-2005: BiSSYK4 @2000-01-01..2000-12-31"
+fields = { sentinels = ["2320"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-1987-mars-2005: HuSSYK4 @1997-01-01..1997-12-31"
+fields = { sentinels = ["1230", "3230", "7240", "9120"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-1987-mars-2005: HuSSYK4 @1998-01-01..1998-12-31"
+fields = { sentinels = ["1230", "3230"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-1987-mars-2005: HuSSYK4 @1999-01-01..2000-12-31"
+fields = { sentinels = ["3230"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-april-2005-dec-2020: HUSSYK3 @2007-01-01..2007-12-31"
+fields = { sentinels = ["110"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-april-2005-dec-2020: HUSSYK4 @2007-01-01..2007-12-31"
+fields = { sentinels = ["110", "827x"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-april-2005-dec-2020: HUSSYK4 @2008-01-01..2008-12-31"
+fields = { sentinels = ["822x", "826x", "827x"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-april-2005-dec-2020: KOMMUN @2007-01-01..2007-12-31"
+fields = { sentinels = ["1917"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-april-2005-dec-2020: UARBSSYK4 @2008-01-01..2008-12-31"
+fields = { sentinels = ["822x"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-april-2005-dec-2020: UTB61524 @2017-01-01..2020-12-31"
+fields = { sentinels = ["98"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: BiSNI2007_1 @2021-01-01..2026-12-31"
+fields = { sentinels = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: UarbSNI2007_1 @2021-01-01..2026-12-31"
+fields = { sentinels = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."

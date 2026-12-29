@@ -26194,3 +26194,9 @@ kind = "set"
 subject = "var:yrke-3-sifferniva-huvudsaklig-inkl-harledda-foretagare-2012"
 fields.classification = "class/ssyk/ssyk2012"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "individer: AstSNI69 @1991-01-01..1993-12-31"
+fields = { sentinels = ["90000"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
