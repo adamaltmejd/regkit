@@ -215,12 +215,20 @@ export function RegisterView(props: {
    * A group's draws its variables'. */
   const rowBar = (row: BrowseRow<Variable>) => {
     const at = lens();
+    const read =
+      at.state === "on"
+        ? lensTables(props.node, selected())
+        : props.node.tables;
+    const inBar = new Set(read.map((table) => table.fqid));
     return periodBar(
       variablesOf(row).flatMap((variable) => {
-        // In the grain its tables share; several read as years.
+        // In the grain the tables it draws share; several read as years.
         const cadences = distinct(
           props.node.tables
-            .filter((table) => variable.tables.includes(table.fqid))
+            .filter(
+              (table) =>
+                inBar.has(table.fqid) && variable.tables.includes(table.fqid),
+            )
             .map((table) => table.cadence ?? ""),
         );
         const periods =

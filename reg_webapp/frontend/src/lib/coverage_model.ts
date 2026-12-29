@@ -25,9 +25,6 @@ import type {
 import { count, svCollator } from "./catalog";
 import {
   deliveredPeriods,
-  inGrain,
-  periodsLess,
-  periodText,
   segmentYears,
   sourcePeriodLabel,
 } from "./catalog_period";
@@ -58,10 +55,10 @@ import {
 import type { Probe } from "./refusals";
 import { studyWindowInterval } from "./reg_core";
 import {
-  axisDate,
   columnDateRuns,
   columnYearRuns,
   datedYearRuns,
+  deliveryGaps,
   displayedPeriods,
   joinRuns,
   wholeYears,
@@ -241,39 +238,25 @@ export function coverageModel({
       ),
       cadences.get(table),
     );
-  /** The stretches between the drawn `parts` that none of `tables` delivers
-   * anything in, in their grain where they share one. */
+  /** What the drawn `parts` of `tables` lack, in words. */
   const gapsIn = (
     tables: readonly string[],
     parts: readonly { from: number; to: number }[],
-  ) => {
-    const delivered = tables.flatMap((table) => {
-      const periods = deliveredPeriods(
-        inDatabase(coverage, database).filter((row) => row.fqid === table),
-        true,
-      ).map((period) => ({ table, variable: "", period }));
-      // Covered as a lane covers a delivery, so a yearly snapshot is its year.
-      return periods.map(displayedPeriods(periods, () => cadences.get(table)));
-    });
-    // Unread coverage says nothing.
-    if (!delivered.length) return [];
-    const grains = unique(tables.map((table) => cadences.get(table) ?? ""));
-    const grain = grains.length === 1 ? grains[0] : null;
-    const runs = joinRuns(parts);
-    return runs.slice(1).flatMap((next, i) =>
-      periodsLess(
-        [{ start: axisDate(runs[i].to), end: axisDate(next.from) }],
-        delivered,
-      ).map(({ start, end }) => {
-        const [from, to] = columnDateRuns(
-          [{ period: { start, end } }],
-          catalogBounds,
-        ).flatMap((run) => [run.from, run.to]);
-        const words = periodText(inGrain({ start, end }, grain)) ?? "";
-        return { from, to, words };
+  ) =>
+    deliveryGaps(
+      parts,
+      tables.flatMap((table) => {
+        const periods = deliveredPeriods(
+          inDatabase(coverage, database).filter((row) => row.fqid === table),
+          true,
+        ).map((period) => ({ table, variable: "", period }));
+        // Covered as a lane covers a delivery, so a yearly snapshot is its year.
+        return periods.map(
+          displayedPeriods(periods, () => cadences.get(table)),
+        );
       }),
+      tables.map((table) => cadences.get(table)),
     );
-  };
   // Every member of a group in one table: the page's head names it, and a
   // member is its own lane, with no table row (#2561).
   const oneTable =

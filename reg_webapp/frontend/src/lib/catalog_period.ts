@@ -84,6 +84,14 @@ export function deliveredPeriods(
 const GRAIN_MONTHS = { half: 6, quarter: 3, month: 1 };
 type Grain = keyof typeof GRAIN_MONTHS;
 
+/** The grain a table's `cadence` reads in, where that is under a year. */
+export const grainOf = (
+  cadence: string | null | undefined,
+): Grain | undefined =>
+  cadence === "half" || cadence === "quarter" || cadence === "month"
+    ? cadence
+    : undefined;
+
 /** A period that knows its table's grain under a year (`inGrain`). */
 type TimedPeriod = CatalogPeriod & { grain?: Grain };
 
@@ -96,10 +104,8 @@ export function inGrain(
 ): TimedPeriod {
   const snapshot =
     period.start !== null && catalogLastDate(period) === period.start;
-  return !snapshot &&
-    (cadence === "half" || cadence === "quarter" || cadence === "month")
-    ? { ...period, grain: cadence }
-    : period;
+  const grain = grainOf(cadence);
+  return !snapshot && grain ? { ...period, grain } : period;
 }
 
 /** Inclusive ISO days, null for an open end. */

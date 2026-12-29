@@ -519,13 +519,16 @@ a.nameText {
   min-height: 24px;
 }
 
+/* The pill takes its own width and wraps only as far as the longest run of
+   years beside it needs; the years go under it only where even the wrapped
+   pill leaves no room. */
 .graph[data-stacked] .tableHead > :first-child {
-  flex: none;
-  max-width: 60%;
+  flex: 1000 1 0;
+  min-width: min-content;
+  max-width: max-content;
 }
 
-/* Runs wrap between them, never inside one; where a run (`autumn 2011–autumn
-   2019`) has no room beside the pill, the years take the line under it. */
+/* Runs wrap between them, never inside one. */
 .graph[data-stacked] .laneYears {
   display: block;
   flex: 1 1 0;

@@ -267,7 +267,7 @@ function VariablePage(props: {
       />
       <Description
         description={props.node.description}
-        segments={props.wording ?? []}
+        segments={(props.wording ?? []).map(timed())}
         fileOf={fileOf()}
       />
       <SeriesBreaks breaks={props.breaks} />

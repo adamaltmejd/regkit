@@ -319,7 +319,7 @@ export function VariableCoverage(props: {
               ? ` Years to add ${yearWindowLabel(model().active)}.`
               : ""}
             {model().live && model().outside.length > 0
-              ? ` No delivery in ${model().outside.map(yearWindowLabel).join(", ")}.`
+              ? ` Study years with no delivery: ${model().outside.map(yearWindowLabel).join(", ")}.`
               : ""}
           </span>
           <LaneGraph

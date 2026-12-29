@@ -1,8 +1,13 @@
 import type { CatalogPeriod, CatalogSegment, RegisterShow } from "./api";
 import {
   catalogLastDate,
+  catalogPeriodLabel,
   catalogPeriodWithin,
+  grainOf,
+  inGrain,
   periodDays,
+  periodsLess,
+  periodText,
   segmentYears,
 } from "./catalog_period";
 import type { ProjectStudyWindow } from "./project_data";
@@ -161,6 +166,47 @@ export function joinRuns(
     else runs.push({ from, to });
   }
   return runs;
+}
+
+/** The calendar years that lie whole inside a gap, in words; null where it
+ * fills none. */
+function wholeYearsText({ start, end }: CatalogPeriod): string | null {
+  const first =
+    Number(start?.slice(0, 4)) + (start?.endsWith("-01-01") ? 0 : 1);
+  const next = Number(end?.slice(0, 4));
+  return next > first
+    ? catalogPeriodLabel({ start: `${first}-01-01`, end: `${next}-01-01` })
+    : null;
+}
+
+/** The stretches between the drawn `parts` that `delivered`, what their tables
+ * deliver as the drawing covers it, holds nothing of, each with its time in
+ * words (DESIGN.md → Time). Only terms, quarters and months (`cadences`) have
+ * words: tables of one such grain read in it, and tables of several grains in
+ * the whole years none of them delivers in. */
+export function deliveryGaps(
+  parts: readonly { from: number; to: number }[],
+  delivered: readonly CatalogPeriod[],
+  cadences: readonly (string | null | undefined)[],
+): { from: number; to: number; words: string }[] {
+  const grains = new Set(cadences.map(grainOf));
+  // Unread coverage says nothing.
+  if (!delivered.length || [...grains].every((grain) => !grain)) return [];
+  const runs = joinRuns(parts);
+  return runs.slice(1).flatMap((next, i) =>
+    periodsLess(
+      [{ start: axisDate(runs[i].to), end: axisDate(next.from) }],
+      delivered,
+    ).flatMap((gap) => {
+      const words =
+        grains.size === 1
+          ? periodText(inGrain(gap, cadences[0]))
+          : wholeYearsText(gap);
+      return words && gap.start && gap.end
+        ? [{ from: axisPosition(gap.start), to: axisPosition(gap.end), words }]
+        : [];
+    }),
+  );
 }
 
 // A table cadence's step in months, as the catalog names it (`reg-resolve`

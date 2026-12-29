@@ -52,6 +52,8 @@ export function SourceCard(props: {
   sharedDaysError: boolean;
   onRetrySharedDays: () => void;
   table: SourceTable | undefined;
+  /** The table's `coverage` rows in the project's database. */
+  coverage: Parameters<typeof sourceModel>[0]["coverage"];
   schoolYears: boolean;
   axis: [number, number];
   bounds: [number, number];
@@ -86,6 +88,7 @@ export function SourceCard(props: {
       segments: props.segments,
       sharedDays: props.sharedDays,
       table: props.table,
+      coverage: props.coverage,
       schoolYears: props.schoolYears,
       axis: props.axis,
       bounds: props.bounds,
@@ -314,9 +317,7 @@ export function SourceCard(props: {
           axis={props.axis}
           window={yearSpan(model().selection)}
           coverage={{
-            runs: [model().covered].flatMap((covered) =>
-              covered ? [{ from: covered.from, to: covered.to + 1 }] : [],
-            ),
+            runs: model().coverageRuns,
             outside: outside(model()),
           }}
           overlay={

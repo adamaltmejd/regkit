@@ -986,8 +986,9 @@ are proposals approved through that instruction, rather than individual rulings.
 
 - A **source period** is set on `/project`, on the source's card, where the source is
   drawn whole as the **source timeline**: a `LaneGraph` headed by the coverage row of
-  the source's table, its period as the window band with the same thumbs, bounded by
-  that table's coverage, and one lane per binding. A binding's variable name wraps to
+  the source's table, drawn over what the table delivers so that it has the lanes' gaps
+  (#2484; new rule, proposed by the implementer), its period as the window band with the
+  same thumbs, bounded by that table's coverage, and one lane per binding. A binding's variable name wraps to
   two lines before it is cut, at every width (design-detail proposal approved
   2026-12-23). Its columns are drawn as on the
   variable page, one row per run of the variable's columns, each column over the
@@ -1069,11 +1070,13 @@ are proposals approved through that instruction, rather than individual rulings.
   and the `VariableRow`, for every register (#1832, maintainer ruling 2026-10-23): no
   hatch, no gap mark and no legend entry. Elections, censuses and other periodic
   deliveries read as delivered years with space between, which is all the catalog knows.
-  On a variable's or group's `Timeline` a term, quarter or month without a delivery is
-  empty space too, and words say why: a stretch inside a lane's span that its table
-  delivers nothing in has the tooltip "No delivery in spring 2020" over it; the span's
-  focus tooltip and accessible name, and the drawing's accessible text, list every such
-  stretch. A stretch the table delivers without this variable says nothing (#2484; new
+  On a variable's or group's `Timeline` and a `/project` source timeline, a term, quarter
+  or month without a delivery is empty space too, and words say why: a stretch inside a
+  lane's span that its table delivers nothing in has the tooltip "No delivery in spring
+  2020" over it; the span's focus tooltip and accessible name, and the `Timeline`'s
+  accessible text, list every such stretch. Where a page's tables have several grains,
+  that text names the whole years none of them delivers in. A yearly table's gaps have no
+  words, and a stretch the table delivers without this variable says nothing (#2484; new
   rule, proposed by the implementer).
 
 - The **axis** spans the data a page draws, not the catalog: from the first to the last
@@ -1290,7 +1293,9 @@ are proposals approved through that instruction, rather than individual rulings.
   Operator's inline-timeline mock-up, maintainer, #2408, 2026-11-11), the variable's
   heading is set in `h3` with a rule above it, and each table is a block with a moss
   guide line (`cat-table` at 35 %, the table pill's border) down its left: the table pill and its delivered years
-  on one line, the years at the right and wrapping between runs, and the spans on a
+  on one line, the years at the right and wrapping between runs (the pill wraps to make
+  room for the longest run, and the years go under it only where even then it does not
+  fit: new rule, proposed by the implementer), and the spans on a
   full-width track below, 16 px in, past the line. A lane's spans start just under its
   name. Hovering or focusing a span
   shows a UI SDK `Tooltip` with no delay only where it says more than the span does

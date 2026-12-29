@@ -9,13 +9,14 @@ import {
 } from "./api";
 import { count, registerOf } from "./catalog";
 import {
+  coverageRead,
   registerRead,
   retrySharedDaysRead,
   sharedDaysReads,
   tableSegmentsReads,
 } from "./catalog_names";
 import { DeliverySummary } from "./DeliverySummary";
-import { stewardDatabases } from "./databases";
+import { chosenDatabase, inDatabase, stewardDatabases } from "./databases";
 import { IssueLink, LocatedIssue, QualityNoteGroup } from "./Finding";
 import { focusAfterRemoval } from "./focus_after_removal";
 import { ManualSourceCard } from "./ManualSource";
@@ -622,6 +623,14 @@ function createSourceReads(sources: () => readonly ProjectCatalogSource[]) {
       ),
     ),
   );
+  // What each register's tables deliver, for the cards' coverage rows.
+  const coverage = createCatalogRead(() =>
+    Object.fromEntries(
+      distinct(sources().map((source) => registerOf(source.table))).map(
+        (ref) => [ref, coverageRead(ref)],
+      ),
+    ),
+  );
   const segmentReads = createCatalogRead(() => {
     const byTable = new Map<string, Set<string>>();
     for (const source of sources()) {
@@ -673,9 +682,14 @@ function createSourceReads(sources: () => readonly ProjectCatalogSource[]) {
     names,
     tables,
     sharedDays: (table: string) => sharedDays()[table],
+    coverage: (table: string) =>
+      coverage()[registerOf(table)]?.value?.tables.filter(
+        (row) => row.fqid === table,
+      ) ?? [],
     /** Every read of one source's card. */
     of: (source: ProjectCatalogSource) => {
       const register = registers()[registerOf(source.table)];
+      const delivered = coverage()[registerOf(source.table)];
       const columns = catalogBindings(source).flatMap(
         ({ variable }) =>
           segmentReads()[columnKey(source.table, variable)] ?? [],
@@ -685,9 +699,13 @@ function createSourceReads(sources: () => readonly ProjectCatalogSource[]) {
       return {
         loading:
           !!register?.loading ||
+          !!delivered?.loading ||
           !!sharedDays()[source.table]?.loading ||
           columns.some((read) => read.loading),
-        failed: columns.some(missed) || (!!register && missed(register)),
+        failed:
+          columns.some(missed) ||
+          (!!register && missed(register)) ||
+          (!!delivered && missed(delivered)),
       };
     },
   };
@@ -785,6 +803,10 @@ function Sources(props: {
                     }
                     onRetrySharedDays={() => retrySharedDaysRead(table())}
                     table={reads.tables().find(({ fqid }) => fqid === table())}
+                    coverage={inDatabase(
+                      reads.coverage(table()),
+                      chosenDatabase(props.context, props.draft),
+                    )}
                     schoolYears={props.schoolTables.includes(table())}
                     sharedHeading={catalogSources().some(
                       (other) =>
