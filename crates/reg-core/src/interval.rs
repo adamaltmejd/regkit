@@ -89,6 +89,8 @@ pub fn hull<'a>(intervals: impl IntoIterator<Item = &'a Interval>) -> Option<Int
 /// The same algebra over half-open `[start, end)` day numbers, the form the catalog and
 /// holdings store: touching spans join without day arithmetic.
 pub mod days {
+    use crate::{civil_from_days, days_from_civil};
+
     /// A half-open `[start, end)` span of day numbers.
     pub type Span = (i64, i64);
 
@@ -107,6 +109,16 @@ pub mod days {
             }
         }
         out
+    }
+
+    /// The calendar year a one-day snapshot (31 December, or a 15 October count) stands
+    /// for, the period its table is delivered for; `None` for any other span, which is
+    /// its own days. `values` states periods by it and the SPA draws by it
+    /// (`reg_webapp/frontend/DESIGN.md`, "Time").
+    #[must_use]
+    pub fn snapshot_year((start, end): Span) -> Option<Span> {
+        let (year, ..) = civil_from_days(start);
+        (end - start == 1).then(|| (days_from_civil(year, 1, 1), days_from_civil(year + 1, 1, 1)))
     }
 
     /// The days two lists share, merged.

@@ -101,6 +101,24 @@ pub fn study_window_interval(json: &str) -> String {
     json!(interval).to_string()
 }
 
+/// `reg_core::days::snapshot_year` of the inclusive ISO days `first` to `last`: the
+/// `[lo, hi]` of the year a one-day snapshot stands for; `null` for any other span and
+/// for a bound that is not a date.
+#[wasm_bindgen]
+#[must_use]
+pub fn snapshot_year(first: &str, last: &str) -> String {
+    let year = reg_core::iso_day_number(first)
+        .zip(reg_core::iso_day_number(last))
+        .and_then(|(first, last)| reg_core::days::snapshot_year((first, last + 1)))
+        .map(|(lo, hi)| {
+            (
+                reg_core::issue::iso_day(lo),
+                reg_core::issue::iso_day(hi - 1),
+            )
+        });
+    json!(year).to_string()
+}
+
 /// `reg_core::merge` over a JSON list of `[lo, hi]` ISO intervals; `null` for text
 /// that is not such a list.
 #[wasm_bindgen]

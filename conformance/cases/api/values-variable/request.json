@@ -1,5 +1,5 @@
 {
-  "note": "`values` by variable `ref`. Fails if a code only one of the two `poang` lists holds (`06`, `999` through 2019, `77` from 2020) loses its years or a shared code gains its own, if the years or the lists are not cut to `period`, if a family's cursor drops `period` or answers more than that family, if a variable without a code list answers as if it had none to state, or if `schema` states one list for years that had two without `varies`.",
+  "note": "`values` by variable `ref`. Fails if a code only one of the two `poang` lists holds (`06`, `999` through 2019, `77` from 2020) loses its years or a shared code gains its own, if the years or the lists are not cut to `period`, if a family's cursor drops `period` or answers more than that family, if a variable without a code list answers as if it had none to state, if a period covers a term or part of a year nothing delivers (a lone autumn or a school year widened to calendar years) or a one-day snapshot is stated as its day, or if `schema` states one list for years that had two without `varies`.",
   "fixture": "segments",
   "requests": [
     {
@@ -71,6 +71,13 @@
       "query": {
         "code": "5",
         "period": "2019"
+      }
+    },
+    {
+      "operation": "values",
+      "path": "/api/values",
+      "query": {
+        "ref": "demo/sg3/termin"
       }
     }
   ]

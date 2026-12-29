@@ -21,6 +21,7 @@ import init, {
   project_schema_version,
   render,
   serve,
+  snapshot_year,
   source_period_from_wire,
   source_period_intervals,
   source_period_years,
@@ -133,6 +134,13 @@ export function studyWindowInterval(window: {
 export function addIsoMonths(day: string, months: number): string | null {
   requireReady();
   return add_iso_months(day, months) || null;
+}
+
+/** `reg_core::days::snapshot_year`: the year a one-day snapshot stands for, or
+ * null for any other span of inclusive days. */
+export function snapshotYearDays(first: string, last: string): Interval | null {
+  requireReady();
+  return JSON.parse(snapshot_year(first, last)) as Interval | null;
 }
 
 /** `intervals` sorted and coalesced: overlapping and day-adjacent intervals join. */

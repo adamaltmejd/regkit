@@ -3,6 +3,7 @@ import {
   type Interval,
   mergeIntervals,
   overlapIntervals,
+  snapshotYearDays,
   sourcePeriodIntervals,
 } from "./reg_core";
 
@@ -84,19 +85,19 @@ export function deliveredPeriods(
 const GRAIN_MONTHS = { half: 6, quarter: 3, month: 1 };
 type Grain = keyof typeof GRAIN_MONTHS;
 
-/** A one-day snapshot (31 December, or a 15 October count): a period with no
- * length of its own. */
-const isSnapshot = ({ start, end }: CatalogPeriod): boolean =>
-  start !== null && end !== null && end <= shiftDay(start, 1);
+/** The days of the year a one-day snapshot stands for, or null for a period
+ * that is its own days. reg-core's rule, which `values` answers by too. */
+const snapshotDays = ({ start, end }: CatalogPeriod): Interval | null =>
+  start === null || end === null
+    ? null
+    : snapshotYearDays(start, shiftDay(end, -1));
 
 /** A catalog period as the interval a timeline draws. A one-day snapshot stands
  * for its calendar year, the period its table is delivered for, as its words do
  * (#2315; COS on #3201, 2026-12-29). Any other period is its own days. */
 export function snapshotYear(period: CatalogPeriod): CatalogPeriod {
-  if (!isSnapshot(period)) return period;
-  const year = Number(period.start?.slice(0, 4));
-  const day = (y: number) => `${String(y).padStart(4, "0")}-01-01`;
-  return { start: day(year), end: day(year + 1) };
+  const year = snapshotDays(period);
+  return year ? daysPeriod(year) : period;
 }
 
 /** A period that knows its table's grain under a year (`inGrain`). */
@@ -109,7 +110,7 @@ export function inGrain(
   period: CatalogPeriod,
   cadence: string | null | undefined,
 ): TimedPeriod {
-  return !isSnapshot(period) &&
+  return snapshotDays(period) === null &&
     (cadence === "half" || cadence === "quarter" || cadence === "month")
     ? { ...period, grain: cadence }
     : period;

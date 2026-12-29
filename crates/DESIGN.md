@@ -4191,10 +4191,13 @@ refused (`Type::Strings`); the most on one page today is 101.
 **A variable's codes (maintainer, 2026-12-29).** `values` with a variable `ref`, narrowed by
 `period` and `table`, answers the codes of every list `segments` places there in one call,
 through the same families. Each family states the years the variable uses its lists and a
-row states its own only where they are fewer, in the period grammar. They are calendar
-years, as the site reads them, not the days `segments` states: spans that meet are joined
-first, then a run of school years (1 July to 30 June) stays one and any other run is read as
-the calendar years it falls in, so a list stated for one day a year holds that year. A list
+row states its own only where they are fewer, in the period grammar. They are the intervals
+the site draws (`reg_webapp/frontend/DESIGN.md`, "Time"): the days `segments` states,
+joined where they meet, a one-day snapshot standing for its calendar year
+(`reg_core::days::snapshot_year`, which the site reads through `reg-core-wasm`). Nothing
+else is widened, so no term or part of a year without a delivery is stated, and a span that
+fills no year, school year, term, quarter or month is written by date
+(`2011-07-01..2019-12-31`). A list
 says which table and column use it only where there are several. Years with no code list are
 listed apart (`unlisted`) with the classification named there, so the union never passes for
 the whole period; a classification's own codes are not merged in. Families come newest
