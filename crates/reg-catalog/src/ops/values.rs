@@ -16,8 +16,7 @@ use super::families::{self, FamilyRow};
 use super::segments::{self, Stretch};
 use super::shape::{self, ValueSet};
 use super::{
-    Cache, Components, Operation, Param, Params, Server, Type, component, cursor, hash, iso_day,
-    limit, refs,
+    Cache, Components, Operation, Param, Params, Server, Type, component, cursor, hash, limit, refs,
 };
 use crate::{Code, Error, rows};
 
@@ -853,45 +852,20 @@ impl<'a> Asked<'a> {
         }
     }
 
-    /// The years `stretches` fall in, cut to the days asked for, in the period grammar:
-    /// what the site says of them. Spans that meet are joined first; then a school year
-    /// (1 July to 1 July) stays one, any other span is widened to its calendar years, and
-    /// an open end stays open.
-    fn years<'s>(&self, stretches: impl IntoIterator<Item = &'s Stretch>) -> String {
-        let open = self.server.open;
-        let year = |day: i64| -> i32 { iso_day(day)[..4].parse().expect("an ISO year") };
-        let first_day = |year: i32| {
-            reg_core::iso_day_number(&format!("{year:04}-01-01")).expect("a year's first day")
-        };
-        let spans = stretches.into_iter().map(|s| (s.start, s.end)).collect();
-        let claimed = days::merge(spans)
+    /// When `stretches` deliver, cut to the days asked for, in the period grammar: the
+    /// intervals the site draws. A one-day snapshot stands for its year
+    /// ([`days::snapshot_year`]), a quarterly count too, which is a known limit
+    /// (crates/DESIGN.md, "Merged value lists"); nothing else is widened.
+    fn periods<'s>(&self, stretches: impl IntoIterator<Item = &'s Stretch>) -> String {
+        let stated: Vec<Span> = stretches
             .into_iter()
-            .map(|(start, end)| {
-                if [start, end]
-                    .iter()
-                    .all(|&day| iso_day(day).ends_with("-07-01"))
-                {
-                    return (start, end);
-                }
-                (
-                    if start == open.0 {
-                        start
-                    } else {
-                        first_day(year(start))
-                    },
-                    if end == open.1 {
-                        end
-                    } else {
-                        first_day(year(end - 1) + 1)
-                    },
-                )
-            })
+            .map(|s| days::snapshot_year((s.start, s.end)).unwrap_or((s.start, s.end)))
             .collect();
         self.server
-            .period_text(&days::overlap(&days::merge(claimed), &[self.days]))
+            .period_text(&days::overlap(&stated, &[self.days]))
     }
 
-    /// The years of `stretches` by table and column name, the name as last written.
+    /// The periods of `stretches` by table and column name, the name as last written.
     fn uses(&self, stretches: &[&Stretch]) -> Vec<ListUse> {
         let mut by: BTreeMap<(&str, String), Vec<&Stretch>> = BTreeMap::new();
         for &stretch in stretches {
@@ -909,7 +883,7 @@ impl<'a> Asked<'a> {
                 ListUse {
                     table: self.several_tables.then(|| last.table.clone()),
                     column: self.several_columns.then(|| last.column.clone()),
-                    period: self.years(own.iter().copied()),
+                    period: self.periods(own.iter().copied()),
                 }
             })
             .collect()
@@ -959,11 +933,11 @@ fn by_variable(server: &Server, params: &Params) -> Result<Value, Error> {
         .filter(|&(index, _)| at.is_none_or(|(family, _)| family == index))
         .map(|(index, table)| {
             let used = |list: usize| coded[table.members[list]].1.iter().copied();
-            let period = asked.years((0..table.members.len()).flat_map(used));
+            let period = asked.periods((0..table.members.len()).flat_map(used));
             let total = table.rows.len();
             let (mut items, last) = family_page(table.rows, at.map(|(_, row)| row), limit);
             for row in &mut items {
-                let own = asked.years(row.value_sets.iter().copied().flat_map(used));
+                let own = asked.periods(row.value_sets.iter().copied().flat_map(used));
                 row.period = (own != period).then_some(own);
             }
             ValueFamily {

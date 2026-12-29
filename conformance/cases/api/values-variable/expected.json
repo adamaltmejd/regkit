@@ -76,5 +76,11 @@
       "/error/code": "invalid_parameter",
       "/error/fields/parameter": "period"
     }
+  },
+  {
+    "status": 200,
+    "json": {
+      "/data/unlisted": [{ "used": [{ "period": "HT2018,LA2019,2021" }] }]
+    }
   }
 ]
