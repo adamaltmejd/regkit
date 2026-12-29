@@ -41,6 +41,27 @@
       "source": "s",
       "variable": "demo/val/beta",
       "variable_name": "Betavärde"
+    },
+    {
+      "ordered": [
+        {
+          "end": "2016-01-01",
+          "start": "2015-01-01"
+        },
+        {
+          "end": "2018-01-01",
+          "start": "2017-01-01"
+        }
+      ],
+      "requested": [
+        {
+          "end": "2018-01-01",
+          "start": "2015-01-01"
+        }
+      ],
+      "source": "t",
+      "variable": "demo/termin/gamma",
+      "variable_name": "Gammavärde"
     }
   ],
   "entries": [
@@ -211,6 +232,48 @@
       "value_set": null,
       "variable": "demo/val/beta",
       "variable_name": "Betavärde"
+    },
+    {
+      "binding": 0,
+      "classification": null,
+      "delivered_table": "Terminsregistret",
+      "length": null,
+      "period": {
+        "end": "2016-01-01",
+        "start": "2015-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/termin",
+      "release": null,
+      "source": "t",
+      "spelling": "Gamma",
+      "table": "demo/termin",
+      "table_name": "Terminsregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/termin/gamma",
+      "variable_name": "Gammavärde"
+    },
+    {
+      "binding": 0,
+      "classification": null,
+      "delivered_table": "Terminsregistret",
+      "length": null,
+      "period": {
+        "end": "2018-01-01",
+        "start": "2017-01-01"
+      },
+      "provider": "demo",
+      "register": "demo/termin",
+      "release": null,
+      "source": "t",
+      "spelling": "Gamma",
+      "table": "demo/termin",
+      "table_name": "Terminsregistret",
+      "type": "integer",
+      "value_set": null,
+      "variable": "demo/termin/gamma",
+      "variable_name": "Gammavärde"
     }
   ],
   "findings": [
@@ -246,6 +309,23 @@
       "variable_name": "Betavärde"
     },
     {
+      "code": "period_clipped",
+      "level": "info",
+      "message": "There is no data on demo/termin/gamma in demo/termin for 2016. That part of the period will not be delivered.",
+      "path": "/sources/1/bindings/0",
+      "period": {
+        "end": "2017-01-01",
+        "start": "2016-01-01"
+      },
+      "source": "t",
+      "successor_fqid": null,
+      "successor_name": null,
+      "table": "demo/termin",
+      "table_name": "Terminsregistret",
+      "variable": "demo/termin/gamma",
+      "variable_name": "Gammavärde"
+    },
+    {
       "code": "row_key_undeclared",
       "level": "info",
       "message": "demo/val has no stated row identifier, so its file carries only the columns you choose",
@@ -256,6 +336,20 @@
       "successor_name": null,
       "table": "demo/val",
       "table_name": "Valregistret",
+      "variable": null,
+      "variable_name": null
+    },
+    {
+      "code": "row_key_undeclared",
+      "level": "info",
+      "message": "demo/termin has no stated row identifier, so its file carries only the columns you choose",
+      "path": "/sources/1",
+      "period": null,
+      "source": "t",
+      "successor_fqid": null,
+      "successor_name": null,
+      "table": "demo/termin",
+      "table_name": "Terminsregistret",
       "variable": null,
       "variable_name": null
     },

@@ -932,7 +932,8 @@ export interface components {
             /**
              * @description The requested days less the years with no delivery and the days a classification
              *     pin removes: otherwise a requested year delivered on some day reads as ordered
-             *     whole.
+             *     whole. The years a table not delivered year after year skips between its
+             *     releases stay in; `entries` has the delivered days.
              */
             ordered: components["schemas"]["Period"][];
             requested: components["schemas"]["Period"][];

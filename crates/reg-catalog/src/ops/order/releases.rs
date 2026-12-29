@@ -3,7 +3,7 @@
 //! each as its own entry. A shared day none of them covers blocks the source with
 //! `release_ambiguous`, listing the releases that share it.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use reg_core::days::Span;
 use reg_core::project::CatalogSource;
@@ -217,10 +217,27 @@ pub(super) fn school_year(conn: &Connection, table: i64, composed: bool) -> Resu
     Ok(!bounds.is_empty() && bounds.into_iter().all(|d| iso_day(d).ends_with("-07-01")))
 }
 
+/// Whether some year of `unit` holds two of `releases` within it that share no day: parts
+/// of it, such as halves or quarters.
+fn in_parts(releases: &[Span], unit: &Unit) -> bool {
+    // Two of a year's releases are disjoint exactly when the latest start is at or past
+    // the earliest end: per year, that start and that end.
+    let mut years: BTreeMap<i32, Span> = BTreeMap::new();
+    releases
+        .iter()
+        .filter(|&&(start, end)| unit.year(start) == unit.year(end - 1))
+        .any(|&(start, end)| {
+            let (latest, earliest) = years.entry(unit.year(start)).or_insert((start, end));
+            *latest = (*latest).max(start);
+            *earliest = (*earliest).min(end);
+            latest >= earliest
+        })
+}
+
 /// The whole years, in the source's `unit`, that its serving tables skip (half-open day
 /// numbers): those between two releases of a table that is not delivered year after year
-/// (most of its releases start after a year without one), in which no serving table has a
-/// release or a column. An order has nothing to report there.
+/// (most of its releases start after a year without one, and no year comes in parts), in
+/// which no serving table has a release or a column. An order has nothing to report there.
 pub(super) fn skipped(
     conn: &Connection,
     serving: &[Serving],
@@ -236,7 +253,11 @@ pub(super) fn skipped(
             .iter()
             .map(|&(start, end)| (unit.year(start), unit.year(end - 1)))
             .collect();
+        let parts = in_parts(&releases, unit);
         had.extend(releases);
+        if parts {
+            continue;
+        }
         let mut years = years.into_iter();
         let Some((_, mut last)) = years.next() else {
             continue;

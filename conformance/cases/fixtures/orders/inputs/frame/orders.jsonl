@@ -308,3 +308,12 @@
 {"kind":"occurrence","provider":"demo","register":"val","table":"","release":"v1979","column":"Beta","source_key":"k2","label":"Betavärde","dtype":"int"}
 {"kind":"occurrence","provider":"demo","register":"val","table":"","release":"v1982","column":"Beta","source_key":"k2","label":"Betavärde","dtype":"int"}
 {"kind":"occurrence","provider":"demo","register":"val","table":"","release":"v1985","column":"Beta","source_key":"k2","label":"Betavärde","dtype":"int"}
+{"kind":"register","provider":"demo","register":"termin","name":"Terminsregistret"}
+{"kind":"release","provider":"demo","register":"termin","table":"","release":"vt2015","name":"VT 2015","from":"2015-01-01","to":"2015-06-30","grain":"half","edition":"final"}
+{"kind":"release","provider":"demo","register":"termin","table":"","release":"ht2015","name":"HT 2015","from":"2015-07-01","to":"2015-12-31","grain":"half","edition":"final"}
+{"kind":"release","provider":"demo","register":"termin","table":"","release":"vt2017","name":"VT 2017","from":"2017-01-01","to":"2017-06-30","grain":"half","edition":"final"}
+{"kind":"release","provider":"demo","register":"termin","table":"","release":"ht2017","name":"HT 2017","from":"2017-07-01","to":"2017-12-31","grain":"half","edition":"final"}
+{"kind":"occurrence","provider":"demo","register":"termin","table":"","release":"vt2015","column":"Gamma","source_key":"k1","label":"Gammavärde","dtype":"int"}
+{"kind":"occurrence","provider":"demo","register":"termin","table":"","release":"ht2015","column":"Gamma","source_key":"k1","label":"Gammavärde","dtype":"int"}
+{"kind":"occurrence","provider":"demo","register":"termin","table":"","release":"vt2017","column":"Gamma","source_key":"k1","label":"Gammavärde","dtype":"int"}
+{"kind":"occurrence","provider":"demo","register":"termin","table":"","release":"ht2017","column":"Gamma","source_key":"k1","label":"Gammavärde","dtype":"int"}
