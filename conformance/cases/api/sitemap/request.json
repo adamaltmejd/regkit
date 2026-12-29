@@ -1,5 +1,0 @@
-{
-  "note": "Fails if the sitemap lists a variable, drops a register or a table, or lists demo/bas twice (its implicit table shares the register's id). regkit.se's /sitemap.xml is these ids. Oracle: the webapp-dev frame's register and table records.",
-  "fixture": "webapp-dev",
-  "requests": [{"operation": "sitemap", "path": "/api/sitemap"}]
-}

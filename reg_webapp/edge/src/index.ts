@@ -145,21 +145,36 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   return response;
 }
 
-// The origin lists the ids (GET /api/sitemap, cached at the zone as any read); the
-// site's address is this request's.
+// The pages a crawler may index (frontend/vite.config.ts, robots.txt), from two reads
+// the pages themselves make, under the same cache keys: the start page, the data holders
+// and their registers, the classification list and its pages. The site's address is this
+// request's.
 async function sitemap(url: URL, version: string, token: string): Promise<Response> {
-  const list = new URL("/api/sitemap", url);
-  list.searchParams.set(VERSION_PARAM, version);
-  const response = await fetch(new Request(list, { headers: { "x-edge-token": token } }));
-  if (!response.ok) {
+  const read = (path: string) => {
+    const at = new URL(path, url);
+    at.searchParams.set(VERSION_PARAM, version);
+    return fetch(new Request(at, { headers: { "x-edge-token": token } }));
+  };
+  const [root, classes] = await Promise.all([read("/api/catalog"), read("/api/catalog/class")]);
+  if (!root.ok || !classes.ok) {
     return new Response("The sitemap is unavailable", {
       status: 503,
       headers: { "cache-control": "no-store" },
     });
   }
-  const { data } = await response.json<{ data: { refs: string[] } }>();
+  const { data: holders } = await root.json<{
+    data: { providers: { fqid: string; registers: { fqid: string }[] }[] };
+  }>();
+  const { data: list } = await classes.json<{ data: { families: { fqid: string }[] } }>();
+  const ids = [
+    ...holders.providers.flatMap((p) => [p.fqid, ...p.registers.map((r) => r.fqid)]),
+    "class",
+    ...list.families.map((family) => family.fqid),
+  ];
   // Ids are slugs joined by `/`: nothing to escape in a URL or in XML.
-  const pages = data.refs.map((ref) => `<url><loc>${url.origin}/catalog/${ref}</loc></url>`);
+  const pages = ["/", ...ids.map((id) => `/catalog/${id}`)].map(
+    (path) => `<url><loc>${url.origin}${path}</loc></url>`,
+  );
   return new Response(
     [
       '<?xml version="1.0" encoding="UTF-8"?>',
@@ -171,7 +186,7 @@ async function sitemap(url: URL, version: string, token: string): Promise<Respon
     {
       headers: {
         "content-type": "application/xml; charset=utf-8",
-        "cache-control": response.headers.get("cache-control") ?? "no-store",
+        "cache-control": root.headers.get("cache-control") ?? "no-store",
       },
     },
   );

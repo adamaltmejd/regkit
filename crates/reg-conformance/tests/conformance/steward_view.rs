@@ -76,40 +76,6 @@ fn a_set_with_one_held_member_reads_as_that_variable() {
     );
 }
 
-#[test]
-fn a_steward_sitemap_lists_only_pages_it_shows() {
-    // Fails if a steward's sitemap lists a register or table it does not hold, whose
-    // address answers not_found. The base catalog has pages the steward does not show.
-    let refs = |port| {
-        data(port, "/api/sitemap")["refs"]
-            .as_array()
-            .unwrap()
-            .clone()
-    };
-    let paired = steward::paired().unwrap();
-    let held = refs(paired);
-    for id in &held {
-        data(paired, &format!("/api/catalog/{}", id.as_str().unwrap()));
-    }
-    let base =
-        reg_conformance::cached_reader_artifact(&reg_conformance::holdings_case().join("base"))
-            .unwrap();
-    let base = server::server(base.parent().unwrap()).unwrap().port;
-    let unheld: Vec<Value> = refs(base)
-        .into_iter()
-        .filter(|id| !held.contains(id))
-        .collect();
-    assert!(
-        !unheld.is_empty(),
-        "the fixture holds the whole base catalog"
-    );
-    for id in unheld {
-        let path = format!("/api/catalog/{}", id.as_str().unwrap());
-        let (status, answer) = client::json(paired, "GET", &path, &[], None).unwrap();
-        assert_eq!(status, 404, "{path}: {answer}");
-    }
-}
-
 /// The server of a steward whose blocked files are the only ones of `demo/projected`
 /// and `demo/owners/empty`, built once. Parent and Child (`steward/holdings.toml`) are
 /// the only files of `demo/projected`: both row keys are held here. Pool's row key is
