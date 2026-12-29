@@ -8,12 +8,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/distansutbildning.
 
 [[statement]]
 kind = "set"
-subject = "distansutbildning-i-hogskolan: kommun"
-fields = { "classification" = "class/lkf/lkf2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
 subject = "var:alder"
 fields = { "sets" = [] }
 evidence = "Ålder mäts i år.\ncatalog:variable_text:7066:14791:14975"
@@ -2916,3 +2910,9 @@ kind = "set"
 subject = "var:sysselsattningstyp-f23-7"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Survey answer that the respondent's occupation during the term was 'Sjukskriven'. SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2011)."

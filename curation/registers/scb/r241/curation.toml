@@ -15,36 +15,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/folkomrostningar-v
 
 [[statement]]
 kind = "set"
-subject = "valdeltagande: {kommun,lan}"
-fields = { "classification" = "class/lkf/lkf2003" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:24\n\nLegacy exact value-set label: LKF 2003-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: sun2000inr"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: sun2000niva"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: sun2000niva_grov"
-fields = { "classification" = "class/sun/niva-grovv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-GROV.toml:27\n\nLegacy exact value-set label: SUN 2000 NivåGrov"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: hussyk2"
-fields = { "classification" = "class/ssyk/ssyk1996" }
-evidence = "python-builder-pre-cutover:curation/classifications/SSYK96.toml:9\n\nLegacy exact value-set label: Standard för svensk yrkesklassificering 1996"
-
-[[statement]]
-kind = "set"
 subject = "var:akumed"
 fields = { "sets" = [] }
 evidence = "Variabeln beskriver svarsdeltagande i undersökningen.\ncatalog:variable_text:11670:12053:12418"
@@ -1016,3 +986,39 @@ kind = "set"
 subject = "var:resultatkod"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Contact result has own codes 41 'Sjukdom (tillfällig)', 43 'Fys-/psykiskt hinder' (and 42 Institution) as non-response reasons. SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2003)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2003)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsinriktning"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsniva"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsniva-aggregat-grov"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:yrke-pa-2-sifferniva-i-huvudsysslan"
+fields.classification = "class/ssyk"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."

@@ -1,42 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "forsaljning-av-kalk-for-jord-och-tradgardsbruk-sjoar-och-vatten-samt-skog: <none> where key = 'v49'"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "forsaljning-av-kalk-for-jord-och-tradgardsbruk-sjoar-och-vatten-samt-skog: lan @2006"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "forsaljning-av-kalk-for-jord-och-tradgardsbruk-sjoar-och-vatten-samt-skog: lan @2008"
-fields = { "classification" = "class/lkf/lkf2008" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:29\n\nLegacy exact value-set label: LKF 2008-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "forsaljning-av-kalk-for-jord-och-tradgardsbruk-sjoar-och-vatten-samt-skog: lan @2010"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "forsaljning-av-kalk-for-jord-och-tradgardsbruk-sjoar-och-vatten-samt-skog: lan @2011"
-fields = { "classification" = "class/lkf/lkf2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "forsaljning-av-kalk-for-jord-och-tradgardsbruk-sjoar-och-vatten-samt-skog: lan @2012"
-fields = { "classification" = "class/lkf/lkf2012" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
 subject = "var:cao"
 fields = { "sets" = [] }
 evidence = "CaO-halten beskriver kalkproduktens sammansättning.\ncatalog:variable_text:12774:14610:15706"
@@ -316,3 +280,9 @@ kind = "set"
 subject = "var:lopnr"
 fields.identifier = true
 evidence = "Identifier: Löpnummer identifies the survey respondent (provider operational definition: \"Löpnumren används internt vid enkätutskick och avbockning etc.\") (maintainer ruling 2026-11-28, #2677: a bare Löpnummer with the unit unstated is an identifier unless it is a plain row number; flag-more only)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2005, lkf/lkf2006, lkf/lkf2008, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012)."

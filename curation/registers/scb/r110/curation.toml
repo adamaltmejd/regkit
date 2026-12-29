@@ -1,12 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "hogutbildade-utrikes-fodda: f18_kod"
-fields = { "classification" = "class/ssyk/ssyk2012" }
-evidence = "python-builder-pre-cutover:curation/classifications/SSYK2012.toml:38\n\nLegacy exact value-set label: SSYK 2012, 3- och 4-siffernivå"
-
-[[statement]]
-kind = "set"
 subject = "var:aldersgrupp"
 fields = { "sets" = ["alder"] }
 evidence = "Samma åldersgruppering som aldersindelning i en annan period.\ncatalog:occurrence:235166\ncatalog:occurrence:235309\ncatalog:valueset:9146"
@@ -1830,3 +1824,9 @@ kind = "set"
 subject = "var:huvudsaklig-sysselsattning-matveckan"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Main activity in the reference week; code 8 is \"Förtidspensionär/sjukbidrag\" and codes 10 and 12 are \"Hade sjuk- eller aktivitetsersättning\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:yrke-matveckan"
+fields.classification = "class/ssyk"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."

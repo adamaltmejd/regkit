@@ -1,12 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "individ: blk"
-fields = { "classification" = "class/lkf/lkf2016" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
 subject = "var:alder-31-12"
 fields = { "sets" = [] }
 evidence = "Ålder är en demografisk uppgift.\ncatalog:variable_text:33875:12784:18262"
@@ -1053,3 +1047,9 @@ kind = "set"
 subject = "individ: var:personnr"
 fields.row_key = true
 evidence = "Row key: personnr is the table's only identifier and names its unit (K1 exact-name list; maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016)."

@@ -4334,24 +4334,6 @@ fields = { type = "integer" }
 evidence = "value set: 2 integer codes"
 
 [[statement]]
-kind = "set"
-subject = "innovation-i-foretagssektorn: seat"
-fields = { "classification" = "class/lkf/lkf2024" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "innovation-i-foretagssektorn: {indu_main_act,sni}"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "innovation-i-foretagssektorn: agkat"
-fields = { "classification" = "class/agarkat/agarkat2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/AGARKAT2000.toml:5\n\nLegacy exact value-set label: Standard för indelning efter ägarkategori 2000"
-
-[[statement]]
 kind = "assert"
 subject = "innovation-i-foretagssektorn: EMP @2000-01-01..2002-12-31 where key = 'v690' and release = '2000 - 2002'"
 fact = { "entity" = "occurrence", "fields" = { "label" = "Antal anställda", "definition" = "Antal anställda personer", "type" = "int", "sensitive" = false, "identifier" = false, "unit" = "Antal" } }
@@ -16087,3 +16069,21 @@ kind = "set"
 subject = "innovation-i-foretagssektorn: {EXP_INNO_RND_IH,EXP_INNO_RND_CONTR_OUT,EXP_INNO_INN_XRND} where release = 'r17817'"
 fields = { "type" = "decimal" }
 evidence = "private:ev-3919"
+
+[[statement]]
+kind = "set"
+subject = "var:agarkontroll"
+fields.classification = "class/agarkat/agarkat2000"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2000)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren"
+fields.classification = "class/sni/sni2007"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:sateskommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2024)."

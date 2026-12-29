@@ -13,42 +13,6 @@ evidence = "value set: 5 integer codes"
 
 [[statement]]
 kind = "set"
-subject = "labour-cost-survey: {sni3,sni4,sni5} @2008"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "labour-cost-survey: {sni2,snibokst} @2008"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:32\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning 2007, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "labour-cost-survey: {sni2,snibokst} @2004"
-fields = { "classification" = "class/sni/sni2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2002.toml:28\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning, 2002, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "labour-cost-survey: frsni92f"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "labour-cost-survey: snibokst @2000"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
-subject = "labour-cost-survey: {sni2,sni3,sni4,sni5} @1997,2000"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
-[[statement]]
-kind = "set"
 subject = "var:heltidsanstallda"
 fields = { "sets" = ["antal-anstallda"] }
 evidence = "Koden är opak; etiketten och definitionen avser heltidsanställda.\ncatalog:occurrence:334602\ncatalog:variable_text:36063:13879:14245"
@@ -906,3 +870,39 @@ kind = "set"
 subject = "set:naringsgren"
 fields = { "description" = "Klassificering av produktionsenhetens näringsgren (bransch) enligt SNI, på olika detaljeringsnivåer: SNI-avdelning (bokstav) samt 2, 3, 4 och 5 siffror." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nAlla medlemmar har samma definition; nivån framgår av etiketterna.\ncatalog:variable_text:43288:9862:10227"
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "var:sni"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2002, sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:sni3"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:sni4"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:sni5"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:snibokst"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2002, sni/sni2007)."
