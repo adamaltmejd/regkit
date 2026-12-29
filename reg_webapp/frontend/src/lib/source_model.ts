@@ -7,6 +7,7 @@ import {
 import type {
   CatalogPeriod,
   CatalogSegment,
+  Coverage,
   RegisterShow,
   TableShow,
 } from "./api";
@@ -14,6 +15,8 @@ import { catalogHref } from "./catalog";
 import {
   catalogPeriodRuns,
   catalogPeriodWithin,
+  deliveredPeriods,
+  inGrain,
   inTableGrain,
   sourcePeriodLabel,
 } from "./catalog_period";
@@ -29,7 +32,7 @@ import {
   sourcePeriodYears,
   studyWindowInterval,
 } from "./reg_core";
-import { columnDateRuns, displayedPeriods, tableYears } from "./study_window";
+import { columnDateRuns, tableYears } from "./study_window";
 import { issueNames, type ValidationIssue } from "./validation";
 
 /** The catalog table a source reads, from its register's `show`. */
@@ -52,6 +55,21 @@ export interface SourceColumn {
   findings: ValidationIssue[];
 }
 
+function coverageRuns(
+  coverage: readonly Coverage["tables"][number][],
+  covered: ProjectStudyWindow | null,
+  bounds: readonly [number, number],
+  axisStart: number,
+) {
+  if (!covered) return [];
+  const runs = columnDateRuns(
+    deliveredPeriods(coverage, true).map((period) => ({ period })),
+    bounds,
+    axisStart,
+  );
+  return runs.length ? runs : [{ from: covered.from, to: covered.to + 1 }];
+}
+
 /** Everything the card of a catalog source draws, from the source, the catalog's
  * reads and the window a thumb is dragged to. */
 export function sourceModel({
@@ -62,6 +80,7 @@ export function sourceModel({
   segments,
   sharedDays,
   table,
+  coverage,
   schoolYears,
   axis,
   bounds,
@@ -78,6 +97,8 @@ export function sourceModel({
   /** The days two of the table's releases share (its `show`). */
   sharedDays: NonNullable<TableShow["shared_release_days"]>;
   table: SourceTable | undefined;
+  /** What the table delivers: its `coverage` rows in the project's database. */
+  coverage: readonly Coverage["tables"][number][];
   /** The order lists the table among its `school_year_tables`. */
   schoolYears: boolean;
   axis: readonly [number, number];
@@ -126,7 +147,7 @@ export function sourceModel({
       inTableGrain(
         pieces.map((piece) => piece.period),
         schoolYears,
-      ),
+      ).map((period) => inGrain(period, table?.cadence)),
     ) ?? "";
   const spans: LaneSpanModel[] = [];
   const lanes: LaneModel[] = [];
@@ -169,12 +190,7 @@ export function sourceModel({
     // One row per run of the variable's columns, successive spellings on one
     // row (#2408). A lane is in the project for its source's days only, so a
     // column is drawn over those days and one outside them is not drawn.
-    // Rows pack on the days a lane draws: a snapshot takes its year. The
-    // card keeps the source's cut, so no cadence widens it (#2416).
-    columnRows(
-      all,
-      displayedPeriods(onTable, () => null),
-    ).forEach((row, index) => {
+    columnRows(all).forEach((row, index) => {
       const drawn = row.flatMap((column) => {
         const inProject = drawnTaken.get(column.id) ?? [];
         return inProject.length ? [{ column, inProject }] : [];
@@ -272,6 +288,9 @@ export function sourceModel({
     /** By variable, as the lanes. */
     columns,
     covered,
+    /** The coverage row: what the table delivers, at its dates, so it has the
+     * lanes' gaps; its covered years where the coverage names none. */
+    coverageRuns: coverageRuns(coverage, covered, bounds, axis[0]),
     /** The stored years as one span, which a thumb at rest is compared with. */
     hull,
     /** Where the thumbs are; null draws none. */

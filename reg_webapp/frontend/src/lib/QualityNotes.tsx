@@ -2,7 +2,7 @@ import { createMemo, For, Show } from "solid-js";
 import type { RegisterShow } from "./api";
 import type { components } from "./api-types-rust";
 import pageStyles from "./CatalogNodeView.module.css";
-import { segmentYears } from "./catalog_period";
+import { inGrain, segmentYears } from "./catalog_period";
 import styles from "./QualityNotes.module.css";
 import { EntityPill } from "./ui/EntityPill";
 import { Panel } from "./ui/Panel";
@@ -52,9 +52,9 @@ function where(rows: readonly Place[], tables: RegisterShow["tables"] | null) {
     ? null
     : (table?.name ?? (tables ? "Table name unavailable" : null));
   // Open-ended years read "From 1960": "listed from 1960", not "for From 1960".
-  const years = segmentYears(rows).replace(/From|Through/g, (word) =>
-    word.toLowerCase(),
-  );
+  const years = segmentYears(
+    rows.map((row) => ({ period: inGrain(row.period, table?.cadence) })),
+  ).replace(/From|Through/g, (word) => word.toLowerCase());
   const listed = /^(from|through) /.test(years) ? years : `for ${years}`;
   if (!name) return years ? `Listed ${listed}` : "";
   return years ? `In ${name}, listed ${listed}` : `In ${name}`;

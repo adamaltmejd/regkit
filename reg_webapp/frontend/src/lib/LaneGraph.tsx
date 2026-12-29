@@ -401,6 +401,11 @@ function Marks(props: {
     x: x(r.from),
     width: x(r.to + 1) - x(r.from),
   });
+  /** A span of axis positions, as a drawn run is. */
+  const dated = (r: { from: number; to: number }) => ({
+    x: x(r.from),
+    width: x(r.to) - x(r.from),
+  });
   /** A window's shade: its part on the axis, 8 px past its bounds, or null when
    * wholly off it. */
   const shade = (w: Axis | null) => {
@@ -419,7 +424,7 @@ function Marks(props: {
     const { coverage, geometry } = props;
     return coverage && geometry.coverageY !== null
       ? {
-          ...coverageMarks(coverage.covered, coverage.years),
+          ...coverageMarks(coverage.runs, !!coverage.yearly),
           outside: coverage.outside,
           y: geometry.coverageY,
         }
@@ -495,8 +500,8 @@ function Marks(props: {
                   y={m().y + 14}
                   height={12}
                   rx={1}
-                  x={run(r()).x}
-                  width={Math.max(run(r()).width, 2)}
+                  x={dated(r()).x}
+                  width={Math.max(dated(r()).width, 2)}
                 />
               )}
             </For>

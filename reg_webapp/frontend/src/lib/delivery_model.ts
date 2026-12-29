@@ -1,5 +1,10 @@
 import type { CatalogPeriod, LogicalOrder } from "./api";
-import { catalogPeriodRuns, inTableGrain, periodsLess } from "./catalog_period";
+import {
+  catalogPeriodRuns,
+  inGrain,
+  inTableGrain,
+  periodsLess,
+} from "./catalog_period";
 
 type Entry = LogicalOrder["entries"][number];
 type ManualItem = LogicalOrder["manual"][number];
@@ -57,7 +62,11 @@ function gather<Row>(
 }
 
 /** The logical order table by table, as the summary lists it. */
-export function deliveryTables(order: LogicalOrder): DeliveryTable[] {
+export function deliveryTables(
+  order: LogicalOrder,
+  /** The tables' cadences, by table; one not read yet reads as years. */
+  cadences: Readonly<Record<string, string | null | undefined>> = {},
+): DeliveryTable[] {
   // A source entered by hand has no table: it is its own group, and the
   // columns entered by hand in a catalog table join that table's group.
   const groups = new Map<
@@ -97,6 +106,14 @@ export function deliveryTables(order: LogicalOrder): DeliveryTable[] {
       .filter((row) => row.source === source)
       .every((row) => schoolTable(row.table));
 
+  // A source's clips read in the grain all its tables share.
+  const sourceCadence = (source: string) => {
+    const own = [...order.entries, ...order.row_keys]
+      .filter((row) => row.source === source)
+      .map((row) => cadences[row.table] ?? null);
+    return own.every((cadence) => cadence === own[0]) ? own[0] : null;
+  };
+
   return [...groups].map(([key, group]) => {
     const { source, table, entries, manual } = group;
     // Every period here is cut to the study years; it reads in the
@@ -104,7 +121,11 @@ export function deliveryTables(order: LogicalOrder): DeliveryTable[] {
     const yearsOf = (
       periods: readonly CatalogPeriod[],
       school = table !== null && schoolTable(table),
-    ) => catalogPeriodRuns(inTableGrain(periods, school));
+      cadence = cadences[table ?? ""],
+    ) =>
+      catalogPeriodRuns(
+        inTableGrain(periods, school).map((period) => inGrain(period, cadence)),
+      );
     // A group with no catalog column states the years the project asks
     // for, as written (the order does not cut them).
     const years = yearsOf(
@@ -156,7 +177,11 @@ export function deliveryTables(order: LogicalOrder): DeliveryTable[] {
               {
                 key: JSON.stringify(clip),
                 variable: clip.variable,
-                years: yearsOf(missing, schoolSource(clip.source)),
+                years: yearsOf(
+                  missing,
+                  schoolSource(clip.source),
+                  sourceCadence(clip.source),
+                ),
               },
             ]
           : [];

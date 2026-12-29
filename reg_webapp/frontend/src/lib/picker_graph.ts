@@ -11,7 +11,7 @@ import {
   sourceReleaseNames,
   type VariableColumn,
 } from "./add_columns";
-import type { CatalogPeriod, CatalogSegment, VariableShow } from "./api";
+import type { VariableShow } from "./api";
 import { segmentYears, sourcePeriodLabel } from "./catalog_period";
 import { spanTypes, typeWords } from "./column_type";
 import { inDatabase, type Space } from "./databases";
@@ -38,14 +38,6 @@ export interface PickerSpan extends LaneSpanModel {
   /** A press can add it, unless the order refuses that add. */
   offers: boolean;
 }
-
-/** A row's drawn parts over the whole years their table's deliveries give
- * them (`wholeYears`), in one database or (null) in all. */
-export type Widen = <T extends { from: number; to: number }>(
-  table: string,
-  database: Space | null,
-  parts: readonly T[],
-) => T[];
 
 /** The lane of one parallel file under its table's lane. */
 export const fileLane = (table: string, file: string) => `${table}|${file}`;
@@ -75,8 +67,6 @@ export function variableSpans({
   notInDatabase = new Set(),
   sharedDays = new Map(),
   unreadable = new Set(),
-  displayed,
-  widen,
   fileOf,
   refused = new Set(),
 }: {
@@ -102,9 +92,6 @@ export function variableSpans({
   /** The tables whose read of those days failed: nothing there can be told or
    * staged. */
   unreadable?: ReadonlySet<string>;
-  /** The period a lane draws a segment over (`displayedPeriods`). */
-  displayed: (segment: CatalogSegment) => CatalogPeriod;
-  widen: Widen;
   /** Each parallel file of a table is a lane of its own, under the table's. */
   fileOf: FileOf;
   /** The add keys (`PickerSpan.pick`) the order would refuse. */
@@ -334,7 +321,7 @@ export function variableSpans({
           staged: null,
         }),
       };
-      return columnRows(drawn, displayed).map((row, index) => ({
+      return columnRows(drawn).map((row, index) => ({
         row,
         file,
         index,
@@ -375,11 +362,7 @@ export function variableSpans({
           // A part per catalog segment, so each drawn part knows its own types
           // and years; `joinParts` makes the runs.
           return column.segments.flatMap((segment) =>
-            columnDateRuns(
-              [{ period: displayed(segment) }],
-              catalogBounds,
-              axis[0],
-            ).map((run) => ({
+            columnDateRuns([segment], catalogBounds, axis[0]).map((run) => ({
               name: column.spelling,
               ...run,
               state,
@@ -389,13 +372,11 @@ export function variableSpans({
             })),
           );
         });
-      // Columns the database lacks draw their own years, over every database's,
-      // and are widened against every database's deliveries. In date order, so
-      // abutting parts of one name join into one run.
-      const segments = [
-        ...widen(table, database, partsDrawn(false)),
-        ...widen(table, null, partsDrawn(true)),
-      ].sort((a, b) => a.from - b.from);
+      // Columns the database lacks draw their own years, over every database's.
+      // In date order, so abutting parts of one name join into one run.
+      const segments = [...partsDrawn(false), ...partsDrawn(true)].sort(
+        (a, b) => a.from - b.from,
+      );
       // Greyed: only what the project takes already keeps its own look.
       if (cannot)
         for (const segment of segments)

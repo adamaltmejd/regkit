@@ -1,8 +1,8 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import type { LogicalOrder } from "./api";
-import { catalogHref } from "./catalog";
-import { catalogNameRead } from "./catalog_names";
+import { catalogHref, registerOf } from "./catalog";
+import { catalogNameRead, registerRead } from "./catalog_names";
 import type { ColumnType } from "./column_type";
 import styles from "./DeliverySummary.module.css";
 import { type DeliveryColumn, deliveryTables } from "./delivery_model";
@@ -61,7 +61,18 @@ export function DeliverySummary(props: {
     pending().includes(ref) && !names().has(ref);
   const busyName = (ref: string | null) =>
     ref !== null && loadingName(ref) ? "true" : undefined;
-  const tables = createMemo(() => deliveryTables(props.order));
+  // Each table's cadence, from its register: its years read in that grain.
+  const cadences = createCatalogRead(() =>
+    Object.fromEntries(
+      distinct(props.order.entries.map((entry) => entry.table)).map((table) => [
+        table,
+        registerRead(registerOf(table)).value?.tables.find(
+          ({ fqid }) => fqid === table,
+        )?.cadence ?? null,
+      ]),
+    ),
+  );
+  const tables = createMemo(() => deliveryTables(props.order, cadences()));
 
   const VariableName = (own: { fqid: string }) => (
     <Show
@@ -78,6 +89,7 @@ export function DeliverySummary(props: {
         entity="column"
         name={own.column.spelling}
         years={own.column.years}
+        wrapYears
       />
       <Show
         when={!loadingName(own.column.variable)}
@@ -145,6 +157,7 @@ export function DeliverySummary(props: {
                         entity="column"
                         name={item().column}
                         years={item().years}
+                        wrapYears
                       />
                       <TypePill type={item().type as ColumnType} />
                       <span class={styles.note}>{MANUAL_LABEL}</span>

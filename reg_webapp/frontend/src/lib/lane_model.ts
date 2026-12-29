@@ -90,10 +90,10 @@ export interface LaneSpanModel extends LaneSpanGeometryInput {
  * between the axis and the lanes. */
 
 export interface LaneCoverage {
-  /** The coverage edges, open ends resolved; null when unknown. */
-  covered: ProjectStudyWindow | null;
-  /** The delivered years, or null to draw coverage as one bar. */
-  years: readonly number[] | null;
+  /** The delivered runs as axis positions, as the lanes draw them. */
+  runs: readonly { from: number; to: number }[];
+  /** Cut the runs into one box per calendar year. */
+  yearly?: boolean;
   /** The band's years outside coverage, in `info-bg` on this row. */
   outside: readonly ProjectStudyWindow[];
   /** What the row is the coverage of, in place of "Years": the variable on
