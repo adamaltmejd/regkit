@@ -422,7 +422,8 @@ export function catalogNames(
   const registers = new Set<string>();
   for (const ref of refs) {
     if (ref.startsWith("class/")) {
-      names.set(ref, classificationLabel(ref));
+      const name = classificationNameRead(ref).value;
+      if (name !== null) names.set(ref, name);
       continue;
     }
     if (isRegisterFqid(ref)) registers.add(registerOf(ref));
@@ -440,9 +441,7 @@ export function catalogNames(
 /** A single name and its read state, so pending names never look like failures. */
 export function catalogNameRead(ref: string | null): Read<string> {
   if (ref === null) return UNASKED;
-  if (ref.startsWith("class/")) {
-    return { value: classificationLabel(ref), loading: false };
-  }
+  if (ref.startsWith("class/")) return classificationNameRead(ref);
   if (!isRegisterFqid(ref)) return UNASKED;
   const state = registerRead(registerOf(ref));
   return {
@@ -470,9 +469,7 @@ export function ancestorNameRead(ref: string | null): Read<string> {
 export function catalogTitle(path: string): string[] {
   if (path === CLASSIFICATIONS) return [CLASSIFICATIONS_LABEL];
   if (path.startsWith(`${CLASSIFICATIONS}/`)) {
-    const named = classFamiliesRead()
-      .value?.flatMap((family) => [family, ...family.versions])
-      .find(({ fqid }) => fqid === path);
+    const named = classificationEntry(path);
     return named ? [named.name, CLASSIFICATIONS_LABEL] : [];
   }
   const owner = registerOfPath(path);
@@ -493,35 +490,25 @@ export function catalogTitle(path: string): string[] {
   return name ? [name, register.name] : [];
 }
 
-const classificationNames = new WeakMap<object, ReadonlyMap<string, string>>();
+/** A family or a version of one, as the classifications read lists it. */
+const classificationEntry = (ref: string) =>
+  classFamiliesRead()
+    .value?.flatMap((family) => [family, ...family.versions])
+    .find(({ fqid }) => fqid === ref);
 
-/** Every classification name the per-period rows read so far carry
- * (`classification_name`), by version ref. A name read never asks `show` for a
- * classification: one binding can have dozens of candidate versions, and
- * fetching each in full only for its name cost a request apiece. Cached per
- * `reads` object, which a settled read replaces. */
-function loadedClassificationNames(): ReadonlyMap<string, string> {
-  const cached = classificationNames.get(reads);
-  if (cached) return cached;
-  const names = new Map<string, string>();
-  for (const [key, read] of Object.entries(reads)) {
-    if (!key.startsWith("table-segments:")) continue;
-    for (const row of (read.value as CatalogSegment[] | null) ?? [])
-      if (row.classification && row.classification_name)
-        names.set(row.classification, row.classification_name);
-  }
-  classificationNames.set(reads, names);
-  return names;
-}
-
-/** A classification version as text: its name from a row already read, or,
- * where no loaded row carries it (a pinned version not delivered on the
- * project's tables), its own id, the ref's last part, shown as an id rather
- * than a name made up from it. */
-function classificationLabel(ref: string): string {
-  return (
-    loadedClassificationNames().get(ref) ?? (ref.split("/").at(-1) as string)
-  );
+/** A classification version's name, from the one read that carries every
+ * version's, which the browse column has made already: a name read never asks
+ * `show` for a single classification, as a binding can have dozens of candidate
+ * versions. Where that read settles without it, its own id, the ref's last part,
+ * shown as an id rather than a name made up from it. */
+function classificationNameRead(ref: string): Read<string> {
+  const name = classificationEntry(ref)?.name;
+  if (name !== undefined) return { value: name, loading: false };
+  const { loading } = classFamiliesRead();
+  return {
+    value: loading ? null : (ref.split("/").at(-1) as string),
+    loading,
+  };
 }
 
 /** Whether a catalog path is a table's address, from the register read the

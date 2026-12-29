@@ -420,8 +420,8 @@ function Classification(props: {
         { id: "", name: "Any version" },
         ...props.pin.options.map(({ ref, delivered }) => ({
           id: ref,
-          // `catalogNames` names a version from the rows already
-          // read, or by its id, never with a `show` per version.
+          // `catalogNames` names a version from the classifications
+          // read, never with a `show` per version.
           name: `${props.names.get(ref) ?? ref}${delivered ? "" : " (not delivered in these years)"}`,
         })),
       ]}

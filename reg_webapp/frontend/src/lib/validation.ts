@@ -103,7 +103,7 @@ const TITLES: Readonly<Record<string, string>> = {
   filter_code_unknown: "Code is not in this variable's code list",
   filter_prefix_unknown: "No code starts with this prefix",
   filter_codes_unchecked: "Codes could not be checked",
-  filter_code_unlisted: "Code not in a list of current codes only",
+  filter_code_unlisted: "Code is not in this variable's current code list",
   filter_code_spelling: "Write this code without dots",
   filter_spelling_unstated: "Codes may be written with or without dots",
   filter_column_missing: "A file of this table lacks the filtered column",
@@ -128,6 +128,12 @@ const TITLES: Readonly<Record<string, string>> = {
 };
 
 export function issueTitle(issue: ValidationIssue): string {
+  // One issue code for a code and a prefix, which only the path tells apart.
+  if (
+    issue.code === "filter_code_unlisted" &&
+    issue.path.includes("/filter/prefixes/")
+  )
+    return "No current code starts with this prefix";
   return TITLES[issue.code] ?? issue.message;
 }
 
