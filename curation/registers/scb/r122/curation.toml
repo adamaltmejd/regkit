@@ -19715,7 +19715,7 @@ evidence = "These codes are labelled as unknown or missing on this list and as c
 
 [[statement]]
 kind = "set"
-subject = "aku-april-2005-dec-2020: UTB61524 @2017-01-01..2020-12-31"
+subject = "aku-april-2005-dec-2020: UTB61524 @2017-01-01..2020-12-31 where key = 'v30145'"
 fields = { sentinels = ["98"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
 
