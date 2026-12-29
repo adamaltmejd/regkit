@@ -3628,7 +3628,9 @@ generator drops a row whose value in the column the filter does not admit (a val
 a unit attribute, or a missing one in a year the column is not held), as the runner
 would. So that few rows are dropped, a filtered column is never missing and draws only
 codes its filter admits. With a value set, it draws from the codes the filter admits; a
-value set with no such code is left as it is, so the file has no rows; without one (`filter_codes_unchecked`), from the exact codes and the prefixes as written
+value set with no such code gets the entries passed on as `filter_code_unlisted`, and
+without any is left as it is, so the file has no rows; without a value set
+(`filter_codes_unchecked`), from the exact codes and the prefixes as written
 (simplify: a prefix is drawn as itself, not completed to a longer code). The filter is
 taken where the file's rows are decided: the manifest's `code_filter` in the delivery
 layout, and in the standard layout the same union rule over the sources sharing the

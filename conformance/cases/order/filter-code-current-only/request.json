@@ -1,5 +1,5 @@
 {
-  "note": "A code filter against a list stated to hold current codes only (`class/current/v1`, 2019) beside a complete one (`class/dotted/v1`, 2018). Fails if an entry no list has is refused where the selected years include the current list, alone or with the complete one, or stops being refused where they do not; if a listed code is warned of; or if a dotted entry passed on unchecked loses its spelling warning. Oracle: crates/DESIGN.md, \"Row filters by code\", and the fixture's code list, which has neither `N18.0` nor a code starting `K64`.",
+  "note": "A code filter against a list stated to hold current codes only (`class/current/v1`, 2019) beside a complete one (`class/dotted/v1`, 2018). Fails if an entry no list has is refused where the selected years include the current list, alone or with the complete one, or stops being refused where they do not; if a listed code is warned of; or if a dotted entry passed on unchecked loses its spelling warning where the filter leaves the other spelling out, or if the advice to list the dotted spelling is given where none can exist (`K64`) or one is listed (`N188` beside `N18.8`). Oracle: crates/DESIGN.md, \"Row filters by code\", and the fixture's code list, which has neither `N18.0` nor a code starting `K64`.",
   "fixture": "classification-pins",
   "project": {
     "schema_version": "11.0.0",
@@ -15,7 +15,7 @@
         "bindings": [
           {
             "variable": "demo/pins/dia3",
-            "filter": {"codes": ["J45", "N18.0"], "prefixes": ["K64"]}
+            "filter": {"codes": ["J45", "N18.0", "N18.8", "N188", "K640"], "prefixes": ["K64"]}
           }
         ]
       },
@@ -26,7 +26,7 @@
         "bindings": [
           {
             "variable": "demo/pins/dia3",
-            "filter": {"codes": ["J45", "N18.0"], "prefixes": ["K64"]}
+            "filter": {"codes": ["J45", "N18.0", "N18.8", "N188", "K640"], "prefixes": ["K64"]}
           }
         ]
       },
@@ -37,7 +37,7 @@
         "bindings": [
           {
             "variable": "demo/pins/dia3",
-            "filter": {"codes": ["J45", "N18.0"], "prefixes": ["K64"]}
+            "filter": {"codes": ["J45", "N18.0", "N18.8", "N188", "K640"], "prefixes": ["K64"]}
           }
         ]
       }

@@ -250,8 +250,13 @@ fn retired(
         )
     };
     let marked = entry.contains(MARKS);
-    // Where the dot goes is not known for a code no list has.
-    if text && !undotted && !marked && !lists.marked.is_empty() {
+    // Where the dot goes is not known for a code no list has: advised where a listed code
+    // has a mark within the entry's length, unless the filter has a dotted spelling of it.
+    let splits = (lists.marked.values().flatten())
+        .any(|code| code.find(MARKS).is_some_and(|at| at < entry.len()));
+    let spelled = (lists.filter.codes.iter().chain(&lists.filter.prefixes))
+        .any(|other| other.contains(MARKS) && other.replace(MARKS, "") == entry);
+    if text && !undotted && !marked && splits && !spelled {
         message.push_str(" If it is also written with a dot or comma, list that spelling too.");
     }
     let mut found = vec![issue(

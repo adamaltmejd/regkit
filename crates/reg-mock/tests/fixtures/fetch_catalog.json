@@ -16,6 +16,7 @@
               "variable": "scb/lisa/kod", "period": { "start": "2018-01-01", "end": "2019-01-01" },
               "spelling": "Kod" }
           ],
+          "findings": [],
           "school_year_tables": [],
           "row_keys": [
             { "source": "lisa", "table": "scb/lisa/individer", "release": null,

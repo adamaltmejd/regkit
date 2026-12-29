@@ -291,6 +291,8 @@ export function issueRefs(
         place.variable,
         place.table,
         place.classification,
+        // A version no column pins, which the message names by id.
+        ...(issue.message.match(/class\/[a-z0-9-]+\/[a-z0-9-]+/g) ?? []),
         issue.variable,
         issue.table,
         issue.successor_fqid,

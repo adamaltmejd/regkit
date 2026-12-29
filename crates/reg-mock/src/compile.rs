@@ -654,6 +654,7 @@ pub(crate) fn compile_built(
 ) -> Result<(Spec, Vec<Warning>, Vec<Built>, ProjectData), Vec<Refusal>> {
     let mut refusals = Vec::new();
     let mut warnings = Vec::new();
+    let written = project;
     let project = check_project(project)?;
     check_version(rules.version.into()).map_err(|r| vec![r])?;
     check_rule_sources(&project, rules, &mut refusals);
@@ -675,7 +676,7 @@ pub(crate) fn compile_built(
             ctx.delivery_files(manifest, &mut refusals, &mut warnings),
         ),
     };
-    unlisted_codes(&answers.order, &mut warnings);
+    let unchecked = unchecked_entries(&answers.order, written, &mut warnings);
     let mut built = built;
     ctx.manual_files(layout, &mut built, &mut refusals);
     if layout == Layout::Delivery {
@@ -690,6 +691,7 @@ pub(crate) fn compile_built(
         format,
         &mut codes_cache,
         &answers.classified,
+        &unchecked,
         &mut refusals,
         &mut warnings,
     );
@@ -733,25 +735,39 @@ pub(crate) fn compile_built(
     Ok((spec, warnings, built, project))
 }
 
-/// The order answer's warnings on filter entries the catalog passed on unchecked, which
-/// the mock then holds as written.
-fn unlisted_codes(order: &Order, warnings: &mut Vec<Warning>) {
+/// The filter entries of `project` the catalog passed on unchecked, by source: the order
+/// answer's warnings on them are repeated, and the mock holds them as written.
+fn unchecked_entries(
+    order: &Order,
+    project: &Value,
+    warnings: &mut Vec<Warning>,
+) -> BTreeMap<String, BTreeSet<String>> {
     const CODE: &str = "filter_code_unlisted";
-    let findings: Vec<(&str, &str, &str)> = match order {
+    let findings: Vec<_> = match order {
         Order::Logical(order) => (order.findings.iter())
-            .map(|f| (f.code.as_str(), f.path.as_str(), f.message.as_str()))
+            .map(|f| (&f.code, &f.source, &f.path, &f.message))
             .collect(),
         Order::Delivery(manifest) => (manifest.findings.iter())
-            .map(|f| (f.code.as_str(), f.path.as_str(), f.message.as_str()))
+            .map(|f| (&f.code, &f.source, &f.path, &f.message))
             .collect(),
     };
-    warnings.extend(findings.into_iter().filter(|(code, ..)| *code == CODE).map(
-        |(_, path, message)| Warning {
+    let mut entries: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for (_, source, path, message) in findings.into_iter().filter(|f| f.0 == CODE) {
+        // The finding is located at the entry itself.
+        if let (Some(source), Some(entry)) = (source, project.pointer(path).and_then(Value::as_str))
+        {
+            entries
+                .entry(source.clone())
+                .or_default()
+                .insert(entry.to_owned());
+        }
+        warnings.push(Warning {
             code: CODE,
-            at: path.to_owned(),
-            message: message.to_owned(),
-        },
-    ));
+            at: path.clone(),
+            message: message.clone(),
+        });
+    }
+    entries
 }
 
 /// A rules entry for each project source, and none for another.
@@ -2865,6 +2881,7 @@ fn apply_rules(
     format: ExtractFormat,
     codes_cache: &mut CodesCache,
     classified: &Classified,
+    unchecked: &BTreeMap<String, BTreeSet<String>>,
     refusals: &mut Vec<Refusal>,
     warnings: &mut Vec<Warning>,
 ) {
@@ -3153,7 +3170,13 @@ fn apply_rules(
             && let Some(i) = file.columns.iter().position(|c| c.name == filter.column)
         {
             let column = &mut file.columns[i];
-            let unlisted = admit(column, &column_meta[i], filter, file_format, classified);
+            let passed: BTreeSet<&str> = (column_sources[i].iter())
+                .filter_map(|source| unchecked.get(source))
+                .flatten()
+                .map(String::as_str)
+                .collect();
+            let meta = &column_meta[i];
+            let unlisted = admit(column, meta, filter, &passed, file_format, classified);
             if !unlisted.is_empty() {
                 for source in &column_sources[i] {
                     unlisted_prefixes
@@ -5617,7 +5640,9 @@ fn check_filter_storage(
 /// A column under a code filter draws only codes the filter keeps, and is never
 /// missing, so that few generated rows fail the filter (the generator drops those). A
 /// documented list with no kept code stays as it is: none of its rows survive, as none
-/// of the runner's would. Without a list (no value set), it draws the filter's codes as
+/// of the runner's would, except that the entries the catalog `passed` on unchecked are
+/// added to it and drawn, since no list says the delivery lacks them. Without a list (no
+/// value set), it draws the filter's codes as
 /// written and, under each prefix, the linked classification's codes ([`codes_under`]),
 /// those its storage holds (none of `999` in a `tinyint`); with none left it draws as
 /// without a filter, every row then dropped. A prefix with no such code is drawn as
@@ -5626,26 +5651,26 @@ fn admit(
     column: &mut SpecColumn,
     meta: &BuiltColumnMeta,
     filter: &manifest::CodeFilter,
+    passed: &BTreeSet<&str>,
     format: ExtractFormat,
     classified: &Classified,
 ) -> Vec<String> {
     let mut unlisted = Vec::new();
+    let plain = |code: &String| Code {
+        code: code.clone(),
+        label: None,
+        sentinel: false,
+    };
+    // A role or a key, not the codes, fixes what such a column draws.
+    let by_codes =
+        column.attribute.is_none() && column.key.is_none() && column.key_attribute.is_none();
     if column.codes.is_empty() {
-        let plain = |code: &String| Code {
-            code: code.clone(),
-            label: None,
-            sentinel: false,
-        };
         let mut codes: Vec<Code> = filter.codes.iter().map(plain).collect();
         for prefix in &filter.prefixes {
             let found = codes_under(prefix, column, meta, format, classified);
             if found.is_empty() {
                 codes.push(plain(prefix));
-                // A role or a key, not the codes, fixes what such a column draws.
-                if column.attribute.is_none()
-                    && column.key.is_none()
-                    && column.key_attribute.is_none()
-                {
+                if by_codes {
                     unlisted.push(prefix.clone());
                 }
             } else {
@@ -5659,6 +5684,20 @@ fn admit(
         column.codes = codes.into();
     } else {
         let integer = integer_filtered(column);
+        if !column.codes.iter().any(|c| filter.admits(&c.code, integer)) {
+            let prefixes = filter.prefixes.iter().map(|p| (p, true));
+            for (entry, is_prefix) in filter.codes.iter().map(|c| (c, false)).chain(prefixes) {
+                if passed.contains(entry.as_str())
+                    && crate::generate::holds(column, format, entry)
+                    && !column.codes.iter().any(|c| c.code == *entry)
+                {
+                    column.codes.to_mut().push(plain(entry));
+                    if is_prefix && by_codes {
+                        unlisted.push(entry.clone());
+                    }
+                }
+            }
+        }
         if column.codes.iter().any(|c| filter.admits(&c.code, integer)) {
             column
                 .codes
