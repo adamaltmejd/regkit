@@ -1887,7 +1887,10 @@ rename; the lock and the temporary file live in that folder, which a project's
 - it prints the status the server would give as its last stdout line and exits 0 for
   `awaiting_review` and `finished`, 10 for any other status, 2 when it cannot start; the job's and the
   gate's output show on the terminal (it is mock), and the gate folder is kept in the
-  system's temporary folder, its path on stderr;
+  system's temporary folder, its path on stderr. The gate writes a refusal's findings only to
+  its report, so `local` prints each as a `finding:` line, as `wait` prints a server run's.
+  They are the report's own, not the server's checked relay (`gate::relay`, "A refusal's
+  findings"), which stays the only way a server run's findings reach the agent;
 - `validate` and the job get the environment the server gives (`engine::base_env`):
   nothing of the caller's but `PATH` (the server's is its config's) and the locale,
   `HOME` and `TMPDIR` in the run's scratch folder, and `REG_CPUS` (trial, 2026-12-15:
