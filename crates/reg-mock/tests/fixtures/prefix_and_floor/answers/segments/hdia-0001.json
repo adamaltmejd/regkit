@@ -30,26 +30,6 @@
         "code_spelling": "undotted",
         "coded": "yes",
         "classification": "class/icd/icd-10-se"
-      },
-      {
-        "variable": "sos/par/bidiagnoskod",
-        "table": "sos/par/par-ov",
-        "period": { "start": "2020-01-01", "end": "2021-01-01" },
-        "type": "text",
-        "length": 4,
-        "code_spelling": "undotted",
-        "coded": "yes",
-        "classification": "class/icd/icd-10-se"
-      },
-      {
-        "variable": "sos/par/yttre-orsakskod",
-        "table": "sos/par/par-ov",
-        "period": { "start": "2020-01-01", "end": "2021-01-01" },
-        "type": "text",
-        "length": 4,
-        "code_spelling": "undotted",
-        "coded": "yes",
-        "classification": "class/icd/icd-10-se"
       }
     ],
     "next_cursor": null

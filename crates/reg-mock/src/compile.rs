@@ -2260,6 +2260,8 @@ pub(crate) struct BuiltColumnMeta {
     /// A reference reads the column as part of its table's row key, or a steward's order
     /// file marks it as a key (it marks none a binding orders).
     pub(crate) row_key: bool,
+    /// The column's rules state `codes` or `codes_from`.
+    pub(crate) stated_codes: bool,
     /// The column's codes for a value are its classifications', for want of its own
     /// ([`draw_classified`]).
     pub(crate) drawn: bool,
@@ -2972,7 +2974,7 @@ fn apply_rules(
             .iter_mut()
             .zip(column_sources.iter())
             .zip(column_refs.iter())
-            .zip(column_meta.iter())
+            .zip(column_meta.iter_mut())
             .zip(column_origins.iter())
         {
             let folded_name = reg_core::fold_identity(&column.name);
@@ -3037,6 +3039,7 @@ fn apply_rules(
             column.null_rate = column_rules.null_rate;
             column.zero_rate = column_rules.zero_rate;
             column.weights.clone_from(&column_rules.weights);
+            meta.stated_codes = column_rules.codes.is_some() || column_rules.codes_from.is_some();
             column.quantiles = column_rules.quantiles;
             if column_rules.quantiles.is_some() {
                 resolve_column_quantiles(
@@ -5611,12 +5614,14 @@ struct Narrowed {
     dtype: ColumnType,
     storage: Option<Storage>,
     length: Option<i64>,
+    packed: Option<String>,
 }
 
 /// A column the catalog links to a classification but lists no code for a value draws the
 /// classification's (#2675): the most specific codes it can hold, beside its own
 /// missing-value codes. Not where something else says what it holds: a role, an
-/// identifier or key, a date encoding, or a rule's codes, `quantiles` or `zero_rate`.
+/// identifier or key, a date encoding, or a rule's `codes`, `codes_from` (whatever they
+/// hold), `quantiles` or `zero_rate`.
 /// A linked version whose list is not saved goes in `unsaved`.
 fn draw_classified(
     column: &mut SpecColumn,
@@ -5630,6 +5635,7 @@ fn draw_classified(
         return;
     };
     if is_protected_column(column)
+        || meta.stated_codes
         || column.attribute.is_some()
         || column.key.is_some()
         || column.key_attribute.is_some()
@@ -5657,6 +5663,7 @@ fn draw_classified(
         dtype: column.dtype,
         storage: column.storage.clone(),
         length: column.length,
+        packed: column.packed.clone(),
     };
     let drawn = if let Some((_, codes)) = lists.iter().find(|(n, _)| *n == narrowed) {
         codes.clone()
@@ -5687,7 +5694,8 @@ fn draw_classified(
 /// delivery writes them (without dots where the catalog says so), no longer than the
 /// column's length, and that it holds. A code above another of them by the
 /// classification's parents, or that another extends, is a level, not a delivered value
-/// (`F32` over `F320`, a chapter `05` or a block `F30-F39`).
+/// (`F32` over `F320`, a chapter `05` or a block `F30-F39`). A packed column holds none
+/// that contains its separator.
 fn codes_under(
     prefix: &str,
     column: &SpecColumn,
@@ -5719,6 +5727,10 @@ fn codes_under(
                 let fits = !info.sentinel
                     && written.starts_with(prefix)
                     && width.is_none_or(|w| written.chars().count() <= w)
+                    && column
+                        .packed
+                        .as_deref()
+                        .is_none_or(|s| !written.contains(s))
                     && crate::generate::holds(column, format, &written);
                 fits.then_some((written, (code.as_str(), info)))
             })

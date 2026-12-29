@@ -331,14 +331,15 @@ column rules stay in `mock_rules.json` by source name, as for every source.
 **Codes from a classification** (#2675, `draw_classified`). A column the catalog links
 to a classification but lists no code for a value draws from the whole of it: the most
 specific codes (below, `codes_under`) as the delivery writes them and its storage and
-length hold, beside the column's own missing-value codes, each as often as the next
+length hold (in a packed column, none holding its separator), beside the column's own
+missing-value codes, each as often as the next
 without `weights`. A project that selects codes states them (`codes`, `codes_from`,
 `weights`), since any one of 39,000 is otherwise rare; `compile` says so
 (`codes_drawn`). There is no size limit: a list is saved once per version and written
 once in the spec (a 20-year patient order: 1.7 MB of saved lists, ICD-10-SE 1.2 MB of
 it, and 38 calls; 2026-12-29). Nothing is drawn where something else says what the column
-holds: a role, an identifier or key, a date encoding, or a rule's codes, `quantiles` or
-`zero_rate`; nor under a code filter, which draws as under "Generate", nor in a column
+holds: a role, an identifier or key, a date encoding, or a rule's `codes`, `codes_from`
+(whatever they hold), `quantiles` or `zero_rate`; nor under a code filter, which draws as under "Generate", nor in a column
 the catalog marks coded without linking a classification. A linked version with no saved
 list is refused (`classification_missing`).
 
@@ -951,6 +952,9 @@ the current value and nothing is reconstructed.
   share noted: the package says nothing about the tail, so no prefix rule invents one. A
   suppressed `(other)` keeps the current weights, since the named codes' shares are unknown
   without it.
+- **A drawn column** keeps drawing the classification where the published codes hold none
+  for a value, or its `(other)` is suppressed and the entry has `weights`. Where the
+  package replaces no `weights` on it, it takes no `zero_rate` or `quantiles` either.
 - **Unread values.** A number column's `unread` rows are in the total of both shares, as neither
   missing nor 0, and `number_values` says how many there are.
 - **Years.** Rules have no year and the package pools codes and quantiles, so those are

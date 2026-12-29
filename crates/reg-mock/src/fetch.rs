@@ -789,7 +789,20 @@ fn save_codes(
             kept += 1;
             saved.push((name, held));
         } else {
-            saved.push((name, catalog.codes(&version)?));
+            let document = catalog.codes(&version)?;
+            let at = name.display().to_string();
+            let list: ClassificationCodes = parse(&document, &at)?;
+            if list.classification != version {
+                return Err(vec![Refusal::new(
+                    "answer_invalid",
+                    at,
+                    format!(
+                        "the catalog answered with the codes of {} when asked for {version}",
+                        list.classification
+                    ),
+                )]);
+            }
+            saved.push((name, document));
         }
     }
     Ok(kept)
