@@ -153,7 +153,7 @@ fn require_docs(conn: &Connection) -> Result<(), Error> {
     } else {
         Err(Error::new(
             Code::DocsUnavailable,
-            "This catalog has no documents.",
+            "The catalog read for this request has no documents.",
             vec![],
         ))
     }

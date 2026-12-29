@@ -253,8 +253,11 @@ server: everything comes through the gated package, the catalog, or documentatio
    with its `source`: `entries` (the table, the period and the spelling delivered, per
    variable), `school_year_tables` (the tables among them whose years run from 1 July),
    `row_keys` (a table's row-key columns), `manual` (columns entered by hand), `clips`
-   (periods that cannot be delivered) and `findings`. Ambiguous
-   windows block it: the call fails with `order_blocked` and lists every issue, and
+   (periods that cannot be delivered) and `findings`. An entry's `spelling` is one writing of
+   the column name: in the public catalog its letter case can differ between years, so match
+   column names ignoring case. Ambiguous
+   windows block it: the call fails with `order_blocked` and lists the issues (on a
+   steward's catalog its tables are checked only once nothing else blocks), and
    `validate` lists the same issues. A window only a preliminary release covers does not
    block; it is warned (`preliminary_data`), so tell the user. There are no physical files yet; give the user the logical order and the
    project file. Answer what will be delivered from the order, not from the document.

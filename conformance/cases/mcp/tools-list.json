@@ -3347,7 +3347,7 @@
   },
   {
     "name": "values",
-    "description": "Codes and labels. For a variable's codes give `ref` (the variable), with `period` and `table` to narrow: the (code, label) rows of every list it uses there, as one table per family of lists that are versions of one another, newest first, each with its years. A row applies through its family's `period`, or through its own where it has one. `used` says which table and column use a list where there are several, and `unlisted` the years with no code list (where it names a `classification`, read that one). A family pages on its own: repeat the request with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one list's items: `parent` steps through a hierarchy one level at a time. `q` searches codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without years. Or give `code` (and `label`) to find the value sets that contain it. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version.",
+    "description": "Codes and labels. For a variable's codes give `ref` (the variable), with `period` and `table` to narrow: the (code, label) rows of every list it uses there, as one table per family of lists that are versions of one another, newest first, each with its years. A row applies through its family's `period`, or through its own where it has one. `used` says which table and column use a list where there are several, and `unlisted` the years with no code list (where it names a `classification`, read that one). A family pages on its own: repeat the request with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one list's items: `parent` steps through a hierarchy one level at a time. `q` searches codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without years. Or give `code` and `label` to find the value sets that hold that pair: `label` is the exact label, and is left out only when the item has none. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version.",
     "inputSchema": {
       "properties": {
         "classification": {
@@ -4353,7 +4353,7 @@
               "$ref": "#/$defs/Period"
             },
             "reason": {
-              "description": "`no_release`: no release; `release_without_column`: released without this column;\n`documented_without_column`: documented but not delivered; `ambiguous`: more than\none form; `withheld`: not delivered on purpose.",
+              "description": "`no_release`: no release; `release_without_column`: a release covers the period without\nthis variable's column (a table's gap: a release that delivers no column at all);\n`documented_without_column`: documented but not delivered.",
               "type": "string"
             }
           },
@@ -5348,7 +5348,7 @@
   },
   {
     "name": "order",
-    "description": "Set `operation` to one of these; `?` marks an optional argument.\n- `validate` (project): Check a project_data.json: every problem with its level. Always 200; `ok` is true when `order` would succeed. `coverage_end_unstated` is one finding per table and period, its variables in `related_fqids`; `quality_note` (a warning) is one per provider note and table.\n- `order` (project): What a project_data.json would order: per requested variable, the table, period and column name, the periods that cannot be delivered, the row keys and any warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing every problem.\n- `materialize_order` (project): The MONA order file for a project_data.json on this data holder's tables: one file per table and delivery, with its columns, row keys, row filter, undeliverable periods and warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing every problem.",
+    "description": "Set `operation` to one of these; `?` marks an optional argument.\n- `validate` (project): Check a project_data.json: its problems with their levels. Always 200; `ok` is true when `order` would succeed. On a data holder's catalog its tables are checked only when nothing else blocks, so fixing the errors can show more. `coverage_end_unstated` is one finding per table and period, its variables in `related_fqids`; `quality_note` (a warning) is one per provider note and table.\n- `order` (project): What a project_data.json would order: per requested variable, the table, period and column name, the periods that cannot be delivered, the row keys and any warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing what blocks it (on a data holder's catalog its tables are checked only once nothing else blocks).\n- `materialize_order` (project): The MONA order file for a project_data.json on this data holder's tables: one file per table and delivery, with its columns, row keys, row filter, undeliverable periods and warnings (`coverage_end_unstated` is one per table and period, its variables in `related_fqids`; `quality_note` is one per provider note and table); or `order_blocked` listing what blocks it: the holder's tables are checked only when nothing else blocks, so fixing those findings can show more.",
     "inputSchema": {
       "properties": {
         "operation": {
@@ -6173,7 +6173,7 @@
               "type": "string"
             },
             "spelling": {
-              "description": "The exact column name: on a steward server the name the steward's files use\nover this period, else the catalog's.",
+              "description": "The column name: on a steward server the name the steward's files use over this\nperiod, else the catalog's. Where a provider changed only the letter case between\nyears, the catalog may keep the later writing, so match names ignoring case.",
               "type": "string"
             },
             "table": {
