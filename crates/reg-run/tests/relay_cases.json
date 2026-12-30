@@ -1,6 +1,6 @@
 {
   "description": "gate::relay: a gate report in, the findings the agent may get out (crates/reg-run/DESIGN.md, \"The gate\", ruling G3). Each case's `report` is the gate's export_gate_report.json for a run pinned to gate version `gate_version` and `schema`, refused in `category`. `repeat_first` puts that many copies of the report's first finding in its place, and `expect_repeat_first` the same in `expect`. An `expect` of null relays nothing; `expect_files`, absent for none, is the file sizes relayed beside a `too_large`.",
-  "schema": "../../../reg_export_gate/tests/cases/pass-minimal/schema.json",
+  "schema": "../../../reg_export_gate/schemas/aggregates.schema.json",
   "gate_version": "0.11.0",
   "cases": [
     {
@@ -9,23 +9,23 @@
       "report": {
         "gate_version": "0.11.0", "result": "refused", "code": "structure", "caps": null,
         "files": [
-          { "file": "summary_by_year.parquet", "staged_bytes": 9000000, "rows": 12, "written_bytes": null },
+          { "file": "statistics.parquet", "staged_bytes": 9000000, "rows": 12, "written_bytes": null },
           { "file": "199001011234.parquet", "staged_bytes": 10, "rows": 1, "written_bytes": null }
         ],
         "findings": [
-          { "file": "summary_by_year.parquet", "column": "mean_value", "position": null, "rule": "missing_column" },
-          { "file": "summary_by_year.parquet", "column": "199001011234", "position": null, "rule": "column_type" },
-          { "file": "199001011234.parquet", "column": "mean_value", "position": 3, "rule": "extra_column" },
+          { "file": "statistics.parquet", "column": "value", "position": null, "rule": "missing_column" },
+          { "file": "statistics.parquet", "column": "199001011234", "position": null, "rule": "column_type" },
+          { "file": "199001011234.parquet", "column": "value", "position": 3, "rule": "extra_column" },
           { "file": "receipt.json", "column": null, "position": null, "rule": "too_large" }
         ]
       },
       "expect": [
-        { "rule": "missing_column", "file": "summary_by_year.parquet", "column": "mean_value" },
-        { "rule": "column_type", "file": "summary_by_year.parquet" },
+        { "rule": "missing_column", "file": "statistics.parquet", "column": "value" },
+        { "rule": "column_type", "file": "statistics.parquet" },
         { "rule": "extra_column", "position": 3 },
         { "rule": "too_large", "file": "receipt.json" }
       ],
-      "expect_files": [{ "file": "summary_by_year.parquet", "staged_bytes": 9000000, "rows": 12 }]
+      "expect_files": [{ "file": "statistics.parquet", "staged_bytes": 9000000, "rows": 12 }]
     },
     {
       "name": "at most 100 findings are relayed",
@@ -33,10 +33,10 @@
       "repeat_first": 101,
       "report": {
         "gate_version": "0.11.0", "result": "refused", "code": "structure",
-        "findings": [{ "file": "summary_by_year.parquet", "column": "mean_value", "position": null, "rule": "missing_column" }]
+        "findings": [{ "file": "statistics.parquet", "column": "value", "position": null, "rule": "missing_column" }]
       },
       "expect_repeat_first": 100,
-      "expect": [{ "rule": "missing_column", "file": "summary_by_year.parquet", "column": "mean_value" }]
+      "expect": [{ "rule": "missing_column", "file": "statistics.parquet", "column": "value" }]
     },
     {
       "name": "a rule that is not a closed code, even past the first 100, withholds every finding",
@@ -45,7 +45,7 @@
       "report": {
         "gate_version": "0.11.0", "result": "refused", "code": "structure",
         "findings": [
-          { "file": "summary_by_year.parquet", "column": "mean_value", "position": null, "rule": "missing_column" },
+          { "file": "statistics.parquet", "column": "value", "position": null, "rule": "missing_column" },
           { "file": null, "column": null, "position": null, "rule": "Missing column 199001011234" }
         ]
       },
@@ -57,8 +57,8 @@
       "report": {
         "gate_version": "0.11.0", "result": "refused", "code": "structure",
         "findings": [
-          { "file": "summary_by_year.parquet", "column": "mean_value", "position": null, "rule": "missing_column" },
-          { "file": "summary_by_year.parquet", "column": null, "position": 0, "rule": "extra_column" }
+          { "file": "statistics.parquet", "column": "value", "position": null, "rule": "missing_column" },
+          { "file": "statistics.parquet", "column": null, "position": 0, "rule": "extra_column" }
         ]
       },
       "expect": null

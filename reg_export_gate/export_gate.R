@@ -82,33 +82,10 @@ export_gate <- local({
     boolean = function() arrow::boolean(),
     date = function() arrow::date32()
   )
-  ROLES <- c(
-    "dimension",
-    "count",
-    "person_count",
-    "statistic",
-    "check_only",
-    "review_flag"
-  )
   # Gate-written: absent from staging.
   COUNT_ROLES <- c("count", "person_count")
   # Never exported.
   UNPUBLISHED_ROLES <- c("check_only", "review_flag")
-  COLUMN_FIELDS <- c(
-    "support",
-    "unit_support",
-    "units",
-    "cell_key",
-    "persons",
-    "min_support",
-    "parameters",
-    "cells",
-    "dominance",
-    "nonzero",
-    "values",
-    "required",
-    "description"
-  )
   # The support file's dimension naming each cell, and the gate's own review
   # flags, in the order a row lists them after the pipeline's.
   CELL <- "cell"
@@ -138,9 +115,9 @@ export_gate <- local({
   # The inference class (R8, DESIGN.md): every model statistic but the
   # estimate, each of which on an intercept-only fit gives back the standard
   # error, or is suppressed with them all. The intercept-only rule suppresses
-  # it; setup requires it double, beside the parameter count. A model
-  # statistic added to the schema joins it unless it cannot reveal the
-  # standard error.
+  # it. The shipped table file has each as a double beside the parameter
+  # count, which the Rust crate's tests/stock checks. A model statistic added
+  # to it joins the class unless it cannot reveal the standard error.
   INFERENCE_CLASS <- c(
     "std_error", "p_value", "ci_lower", "ci_upper",
     "first_stage_f", "r_squared", "wald_chi2"
@@ -191,7 +168,6 @@ export_gate <- local({
   is_count <- function(x) {
     is.integer(x) && length(x) == 1L && !is.na(x) && x >= 1L
   }
-  is_flag <- function(x) is.logical(x) && length(x) == 1L && !is.na(x)
   is_object <- function(x) is.list(x) && !is.null(names(x))
   is_array <- function(x) is.list(x) && is.null(names(x)) && length(x) > 0L
   closed <- function(x, required, optional = character()) {
@@ -215,7 +191,16 @@ export_gate <- local({
 
   read_bytes <- function(path) readBin(path, "raw", n = file.size(path))
 
-  # A JSON file's parsed content and its SHA-256, or NULL if it is unreadable.
+  # The SHA-256 of `bytes` with each CRLF read as LF (run.R's rule for its
+  # pins), so an upload that rewrites line endings keeps the hash.
+  lf_sha256 <- function(bytes) {
+    n <- length(bytes)
+    crlf <- if (n > 1L) which(bytes[-n] == as.raw(13L) & bytes[-1L] == as.raw(10L))
+    if (length(crlf)) bytes <- bytes[-crlf]
+    sha256(bytes)
+  }
+
+  # A JSON file's bytes, parsed content and SHA-256, or NULL if it is unreadable.
   read_json_file <- function(path) {
     if (!is_string(path) || !file.exists(path) || dir.exists(path)) {
       return(NULL)
@@ -228,49 +213,47 @@ export_gate <- local({
         text <- rawToChar(bytes)
         Encoding(text) <- "UTF-8"
         doc <- jsonlite::parse_json(text, simplifyVector = FALSE)
-        list(doc = doc, sha256 = sha256(bytes))
+        list(doc = doc, sha256 = sha256(bytes), bytes = bytes)
       },
       error = function(e) NULL,
       warning = function(w) NULL
     )
   }
 
-  # The stock schema this gate reads (`reg_export_gate/schemas/`; the Rust gate
-  # takes it from its compiled-in copy): keep it equal to the schema file's version.
+  # The table file this gate ships and reads, and no other
+  # (`reg_export_gate/schemas/`; the Rust gate compiles the file in): keep the
+  # version and the hash equal to the file's.
   STOCK_SCHEMA <- list(name = "aggregates", version = 6L)
+  STOCK_SCHEMA_SHA256 <- "d5db5b13dc0b76f91a22c10e477c21acb348c5766d7482651a6c76c67855ac3a"
 
-  # The line beside a setup refusal when the project pins another version of
-  # the stock schema than this gate reads, or NULL.
+  is_stock_schema <- function(bytes) identical(lf_sha256(bytes), STOCK_SCHEMA_SHA256)
+
+  # The line beside a setup refusal when the project pins another table file
+  # than this gate reads, or NULL: a schema that is not those bytes, or a policy
+  # naming the shipped schema at another version.
   stale_pin_note <- function(schema, policy) {
     # Never aborts or replaces the refusal it sits beside: a failed read is no note.
     tryCatch(
       {
-        policy_doc <- read_json_file(policy)$doc
-        docs <- list(
-          read_json_file(schema)$doc,
-          if (is_object(policy_doc)) policy_doc$schema
-        )
-        for (d in docs) {
-          if (
-            is_object(d) &&
-              identical(d$name, STOCK_SCHEMA$name) &&
-              is_int(d$version, -.Machine$integer.max) &&
-              d$version != STOCK_SCHEMA$version
-          ) {
-            return(paste0(
-              "this gate reads ",
-              STOCK_SCHEMA$name,
-              " schema version ",
-              STOCK_SCHEMA$version,
-              "; the project pins version ",
-              d$version,
-              ": move the project to the plugin's current pinned files, see ",
-              "\"Schema migrations\" in the regkit plugin's research skill, ",
-              "references/export-gate.md"
-            ))
-          }
+        pin <- read_json_file(policy)$doc
+        pin <- if (is_object(pin)) pin$schema
+        other_version <- is_object(pin) &&
+          identical(pin$name, STOCK_SCHEMA$name) &&
+          is_int(pin$version, -.Machine$integer.max) &&
+          pin$version != STOCK_SCHEMA$version
+        read <- read_json_file(schema)
+        other_file <- !is.null(read) && !is_stock_schema(read$bytes)
+        if (other_file || other_version) {
+          paste0(
+            "this gate reads only the ",
+            STOCK_SCHEMA$name,
+            " schema version ",
+            STOCK_SCHEMA$version,
+            " it ships: move the project to the plugin's current pinned files, see ",
+            "\"Schema migrations\" in the regkit plugin's research skill, ",
+            "references/export-gate.md"
+          )
         }
-        NULL
       },
       error = function(e) NULL,
       warning = function(w) NULL
@@ -288,282 +271,19 @@ export_gate <- local({
     is_array(x) && all(vapply(x, is_string, NA)) && !anyDuplicated(unlist(x))
   }
 
-  # Whether a column's role, type and fields fit together; `col_of` gives a
-  # column of the same file by name. The Rust gate's valid_column.
-  valid_column <- function(col, col_of) {
-    names_role <- function(field, roles) {
-      is_string(field) && !is.null(col_of(field)) && col_of(field)$role %in% roles
-    }
-    given <- function(field) !is.null(col[[field]])
-    optional <- function(field, roles) !given(field) || names_role(col[[field]], roles)
-    count_fields <- given("units") || given("cell_key") || given("persons")
-    statistic_fields <- any(vapply(
-      c("support", "unit_support", "min_support", "parameters", "cells", "dominance", "nonzero"),
-      given,
-      NA
-    ))
-    plain <- !count_fields && !statistic_fields && !given("values") && !given("required")
-    switch(
-      col$role,
-      dimension = !count_fields &&
-        !statistic_fields &&
-        (!given("values") || (col$type == "string" && is_strings(col$values))) &&
-        (!given("required") || is_flag(col$required)),
-      # A check-only column is a truth, a cell key or a dominance share;
-      # valid_columns() checks which, and its type.
-      check_only = plain,
-      review_flag = col$type == "string" && plain,
-      count = ,
-      person_count = col$type == "integer" &&
-        optional("units", "check_only") &&
-        optional("cell_key", "check_only") &&
-        optional("persons", "check_only") &&
-        !(given("units") && identical(col$units, col$cell_key)) &&
-        !statistic_fields &&
-        !given("values") &&
-        !given("required"),
-      statistic = given("support") &&
-        names_role(col$support, c(COUNT_ROLES, "check_only")) &&
-        optional("unit_support", "check_only") &&
-        optional("parameters", "check_only") &&
-        optional("nonzero", "check_only") &&
-        # A magnitude's contributors are counted beside its shares.
-        (!given("dominance") || given("nonzero")) &&
-        (!given("min_support") || is_count(col$min_support)) &&
-        (!given("cells") || is_flag(col$cells)) &&
-        (!given("dominance") ||
-          (is_strings(col$dominance) &&
-            length(col$dominance) == 2L &&
-            all(vapply(col$dominance, names_role, NA, roles = "check_only")))) &&
-        !count_fields &&
-        !given("values") &&
-        !given("required")
-    )
-  }
-
-  valid_columns <- function(file) {
-    columns <- file$columns
-    if (!is_array(columns)) {
-      return(FALSE)
-    }
-    shape <- vapply(
-      columns,
-      function(col) {
-        closed(col, c("name", "type", "role"), COLUMN_FIELDS) &&
-          is_string(col$name) &&
-          grepl(COLUMN_NAME, col$name) &&
-          is_string(col$type) &&
-          col$type %in% names(TYPES) &&
-          is_string(col$role) &&
-          col$role %in% ROLES
-      },
-      NA
-    )
-    if (!all(shape)) {
-      return(FALSE)
-    }
-    names <- vapply(columns, function(col) col$name, "")
-    if (anyDuplicated(names)) {
-      return(FALSE)
-    }
-    col_of <- function(name) {
-      at <- match(name, names)
-      if (is.na(at)) NULL else columns[[at]]
-    }
-    cells <- file$cells
-    if (
-      !is.null(cells) &&
-        !(closed(cells, c("file", "within")) &&
-          is_string(cells$file) &&
-          is_string(cells$within) &&
-          identical(col_of(cells$within)$role, "check_only"))
-    ) {
-      return(FALSE)
-    }
-    # A check-only column is exactly one of a truth, a key (both integers) and
-    # a dominance share (a double), so some rule reads it and as one thing.
-    truths <- c(
-      unlist(lapply(columns, function(col) {
-        unlist(col[c("support", "unit_support", "units", "persons", "parameters", "nonzero")])
-      })),
-      cells$within
-    )
-    keys <- unlist(lapply(columns, function(col) col$cell_key))
-    shares <- unlist(lapply(columns, function(col) unlist(col$dominance)))
-    roles <- vapply(columns, function(col) col$role, "")
-    types <- vapply(columns, function(col) col$type, "")
-    check_only <- roles == "check_only"
-    uses <- (names %in% truths) + (names %in% keys) + (names %in% shares)
-    used <- all(uses[check_only] == 1L) &&
-      all(types[check_only] %in% c("integer", "double")) &&
-      all((types[check_only] == "double") == (names[check_only] %in% shares))
-    # The parameters the degrees-of-freedom and intercept-only rules read.
-    rank <- col_of("rank")
-    parameters <- identical(rank$role, "statistic") && !is.null(rank$parameters) &&
-      identical(col_of("n_obs")$role %in% COUNT_ROLES, TRUE)
-    # At least one column is exported.
-    any(!roles %in% UNPUBLISHED_ROLES) &&
-      sum(roles == "review_flag") <= 1L &&
-      used &&
-      all(vapply(columns, valid_column, NA, col_of = col_of)) &&
-      all(vapply(columns, function(col) is.null(col$cells) || !is.null(cells), NA)) &&
-      # The degrees-of-freedom rule reads parameters on rank beside the n_obs
-      # count only: declared anywhere else, the rule would not run. wald_chi2
-      # names the fit parameters, the fewest of any fit its row rests on, and
-      # only the dedicated fit_params_true (dedicated keeps it to that field):
-      # a test across models with the total, or any count, in their place
-      # would hide an intercept-only fit it spans.
-      all(vapply(columns, function(col) {
-        is.null(col$parameters) ||
-          (col$name == "rank" && identical(col_of("n_obs")$role %in% COUNT_ROLES, TRUE)) ||
-          (col$name == "wald_chi2" && parameters &&
-            identical(col$parameters, "fit_params_true") &&
-            identical(col_of("fit_params_true")$role, "check_only") &&
-            identical(col_of("fit_params_true")$type, "integer"))
-      }, NA)) &&
-      all(vapply(columns, function(col) {
-        col$role != "statistic" || col$name != "wald_chi2" || !is.null(col$parameters)
-      }, NA)) &&
-      # The cluster rules read clusters as a count only: as a statistic
-      # (aggregates version 4), they would not run.
-      all(vapply(columns, function(col) col$name != "clusters" || col$role %in% COUNT_ROLES, NA)) &&
-      # The cluster and intercept-only rules suppress the inference class as
-      # doubles, the intercept-only rule on the parameters rank names beside
-      # n_obs: of another type, or without those parameters, one would publish
-      # where a rule would suppress it. A dimension of those names is published
-      # as staged, under no rule, so it is refused too; a count (the gate
-      # writes it) or an unpublished column is not the figure.
-      all(vapply(columns, function(col) {
-        !col$name %in% INFERENCE_CLASS ||
-          (col$role != "dimension" &&
-            (col$role != "statistic" || (col$type == "double" && parameters)))
-      }, NA)) &&
-      dedicated(file)
-  }
-
-  # Every field of a file that names a column, as the names it reads: a
-  # support resolved through the count it names to that count's truth (any
-  # column with units), then each truth, key, parameter count, share and the
-  # cells' within. The Rust gate's columns_naming.
-  named_in <- function(file) {
-    by_name <- function(name) Find(function(col) identical(col$name, name), file$columns)
-    support_truth <- function(s) {
-      count <- by_name(s)
-      if (!is.null(count) && !is.null(count$units)) count$units else s
-    }
-    c(
-      unlist(lapply(file$columns, function(col) {
-        c(
-          unlist(col[c("unit_support", "units", "persons", "cell_key", "parameters", "nonzero")]),
-          if (!is.null(col$support)) support_truth(col$support),
-          unlist(col$dominance)
-        )
-      })),
-      file$cells$within
-    )
-  }
-
-  # One column, one role (DESIGN.md, "Bindings"): each truth a disclosure rule
-  # reads as one thing only, rank's parameters, wald_chi2's fit parameters, the
-  # n_obs count's rows and the cluster count's clusters, is a column no other
-  # field names, and a statistic's non-zero contributors one that only nonzero
-  # fields name, whatever role the naming columns declare. Shared with a
-  # support or another count, a rule would read the wrong figure: 10 schools
-  # as the parameters of an intercept-only fit. The Rust gate's dedicated.
-  dedicated <- function(file) {
-    named <- named_in(file)
-    field <- function(name, key) {
-      col <- Find(function(col) identical(col$name, name), file$columns)
-      col[[key]]
-    }
-    read <- c(
-      field("rank", "parameters"), field("wald_chi2", "parameters"),
-      field("n_obs", "units"), field("clusters", "units")
-    )
-    nonzero <- unlist(lapply(file$columns, function(col) col$nonzero))
-    all(vapply(read, function(truth) sum(named == truth) == 1L, NA)) &&
-      all(vapply(nonzero, function(truth) sum(named == truth) == sum(nonzero == truth), NA))
-  }
-
-  # The support file a file's `cells` names: another file of the schema that
-  # names no cells itself, with a string dimension `cell` and exactly one
-  # count. Each of its other dimensions that the naming file has is a
-  # dimension there of the same type. The Rust gate's valid_cells.
-  valid_cells <- function(files, file) {
-    if (is.null(file$cells)) {
-      return(TRUE)
-    }
-    names <- vapply(files, function(f) f$name, "")
-    at <- match(file$cells$file, names)
-    if (is.na(at) || identical(names[[at]], file$name)) {
-      return(FALSE)
-    }
-    support <- files[[at]]
-    col_in <- function(f, name) Filter(function(c) identical(c$name, name), f$columns)
-    cell <- col_in(support, CELL)
-    dims <- Filter(function(c) c$role == "dimension" && c$name != CELL, support$columns)
-    shared <- vapply(dims, function(d) {
-      own <- col_in(file, d$name)
-      !length(own) || (own[[1L]]$role == "dimension" && own[[1L]]$type == d$type)
-    }, NA)
-    is.null(support$cells) &&
-      sum(vapply(support$columns, function(c) c$role %in% COUNT_ROLES, NA)) == 1L &&
-      length(cell) == 1L &&
-      cell[[1L]]$role == "dimension" &&
-      cell[[1L]]$type == "string" &&
-      all(shared)
-  }
-
   load_schema <- function(path) {
     where <- if (is_string(path)) basename(path) else NA_character_
     read <- read_json_file(path)
     if (is.null(read)) {
       refuse("setup", list(finding("schema_unreadable", where)))
     }
-    s <- read$doc
-    if (!is_object(s) || !identical(s$format, "reg-export-gate/schema")) {
-      refuse("setup", list(finding("schema_invalid", where)))
-    }
-    if (!identical(s$format_version, 1L)) {
-      refuse("setup", list(finding("schema_version", where)))
-    }
-    if (
-      is_array(s$files) &&
-        any(vapply(
-          s$files,
-          function(f) is_object(f) && identical(f$name, RECEIPT),
-          NA
-        ))
-    ) {
-      refuse("setup", list(finding("schema_reserved_name", where)))
-    }
-    ok <- closed(
-      s,
-      c("format", "format_version", "name", "version", "files"),
-      "description"
-    ) &&
-      is_string(s$name) &&
-      grepl(SLUG, s$name) &&
-      is_count(s$version) &&
-      is_array(s$files) &&
-      all(vapply(
-        s$files,
-        function(f) {
-          closed(f, c("name", "columns"), c("cells", "description")) &&
-            is_string(f$name) &&
-            grepl(FILE_NAME, f$name) &&
-            valid_columns(f)
-        },
-        NA
-      ))
-    ok <- ok && all(vapply(s$files, valid_cells, NA, files = s$files))
-    if (!ok || anyDuplicated(vapply(s$files, function(f) f$name, ""))) {
+    if (!is_stock_schema(read$bytes)) {
       refuse("setup", list(finding("schema_invalid", where)))
     }
     list(
-      name = s$name,
-      version = s$version,
-      files = s$files,
+      name = read$doc$name,
+      version = read$doc$version,
+      files = read$doc$files,
       sha256 = read$sha256
     )
   }
@@ -740,52 +460,6 @@ export_gate <- local({
         contributors
     ) {
       refuse("setup", list(finding("policy_schema_mismatch", where)))
-    }
-    # Every count names its truth and its cell key: the gate writes it from them.
-    for (f in schema$files) {
-      for (col in f$columns) {
-        if (col$role %in% COUNT_ROLES && (is.null(col$units) || is.null(col$cell_key))) {
-          refuse("setup", list(finding("units_required", f$name, col$name)))
-        }
-      }
-    }
-    # A public unit's count drops only its own noise and floor: every n_units
-    # the list can reach (beside a string unit) must be a count of units on its
-    # persons, which keep their floor, and its truth named by nothing but its
-    # own units and statistics' unit_support, whatever role the naming columns
-    # declare (another count of any role, a persons link or a support reads it
-    # as persons), or the exact count would publish persons.
-    if (length(p$exact_units)) {
-      for (f in schema$files) {
-        col_of <- function(name) Filter(function(col) identical(col$name, name), f$columns)
-        unit <- col_of("unit")
-        has_unit <- length(unit) &&
-          identical(unit[[1L]]$role, "dimension") &&
-          identical(unit[[1L]]$type, "string")
-        n_units <- col_of("n_units")
-        if (has_unit && length(n_units) && n_units[[1L]]$role %in% COUNT_ROLES) {
-          col <- n_units[[1L]]
-          # Its truth is named only as its own units and as a statistic's
-          # unit_support, whatever role the naming columns declare: any other
-          # field naming it (another count of any role, a persons link, a
-          # support) reads it as persons.
-          named <- named_in(f)
-          unit_supports <- unlist(lapply(f$columns, function(c) c$unit_support))
-          shared <- sum(named == col$units) - sum(unit_supports == col$units) > 1L
-          # Its persons are the truth of a gate-written n_persons in the same
-          # file: a swap with no person count beside it leaves nothing else
-          # naming the persons' truth, so only that binding shows the persons
-          # are persons.
-          n_persons <- col_of("n_persons")
-          floored <- length(n_persons) &&
-            n_persons[[1L]]$role %in% COUNT_ROLES &&
-            !is.null(n_persons[[1L]]$units) &&
-            identical(n_persons[[1L]]$units, col$persons)
-          if (col$role != "count" || is.null(col$persons) || shared || !floored) {
-            refuse("setup", list(finding("exact_units_without_persons", f$name, col$name)))
-          }
-        }
-      }
     }
     list(
       name = p$name,
@@ -2405,11 +2079,7 @@ export_gate <- local({
     files <- sort(enc2utf8(files), method = "radix")
     if (any(grepl("\n", files, fixed = TRUE))) stop("source_hash: a name holding a newline")
     lines <- vapply(files, function(f) {
-      bytes <- read_bytes(file.path(root, f))
-      n <- length(bytes)
-      crlf <- if (n > 1L) which(bytes[-n] == as.raw(13L) & bytes[-1L] == as.raw(10L))
-      if (length(crlf)) bytes <- bytes[-crlf]
-      paste0(sha256(bytes), "  ", f, "\n")
+      paste0(lf_sha256(read_bytes(file.path(root, f))), "  ", f, "\n")
     }, "")
     sha256(charToRaw(enc2utf8(paste(lines, collapse = ""))))
   }

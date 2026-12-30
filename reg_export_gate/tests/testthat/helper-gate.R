@@ -282,15 +282,39 @@ run_gate <- function(
   sub("^refused: ", "", as.vector(line))
 }
 
-# The case's approved export: its `candidate` passed through the same gate
-# (under its own `schema` and `policy`, else the case's) into `baseline/`,
-# beside the case's output, so the two runs share one diagnostics folder and a
-# refused case shows that no earlier review is left there. `tamper` names a
-# file that then gets one byte more. Hashes differ between the gates, so the
-# receipt named is the one this gate wrote.
+# The case's approved export in `baseline/`, beside the case's output, so the
+# two runs share one diagnostics folder and a refused case shows that no earlier
+# review is left there. It is its `candidate` passed through the same gate (under
+# its own `schema` and `policy`, else the case's), or its ready-made `export`
+# beside its `receipt`, as a gate with another table file sealed it. `tamper`
+# names a file that then gets one byte more. Hashes differ between the gates, so
+# the receipt named is the one written here.
 make_baseline <- function(gate_bin, root, case_dir, spec, schema, policy) {
-  staging <- file.path(root, "baseline-staging")
   folder <- file.path(root, "baseline")
+  if (is.null(spec$export)) {
+    run_baseline(gate_bin, root, folder, case_dir, spec, schema, policy)
+  } else {
+    materialize(folder, spec$export)
+    receipt <- spec$receipt
+    receipt$files <- lapply(names(spec$export), function(name) {
+      list(name = name, sha256 = unname(tools::sha256sum(file.path(folder, name))))
+    })
+    writeLines(
+      jsonlite::toJSON(receipt, auto_unbox = TRUE),
+      file.path(folder, "receipt.json")
+    )
+  }
+  receipt <- unname(tools::sha256sum(file.path(folder, "receipt.json")))
+  if (!is.null(spec$tamper)) {
+    path <- file.path(folder, spec$tamper)
+    writeBin(c(read_raw(path), as.raw(0L)), path)
+  }
+  list(folder = folder, receipt = receipt)
+}
+
+# `spec`'s candidate passed through the gate into `folder`.
+run_baseline <- function(gate_bin, root, folder, case_dir, spec, schema, policy) {
+  staging <- file.path(root, "baseline-staging")
   materialize(staging, spec$candidate)
   own <- function(path, default) {
     if (is.null(path)) default else file.path(case_dir, path)
@@ -307,12 +331,6 @@ make_baseline <- function(gate_bin, root, case_dir, spec, schema, policy) {
     got <- if (length(code) == 0L) "<empty>" else paste(code, collapse = ",")
     stop(sprintf("baseline run refused (gate=%s, code=%s)", gate_bin, got))
   }
-  receipt <- unname(tools::sha256sum(file.path(folder, "receipt.json")))
-  if (!is.null(spec$tamper)) {
-    path <- file.path(folder, spec$tamper)
-    writeBin(c(read_raw(path), as.raw(0L)), path)
-  }
-  list(folder = folder, receipt = receipt)
 }
 
 run_case <- function(name, gate_bin = "R") {

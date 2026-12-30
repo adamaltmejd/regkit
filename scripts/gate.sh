@@ -245,11 +245,26 @@ r() {
 		"R_LIBS_USER=$r_lib"
 		"R_LIBS_SITE=$r_lib"
 	)
-	run "${r_env[@]}" Rscript -e 'testthat::test_dir("reg_export_gate/tests/testthat", stop_on_failure = TRUE)' &&
-		run "${r_env[@]}" Rscript -e 'testthat::test_dir("reg_mona_runner/tests/testthat", stop_on_failure = TRUE)' &&
+	# The export gate's corpus is the longest of these and needs no build, so it runs
+	# beside the others, to keep CI's `r` job inside its limit; its output follows theirs.
+	local corpus_log corpus corpus_rc=0 rest_rc=0
+	corpus_log=$(mktemp "${TMPDIR:-/tmp}/gate-corpus.XXXXXX") || return 1
+	run "${r_env[@]}" Rscript -e 'testthat::test_dir("reg_export_gate/tests/testthat", stop_on_failure = TRUE)' \
+		>"$corpus_log" 2>&1 &
+	corpus=$!
+	run "${r_env[@]}" Rscript -e 'testthat::test_dir("reg_mona_runner/tests/testthat", stop_on_failure = TRUE)' &&
 		run "${r_env[@]}" cargo test -p reg-mock --test describe --locked -- --ignored &&
 		run cargo build -p reg-export-gate --locked &&
-		run "${r_env[@]}" Rscript "$ROOT/reg_export_gate/tests/parity.R" "$BIN/reg-export-gate"
+		run "${r_env[@]}" Rscript "$ROOT/reg_export_gate/tests/parity.R" "$BIN/reg-export-gate" ||
+		rest_rc=1
+	wait "$corpus" || corpus_rc=$?
+	cat "$corpus_log"
+	rm -f "$corpus_log"
+	if [ "$corpus_rc" -ne 0 ]; then
+		fail "the export gate's R suite failed (exit $corpus_rc)"
+		return 1
+	fi
+	return "$rest_rc"
 }
 
 regen() {

@@ -100,7 +100,8 @@ disposable income by sex and year. Read it as a pattern: `src/q001.R`, `src/pipe
    the keys `read_keys(cell_keys)` reads once per step), every statistic as computed with
    its `nonzero_true` (`dominance_shares()`; the gate suppresses a mean on 1 or 2 persons
    with a non-zero value),
-   the minimal set only, and an optional `review_flag`. The gate perturbs, suppresses
+   the minimal set only, and an optional `review_flag`. A figure no table holds is left
+   out: tell the researcher and ask. The gate perturbs, suppresses
    and rounds; nothing in the project does ([export-gate.md](references/export-gate.md),
    "The disclosure policy"). For a regression, `term_counts()` gives every staged
    term's truths and keys and its support cells from the cells the pipeline declares
@@ -358,7 +359,7 @@ says.
 - [export-gate.md](references/export-gate.md): the gate, its pins, the disclosure
   policy, every rule that refuses or suppresses, cell keys, importing, the derived figures,
   what changed per version.
-- [own-schema.md](references/own-schema.md): a schema or policy of the project's own.
+- [own-policy.md](references/own-policy.md): a policy of the project's own.
 - [mona.md](references/mona.md): a project on MONA.
 - [mona-review.md](references/mona-review.md): the researcher's review of an export on MONA,
   to hand over as it is.

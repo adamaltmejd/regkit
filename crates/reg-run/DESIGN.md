@@ -749,7 +749,8 @@ cell key, and a small cell never refuses a run.
 - **The schema and policy files come from the server config,** never from the commit.
   The config names each per project, with no default: a **stock** file by its name
   (`policy = "aggregates-min10"`), one of the files the pinned gate ships ("The gate
-  pin"), or a hand-written file by its absolute **path**. Stock files are the
+  pin"), or a file by its absolute **path**: a hand-written policy, or a schema holding the
+  shipped table file's bytes, the only one the gate reads. Stock files are the
   toolkit's, so a schema or policy release reaches a server with its gate, by `reg-run
   update`, with no hand copy and no config edit; a path is the admin's own file
   (maintainer, 2026-12-18, plan `gate-files`, Q2 to Q5). A config that names a stock
