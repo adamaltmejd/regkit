@@ -9,9 +9,10 @@ description: Set up a Swedish register research project folder so an agent can w
 
 # Project setup
 
-Setup prepares the folder. It does no research: it proposes no research questions,
-writes no analysis and runs no pipeline. The `research` skill does that work afterwards,
-and the first mock run happens there.
+Setup prepares the folder. It does no research: it proposes no research questions and
+writes no analysis. Its one run is of the empty pipeline, to check the tooling (section 3,
+item 9). The `research` skill does that work afterwards, and the first run on mock data
+happens there.
 
 The row-level data is on a server no agent runs on: MONA, or a private server with the
 toolkit's runner (`reg-run`). The agent works in the project folder, on code, catalog
@@ -54,7 +55,8 @@ question, later.
 
 ## 2. Git
 
-- **An empty folder**: `git init`, and one commit when setup is done. A folder holding
+- **An empty folder**: `git init`, one commit before the run of item 9 and one when setup
+  is done. A folder holding
   only the `.claude/settings.json` that installing the plugin for the project wrote is
   empty too: commit that file with the rest.
 - **A clean Git repository**: work in it, one commit per step below.
@@ -170,6 +172,14 @@ results/   approved exports: MONA by date, committed; runner by run, ignored but
    Write the `permissions.deny` rules that make Claude Code refuse the folder, and set the
    runner's address, as [references/runner-setup.md](references/runner-setup.md), "The
    runner session", says.
+9. **A run of the empty pipeline**, so that a fault in the setup (packages, pins, the
+   gate) shows now and not at the first analysis. Make the empty folder
+   `.regkit/mock-data/`, commit what is written (`reg-run local` needs a commit) and run
+   `Rscript run.R` (MONA) or `reg-run local pipeline` (a runner). The gate passes, with no
+   rows in any file: `run.R` ends with its `SOURCE ID` and `BASELINE` lines, `reg-run
+   local` with `awaiting_review`. Fix a failure before going on. When a tool it needs is
+   missing, say which, and that this run remains. An existing project with code of its own
+   in `src/`, a ported `targets` project and a project of row-level files only skip it.
 
 Projects use R: the template is R, and reads Parquet files. The toolkit supports no
 other language. If the user's analysis is in another language, say so before writing
@@ -212,6 +222,7 @@ Setup ends with the data, in this order:
 2. The `mock-data` skill writes mock files shaped like the delivery, in
    `.regkit/mock-data/` laid out as the server's input folder is.
 
-Then report: what was written, what is still missing (an empty `DATA_DIR`, an undecided
-part of `RESEARCH.md`), and that the `research` skill takes the first question. Nothing
-has run yet, and nothing in the folder has been checked against real data.
+Then report: what was written, whether the empty pipeline passed, what is still missing
+(an empty `DATA_DIR`, an undecided part of `RESEARCH.md`), and that the `research` skill
+takes the first question. No analysis has run yet, and nothing in the folder has been
+checked against real data.
