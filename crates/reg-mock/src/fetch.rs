@@ -655,9 +655,9 @@ pub struct Fetched {
 /// the saved set (`mixed_generations` when the catalog was redeployed during the fetch).
 ///
 /// With `order_file` (mode `materialize` only), the order file itself, the answer's
-/// `data`, is also written there once the answers are saved and checked: the file the
-/// steward's extract runner reads, which the saved answer, wrapped with its `meta`, is
-/// not (#2679). `order_file_in_answers` when it would land inside `out`.
+/// `data`, is also written there once the answers are checked, before they are saved: the
+/// file the steward's extract runner reads, which the saved answer, wrapped with its
+/// `meta`, is not (#2679). `order_file_in_answers` when it would land inside `out`.
 pub fn fetch(
     catalog: &Catalog,
     project: &Value,
@@ -837,11 +837,13 @@ fn fetch_answers(
     let staged = load_staged(out, &saved)?;
     let (rows, changes) = report_changes(out, &previous, &checked, &meta, &logical, &staged)?;
     previous.keep(out).map_err(|r| vec![r])?;
-    replace_answers(out, &saved)?;
-    order_table::write(out, &meta, &rows).map_err(|r| vec![r])?;
+    // Before the saved answers and table move: after a failed write, the next fetch still
+    // compares, and reports.
     if let Some((path, text)) = bare {
         std::fs::write(path, text).map_err(|e| io(path, &e))?;
     }
+    replace_answers(out, &saved)?;
+    order_table::write(out, &meta, &rows).map_err(|r| vec![r])?;
     Ok(Fetched {
         answers,
         kept,

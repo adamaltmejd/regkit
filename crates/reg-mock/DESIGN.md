@@ -205,7 +205,8 @@ the fetch with the server's `catalog_mismatch`; fetch has no check of its own.
   `catalog_unreadable`.
 - **Order file** (#2679): with `--order-file FILE` (mode `materialize` only, a usage
   error otherwise), fetch also writes the order answer's `data` to `FILE`, the order file
-  a steward's extract runner reads, once the answers are saved and checked. The saved
+  a steward's extract runner reads, once the answers are checked and before the saved
+  ones are replaced, so a failed write loses no change. The saved
   `manifest.json` stays the answer as the catalog sent it, wrapped with its `meta` (the
   catalog generation `compile` checks), which the runner refuses; the order file is the
   one a project hands over. An order file inside `DIR` is refused before any write
