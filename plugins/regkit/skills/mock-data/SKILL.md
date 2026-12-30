@@ -81,10 +81,10 @@ the project it was made from: run `fetch` with `--order-file` again before you h
 over if `project_data.json` has changed.
 
 `fetch` also writes `order_table.csv` there, one row for each ordered column and stretch of
-days. When a later catalog release changes what the project orders, it writes
-`order_changes.txt` beside it, one line a change as `source.column (years): what`, and
-says so on stderr; a file it did not mention is from an earlier fetch. Read the whole
-report and act on each line:
+days under a first line that names the catalog; commit it, and do not edit it. When a later
+catalog release changes what the project orders, it writes `order_changes.txt` beside it,
+one line a change as `source.column (years): what`, and says so on stderr; a file it did not
+mention is from an earlier fetch. Read the whole report and act on each line:
 
 | The line says                                  | What to do                                                                     |
 | ---------------------------------------------- | ------------------------------------------------------------------------------ |

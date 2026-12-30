@@ -1,11 +1,11 @@
 //! The order table (DESIGN.md, "Fetch"): one row per ordered column and stretch of days,
 //! kept beside the saved answers, and what a catalog release changed in it.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use reg_core::days::{self, Span};
-use reg_core::issue::Period;
+use reg_core::issue::iso_day;
 use reg_core::manifest::Manifest;
 use reg_core::project::{CatalogSource, ProjectData, Source};
 use serde::{Deserialize, Serialize};
@@ -24,12 +24,13 @@ const ALWAYS: Span = (i64::MIN, i64::MAX);
 
 /// A fact the order or the segments do not state is an empty string.
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Row {
     source: String,
     table: String,
     release: String,
     column: String,
-    /// The first and last day, both blank for a timeless table.
+    /// The first and last day, blank for an open end.
     from: String,
     to: String,
     variable: String,
@@ -48,12 +49,11 @@ pub(crate) struct Row {
 
 impl Row {
     fn span(&self) -> Span {
-        span(&Period {
-            start: Some(self.from.clone()).filter(|d| !d.is_empty()),
-            end: Some(&self.to)
-                .filter(|d| !d.is_empty())
-                .map(|d| reg_core::next_iso_day(d)),
-        })
+        let day = reg_core::iso_day_number;
+        (
+            day(&self.from).unwrap_or(ALWAYS.0),
+            day(&self.to).map_or(ALWAYS.1, |d| d + 1),
+        )
     }
 
     /// One column of one release; the catalog may change only a name's letter case.
@@ -62,26 +62,19 @@ impl Row {
     }
 }
 
-fn span(period: &Period) -> Span {
-    let day = |d: &Option<String>, open| {
-        d.as_deref()
-            .and_then(reg_core::iso_day_number)
-            .unwrap_or(open)
+/// The first and last day of `span`, blank for an open end.
+fn bounds((a, b): Span) -> (String, String) {
+    let first = if a == ALWAYS.0 {
+        String::new()
+    } else {
+        iso_day(a)
     };
-    (day(&period.start, ALWAYS.0), day(&period.end, ALWAYS.1))
-}
-
-fn iso(day: i64) -> String {
-    let (y, m, d) = reg_core::civil_from_days(day);
-    format!("{y:04}-{m:02}-{d:02}")
-}
-
-/// The stretches between consecutive bounds of `spans`: none of them starts or ends
-/// inside one.
-fn stretches(spans: impl IntoIterator<Item = Span>) -> Vec<Span> {
-    let bounds: BTreeSet<i64> = spans.into_iter().flat_map(|(a, b)| [a, b]).collect();
-    let bounds: Vec<i64> = bounds.into_iter().collect();
-    bounds.windows(2).map(|w| (w[0], w[1])).collect()
+    let last = if b == ALWAYS.1 {
+        String::new()
+    } else {
+        iso_day(b - 1)
+    };
+    (first, last)
 }
 
 fn holds(span: Span, (a, b): Span) -> bool {
@@ -92,35 +85,9 @@ fn yes_no(flag: Option<bool>) -> String {
     flag.map_or("", |f| if f { "yes" } else { "no" }).to_owned()
 }
 
-/// (source, table, release, column, variable).
-type ColumnId<'a> = [&'a str; 5];
-
-/// What the order says of one column: its entries and its row-key stretches, the latter
-/// with the variable's name.
-#[derive(Default)]
-struct Ordered<'a> {
-    entries: Vec<(Span, &'a Entry)>,
-    keys: Vec<(Span, &'a str)>,
-}
-
-fn ordered_columns(order: &LogicalOrder) -> BTreeMap<ColumnId<'_>, Ordered<'_>> {
-    let mut columns: BTreeMap<ColumnId, Ordered> = BTreeMap::new();
-    for e in &order.entries {
-        let release = e.release.as_deref().unwrap_or_default();
-        let id = [&e.source, &e.table, release, &e.spelling, &e.variable];
-        let entry = (span(&e.period), e);
-        columns.entry(id).or_default().entries.push(entry);
-    }
-    for k in &order.row_keys {
-        let release = k.release.as_deref().unwrap_or_default();
-        for c in &k.columns {
-            let id = [&k.source, &k.table, release, &c.spelling, &c.variable];
-            let key = (span(&k.period), c.variable_name.as_str());
-            columns.entry(id).or_default().keys.push(key);
-        }
-    }
-    columns
-}
+/// What the order says of one column: its entries, and its row-key stretches with the
+/// variable's name.
+type Ordered<'a> = (Vec<(Span, &'a Entry)>, Vec<(Span, &'a str)>);
 
 /// The table of `order`. A row key's type, value set and classification come from its
 /// segments, since the order gives only its name. `manifest` is a steward's order file,
@@ -130,7 +97,23 @@ pub(crate) fn build(
     segments: &[Segment],
     manifest: Option<&Manifest>,
 ) -> Vec<Row> {
-    ordered_columns(order)
+    // (source, table, release, column, variable).
+    let mut columns: BTreeMap<[&str; 5], Ordered> = BTreeMap::new();
+    for e in &order.entries {
+        let release = e.release.as_deref().unwrap_or_default();
+        let id = [&e.source, &e.table, release, &e.spelling, &e.variable];
+        let entry = (e.period.days(ALWAYS), e);
+        columns.entry(id).or_default().0.push(entry);
+    }
+    for k in &order.row_keys {
+        let release = k.release.as_deref().unwrap_or_default();
+        for c in &k.columns {
+            let id = [&k.source, &k.table, release, &c.spelling, &c.variable];
+            let key = (k.period.days(ALWAYS), c.variable_name.as_str());
+            columns.entry(id).or_default().1.push(key);
+        }
+    }
+    columns
         .into_iter()
         .flat_map(|(id, ordered)| column_rows(id, &ordered, segments, manifest))
         .collect()
@@ -138,74 +121,84 @@ pub(crate) fn build(
 
 /// One column's rows: one for each stretch of days over which its facts are the same.
 fn column_rows(
-    id: ColumnId,
-    ordered: &Ordered,
+    [source, table, release, column, variable]: [&str; 5],
+    (entries, keys): &Ordered,
     segments: &[Segment],
     manifest: Option<&Manifest>,
 ) -> Vec<Row> {
-    let [source, table, release, column, variable] = id;
     let fold = reg_core::fold_identity(column);
+    let named = |name: &str| reg_core::fold_identity(name) == fold;
     let other_release = |theirs: Option<&str>| {
         !release.is_empty() && theirs.is_some_and(|theirs| theirs != release)
     };
+    // Other tables' too: a row key carried from one has no segment on this one.
     let segments: Vec<(Span, &Segment)> = segments
         .iter()
-        .filter(|s| s.variable == variable && s.table == table)
-        .filter(|s| !other_release(s.release.as_deref()))
-        .map(|s| (span(&s.period), s))
+        .filter(|s| s.variable == variable)
+        .filter(|s| s.table != table || !other_release(s.release.as_deref()))
+        .map(|s| (s.period.days(ALWAYS), s))
         .collect();
-    let stored: Vec<(Span, &str)> = manifest
+    // The order names a steward's column as its files do, or (a slot family) as the
+    // catalog does: the files' name first.
+    let mut stored: Vec<(bool, Span, &str)> = manifest
         .iter()
         .flat_map(|m| &m.files)
         .flat_map(|f| &f.columns)
         .flat_map(|c| c.refs.iter().map(move |r| (c, r)))
-        .filter(|(_, r)| {
+        .filter(|(c, r)| {
             r.source == source
                 && r.table == table
                 && r.variable.as_deref() == Some(variable)
                 && !other_release(r.release.as_deref())
-                && reg_core::fold_identity(&r.spelling) == fold
+                && (named(&c.name) || named(&r.spelling))
         })
-        .filter_map(|(c, r)| Some((span(&r.period), c.storage.dtype.as_deref()?)))
+        .filter_map(|(c, r)| {
+            let dtype = c.storage.dtype.as_deref()?;
+            Some((!named(&c.name), r.period.days(ALWAYS), dtype))
+        })
         .collect();
-    let spans = (ordered.entries.iter().map(|e| e.0))
-        .chain(ordered.keys.iter().map(|k| k.0))
+    stored.sort_by_key(|s| s.0);
+    let spans = (entries.iter().map(|e| e.0))
+        .chain(keys.iter().map(|k| k.0))
         .chain(segments.iter().map(|s| s.0))
-        .chain(stored.iter().map(|s| s.0));
+        .chain(stored.iter().map(|s| s.1));
     let mut built: Vec<(Span, Row)> = Vec::new();
-    for at in stretches(spans) {
-        let entry = ordered.entries.iter().find(|e| holds(e.0, at)).map(|e| e.1);
-        let key = ordered.keys.iter().find(|k| holds(k.0, at)).map(|k| k.1);
+    for at in days::slices(spans) {
+        let entry = entries.iter().find(|e| holds(e.0, at)).map(|e| e.1);
+        let key = keys.iter().find(|k| holds(k.0, at)).map(|k| k.1);
         let Some(name) = entry.map(|e| e.variable_name.as_str()).or(key) else {
             continue;
         };
-        // A steward's parallel files can differ: the row's own column, then its
-        // release.
+        // This table's (as `compile`, another's only for a column that is no binding), a
+        // steward's parallel files by the row's own column, then by release.
         let segment = segments
             .iter()
-            .filter(|s| holds(s.0, at))
+            .filter(|s| holds(s.0, at) && (s.1.table == table || entry.is_none()))
             .map(|s| s.1)
             .max_by_key(|s| {
-                let own = s.column.as_deref().map(reg_core::fold_identity);
-                (own.as_ref() == Some(&fold), s.release.is_some())
+                let own = s.column.as_deref().is_some_and(named);
+                (s.table == table, own, s.release.is_some())
             });
-        let dtype = stored.iter().find(|s| holds(s.0, at)).map(|s| s.1);
-        let dtype = dtype.or_else(|| match entry {
-            Some(e) => e.dtype.as_deref(),
-            None => segment.and_then(|s| s.dtype.as_deref()),
-        });
-        let value_set = match entry {
-            Some(e) => e.value_set.as_ref(),
-            None => segment.and_then(|s| s.value_set.as_ref()),
+        let (dtype, value_set, classification) = match entry {
+            Some(e) => (
+                e.dtype.as_deref(),
+                e.value_set.as_ref(),
+                e.classification.as_deref(),
+            ),
+            None => (
+                segment.and_then(|s| s.dtype.as_deref()),
+                segment.and_then(|s| s.value_set.as_ref()),
+                segment.and_then(|s| s.classification.as_deref()),
+            ),
         };
-        let classification = match entry {
-            Some(e) => e.classification.as_deref(),
-            None => segment.and_then(|s| s.classification.as_deref()),
-        };
+        let dtype = stored
+            .iter()
+            .find(|s| holds(s.1, at))
+            .map(|s| s.2)
+            .or(dtype);
         let date_form = segment
             .and_then(|s| s.date_encoding)
             .and_then(|e| serde_json::to_value(e).ok()?.as_str().map(str::to_owned));
-        let code_spelling = segment.and_then(|s| s.code_spelling);
         let row = Row {
             source: source.to_owned(),
             table: table.to_owned(),
@@ -222,7 +215,9 @@ fn column_rows(
             identifier: yes_no(segment.and_then(|s| s.identifier)),
             sensitive: yes_no(segment.and_then(|s| s.sensitive)),
             date_form: date_form.unwrap_or_default(),
-            code_spelling: code_spelling.map_or_default(|c| c.as_str().to_owned()),
+            code_spelling: segment
+                .and_then(|s| s.code_spelling)
+                .map_or_default(|c| c.as_str().to_owned()),
         };
         match built.last_mut() {
             Some((last, held)) if last.1 == at.0 && *held == row => last.1 = at.1,
@@ -231,11 +226,8 @@ fn column_rows(
     }
     built
         .into_iter()
-        .map(|((a, b), mut row)| {
-            if (a, b) != ALWAYS {
-                row.from = iso(a);
-                row.to = iso(b - 1);
-            }
+        .map(|(span, mut row)| {
+            (row.from, row.to) = bounds(span);
             row
         })
         .collect()
@@ -243,7 +235,7 @@ fn column_rows(
 
 /// What the answers folder held before a fetch replaces it.
 pub(crate) struct Previous {
-    /// The order answer's `meta`: the catalog it was asked.
+    /// The `meta` of the catalog the rows came from.
     meta: Option<Value>,
     project: Option<ProjectData>,
     /// The saved table, else one built from a saved logical order; `None` when there is
@@ -264,31 +256,47 @@ impl Previous {
         // and no table of their own.
         let answers = load_answers(out).ok();
         let table = out.join(TABLE);
-        let rows = if table.exists() {
-            let read = csv::Reader::from_path(&table)
-                .and_then(|mut r| r.deserialize().collect::<Result<Vec<Row>, _>>());
-            Some(read.map_err(|e| {
+        // The table names its own catalog: an interrupted fetch can leave newer answers
+        // beside it.
+        let (meta, rows) = if table.exists() {
+            let (meta, rows) = read(&table).map_err(|e| {
                 Refusal::new(
                     "answer_invalid",
                     table.display().to_string(),
-                    format!("not as `reg-mock fetch` wrote it ({e}): delete it and fetch again"),
+                    format!(
+                        "not as `reg-mock fetch` wrote it ({e}): restore the committed file, \
+                         or delete it and fetch again"
+                    ),
                 )
-            })?)
+            })?;
+            (Some(meta), Some(rows))
         } else {
-            answers.as_ref().and_then(|a| match &a.order {
+            let order = json("order.json").or_else(|| json("manifest.json"));
+            let rows = answers.as_ref().and_then(|a| match &a.order {
                 Order::Logical(order) => Some(build(order, &a.segments, None)),
                 Order::Delivery(_) => None,
-            })
+            });
+            (
+                order.and_then(|mut a| a.get_mut("meta").map(Value::take)),
+                rows,
+            )
         };
-        let project =
-            json(crate::compile::FETCHED_PROJECT).and_then(|p| reg_core::project::check(&p).ok());
-        let order = json("order.json").or_else(|| json("manifest.json"));
         Ok(Self {
-            meta: order.and_then(|mut a| a.get_mut("meta").map(Value::take)),
-            project,
+            meta,
+            project: json(crate::compile::FETCHED_PROJECT)
+                .and_then(|p| reg_core::project::check(&p).ok()),
             rows,
             values: answers.map_or_default(|a| a.values),
         })
+    }
+
+    /// Write the table of the saved answers where there is none yet, before they are
+    /// replaced.
+    pub(crate) fn keep(&self, out: &Path) -> Result<(), Refusal> {
+        match (&self.meta, &self.rows) {
+            (Some(meta), Some(rows)) if !out.join(TABLE).exists() => write(out, meta, rows),
+            _ => Ok(()),
+        }
     }
 
     /// The report of what changed from these answers to `rows`, one line a change;
@@ -314,14 +322,13 @@ impl Previous {
         }
         // (source, column, release, what) → the days it holds on.
         let mut found: BTreeMap<(&str, &str, &str, String), Vec<Span>> = BTreeMap::new();
-        for source in &project.sources {
-            let Source::Catalog(now) = source else {
-                continue;
-            };
+        for now in project.sources.iter().filter_map(Source::catalog) {
             let before = self
                 .project
-                .as_ref()
-                .and_then(|p| catalog_source(p, &now.name));
+                .iter()
+                .flat_map(|p| &p.sources)
+                .filter_map(Source::catalog)
+                .find(|s| s.name == now.name);
             // The days both projects ask for: others are the project's own edit.
             let mut asked = asked(now);
             if let Some(before) = before {
@@ -333,8 +340,15 @@ impl Previous {
                 continue;
             }
             let new = of_source(rows, &now.name);
-            let bounds = old.iter().chain(&new).map(|r| r.0);
-            for at in stretches(bounds.chain(asked.iter().copied())) {
+            let binds = |source: &CatalogSource, variable: &str| {
+                source
+                    .catalog_bindings()
+                    .any(|(_, b)| b.variable == variable)
+            };
+            let has =
+                |rows: &[(Span, &Row)], row: &Row| rows.iter().any(|r| r.1.key() == row.key());
+            let ends = old.iter().chain(&new).map(|r| r.0);
+            for at in days::slices(ends.chain(asked.iter().copied())) {
                 if !asked.iter().any(|&a| holds(a, at)) {
                     continue;
                 }
@@ -345,13 +359,14 @@ impl Previous {
                         .or_default()
                         .push(at);
                 };
-                let mut renamed_to = Vec::new();
+                // The keys of `is` that a row of `was` was compared with.
+                let mut met = Vec::new();
                 for &o in &was {
                     let same = is
                         .iter()
                         .filter(|n| n.key() == o.key())
                         .max_by_key(|n| n.variable == o.variable);
-                    // The new column of a variable whose old one is gone: a rename.
+                    // Else the new column of its variable: a rename.
                     let renamed = || {
                         is.iter().find(|n| {
                             n.release == o.release
@@ -359,12 +374,8 @@ impl Previous {
                                 && !was.iter().any(|w| w.key() == n.key())
                         })
                     };
-                    if let Some(&n) = same {
-                        for what in differences(o, n, &self.values, values) {
-                            say(o, what);
-                        }
-                    } else if let Some(&n) = renamed() {
-                        renamed_to.push(n.key());
+                    if let Some(&n) = same.or_else(renamed) {
+                        met.push(n.key());
                         for what in differences(o, n, &self.values, values) {
                             say(o, what);
                         }
@@ -374,11 +385,10 @@ impl Previous {
                     }
                 }
                 for &n in &is {
-                    let held = was.iter().any(|o| o.key() == n.key());
                     let own_edit = n.is_key != "yes"
                         && !has(&old, n)
                         && before.is_some_and(|b| !binds(b, &n.variable));
-                    if !held && !renamed_to.contains(&n.key()) && !own_edit {
+                    if !met.contains(&n.key()) && !own_edit {
                         say(n, "years added".to_owned());
                     }
                 }
@@ -394,14 +404,14 @@ impl Previous {
         )
     }
 
-    /// The columns of these answers behind a blocked order: those of each binding, or
-    /// source, that `paths` (the findings' project paths) name.
+    /// The columns of these answers behind a blocked order, by register: those of each
+    /// binding, or source, that `paths` (the findings' project paths) name.
     pub(crate) fn blocked<'a>(
         &self,
         project: &ProjectData,
         paths: impl IntoIterator<Item = &'a str>,
-    ) -> Vec<Blocked> {
-        let mut found: BTreeMap<[String; 5], Vec<Span>> = BTreeMap::new();
+    ) -> BTreeMap<String, Vec<Blocked>> {
+        let mut found: BTreeMap<[&str; 5], Vec<Span>> = BTreeMap::new();
         for path in paths {
             let mut parts = path.split('/').skip(1);
             let (Some("sources"), Some(Ok(index))) =
@@ -412,16 +422,20 @@ impl Previous {
             let Some(Source::Catalog(source)) = project.sources.get(index) else {
                 continue;
             };
-            let variable = match (parts.next(), parts.next().map(str::parse::<usize>)) {
-                (Some("bindings"), Some(Ok(b))) => source
-                    .catalog_bindings()
-                    .find(|(i, _)| *i == b)
-                    .map(|(_, binding)| binding.variable.as_str()),
+            let variable = match (parts.next(), parts.next()) {
+                (Some("bindings"), Some(b)) => {
+                    let binding = b.parse().ok();
+                    match binding.and_then(|b| project.catalog_binding(index, b)) {
+                        Some(binding) => Some(&binding.variable),
+                        // A column entered by hand: the catalog has none of it.
+                        None => continue,
+                    }
+                }
                 _ => None,
             };
             let asked = asked(source);
             for row in self.rows.iter().flatten() {
-                if row.source != source.name || variable.is_some_and(|v| v != row.variable) {
+                if row.source != source.name || variable.is_some_and(|v| *v != row.variable) {
                     continue;
                 }
                 let spans = days::overlap(&[row.span()], &asked);
@@ -433,21 +447,27 @@ impl Previous {
                         &row.variable,
                         &row.variable_name,
                     ];
-                    found.entry(id.map(Clone::clone)).or_default().extend(spans);
+                    found
+                        .entry(id.map(String::as_str))
+                        .or_default()
+                        .extend(spans);
                 }
             }
         }
-        found
-            .into_iter()
-            .map(
-                |([source, column, release, variable, name], spans)| Blocked {
-                    at: place(&source, &column, &release, spans),
-                    column,
-                    variable,
-                    name,
-                },
-            )
-            .collect()
+        let mut registers: BTreeMap<String, Vec<Blocked>> = BTreeMap::new();
+        for ([source, column, release, variable, name], spans) in found {
+            let register = variable.rsplit_once('/').map_or("", |v| v.0);
+            registers
+                .entry(register.to_owned())
+                .or_default()
+                .push(Blocked {
+                    at: place(source, column, release, spans),
+                    column: column.to_owned(),
+                    variable: variable.to_owned(),
+                    name: name.to_owned(),
+                });
+        }
+        registers
     }
 
     /// The catalog release these answers came from, for a report's header.
@@ -477,10 +497,6 @@ fn on<'a>(rows: &[(Span, &'a Row)], at: Span) -> Vec<&'a Row> {
         .collect()
 }
 
-fn has(rows: &[(Span, &Row)], row: &Row) -> bool {
-    rows.iter().any(|r| r.1.key() == row.key())
-}
-
 /// A column of the last answers that a blocked order no longer delivers as it did.
 pub(crate) struct Blocked {
     /// `source.column (years)`.
@@ -507,7 +523,7 @@ fn place(source: &str, column: &str, release: &str, spans: Vec<Span>) -> String 
     let days: Vec<(String, String)> = days::merge(spans)
         .into_iter()
         .filter(|&span| span != ALWAYS)
-        .map(|(a, b)| (iso(a), iso(b - 1)))
+        .map(bounds)
         .collect();
     let years = match days.as_slice() {
         [] => String::new(),
@@ -516,33 +532,17 @@ fn place(source: &str, column: &str, release: &str, spans: Vec<Span>) -> String 
     format!("{source}.{column}{release}{years}")
 }
 
-fn catalog_source<'a>(project: &'a ProjectData, name: &str) -> Option<&'a CatalogSource> {
-    project
-        .sources
-        .iter()
-        .filter_map(Source::catalog)
-        .find(|s| s.name == name)
-}
-
 fn asked(source: &CatalogSource) -> Vec<Span> {
-    let Some(intervals) = source.period.intervals() else {
-        return vec![ALWAYS];
-    };
-    intervals
-        .into_iter()
-        .map(|(first, last)| {
-            span(&Period {
-                start: Some(first),
-                end: Some(reg_core::next_iso_day(&last)),
-            })
-        })
-        .collect()
-}
-
-fn binds(source: &CatalogSource, variable: &str) -> bool {
-    source
-        .catalog_bindings()
-        .any(|(_, b)| b.variable == variable)
+    let day = |iso: &str| reg_core::iso_day_number(iso).expect("an ISO day");
+    source.period.intervals().map_or_else(
+        || vec![ALWAYS],
+        |intervals| {
+            intervals
+                .iter()
+                .map(|(first, last)| (day(first), day(last) + 1))
+                .collect()
+        },
+    )
 }
 
 /// What differs between two rows of the same column on the same days.
@@ -552,7 +552,9 @@ fn differences(
     old_values: &BTreeMap<String, Vec<Code>>,
     new_values: &BTreeMap<String, Vec<Code>>,
 ) -> Vec<String> {
-    let shown = |s: &str| if s.is_empty() { "none" } else { s }.to_owned();
+    fn shown(s: &str) -> &str {
+        if s.is_empty() { "none" } else { s }
+    }
     let mut found = Vec::new();
     if old.column != new.column {
         found.push(format!("column renamed to {}", new.column));
@@ -605,30 +607,27 @@ fn differences(
 
 /// `None` when the two lists hold the same codes with the same labels.
 fn code_changes(old: &[Code], new: &[Code]) -> Option<String> {
-    let by_code = |codes: &'_ [Code]| -> BTreeMap<String, String> {
+    fn by_code(codes: &[Code]) -> BTreeMap<&str, &str> {
         codes
             .iter()
-            .map(|c| (c.code.clone(), c.label.clone().unwrap_or_default()))
+            .map(|c| (c.code.as_str(), c.label.as_deref().unwrap_or_default()))
             .collect()
-    };
+    }
     let (old, new) = (by_code(old), by_code(new));
-    let only = |a: &BTreeMap<String, String>, b: &BTreeMap<String, String>| -> Vec<String> {
+    let only = |a: &BTreeMap<&str, &str>, b: &BTreeMap<&str, &str>| -> Vec<String> {
         a.iter()
             .filter(|(code, _)| !b.contains_key(*code))
             .map(|(code, label)| format!("{code} {label:?}"))
             .collect()
     };
-    let relabelled: Vec<String> = old
-        .iter()
-        .filter_map(|(code, label)| {
-            let now = new.get(code).filter(|now| *now != label)?;
-            Some(format!("{code} {label:?} -> {now:?}"))
-        })
-        .collect();
+    let relabelled = old.iter().filter_map(|(code, label)| {
+        let now = new.get(code).filter(|now| *now != label)?;
+        Some(format!("{code} {label:?} -> {now:?}"))
+    });
     let said: Vec<String> = [
         ("added", only(&new, &old)),
         ("removed", only(&old, &new)),
-        ("relabelled", relabelled),
+        ("relabelled", relabelled.collect()),
     ]
     .into_iter()
     .filter(|(_, codes)| !codes.is_empty())
@@ -637,15 +636,39 @@ fn code_changes(old: &[Code], new: &[Code]) -> Option<String> {
     (!said.is_empty()).then(|| format!("codes {}", said.join("; ")))
 }
 
-pub(crate) fn write(out: &Path, rows: &[Row]) -> Result<(), Refusal> {
-    let path = out.join(TABLE);
-    let written = csv::Writer::from_path(&path).and_then(|mut w| {
-        for row in rows {
-            w.serialize(row)?;
+/// A saved table: its first line's `meta`, and its rows.
+fn read(table: &Path) -> Result<(Value, Vec<Row>), String> {
+    let text = std::fs::read_to_string(table).map_err(|e| e.to_string())?;
+    let (head, body) = text.split_once('\n').unwrap_or((&text, ""));
+    let meta = head
+        .strip_prefix("# ")
+        .and_then(|meta| serde_json::from_str(meta).ok())
+        .ok_or("no first line naming its catalog")?;
+    let rows: Vec<Row> = csv::Reader::from_reader(body.as_bytes())
+        .deserialize()
+        .collect::<Result<_, _>>()
+        .map_err(|e| e.to_string())?;
+    for day in rows.iter().flat_map(|r| [&r.from, &r.to]) {
+        if !day.is_empty() && reg_core::iso_day_number(day).is_none() {
+            return Err(format!("{day:?} is not a day (YYYY-MM-DD)"));
         }
-        Ok(w.flush()?)
-    });
-    written.map_err(|e| Refusal::new("io", path.display().to_string(), e.to_string()))
+    }
+    Ok((meta, rows))
+}
+
+/// Replaced whole or not at all: it is what the next fetch compares with.
+pub(crate) fn write(out: &Path, meta: &Value, rows: &[Row]) -> Result<(), Refusal> {
+    let path = out.join(TABLE);
+    let temp = path.with_extension("csv.tmp");
+    let failed = |e: String| Refusal::new("io", path.display().to_string(), e);
+    let mut csv = csv::Writer::from_writer(format!("# {meta}\n").into_bytes());
+    for row in rows {
+        csv.serialize(row).map_err(|e| failed(e.to_string()))?;
+    }
+    let text = csv.into_inner().map_err(|e| failed(e.to_string()))?;
+    std::fs::write(&temp, text)
+        .and_then(|()| std::fs::rename(&temp, &path))
+        .map_err(|e| failed(e.to_string()))
 }
 
 /// Write the report, only when there is something to say: a later fetch that finds

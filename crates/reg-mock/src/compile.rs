@@ -204,7 +204,7 @@ fn read_sent(path: &Path) -> Option<ProjectData> {
 }
 
 /// Every bound an ISO day, so later reads of the periods cannot fail.
-fn check_periods<'a>(
+pub(crate) fn check_periods<'a>(
     periods: impl IntoIterator<Item = &'a Period>,
     path: &Path,
 ) -> Result<(), Refusal> {

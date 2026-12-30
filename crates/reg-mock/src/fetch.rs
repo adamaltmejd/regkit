@@ -10,17 +10,20 @@ use std::time::Duration;
 
 use reg_core::issue::Period;
 use reg_core::manifest::Manifest;
+use reg_core::project::ProjectData;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 use ureq::http::Uri;
 
 use crate::Refusal;
-use crate::compile::{Answers, FETCHED_PROJECT, Order, load_answers, one_year_delivery, years};
+use crate::compile::{
+    Answers, FETCHED_PROJECT, Order, check_periods, load_answers, one_year_delivery, years,
+};
 use crate::input::{
     ClassificationCodes, Envelope, LogicalOrder, Resolved, SegmentPage, ValuesPage, check_api,
 };
-use crate::order_table::{self, Previous};
+use crate::order_table::{self, Previous, Row};
 
 /// Which order answer to save: the logical order (any catalog) as `order.json`, or a
 /// steward's order file, with the delivery's own names, as `manifest.json`.
@@ -705,7 +708,19 @@ fn ask_order(
             // The order table's names, which the order file does not give. Not saved:
             // `compile` reads one order answer.
             let answer = call("order")?;
-            (refs, parse::<LogicalOrder>(catalog, &answer, "order")?)
+            if answer["meta"] != order["meta"] {
+                return Err(vec![Refusal::new(
+                    "mixed_generations",
+                    format!("{}: order", catalog.url),
+                    "the catalog was redeployed during the fetch: run `reg-mock fetch` again",
+                )]);
+            }
+            let logical = parse::<LogicalOrder>(catalog, &answer, "order")?;
+            // Never saved, so `load_answers` does not check them.
+            let periods = (logical.entries.iter().map(|e| &e.period))
+                .chain(logical.row_keys.iter().map(|k| &k.period));
+            check_periods(periods, Path::new("order")).map_err(|r| vec![r])?;
+            (refs, logical)
         }
     };
     Ok((order, refs, logical))
@@ -724,6 +739,19 @@ fn fetch_answers(
         Ok(answered) => answered,
         Err(refusals) => return Err(blocked(catalog, project, out, &previous, refusals)),
     };
+    // The catalog took it, so a refusal here is this build's own: it reads another project
+    // schema.
+    let checked = reg_core::project::check(project).map_err(|result| {
+        (result.issues.into_iter())
+            .map(|i| {
+                Refusal::new(
+                    "project_invalid",
+                    i.path,
+                    format!("{}: {}", i.code, i.message),
+                )
+            })
+            .collect::<Vec<_>>()
+    })?;
     // The order file the runner reads is the answer's `data`, unwrapped.
     let bare = order_file.map(|path| (path, format!("{:#}\n", order["data"])));
     let meta = order["meta"].clone();
@@ -804,9 +832,13 @@ fn fetch_answers(
     }
     let answers = saved.len();
     saved.push((PathBuf::from(FETCHED_PROJECT), project.clone()));
-    replace_answers(out, saved)?;
-    let written = load_answers(out).map_err(|r| vec![r])?;
-    let changes = write_table(project, out, &previous, &meta, &logical, &written)?;
+    // Read the new set as `compile` will, and report what it changed, before anything saved
+    // is replaced: a refused or interrupted fetch keeps what to compare with.
+    let staged = load_staged(out, &saved)?;
+    let (rows, changes) = report_changes(out, &previous, &checked, &meta, &logical, &staged)?;
+    previous.keep(out).map_err(|r| vec![r])?;
+    replace_answers(out, &saved)?;
+    order_table::write(out, &meta, &rows).map_err(|r| vec![r])?;
     if let Some((path, text)) = bare {
         std::fs::write(path, text).map_err(|e| io(path, &e))?;
     }
@@ -817,24 +849,37 @@ fn fetch_answers(
     })
 }
 
-/// Write the order table of the answers just saved, after the report of what changed
-/// in it: a failed write then loses no change.
-fn write_table(
-    project: &Value,
+/// `saved` as `load_answers` reads it, from a folder of its own inside `out`.
+fn load_staged(out: &Path, saved: &[(PathBuf, Value)]) -> Result<Answers, Vec<Refusal>> {
+    let staging = out.join(".staging");
+    let loaded = replace_answers(&staging, saved).and_then(|()| {
+        load_answers(&staging).map_err(|mut r| {
+            let (from, to) = (staging.display().to_string(), out.display().to_string());
+            r.at = r.at.replace(&from, &to);
+            vec![r]
+        })
+    });
+    let removed = std::fs::remove_dir_all(&staging);
+    let loaded = loaded?;
+    removed.map_err(|e| io(&staging, &e))?;
+    Ok(loaded)
+}
+
+/// The order table of `answers`, and the report of what changed in it, written here.
+fn report_changes(
     out: &Path,
     previous: &Previous,
+    project: &ProjectData,
     meta: &Value,
     logical: &LogicalOrder,
     answers: &Answers,
-) -> Result<Option<usize>, Vec<Refusal>> {
+) -> Result<(Vec<Row>, Option<usize>), Vec<Refusal>> {
     let manifest = match &answers.order {
         Order::Delivery(manifest) => Some(&**manifest),
         Order::Logical(_) => None,
     };
     let rows = order_table::build(logical, &answers.segments, manifest);
-    let changes = reg_core::project::check(project)
-        .ok()
-        .and_then(|p| previous.changes(meta, &p, &rows, &answers.values));
+    let changes = previous.changes(meta, project, &rows, &answers.values);
     if let Some(lines) = &changes {
         let header = format!(
             "Order changes, catalog {} -> {}.\nEach line: source.column (years): what \
@@ -844,8 +889,8 @@ fn write_table(
         );
         order_table::write_changes(out, &header, lines).map_err(|r| vec![r])?;
     }
-    order_table::write(out, &rows).map_err(|r| vec![r])?;
-    Ok(changes.map(|lines| lines.len()))
+    let changes = changes.map(|lines| lines.len());
+    Ok((rows, changes))
 }
 
 /// The order's refusals, plus the report of the columns behind them where there is one.
@@ -885,18 +930,11 @@ fn blocked_report(
     let errors = refusals
         .iter()
         .filter(|r| r.code == "catalog_refused" && r.message.starts_with("error "));
-    let columns = previous.blocked(&project, errors.map(|r| r.at.as_str()));
-    let register = |variable: &str| variable.rsplit_once('/').map_or("", |v| v.0).to_owned();
-    let mut names: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
-    for c in &columns {
-        names
-            .entry(register(&c.variable))
-            .or_default()
-            .insert(&c.column);
-    }
-    let mut now = BTreeMap::new();
+    let mut lines = Vec::new();
     let mut release = None;
-    for (register, names) in names {
+    for (register, columns) in previous.blocked(&project, errors.map(|r| r.at.as_str())) {
+        let names: BTreeSet<&str> = columns.iter().map(|c| c.column.as_str()).collect();
+        let mut now = BTreeMap::new();
         for batch in names.into_iter().collect::<Vec<_>>().chunks(BATCH) {
             let answer = catalog.call(
                 "resolve",
@@ -907,22 +945,10 @@ fn blocked_report(
                 return Ok(false);
             }
             release = Some(order_table::release(&answer["meta"]).to_owned());
-            for c in resolved.columns {
-                now.insert((register.clone(), c.column), c.matches);
-            }
+            now.extend(resolved.columns.into_iter().map(|c| (c.column, c.matches)));
         }
-    }
-    let Some(release) = release else {
-        return Ok(false);
-    };
-    let lines: Vec<String> = columns
-        .iter()
-        .map(|c| {
-            let register = register(&c.variable);
-            let matches = now.get(&(register.clone(), c.column.clone()));
-            let has: Vec<String> = matches
-                .into_iter()
-                .flatten()
+        lines.extend(columns.iter().map(|c| {
+            let has: Vec<String> = (now.get(&c.column).into_iter().flatten())
                 .map(|m| {
                     let tables: Vec<String> = m
                         .tables
@@ -938,8 +964,11 @@ fn blocked_report(
                 format!("this column name is now under {}", has.join(", "))
             };
             format!("{}: was {} {:?}; {has}", c.at, c.variable, c.name)
-        })
-        .collect();
+        }));
+    }
+    let Some(release) = release else {
+        return Ok(false);
+    };
     let header = format!(
         "The order is blocked at catalog {release}: there is no new order table, and the \
          table and saved answers are still those of catalog {}.\nEach line: source.column \
@@ -994,7 +1023,7 @@ fn io(path: &Path, e: &std::io::Error) -> Vec<Refusal> {
 }
 
 /// Write `saved` into `out` in place of the answers and project saved there before.
-fn replace_answers(out: &Path, saved: Vec<(PathBuf, Value)>) -> Result<(), Vec<Refusal>> {
+fn replace_answers(out: &Path, saved: &[(PathBuf, Value)]) -> Result<(), Vec<Refusal>> {
     let stale = [
         "order.json",
         "manifest.json",
