@@ -1,0 +1,49 @@
+name: Outage check
+
+# Hourly: do regkit.se and data.swecov.se answer (reg_webapp/DESIGN.md, "Outage
+# check")? GitHub mails a red scheduled run to whoever last changed the cron line
+# below, or last enabled the workflow.
+
+on:
+  # Off the top of the hour, where GitHub delays and drops scheduled runs.
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      regkit_host:
+        description: The host checked as regkit.se; a wrong one tests the red run.
+        default: regkit.se
+        type: string
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      REGKIT_HOST: ${{ inputs.regkit_host || 'regkit.se' }}
+    steps:
+      - name: Check both sites
+        run: |
+          check() {
+            code=$(curl -m 30 -A reg-meta-ci-smoke -so /dev/null -w '%{http_code}' "$2")
+            echo "$2: $code, expected $1"
+            [ "$code" = "$1" ]
+          }
+          check_all() {
+            ok=true
+            check 200 "https://$REGKIT_HOST/" || ok=false
+            check 200 "https://$REGKIT_HOST/api/context" || ok=false
+            # The edge does not forward /healthz: ask the Fly origins, where it is
+            # the one path open without the edge token.
+            check 200 https://reg-webapp-global.fly.dev/healthz || ok=false
+            # 401: the password lock answers.
+            check 401 https://data.swecov.se/ || ok=false
+            check 200 https://reg-webapp-swecov.fly.dev/healthz || ok=false
+            "$ok"
+          }
+          check_all && exit 0
+          echo "Trying again in 5 minutes."
+          sleep 300
+          check_all || { echo "::error::a check failed on both tries"; exit 1; }
