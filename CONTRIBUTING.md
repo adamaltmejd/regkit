@@ -37,6 +37,11 @@ bash scripts/gate.sh lint   # shellcheck
 cargo fmt --all             # fix Rust formatting
 ```
 
+## A new data provider
+
+[`crates/reg-readers/NEW-PROVIDER.md`](crates/reg-readers/NEW-PROVIDER.md) describes the
+CSV files a provider without a machine-readable export fills in, and how to take them in.
+
 ## Releasing
 
 Use the `release` skill (`.agents/skills/release/SKILL.md`, `/release` in Claude Code).

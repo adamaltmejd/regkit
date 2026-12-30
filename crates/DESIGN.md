@@ -1216,14 +1216,29 @@ anything derived from all of them lives no longer than its phase.**
   (`unminted-variable`) until `ids.toml` mints an id. A person writing that id follows
   the label-slug rule: NFKD ASCII folding, lowercase
   hyphenation and pure unit parentheticals removed, without general stop-word removal.
+  (A unit parenthetical holds the variable's stated unit, or `%`, `procent`, `kr`,
+  `kronor`, `sek`, `tkr`, `mkr`, `år`, `månader`, `veckor`, `dagar` or `timmar`.)
   Prefer the latest label when its slug is unique among the register's variables, then
   the latest unique label from another canonical period. Otherwise append the anchor's
   full column spelling slug to the label slug, shortening only the label at a hyphen
   boundary to keep the id within 60 characters. Only remaining collisions take numeric
   suffixes from `-2`, in anchor order, with the same length limit and the column intact.
   With no usable canonical label, use the column alone. Reserve existing, retired and
-  table ids before allocating new ones. Existing ids, including manually shortened label
-  slugs, are never renamed.
+  table ids before allocating new ones; `class` is not an id and counts as taken.
+  Existing ids, including manually shortened label slugs, are never renamed.
+  A person or organisation number takes a fixed name instead of its label's slug:
+  `personnr` for the subject's person number (personnummer or samordningsnummer), and by
+  role `personnr-barn`, `personnr-mor`, `personnr-far` and so on; `person-orgnr` for a
+  number that is either a person or an organisation number; `orgnr` for an organisation
+  number, and `orgnr-foretaget` for a company-specific one. The prefix `lopnr-` is added
+  if and only if the provider's own metadata says the column is pseudonymised or
+  de-identified; SCB's export does not, so SCB's ids stay plain. A column that is only
+  named as a serial or pseudonym number is none of these and keeps its own descriptive
+  id. `reg-build mint REGISTER` prints the ids the label-slug rule gives the variables
+  without one, as ledger lines, and writes nothing: it reads the register as `--alone`
+  does, and proposes none while a statement is refused. It does not apply the number
+  names, which would mean guessing the identity from a name; a person changes those
+  lines.
 - **Retirements.** For ids published before v1, a rename switches the id; no retirement,
   redirect or rename warning is required. For ids published from v1,
   `curation/retired.toml` permanently records each retired public id, its kind,
@@ -1238,6 +1253,8 @@ anything derived from all of them lives no longer than its phase.**
 - **The transcription format** (`reg-readers/src/transcription.rs`) is how a provider
   without a machine-readable export enters: per provider, `registers.csv`, optional
   `tables.csv`, one CSV per register with one row per column, and `codes/` lists.
+  `reg-readers/NEW-PROVIDER.md` describes it, with a filled-in `template/`, for the
+  people who fill it in and for whoever takes it into the catalog.
 - **The fold** is `reg-core`'s `fold_identity` of the trimmed name; it applies no NFC.
 
 **Resolution.**

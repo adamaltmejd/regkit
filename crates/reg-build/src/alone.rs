@@ -119,6 +119,11 @@ impl Alone {
         Ok(Self { named, read })
     }
 
+    pub(crate) fn named(&self, provider: &str, register: &str) -> bool {
+        self.named
+            .contains(&(provider.to_owned(), register.to_owned()))
+    }
+
     /// Keeps the statements and inputs the run needs, and says what it leaves out.
     pub(crate) fn narrow(
         &self,

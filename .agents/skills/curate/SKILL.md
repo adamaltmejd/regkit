@@ -100,7 +100,8 @@ delegation. Without one, stop at the review gate and ask.
   none.
 - A set left with one member is refused by `reg-build lock` and the build
   (`set-too-small`), at the statement that names the set.
-- A new ledger id follows the label-slug rule (`crates/DESIGN.md`, "The ledger") and the
+- A new ledger id follows the label-slug rule (`crates/DESIGN.md`, "The ledger"), which
+  `reg-build mint <provider/register>` applies to the ids still missing, and the
   conventions in the register's `ids.toml`.
 - Before splitting, grep the stewards' `curation/` and `ids.toml` for the variable's
   pid. A steward that holds it re-locks at its bump; list it in the PR. Never write

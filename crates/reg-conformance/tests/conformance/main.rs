@@ -19,6 +19,7 @@ mod lock;
 mod lock_metadata;
 mod materialize;
 mod mcp;
+mod mint;
 mod order;
 mod origin;
 mod premise;
