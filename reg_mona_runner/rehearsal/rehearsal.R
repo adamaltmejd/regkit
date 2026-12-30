@@ -142,6 +142,7 @@ object("Wide", paste(c("id", wide), "int"), paste0("1", strrep(", 1", 1000)))
 
 # A non-ASCII object and column name, in the steward's schema.
 object("Bes\u00f6k", c("id int", "k\u00f6n tinyint"), c("1, 1", "2, 2"), "own.[Bes\u00f6k]")
+object("Still", "id int", "1", "own.Still") # nothing changes it
 
 # A column extract.R maps to no format, and a lopnr that is no whole number.
 object("Odd", c("id int", "t_time time", "bad_key float"), "1, '12:00', 1.5")
@@ -407,11 +408,18 @@ check("a stale column nobody ordered", ids("stale-unordered", "stale_id"), 1L)
 # ---- A second census ----------------------------------------------------------------
 
 run(db, "INSERT INTO base.[Bes\u00f6k] VALUES (3, 1)")
+# SCB's dbo objects never change, so census.R reuses a stable schema's profile without
+# counting its rows: a new row there goes unseen.
+run(db, paste0("INSERT INTO base.Periods VALUES (7", strrep(", NULL", 11), ")"))
 again <- runner("census.R")
 check("second census exit", again$status, 8L)
 lines_with <- function(word) sort(sub("^\\s+\\S+\\s+(\\S+).*", "\\1", grep(paste0("^\\s+", word), again$out, value = TRUE)))
 check("a view with new rows is rescanned", any(grepl("own.Bes\u00f6k.*rows changed", again$out)), TRUE)
-check("unchanged views are reused", lines_with("reused"), sort(paste0("dbo.", c("Codes", "Odd", "Periods", "Spells", "Types", "Wide"))))
+check(
+  "reused: an unchanged own view, and every dbo view that did not fail, new rows or not",
+  lines_with("reused"),
+  sort(c(paste0("dbo.", c("Codes", "Odd", "Periods", "Spells", "Types", "Wide")), "own.Still"))
+)
 DBI::dbDisconnect(db)
 
 cat("\n", if (failures) paste(failures, "checks FAILED") else "all checks passed", "; export root: ", work, "\n", sep = "")
