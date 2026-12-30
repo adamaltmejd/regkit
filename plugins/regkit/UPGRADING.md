@@ -7,8 +7,9 @@ the tools accept in a project's own files. No tool converts them: edit them as b
 
 - Update the local tools ([local-tools.md](skills/project-setup/references/local-tools.md))
   and the plugin. Both are the user's to run when installed with Homebrew or a plugin
-  marketplace. On a runner server, a human also runs `reg-run update <server>`, then
-  `reg-run connect <server>`.
+  marketplace. On a runner server, a human also approves or rejects the runs awaiting
+  review, then runs `reg-run update <server>` and `reg-run connect <server>`. A run still
+  waiting after an update that changes the gate cannot be approved and is submitted again.
 - Work in a clean Git tree and commit each entry on its own.
 - Where `.regkit/mock/order_table.csv` exists, run `reg-mock fetch` once on the project as
   it is before you edit a binding (only a `schema_version` an entry raises comes first), and
@@ -72,7 +73,8 @@ Apply the entries that match in two passes. `reg-mock` refuses a project with an
 between two entries, also where an entry says to run one:
 
 1. **Edit**, entry by entry in the order below, except that steps 1 and 2 of
-   "After 0.124.0: project 11.0.0" (the `schema_version`) come first.
+   "After 0.124.0: project 11.0.0" (the `schema_version`) come first. A source an entry
+   splits in two needs its own entry in `mock_rules.json` (`rules_source_missing`).
 2. **Run**, once for all of them: validate and order the project, `reg-mock fetch`,
    `compile` and `generate`, review the column rules in
    `mock_rules.json` where the compiled columns change, `reg-mock describe` where an entry
@@ -147,8 +149,10 @@ latest release:
 2. `sha256sum src/aggregates.schema.json src/aggregates-min10.policy.json` (macOS:
    `shasum -a 256`).
 3. In `runner.toml`, set `version` (the file's own `"version"`) and `sha256` in both
-   `[gate]` lines. Both must equal the table in [export-gate.md][gate]. If the files are
-   newer than the table, update the plugin first: it says what the code must change.
+   `[gate]` lines. A shipped file's must equal the table in [export-gate.md][gate]; if the
+   files are newer than the table, update the plugin first: it says what the code must
+   change. A `policy` line naming the project's own policy stays until an entry below
+   edits that file.
 4. `reg-run local pipeline`.
 5. Before `reg-run submit`, the human runs `reg-run update <server>`, so the server pins
    the same gate. A run that was awaiting review under the old gate can't be approved:
@@ -721,7 +725,9 @@ request the table shape from the toolkit.
 3. A project with its own policy ([own-policy.md](skills/research/references/own-policy.md))
    adds `"min_contributors": 3`, names `aggregates` version 6 under `schema`
    (`policy_schema_mismatch` otherwise), and has `cell_key.key_bits` 26, the only size
-   `cell_key.R` makes: the gate refuses any other (`policy_invalid`).
+   `cell_key.R` makes: the gate refuses any other (`policy_invalid`). Then set the edited
+   file's SHA-256 in its `PINS` entry in `run.R`, which otherwise stops the run, or in
+   `[gate]` in `runner.toml`, where the server's admin also takes the new file.
 4. `reg-mock calibrate` reads a describe package of schema 6 only, and a `describe_data.R`
    generated from now on stops at the start on an older pinned schema: re-pin the gate
    first, then generate it again with `reg-mock describe`.
@@ -904,6 +910,8 @@ hold numbers.
 1. A binding with `"type": "text"` on one of these columns now gets the warning
    `binding_type_differs`. Remove the `type` for the listed years, unless it records how your file
    stores the column (`stored.type`). The R&D survey's 2015 and later years are still text.
+   A source that also holds a year still text cannot go without a type: `compile` refuses it
+   (`column_types_disagree`). Keep `"type": "text"` there, or split the source by year.
 2. Run `reg-mock fetch`, `compile` and `generate` again: these columns are now mocked as numbers.
 3. Change code in `src/` that parses the column from text, if it fails on a number.
 
