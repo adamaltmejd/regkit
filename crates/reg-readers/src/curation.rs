@@ -136,12 +136,12 @@ pub fn load_classifications(root: &Path) -> Result<Vec<LocatedClassification>, R
     Ok(out)
 }
 
-/// Load every `registers/<provider>/<register>/curation.toml`, in path order.
+/// Every `registers/<provider>/<register>` directory, as (provider, register, path) in
+/// path order.
 ///
 /// # Errors
-/// Unreadable files, invalid statements or duplicate normalized content in a register.
-/// Refusals include the file and statement's starting line.
-pub fn load(root: &Path) -> Result<Vec<LocatedStatement>, ReadError> {
+/// A directory that cannot be read.
+pub fn registers(root: &Path) -> Result<Vec<(String, String, PathBuf)>, ReadError> {
     let mut out = Vec::new();
     let registers = root.join("registers");
     if !registers
@@ -152,44 +152,61 @@ pub fn load(root: &Path) -> Result<Vec<LocatedStatement>, ReadError> {
     }
     for provider in directories(&registers)? {
         for register in directories(&provider)? {
-            let path = register.join("curation.toml");
-            if !path
-                .try_exists()
-                .map_err(|e| error(&path.display().to_string(), e.to_string()))?
-            {
-                continue;
+            out.push((
+                directory_name(&provider)?,
+                directory_name(&register)?,
+                register,
+            ));
+        }
+    }
+    Ok(out)
+}
+
+/// Load every `registers/<provider>/<register>/curation.toml`, in path order.
+///
+/// # Errors
+/// Unreadable files, invalid statements or duplicate normalized content in a register.
+/// Refusals include the file and statement's starting line.
+pub fn load(root: &Path) -> Result<Vec<LocatedStatement>, ReadError> {
+    let mut out = Vec::new();
+    for (provider, register, directory) in registers(root)? {
+        let path = directory.join("curation.toml");
+        if !path
+            .try_exists()
+            .map_err(|e| error(&path.display().to_string(), e.to_string()))?
+        {
+            continue;
+        }
+        let name = path.display().to_string();
+        let text = std::fs::read_to_string(&path).map_err(|e| error(&name, e.to_string()))?;
+        let parsed: File = toml::from_str(&text).map_err(|e: toml::de::Error| {
+            let line = Lines::new(&text).at(e.span().map_or(0, |s| s.start));
+            error(&format!("{name}:{line}"), e.message())
+        })?;
+        let lines = Lines::new(&text);
+        let mut seen = BTreeMap::new();
+        for raw in parsed.statement {
+            let line = lines.at(raw.span().start);
+            let location = format!("{name}:{line}");
+            let statement: Statement = toml::Value::Table(raw.into_inner())
+                .try_into()
+                .map_err(|e: toml::de::Error| error(&location, e.message()))?;
+            statement.validate().map_err(|e| error(&location, e))?;
+            let identity = statement.identity();
+            if let Some(previous) = seen.insert(identity.clone(), line) {
+                return Err(error(
+                    &location,
+                    format!("duplicate statement; first at {name}:{previous}"),
+                ));
             }
-            let name = path.display().to_string();
-            let text = std::fs::read_to_string(&path).map_err(|e| error(&name, e.to_string()))?;
-            let parsed: File = toml::from_str(&text).map_err(|e: toml::de::Error| {
-                let line = Lines::new(&text).at(e.span().map_or(0, |s| s.start));
-                error(&format!("{name}:{line}"), e.message())
-            })?;
-            let lines = Lines::new(&text);
-            let mut seen = BTreeMap::new();
-            for raw in parsed.statement {
-                let line = lines.at(raw.span().start);
-                let location = format!("{name}:{line}");
-                let statement: Statement = toml::Value::Table(raw.into_inner())
-                    .try_into()
-                    .map_err(|e: toml::de::Error| error(&location, e.message()))?;
-                statement.validate().map_err(|e| error(&location, e))?;
-                let identity = statement.identity();
-                if let Some(previous) = seen.insert(identity.clone(), line) {
-                    return Err(error(
-                        &location,
-                        format!("duplicate statement; first at {name}:{previous}"),
-                    ));
-                }
-                out.push(LocatedStatement {
-                    provider: directory_name(&provider)?,
-                    register: directory_name(&register)?,
-                    path: path.clone(),
-                    line,
-                    identity,
-                    statement,
-                });
-            }
+            out.push(LocatedStatement {
+                provider: provider.clone(),
+                register: register.clone(),
+                path: path.clone(),
+                line,
+                identity,
+                statement,
+            });
         }
     }
     Ok(out)

@@ -296,6 +296,7 @@ fn write(
             strict: true,
             lock: false,
             registers: vec![],
+            alone: false,
             base: None,
         },
         Some((&pin.repo, &pin.commit)),

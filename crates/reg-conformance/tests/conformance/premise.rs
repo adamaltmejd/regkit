@@ -462,3 +462,50 @@ fn build_lock_writes_only_the_named_registers() {
     write(&refused, &valid).unwrap();
     build(&one_pass, &["--release", "--lock"]).refused(&["--release takes no --lock"]);
 }
+
+#[test]
+fn a_register_alone_locks_as_the_full_run_does() {
+    // Regression: `--alone` leaves out a register that a link names (here by its public
+    // name), or that register's curation, so the named register's lock differs from the
+    // full run's; or it reads another provider's input, curates an unrelated register, or
+    // refuses the list entries that only an unread input uses. The expected bytes are the
+    // full run's.
+    let fixture = cases().join("lock/alone");
+    let dir = scratch("alone");
+    let curation = curation_copy(&fixture, dir.path());
+    let inputs = dir.path().join("inputs");
+    copy_tree(&fixture.join("inputs"), &inputs).unwrap();
+    let catalog = dir.path().join("catalog.db");
+    let report = dir.path().join("report.json");
+    let build = |flags: &[&str]| {
+        let mut args = vec![OsStr::new("--out"), catalog.as_os_str()];
+        args.extend([OsStr::new("--report"), report.as_os_str()]);
+        args.extend(flags.iter().map(OsStr::new));
+        curated("build", &inputs, &curation, &args)
+    };
+    curated("lock", &inputs, &curation, &[]).ok();
+    build(&["--release"]).ok();
+    let reviewed = ["a", "b", "u"].map(|r| register_lock(&curation, r));
+
+    // The other provider's input is gone, and `u`, which nothing names, is stale.
+    fs::remove_dir_all(inputs.join("other")).unwrap();
+    let source = inputs.join("demo/registers.jsonl");
+    edit(&source, r#""label":"Note""#, r#""label":"Notes""#, false).unwrap();
+    fs::remove_file(curation.join("registers/demo/a/curation.lock")).unwrap();
+    let alone = ["--alone".as_ref(), "demo/a".as_ref()];
+    curated("lock", &inputs, &curation, &alone).ok();
+    assert_eq!(
+        ["a", "b", "u"].map(|r| register_lock(&curation, r)),
+        reviewed
+    );
+
+    build(&["--alone", "demo/a", "--strict"]).ok();
+    let curated_registers = read_json(&report).unwrap()["registers"].clone();
+    let keys = curated_registers
+        .as_object()
+        .unwrap()
+        .keys()
+        .collect::<Vec<_>>();
+    assert_eq!(keys, ["demo/a", "demo/b"]);
+    build(&["--alone", "demo/a", "--release"]).refused(&["--release takes no --alone"]);
+}

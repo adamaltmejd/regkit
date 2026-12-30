@@ -12,7 +12,9 @@
 //! `read`, `build` and `lock` run every reader of `<curation>/inputs.toml` over `--inputs`,
 //! reading a release asset from `<assets>/<release>/<path>` (`gh release download` it
 //! first). `lock` rewrites the curation locks of the named registers (default all); with
-//! `--base`, a steward repository's against a base catalog. `verify` checks a catalog;
+//! `--base`, a steward repository's against a base catalog. With `--alone`, `build` and
+//! `lock` read and curate only the named registers and what they name (`alone`).
+//! `verify` checks a catalog;
 //! `--previous` also refuses a removed or moved id unless that release is pre-v1, which it
 //! only reports. `compare` is that id check alone and verifies nothing: for the release,
 //! whose `build` or `restamp` has just verified the file. `holdings` compiles a steward's
@@ -22,6 +24,7 @@
 //! 2 error. `restamp` writes the catalog under another `--catalog-version`. A refusal
 //! prints on stderr and exits 1.
 
+mod alone;
 mod curation;
 mod diff;
 mod docs;
@@ -46,10 +49,11 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use crate::alone::Alone;
 use crate::error::Result;
 use reg_frame::Record;
 use reg_readers::cleaning::{Cleaning, drop_quality_notes};
-use reg_readers::curation::Lines;
+use reg_readers::curation::{Lines, LocatedStatement};
 use serde::{Deserialize, Serialize};
 
 // glibc malloc keeps the readers' freed memory resident in their per-thread arenas, which
@@ -92,8 +96,10 @@ usage: reg-build COMMAND ARGUMENTS
               [--findings FILE] [--catalog-version V (default dev)]
               [--release | --lock [REGISTER...] (renew those locks too, default all)]
               [--strict (refuse what --release does)]
+              [--alone REGISTER... (read and curate only those and what they name)]
   lock      renew the curation locks, of every register or those named
               [REGISTER...] --inputs DIR --curation DIR [--assets DIR] [--base FILE]
+              [--alone (read only the named registers and what they name)]
   verify    check a catalog, or a data holder's database against its catalog
               FILE [--previous FILE]
               FILE --catalog FILE --steward-repo DIR
@@ -141,6 +147,8 @@ struct Args {
     /// `build --lock`; `registers` names its registers, as `lock`'s.
     lock: bool,
     registers: Vec<String>,
+    /// `--alone`: read only `registers` and what they name (`alone`).
+    alone: bool,
     base: Option<PathBuf>,
 }
 
@@ -154,7 +162,7 @@ struct BuildRefusal {
 fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<Args> {
     let (mut inputs, mut curation, mut out, mut assets, mut report, mut findings, mut version) =
         (None, None, None, None, None, None, None);
-    let (mut release, mut strict, mut lock) = (false, false, false);
+    let (mut release, mut strict, mut lock, mut alone) = (false, false, false, false);
     let mut registers = Vec::new();
     let mut base = None;
     while let Some(flag) = args.next() {
@@ -179,6 +187,10 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
                 lock = true;
                 continue;
             }
+            "--alone" if matches!(command, "build" | "lock") => {
+                alone = true;
+                continue;
+            }
             other if matches!(command, "build" | "lock") && !other.starts_with('-') => {
                 registers.push(other.to_owned());
                 continue;
@@ -187,10 +199,19 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
         };
         *slot = Some(args.next().ok_or(format!("{flag} needs a value"))?);
     }
+    if alone && registers.is_empty() {
+        return Err("--alone needs a register: name one or more".into());
+    }
     if command == "build" {
-        if let (false, Some(name)) = (lock, registers.first()) {
+        if let (false, false, Some(name)) = (lock, alone, registers.first()) {
+            return Err(format!(
+                "{name:?} names a register: build takes one only with --lock or --alone"
+            )
+            .into());
+        }
+        if alone && release {
             return Err(
-                format!("{name:?} names a register: build takes one only with --lock").into(),
+                "--release takes no --alone: a release is built from every register".into(),
             );
         }
         if lock && release {
@@ -218,6 +239,7 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
         strict: release || strict,
         lock,
         registers,
+        alone,
         base: base.map(PathBuf::from),
     })
 }
@@ -256,8 +278,27 @@ fn ledger_refusal(path: &Path, id: &str, code: &str, reason: &str) -> Result<Str
     ))
 }
 
-/// Every input read, in manifest order.
-fn read_all(args: &Args, manifest: &Manifest) -> Result<Vec<reg_readers::ReadOutput>> {
+/// Under `--alone`, narrows the run to the named registers and what they need.
+fn narrow(
+    args: &Args,
+    manifest: &mut Manifest,
+    statements: &mut Vec<LocatedStatement>,
+    retired: &[retired::Retired],
+) -> Result<Option<Alone>> {
+    if !args.alone {
+        return Ok(None);
+    }
+    let alone = Alone::new(&args.curation, &args.registers, statements, retired)?;
+    alone.narrow(statements, &mut manifest.input);
+    Ok(Some(alone))
+}
+
+/// Every input read, in manifest order; alone, only the records of the registers read.
+fn read_all(
+    args: &Args,
+    manifest: &Manifest,
+    alone: Option<&Alone>,
+) -> Result<Vec<reg_readers::ReadOutput>> {
     let check_provider = |provider: &str, input: &str, at: &str| {
         if matches!(provider, "set" | "class" | "group") {
             Err(format!(
@@ -312,13 +353,21 @@ fn read_all(args: &Args, manifest: &Manifest) -> Result<Vec<reg_readers::ReadOut
         for output in &mut outputs {
             cleaning.apply(&mut output.frame, &mut used);
         }
-        cleaning.check_used(&used)?;
+        if alone.is_none() {
+            cleaning.check_used(&used)?;
+        }
     }
     // After cleaning, so an entry is the note as it would be stored.
-    drop_quality_notes(
+    let dropped = drop_quality_notes(
         outputs.iter_mut().map(|output| &mut output.frame),
         &manifest.drop_quality_notes,
-    )?;
+    );
+    // Its one refusal, after every drop, is an unused entry: alone, the note may be in an
+    // unread input.
+    match alone {
+        None => dropped?,
+        Some(alone) => alone.keep(&mut outputs)?,
+    }
     Ok(outputs)
 }
 
@@ -359,7 +408,7 @@ fn split_frames(
 fn read(args: &Args) -> Result<()> {
     let manifest: Manifest = reg_readers::config(&args.curation.join("inputs.toml"))?;
     std::fs::create_dir_all(&args.out)?;
-    for (input, output) in manifest.input.iter().zip(read_all(args, &manifest)?) {
+    for (input, output) in manifest.input.iter().zip(read_all(args, &manifest, None)?) {
         let write = |ext: &str, text: String| {
             let path = args.out.join(format!("{}.{ext}", input.name));
             std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))
@@ -432,7 +481,7 @@ fn build_with_provenance(
 ) -> Result<()> {
     let t = std::time::Instant::now();
     let retired = retired::load(&args.curation)?;
-    let statements = reg_readers::curation::load(&args.curation)?;
+    let mut statements = reg_readers::curation::load(&args.curation)?;
     let tags = sets::vocabulary(&args.curation)?;
     sets::statements(&tags, &statements)?;
     let mut manifest: Manifest = reg_readers::config(&args.curation.join("inputs.toml"))?;
@@ -452,6 +501,7 @@ fn build_with_provenance(
         )?;
     }
     timing::done("load curation", t);
+    let alone = narrow(args, &mut manifest, &mut statements, &retired)?;
     let t = std::time::Instant::now();
     // Input ids follow name order; frames keep manifest order.
     let mut order: Vec<usize> = (0..manifest.input.len()).collect();
@@ -468,7 +518,7 @@ fn build_with_provenance(
     let mut first: Option<Vec<(String, i64)>> = None;
     let mut read = || {
         let t = std::time::Instant::now();
-        let outputs = read_all(args, &manifest)?;
+        let outputs = read_all(args, &manifest, alone.as_ref())?;
         timing::done("read inputs", t);
         let mut digests = manifest
             .input
@@ -516,6 +566,7 @@ fn build_with_provenance(
             curation::Locking::Check
         },
         base,
+        alone.is_some(),
     )?;
     timing::done("read inputs and apply curation", t);
     let (outputs, mut valueset_names, mut digests) = used.expect("curation read the inputs");
@@ -557,6 +608,9 @@ fn build_with_provenance(
     }
     let mut inputs = Vec::new();
     let mut warnings = Vec::new();
+    if alone.is_some() {
+        warnings.push(alone::NOT_CHECKED.to_owned());
+    }
     warnings.extend(applied.findings.iter().cloned());
     for ((input, output), (sha256, bytes)) in manifest.input.iter().zip(&outputs).zip(digests) {
         inputs.push(emit::InputRow {
@@ -872,23 +926,25 @@ fn lock(args: &Args) -> Result<()> {
         .map(|base| external::Context::open(&verify::catalog(base)?))
         .transpose()?;
     let retired = retired::load(&args.curation)?;
-    let statements = reg_readers::curation::load(&args.curation)?;
+    let mut statements = reg_readers::curation::load(&args.curation)?;
     let tags = sets::vocabulary(&args.curation)?;
     sets::statements(&tags, &statements)?;
-    let manifest: Manifest = reg_readers::config(&args.curation.join("inputs.toml"))?;
+    let mut manifest: Manifest = reg_readers::config(&args.curation.join("inputs.toml"))?;
     // With a base this is a steward's supplemental manifest, which `holdings` refuses it in.
     if base.is_some() && manifest.text_cleaning.is_some() {
         return Err(
             "holdings_input_invalid: a supplemental manifest takes no text_cleaning".into(),
         );
     }
+    let alone = narrow(args, &mut manifest, &mut statements, &retired)?;
     let applied = curation::run(
         &args.curation,
         &retired,
         &statements,
-        &mut || Ok(split_frames(read_all(args, &manifest)?).1),
+        &mut || Ok(split_frames(read_all(args, &manifest, alone.as_ref())?).1),
         curation::Locking::Write(&args.registers),
         base.as_ref(),
+        alone.is_some(),
     )?;
     for finding in &applied.findings {
         eprintln!("reg-build: {finding}");

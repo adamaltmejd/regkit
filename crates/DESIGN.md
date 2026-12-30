@@ -964,6 +964,18 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   named lock that cites a statement skipped in another register is recorded without it, so
   it is renewed once that register is fixed. `--release` refuses `--lock`, so a release
   checks the committed locks in a process that did not write them.
+- **One register alone.** `lock` and `build` take `--alone` with the registers named. The
+  run curates those, every register their links name by public id (and theirs, in turn)
+  and every register that asserts a version of a classification family they name. It
+  reads the inputs of those registers' providers and the inputs of no provider, drops
+  the other registers' records and skips their statements. It exists so that a provider
+  with small inputs of its own is curated without the whole corpus: a named register's
+  lock is the full run's, byte for byte. It does not make the checks that need registers
+  it did not read, and says so: unused `text_cleaning` and `drop_quality_notes` entries,
+  unused classification sentinel codes, and conflicts with those registers (shared code
+  lists, classification versions, source links, public names). Its catalog holds only
+  the curated registers, so `--release` refuses `--alone`; the full build is the check
+  before a merge and a release.
 - Provenance paths are relative to the curation root, independent of working directory.
 - Rules never merge across keys, bind classifications or enrich; those are curated.
 
