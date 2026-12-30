@@ -88,11 +88,11 @@ pub fn propose_ids(resolved: &Resolved, ledger: &Ledger) -> Vec<Proposal> {
             // label no other variable has ever stated.
             let current = latest[i]
                 .as_ref()
-                .filter(|slug| now[slug.as_str()] == 1 && !taken.contains(*slug));
+                .filter(|slug| now[slug.as_str()] == 1 && free(slug, &taken));
             let own = current.or_else(|| {
                 periods[i]
                     .iter()
-                    .find(|slug| ever[slug.as_str()] == 1 && !taken.contains(*slug))
+                    .find(|slug| ever[slug.as_str()] == 1 && free(slug, &taken))
             });
             let id = if let Some(slug) = own {
                 slug.clone()
@@ -106,7 +106,7 @@ pub fn propose_ids(resolved: &Resolved, ledger: &Ledger) -> Vec<Proposal> {
                 };
                 let mut id = with(&column);
                 let mut n = 2;
-                while taken.contains(&id) {
+                while !free(&id, &taken) {
                     id = with(&format!("{column}-{n}"));
                     n += 1;
                 }
@@ -121,6 +121,11 @@ pub fn propose_ids(resolved: &Resolved, ledger: &Ledger) -> Vec<Proposal> {
             }
         })
         .collect()
+}
+
+/// Whether the ledger takes `id` as a new one: `slugify` gives `class`, which is none.
+fn free(id: &str, taken: &BTreeSet<String>) -> bool {
+    reg_core::is_slug(id) && !taken.contains(id)
 }
 
 /// The slug of `label` without its unit parentheticals; `None` when nothing is left.

@@ -16,7 +16,8 @@ with a header row; a column the reader does not know is refused.
 | `<register>.csv` | documented column | `table,column,label,definition,data_type,unit,codes,code_system,sensitive,identifier,from,to` |
 | `codes/<name>.csv` | code | `code,label` |
 
-- `register` is a short name in lowercase letters, digits and hyphens. It names the
+- `register` is a short name: lowercase letters `a`–`z`, digits and single hyphens,
+  starting with a letter and not ending in a hyphen (and not `class`). It names the
   register's file and becomes part of every public id, so choose it to last.
 - `table` is a `table` of `tables.csv`, several separated by `;`, or blank for a register
   that is one table (leave `tables.csv` out).
@@ -26,9 +27,11 @@ with a header row; a column the reader does not know is refused.
 - `data_type` is `text`, `integer`, `decimal`, `date` or `datetime`.
 - `codes` lists the values inline (`M=Man; F=Woman`) or names a file (`@benefit` is
   `codes/benefit.csv`). `code_system` only names a system you do not spell out.
-- `sensitive` is `true` for data on health, criminal offences and the other special
-  categories of GDPR articles 9 and 10. `identifier` is `true` for a value that
-  identifies a person, a firm, a case or a record. Blank means not stated.
+- `sensitive` and `identifier` are `true`, `false` or blank (not stated). `sensitive` is
+  `true` for data on health, criminal offences and the other special categories of GDPR
+  articles 9 and 10. `identifier` is `true` for a value that identifies a person, a
+  firm, a case or a record. Person and organisation numbers take fixed ids
+  (`crates/DESIGN.md`, "The ledger").
 - Dates are ISO days (`2020-12-31`), both bounds included; blank is unstated.
 
 ## What a register needs before release
@@ -53,7 +56,9 @@ descriptions can wait.
    `crates/xtask/tests/provider_vocabulary.rs`.
 4. Propose the ids, and add the lines you accept under `[variables]` of
    `curation/registers/<provider>/<register>/ids.toml`. Each id is permanent once
-   published, so read them; `mint` changes nothing.
+   published, so read them; `mint` changes nothing. It does not know a person or
+   organisation number by name: change such a line yourself, in the template
+   `personal-identity-number` to `personnr`.
 
        cargo run --release -p reg-build -- mint <provider>/<register> \
          --inputs <inputs checkout> --curation curation
@@ -62,7 +67,7 @@ descriptions can wait.
 
        [[statement]]
        kind = "set"
-       subject = "persons: var:personal-identity-number"
+       subject = "persons: var:personnr"
        fields = { row_key = true }
        evidence = "One row per person and year in each yearly file."
 

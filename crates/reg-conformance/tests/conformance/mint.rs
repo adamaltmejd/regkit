@@ -71,18 +71,18 @@ fn mint_proposes_the_templates_ids_by_the_label_rule() {
             r#""municipality-homemun" = ["persons: HomeMun"]"#,
         ]
     );
-    write(
-        &ledger,
-        &(read(&ledger).unwrap() + &lines.join("\n") + "\n"),
-    )
-    .unwrap();
+    // As the page says, the person number takes its fixed name.
+    let pasted = lines
+        .join("\n")
+        .replace(r#""personal-identity-number""#, r#""personnr""#);
+    write(&ledger, &(read(&ledger).unwrap() + &pasted + "\n")).unwrap();
     assert!(mint().contains("every variable has an id"));
 
-    // The page's row-key statement, on a minted id.
+    // The page's row-key statement, on that id.
     let statements = curation.join("registers/demo/example/curation.toml");
     write(
         &statements,
-        "[[statement]]\nkind = \"set\"\nsubject = \"persons: var:personal-identity-number\"\n\
+        "[[statement]]\nkind = \"set\"\nsubject = \"persons: var:personnr\"\n\
          fields = { row_key = true }\nevidence = \"One row per person.\"\n",
     )
     .unwrap();
