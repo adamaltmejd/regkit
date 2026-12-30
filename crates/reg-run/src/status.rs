@@ -225,16 +225,10 @@ impl Status {
     pub fn needs_human(self) -> bool {
         matches!(self, Status::AwaitingStartApproval | Status::AwaitingReview)
     }
-
-    /// Every status code, in the contract's order.
-    #[must_use]
-    pub fn all() -> &'static [Status] {
-        &ALL
-    }
 }
 
 /// Which run last had a run's store before it, as the runner's records have it.
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "from", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Earlier {
     /// No run had it. A human may still have copied a store into it.
@@ -247,7 +241,7 @@ pub enum Earlier {
 
 /// The store a run's job gets as `$REG_CACHE` (DESIGN.md, "Caches"): its name, never
 /// its path, and who had it before.
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CacheUse {
     pub name: String,
@@ -304,7 +298,7 @@ pub fn interrupted(job_started: Option<bool>) -> &'static str {
 /// Why a queued run has not started yet (DESIGN.md, "Scheduler"): the reason the
 /// scheduler computes, with no data values (folder paths are config). Present only
 /// while `status` is `queued`.
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WaitReason {
     /// `package_hold`, `env_building`, `same_project`, `folder_overlap`, `budget`,

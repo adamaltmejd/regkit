@@ -2548,7 +2548,7 @@ fn base_env(config: &Config, dir: &Path, run: &Run) -> io::Result<Vec<(String, S
 }
 
 /// An approved release, as the agent API lists it.
-#[derive(Clone, Debug, serde::Serialize, utoipa::ToSchema)]
+#[derive(Clone, Debug, serde::Serialize)]
 pub struct Release {
     pub run: u64,
     pub job: String,

@@ -1136,9 +1136,8 @@ it. Per-agent tokens come with a server several people's agents share.
 The agent socket has no page or approval. It refuses any request that carries an Origin
 or a Host that is not loopback, so the agent route must present a loopback address.
 
-**The agent API** is a committed contract, like `reg-meta`'s OpenAPI snapshot
-(`openapi.json` in the crate, a snapshot test). Its types and OpenAPI document are
-`src/api.rs` (`scripts/gate.sh regen` blesses the file); request → answer goldens are
+**The agent API** is a committed contract: its routes are the table below, its request
+and answer types `src/api.rs`, and its request → answer goldens
 `tests/runner/agent_api.json`. A malformed run id or `wait` answers a fixed code, never
 the framework's text:
 
@@ -1156,7 +1155,10 @@ the framework's text:
 notification if many agents wait).
 
 Before approval `/release` serves no package: a fixed refusal. Errors are fixed codes,
-never text from a run.
+never text from a run, as `{"error": <code>}`: `bad_request`, `bad_host`, `bad_origin`,
+`unknown_project`, `unknown_run`, `over_budget`, `bad_cache`, `not_your_run`,
+`not_cancellable`, `not_approved`, `package_mismatch`, `runner_error` or
+`version_mismatch`.
 
 **Cancel** only stops work and grants nothing, so it does not touch start approval,
 which only a human gives (#2955). An agent cancels only a run submitted on the agent
@@ -2475,7 +2477,7 @@ real gate.
 
 - **Status sequences:** a `runner.toml` plus a fake job (exits with a given code, or
   writes a given staging folder) gives an expected status sequence, as data.
-- **Agent API goldens:** request → response files, plus the OpenAPI snapshot.
+- **Agent API goldens:** request → response files.
 - **Stock files:** the harness's project `p` names the stock schema and policy, so every
   status sequence runs through `gate pin`'s extraction and stock resolution against the
   real workspace gate; the expected bytes are `reg_export_gate/schemas/`, the source
