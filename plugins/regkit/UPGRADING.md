@@ -40,7 +40,7 @@ have their old meaning: leave the entry until that catalog moves.
 | `.regkit/mock/mock_spec.json`                                           | After 0.124.0: mock keys and ids         |
 | bindings listed there, in `project_data.json`                           | After 0.124.0: check bindings            |
 | `run.R` (MONA)                                                          | After 0.125.0: versions per result       |
-| a step staging statistics or coefficients, or a `describe_data.R`       | After 0.125.0: export gate 0.16.0        |
+| a step staging statistics or coefficients, an own gate policy, or a `describe_data.R` | After 0.125.0: export gate 0.16.0 |
 | a steward's order to run, its `delivery.period` or period-column rules  | After 0.125.0: last year on every file   |
 | bindings under `scb/fou/` in `project_data.json`                        | After 0.125.0: FoU company form columns  |
 | bindings listed there, in `project_data.json`                           | After 0.125.0: check bindings            |
@@ -55,6 +55,10 @@ have their old meaning: leave the entry until that catalog moves.
 | a binding of an ATC column listed there                                 | After 0.125.0: veterinary ATC codes      |
 | a binding of a ULF or Barn-ULF education level column listed there      | After 0.125.0: never attended school     |
 | `.regkit/mock/answers/`                                                 | After 0.125.0: catalog API 12            |
+| a binding of a column listed there                                      | After 0.125.0: more missing-value codes  |
+| a binding of a SUN level column named there                             | After 0.125.0: SUN levels typed as text  |
+| a binding `filter`                                                      | After 0.125.0: more filters are checked  |
+| `scb/oljeleveranser-kommunvis/bolag` in `project_data.json`             | After 0.125.0: oil company names are identifiers |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -701,7 +705,9 @@ move any function of the project's own in it to another file in `src/`, listed i
 3. A project with its own policy and the shipped schema adds `"min_contributors": 3`, and
    names schema version 6 (`policy_schema_mismatch` otherwise). A project with its own
    schema that names `dominance` also names `nonzero`, a check-only count, on those columns
-   (`schema_invalid` otherwise), and its policy then needs `min_contributors` too.
+   (`schema_invalid` otherwise), and its policy then needs `min_contributors` too. A project's own
+   policy, with either schema, has `cell_key.key_bits` 26, the only size `cell_key.R` makes: the
+   gate refuses any other (`policy_invalid`).
 4. `reg-mock calibrate` reads a describe package of schema 6 only, and a `describe_data.R`
    generated from now on stops at the start on an older pinned schema: re-pin the gate
    first, then generate it again with `reg-mock describe`.
@@ -830,8 +836,8 @@ A column the catalog links to a classification (ICD, ATC, KVÅ) but lists no cod
 draws from the classification's codes without a rule. `reg-mock fetch` saves each such
 classification whole in `.regkit/mock/answers/classifications/`. Nothing reads
 `.regkit/mock/answers/prefixes/` any more: delete it.
-`compile` refuses answers saved before (`classification_missing`) where a column needs a
-list: run `reg-mock fetch`, `compile` and `generate` again, and commit the answers and the
+`compile` refuses answers saved by 0.125.0 (`api_version`, "After 0.125.0: catalog API 12"):
+run `reg-mock fetch`, `compile` and `generate` again, and commit the answers and the
 spec. Each drawn code is as likely as the next (`codes_drawn`): where the analysis selects
 codes, state them in `mock_rules.json` (`codes`, `codes_from` or `weights`). An analysis
 step that expected made-up values in such a column now reads codes.
@@ -852,7 +858,7 @@ meanings. The columns keep their own code lists; only the link is gone, or chang
 | `nystartade-foretag-kvartal/naringsgren-for-statistiken`               | 2013–2025        | `class/sni/sni2007`      |
 | `rpu/astsnig07`                                                        | 2008–2020        | `class/sni/sni2007`      |
 | `rpu/grov-sektorindelning`                                             | 1998             | `class/sektor/sektorkod` |
-| `rams/sektorkod`                                                       | 2002             | `class/sektor/sektorkod` |
+| `rams/sektorkod`, in `individer` only (`arbetsstallen` keeps the link) | 2002             | `class/sektor/sektorkod` |
 | `yrkesreg/sektorkod-2`                                                 | 2024             | `class/sektor/sektorkod` |
 | `it-anvandning/naringsgren-for-statistiken-huvudsaklig`                | 2026             | `class/sni/sni2007` (now `class/sni/sni2025`) |
 
@@ -861,7 +867,7 @@ meanings. The columns keep their own code lists; only the link is gone, or chang
    split the source.
 2. These are now integers: `aes/fedfield` and `aes/inriktning-icke-formell-forsta-slumpvalda-aktivitet`
    (2022), `ksju/naringsgrupp` (2006–2009 and 2011) and `ksju/naringsgrupp-snigrupp` (2006–2023), both
-   `decimal` before, `rams/sektorkod` (2002) and `rpu/grov-sektorindelning` (1998). Remove a `"type"`
+   `decimal` before, `rams/sektorkod` (2002, `individer`) and `rpu/grov-sektorindelning` (1998). Remove a `"type"`
    on such a binding unless it records how your file stores the column. If a source holds one of the
    columns and years in the table, run `reg-mock fetch`, `compile` and `generate` again.
 3. An analysis that read these codes as the classification's (a grouping by section or level, a label
@@ -942,6 +948,52 @@ refuse answers saved from one, so answers an earlier release saved must be fetch
    tell the researcher: mock files already generated still work, but no new mock,
    describe script or calibration can be made for this project. An order file can still
    be made with "Generate order" on the data holder's site.
+
+## After 0.125.0: more missing-value codes
+
+These codes are now missing-value codes, some only in some years (the catalog's `values` say which).
+
+| Code    | Columns under `scb/` |
+| ------- | -------------------- |
+| `00000` | `bas/astngs25`, `branslestatistik/naringsgren-arbetsstalle`, `fob/naringsgren-5-sifferniva`, `moms/naringsgren-sni-2002`; `rams/` `astsni07`, `ftgsni02`, `ftgsni69`, `ftgsni92`, `naringsgren-huvud`, `naringsgren-huvud-sni2002`, `naringsgren-huvud-sni92`, `naringsgren-stat-huvud` |
+| `*`     | `frida/sun2000niva-old`, `slh/sun2000grp`, `slh/sun2000niva-old-66`, `slh/sun2000niva-old-774`; `yrkesreg/` `sun2000niva-old`, `sun2020niva-old`; `stativ/` `faderns-utbildningsniva`, `hutbsunnivafar`, `hutbsunnivamor`, `sun-niva-old-mor`, `sun2000niva-oldfar`, `sun2000niva-oldmor` |
+| `9`     | `slh/sun2000niva-old-66`, `slh/sun2000niva-old-774` |
+
+1. If a source binds one, run `reg-mock fetch`, `compile` and `generate` again: the mock draws the
+   code only as a missing value. `compile` refuses `weights` that name it (`weights_code_sentinel`):
+   remove it there, and use `null_rate` for the share of missing values. A `filter` may still list it.
+2. Change analysis code in `src/` that counts the code as a category.
+
+## After 0.125.0: SUN levels typed as text
+
+`scb/yrkesreg/sun2000niva-old` is now text in every year (integer in 2001–2017 before), and so is
+`scb/slr/utbildningens-niva` in 2025. If a source binds one over those years:
+
+1. Remove `"type": "integer"` from the binding (`binding_type_differs`) unless it records how your
+   file stores the column (`stored.type`).
+2. Run `reg-mock fetch`, `compile` and `generate` again, and change code in `src/` that reads the
+   column as a number.
+
+## After 0.125.0: more filters are checked
+
+Many columns that listed no codes now link to a classification: industry (SNI), occupation (SSYK) and
+education (SUN) columns in `sos/lova`, `scb/hreg`, `scb/lisa`, `scb/lsum`, `scb/stativ` and other
+registers. A `filter` there passed with the warning `filter_codes_unchecked`; a code or prefix that
+the classification does not hold is now refused (`filter_code_unknown`, `filter_prefix_unknown`).
+
+Run `validate`. Look up a refused entry with `values`, then correct or remove it. If the delivery
+does write that code, remove the `filter` and select the rows in the analysis. If an extract was
+already delivered with the filter, tell the user to check its row counts.
+
+A mock of such a column with no codes of its own now draws the classification's codes
+("After 0.125.0: mock codes from classifications").
+
+## After 0.125.0: oil company names are identifiers
+
+`scb/oljeleveranser-kommunvis/bolag` is now an identifier in every year, not only 2024–2025. If a
+source orders it over 2004–2023, remove `codes_from` (`identifier_codes`) and `weights`
+(`weights_not_coded`) from the column in `mock_rules.json`, then run `reg-mock fetch`, `compile` and
+`generate` again: the mock draws ids there.
 
 ## Smaller plugin install (optional)
 
