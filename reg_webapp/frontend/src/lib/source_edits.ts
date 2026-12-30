@@ -135,3 +135,12 @@ export function setSourceReleases(
     return releases.length ? { ...rest, releases: [...releases] } : rest;
   });
 }
+
+/** What the source's rows are about. A `unit_key` the file names stays. */
+export function setSourceUnit(
+  project: ProjectData,
+  sourceIndex: number,
+  unit: NonNullable<ProjectSource["unit"]>,
+): ProjectData {
+  return mapSource(project, sourceIndex, (source) => ({ ...source, unit }));
+}
