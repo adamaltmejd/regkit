@@ -1,13 +1,15 @@
 # The delivered files, from the order answer (project-data skill): each source's files
 # by delivery year (never parsed from a file name) and its stored column names by the
-# project's names. A file that pools several years is listed without a year name and
-# maps the delivery's year column to `year`. A file is a path inside the one input
-# folder (REG_DATA), the server's data folder, which the mock folder,
-# .regkit/mock-data/, mirrors (`raw/<file>.parquet`, say).
+# project's names. A name is matched in each file ignoring case; a column the delivery
+# renames between years lists every name it has had, c("<name>", "<other name>"). A file
+# that pools several years is listed without a year name and maps the delivery's year
+# column to `year`. A file is a path inside the one input folder (REG_DATA), the
+# server's data folder, which the mock folder, .regkit/mock-data/, mirrors
+# (`raw/<file>.parquet`, say).
 SOURCES <- list(
   # <source> = list(
   #   files = c("<year>" = "<file>.parquet"),
-  #   columns = c(person_id = "<stored name>", <name> = "<stored name>")
+  #   columns = list(person_id = "<stored name>", <name> = "<stored name>")
   # )
 )
 
@@ -23,6 +25,33 @@ source_files <- function(name) {
   file.path(Sys.getenv("REG_DATA"), unname(source$files))
 }
 
+# The name each column of `columns` has in `file`: the one of its listed names that the
+# file holds, ignoring case, as a delivery's column names are case-insensitive. The error
+# lists only the project's names: a file's own column names can hold ids.
+file_columns <- function(file, columns) {
+  have <- arrow::ParquetFileReader$create(file)$GetSchema()$names
+  vapply(
+    names(columns),
+    function(column) {
+      held <- have[tolower(have) %in% tolower(columns[[column]])]
+      if (length(held) != 1L) {
+        stop(
+          basename(file),
+          ": column ",
+          column,
+          ": the file holds ",
+          if (length(held)) "more than one" else "none",
+          " of its names in SOURCES (",
+          paste(columns[[column]], collapse = ", "),
+          ")"
+        )
+      }
+      held
+    },
+    ""
+  )
+}
+
 # One source as a data frame with the project's column names and `year`.
 # simplify: Parquet only; add a reader per format when a delivery needs one.
 read_source <- function(name, files = source_files(name)) {
@@ -30,11 +59,12 @@ read_source <- function(name, files = source_files(name)) {
   frames <- lapply(seq_along(files), function(i) {
     years <- names(source$files)
     year <- if (is.null(years)) "" else years[[i]]
+    stored <- file_columns(files[[i]], source$columns)
     d <- as.data.frame(arrow::read_parquet(
       files[[i]],
-      col_select = unname(source$columns)
+      col_select = unname(stored)
     ))
-    d <- setNames(d[source$columns], names(source$columns))
+    d <- setNames(d[stored], names(stored))
     # arrow gives an int64 column as integer64 when a year holds a value beyond 32 bits,
     # and rbind() then reads those bits as tiny decimals: make it a double, exact below 2^53.
     for (column in names(d)[vapply(d, inherits, logical(1), "integer64")]) {
