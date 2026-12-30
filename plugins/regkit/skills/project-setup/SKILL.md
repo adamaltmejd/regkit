@@ -70,7 +70,8 @@ runner's own repository, comes with the first batch (`research` skill).
 AGENTS.md  RESEARCH.md  project_data.json
 run.R                 MONA: the batch script
 runner.toml           a runner server: the jobs and the gate pins
-rproject.toml  rv/  rv.lock  .Rprofile  air.toml  jarl.toml    R tooling
+air.toml  jarl.toml   formatting and linting
+rproject.toml  rv/  rv.lock  .Rprofile    a runner server: the packages
 src/       flat, text only: what runs on the server
 data/      flat, text only: reference files the project writes (when it has one)
 tests/     local tests on small fixtures
@@ -110,25 +111,29 @@ results/   approved exports: MONA by date, committed; runner by run, ignored but
    migrations"; [UPGRADING.md](../../UPGRADING.md) for the steps). A project's
    `regkit_version` records the release its order was written against; the local tools
    are always the latest release ([references/local-tools.md](references/local-tools.md)).
-5. **R tooling.** None of it goes to MONA; on a runner server the lockfile is what the
-   server's environment is built from. For a runner project, read
-   [references/runner-setup.md](references/runner-setup.md), "R tooling", before `rv init`:
-   the library must be for the server's R minor, from repositories the server allows.
-   - Packages with [rv](https://github.com/A2-ai/rv): in the project folder,
-     `rv init --add targets --add arrow --add jsonlite --add openssl --add data.table --add haven`,
-     then `rv sync`.
-     `arrow` may compile from source (seen on Linux arm64), which takes
-     20 minutes or more: run it in the background, as `MAKEFLAGS=-j8 rv sync`.
-     `duckdb`, which `describe_data.R` needs, is left out until then, since it can take
-     as long again. When the data is already delivered (question 4), add it now:
-     `--add duckdb`, and on MONA `"duckdb"` in `PACKAGES` in `run.R`.
-     `rv init` takes its repositories from R's `repos` option; when that is empty it
-     writes `repositories = []` and the sync fails. Then set one repository in
-     `rproject.toml` before the sync:
-     `repositories = [{ alias = "PPM", url = "https://packagemanager.posit.co/cran/latest" }]`.
-     Commit `rproject.toml`, `rv.lock`, `rv/scripts/` and the `.Rprofile` rv writes. On
-     MONA the names are also `PACKAGES` in `run.R`, and a mock run stops if the two lists
-     differ.
+5. **R tooling.** None of it goes to MONA.
+   - **Packages on MONA's template** need no package manager and no lockfile: MONA
+     installs them from its own mirror, in the versions it holds. Here they go into the
+     user's personal library, from a repository with ready-made packages:
+
+     ```sh
+     Rscript -e 'lib <- Sys.getenv("R_LIBS_USER"); dir.create(lib, recursive = TRUE, showWarnings = FALSE); .libPaths(lib); p <- setdiff(c("targets", "arrow", "jsonlite", "openssl", "data.table", "haven"), rownames(installed.packages())); if (length(p)) install.packages(p, repos = "https://packagemanager.posit.co/cran/latest")'
+     ```
+
+     On Linux the repository is
+     `https://packagemanager.posit.co/cran/__linux__/<codename>/latest`
+     (`VERSION_CODENAME` in `/etc/os-release`). Where it has nothing ready-made for the
+     machine (Debian on arm64), `arrow` compiles for 20 minutes or more: run the command
+     in the background, with `MAKEFLAGS=-j8` before it. Do this before the first
+     `Rscript run.R`: it installs a missing package itself, which fails where R names no
+     repository. `duckdb`, which `describe_data.R` needs, is left out until the data is
+     delivered, since it can take as long again. When it already is (question 4), add
+     `"duckdb"` to the command and to `PACKAGES` in `run.R`.
+   - **A runner server** builds its environment from a lockfile, so a runner project
+     keeps its packages with [rv](https://github.com/A2-ai/rv): read
+     [references/runner-setup.md](references/runner-setup.md), "R tooling", before
+     `rv init`. The library must be for the server's R minor, from repositories the
+     server allows.
    - A run is a mock run unless it is told otherwise: `Rscript run.R` locally on MONA's
      template, `reg-run local pipeline` on a runner's. Add no mode line to `.Rprofile`.
    - Formatting with [air](https://posit-dev.github.io/air/) and linting with
@@ -136,13 +141,13 @@ results/   approved exports: MONA by date, committed; runner by run, ignored but
      and [template/jarl.toml](template/jarl.toml). Both leave the pinned files,
      `describe_data.R` and `rv/` alone.
 
-   If `rv` is not installed, say so and ask the user to install it from its page. `air`
-   and `jarl` are optional: if one is missing, say so and go on without it. Do not install
-   any of them yourself. Every project needs `reg-mock` for its mock data, and a runner
+   `air` and `jarl` are optional: if one is missing, say so and go on without it. Do not
+   install them yourself. Every project needs `reg-mock` for its mock data, and a runner
    project also `reg-run` and `reg-export-gate`:
    [references/local-tools.md](references/local-tools.md) has the check and the install
-   command. A project that already has a package manager (renv,
-   its own `.Rprofile`) keeps it.
+   command. A project that already has a package manager (rv, renv, its own `.Rprofile`)
+   keeps it; with an `rproject.toml`, that file and `PACKAGES` in `run.R` name the same
+   packages, or a mock run stops.
 6. **`.gitignore`**, from [template/gitignore](template/gitignore), and the empty
    `tests/` and `.regkit/` folders, keeping its last block (`results/*/`) only for a
    runner project. Add to an existing `.gitignore`; do not replace it. Everything
@@ -155,7 +160,7 @@ results/   approved exports: MONA by date, committed; runner by run, ignored but
 7. **`AGENTS.md`**, from [template/AGENTS.md](template/AGENTS.md), with the project's
    values filled in and only what applies where it runs: the batch section (MONA's with its
    project number and code folder, or the runner's with the project's name), and that
-   side's files and tools in "Layout" and "Pins". It holds
+   side's files and tools in "Layout", "Commands" and "Pins". It holds
    pointers, not explanations: keep it that short. If the project already has an
    instructions file (`AGENTS.md` or `CLAUDE.md`), add to it; do not replace it or
    write a second one.

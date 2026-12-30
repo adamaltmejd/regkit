@@ -7,10 +7,23 @@ and "A project whose product is row-level files" before item 3 when the project 
 
 ## R tooling
 
+Packages go through [rv](https://github.com/A2-ai/rv). If `rv` is not installed, say so
+and ask the user to install it from its page. In the project folder:
+`rv init --add targets --add arrow --add jsonlite --add openssl --add data.table --add haven`,
+then `rv sync`.
+
 - Add `-r <minor>` to `rv init`, the server's R minor (question 3): a library is per minor,
   so changing it later syncs everything again.
-- Before `rv sync`, list in `rproject.toml` only repositories the server config's `hosts`
-  allow (ask the user): another one fails the server's sync.
+- `rv init` takes its repositories from R's `repos` option; when that is empty it writes
+  `repositories = []` and the sync fails. Before `rv sync`, list in `rproject.toml` only
+  repositories the server config's `hosts` allow (ask the user), such as
+  `repositories = [{ alias = "PPM", url = "https://packagemanager.posit.co/cran/latest" }]`:
+  another one fails the server's sync.
+- `arrow` may compile from source (seen on Linux arm64), which takes 20 minutes or more:
+  run it in the background, as `MAKEFLAGS=-j8 rv sync`. `duckdb`, which `describe_data.R`
+  needs, is left out until the data is delivered, since it can take as long again. When it
+  already is (question 4), add `--add duckdb`.
+- Commit `rproject.toml`, `rv.lock`, `rv/scripts/` and the `.Rprofile` rv writes.
 - `runner.toml`'s `[environment]` names `rv.lock` and the library `rv/library`.
 - `r_version` in `rproject.toml` and `rv.lock` must be the server's
   R minor (the `-r` above): its sync needs an installed R of that minor. The laptop needs

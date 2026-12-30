@@ -25,7 +25,7 @@ PINS <- c(
   "aggregates-min10.policy.json" = "a206f43141f91c4297ac7312496daf00992fecc5c88522a35fcb75b82019f299",
   "cell_key.R" = "fd376f6610a3722489b76e8c0f8cf746de763ed4e72058b2ac0c2ca9ff957d54"
 )
-# Every package the run loads. Locally the same names are in rproject.toml (rv).
+# Every package the run loads. A project with an rproject.toml (rv) names the same there.
 PACKAGES <- c(
   "targets",
   "arrow",

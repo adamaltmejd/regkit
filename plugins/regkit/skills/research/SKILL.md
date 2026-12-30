@@ -160,12 +160,14 @@ figures are made locally from them.
 
 ## Packages and data.table
 
-A new package goes in `rproject.toml` (`rv add <package>`), and on MONA also in
-`PACKAGES` in `run.R`; a mock run stops if the lists differ. MONA installs it from its
-own mirror, in whatever version that holds; the run manifest records the versions that
-ran. A runner server builds the lockfile's packages when a human runs `reg-run
-packages`; until then a run of the new commit ends `env_missing`, so tell the researcher
-when a batch changes `rv.lock`.
+On MONA a new package goes in `PACKAGES` in `run.R`, and into the personal R library
+here (the `project-setup` skill, "R tooling"). MONA installs it from its own mirror, in
+whatever version that holds; the run manifest records the versions that ran. A MONA
+project with an `rproject.toml` names it there too (`rv add <package>`), or a mock run
+stops. On a runner server it goes in `rproject.toml` (`rv add <package>`), and the
+server builds the lockfile's packages when a human runs `reg-run packages`; until then a
+run of the new commit ends `env_missing`, so tell the researcher when a batch changes
+`rv.lock`.
 
 With data.table:
 

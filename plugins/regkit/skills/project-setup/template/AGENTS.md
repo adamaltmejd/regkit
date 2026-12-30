@@ -19,7 +19,8 @@ A register research project. `RESEARCH.md` says what it studies.
 RESEARCH.md        what the project studies
 project_data.json  the data: the order, and what is delivered
 run.R | runner.toml   MONA's batch script | the runner's jobs and gate pins
-rproject.toml, rv.lock, rv/, .Rprofile, air.toml, jarl.toml   R tooling
+air.toml, jarl.toml   formatting and linting
+rproject.toml, rv.lock, rv/, .Rprofile   a runner project's packages
 src/               everything that runs on the server: flat, text only
 data/              reference files the project writes: flat, text
 tests/             local tests on small fixtures
@@ -34,7 +35,10 @@ results/           approved exports: MONA by date; runner results/<run>/ (ignore
 ## Commands
 
 - Before a commit: `air format .` and `jarl check .`, where installed.
-- Packages: `rv sync`. A new package goes in `rproject.toml` (`rv add`).
+- Packages, <keep the line that applies>:
+  - MONA: a new package goes in `PACKAGES` in `run.R` and into the personal R library
+    here (`project-setup` skill, "R tooling").
+  - Runner: `rv sync`. A new package goes in `rproject.toml` (`rv add`).
 
 <Keep the one batch section that applies; delete the other.>
 
