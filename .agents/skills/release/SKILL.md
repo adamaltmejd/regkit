@@ -45,15 +45,11 @@ That commit must be strictly ahead of the previous release and its `ci.yml` gree
 report its URL. Main keeps moving during the run; a later merge goes into the next
 release.
 
-The release builds its catalog from the pinned inputs at that commit, and nothing built
-the real catalog after the merges before it. So a PR whose curation needs a re-lock is
-locked and built on the build VM before it merges (the build-db skill,
-`lock <register…> build`).
+Curation that needs a re-lock is built on the build VM before it merges (the build-db
+skill, `lock <register…> build`): nothing else builds it before the release does.
 
 No steward checks a release before it publishes: each steward's bump is the check, and a
-red one publishes nothing there. Before a release that retires ids or changes the order
-code, run the steward holdings check on the build VM, which re-locks the steward first
-(the build-db skill, `build holdings swecov`).
+red one publishes nothing there.
 
 `-f stop_at_draft=true` stops after the draft holds every asset: a rehearsal, and the way
 to see a fault in the full build before publishing, as before a large release. It skips
