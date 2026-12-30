@@ -1216,6 +1216,8 @@ anything derived from all of them lives no longer than its phase.**
   (`unminted-variable`) until `ids.toml` mints an id. A person writing that id follows
   the label-slug rule: NFKD ASCII folding, lowercase
   hyphenation and pure unit parentheticals removed, without general stop-word removal.
+  (A unit parenthetical holds the variable's stated unit, or `%`, `procent`, `kr`,
+  `kronor`, `sek`, `tkr`, `mkr`, `år`, `månader`, `veckor`, `dagar` or `timmar`.)
   Prefer the latest label when its slug is unique among the register's variables, then
   the latest unique label from another canonical period. Otherwise append the anchor's
   full column spelling slug to the label slug, shortening only the label at a hyphen
@@ -1223,7 +1225,9 @@ anything derived from all of them lives no longer than its phase.**
   suffixes from `-2`, in anchor order, with the same length limit and the column intact.
   With no usable canonical label, use the column alone. Reserve existing, retired and
   table ids before allocating new ones. Existing ids, including manually shortened label
-  slugs, are never renamed.
+  slugs, are never renamed. `reg-build mint REGISTER` prints the ids this rule gives the
+  variables without one, as ledger lines, and writes nothing: it reads the register as
+  `--alone` does, and proposes none while a statement is refused.
 - **Retirements.** For ids published before v1, a rename switches the id; no retirement,
   redirect or rename warning is required. For ids published from v1,
   `curation/retired.toml` permanently records each retired public id, its kind,
@@ -1238,6 +1242,8 @@ anything derived from all of them lives no longer than its phase.**
 - **The transcription format** (`reg-readers/src/transcription.rs`) is how a provider
   without a machine-readable export enters: per provider, `registers.csv`, optional
   `tables.csv`, one CSV per register with one row per column, and `codes/` lists.
+  `reg-readers/NEW-PROVIDER.md` describes it, with a filled-in `template/`, for the
+  people who fill it in and for whoever takes it into the catalog.
 - **The fold** is `reg-core`'s `fold_identity` of the trimmed name; it applies no NFC.
 
 **Resolution.**

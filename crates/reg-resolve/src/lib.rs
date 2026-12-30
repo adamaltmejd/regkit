@@ -44,6 +44,7 @@ mod f1;
 mod gaps;
 mod integer_codes;
 mod ledger;
+mod mint;
 mod owners;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -62,6 +63,7 @@ use serde::Serialize;
 use gaps::gaps;
 pub use ledger::Ledger;
 use ledger::assign_ids;
+pub use mint::{Proposal, propose_ids};
 
 /// The coordinates of one documented occurrence, independent of source location.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]

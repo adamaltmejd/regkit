@@ -14,6 +14,7 @@
 //! first). `lock` rewrites the curation locks of the named registers (default all); with
 //! `--base`, a steward repository's against a base catalog. With `--alone`, `build` and
 //! `lock` read and curate only the named registers and what they name (`alone`).
+//! `mint` reads them the same way and prints ledger ids for the variables without one.
 //! `verify` checks a catalog;
 //! `--previous` also refuses a removed or moved id unless that release is pre-v1, which it
 //! only reports. `compare` is that id check alone and verifies nothing: for the release,
@@ -35,6 +36,7 @@ mod findings;
 mod holdings;
 mod id_targets;
 mod link;
+mod mint;
 mod parallel;
 mod proposals;
 mod retired;
@@ -100,7 +102,9 @@ usage: reg-build COMMAND ARGUMENTS
   lock      renew the curation locks, of every register or those named
               [REGISTER...] --inputs DIR --curation DIR [--assets DIR] [--base FILE]
               [--alone (read only the named registers and what they name)]
-  verify    check a catalog, or a data holder's database against its catalog
+  mint      propose ledger ids for the variables without one; writes nothing
+              REGISTER... --inputs DIR --curation DIR [--assets DIR]
+  verify   check a catalog, or a data holder's database against its catalog
               FILE [--previous FILE]
               FILE --catalog FILE --steward-repo DIR
   compare   check only the ids against an earlier release
@@ -130,8 +134,8 @@ fn wants_help() -> bool {
     }
 }
 
-const COMMANDS: [&str; 9] = [
-    "read", "build", "lock", "verify", "compare", "diff", "restamp", "holdings", "pin",
+const COMMANDS: [&str; 10] = [
+    "read", "build", "lock", "mint", "verify", "compare", "diff", "restamp", "holdings", "pin",
 ];
 
 struct Args {
@@ -162,7 +166,8 @@ struct BuildRefusal {
 fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<Args> {
     let (mut inputs, mut curation, mut out, mut assets, mut report, mut findings, mut version) =
         (None, None, None, None, None, None, None);
-    let (mut release, mut strict, mut lock, mut alone) = (false, false, false, false);
+    let (mut release, mut strict, mut lock) = (false, false, false);
+    let mut alone = command == "mint";
     let mut registers = Vec::new();
     let mut base = None;
     while let Some(flag) = args.next() {
@@ -191,7 +196,7 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
                 alone = true;
                 continue;
             }
-            other if matches!(command, "build" | "lock") && !other.starts_with('-') => {
+            other if matches!(command, "build" | "lock" | "mint") && !other.starts_with('-') => {
                 registers.push(other.to_owned());
                 continue;
             }
@@ -200,7 +205,8 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
         *slot = Some(args.next().ok_or(format!("{flag} needs a value"))?);
     }
     if alone && registers.is_empty() {
-        return Err("--alone needs a register: name one or more".into());
+        let what = if command == "mint" { "mint" } else { "--alone" };
+        return Err(format!("{what} needs a register: name one or more").into());
     }
     if command == "build" {
         if let (false, false, Some(name)) = (lock, alone, registers.first()) {
@@ -223,7 +229,7 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
     }
     let need =
         |v: Option<String>, flag: &str| v.map(PathBuf::from).ok_or(format!("{flag} is required"));
-    let out = if command == "lock" {
+    let out = if matches!(command, "lock" | "mint") {
         PathBuf::new()
     } else {
         need(out, "--out")?
@@ -1049,6 +1055,7 @@ fn main() -> ExitCode {
             parse_args("build", args).and_then(|args| build_with_provenance(&args, None, None))
         }
         Some("lock") => parse_args("lock", args).and_then(|args| lock(&args)),
+        Some("mint") => parse_args("mint", args).and_then(|args| mint::run(&args)),
         Some(other) => {
             Err(format!("unknown command {other:?}; `reg-build --help` lists them").into())
         }

@@ -1,17 +1,6 @@
 //! The transcription CSV: how a provider without a machine-readable export enters the
-//! catalog. One directory per provider, UTF-8 CSV with a header row:
-//!
-//! - `registers.csv`: `register,name,description,from,to`, one row per register;
-//! - `tables.csv` (optional): `register,table,name,description,from,to`;
-//! - `<register>.csv`: one row per documented column, `table,column,label,definition,
-//!   data_type,unit,codes,code_system,sensitive,identifier,from,to`.
-//!
-//! `table` names a table of `tables.csv`, several separated by `;` (one occurrence
-//! each), or is blank for the register's one implicit table. Dates are inclusive ISO
-//! days; a blank bound is unstated. `sensitive` and `identifier` are `true`, `false`
-//! or blank (unstated). `codes` is inline (`M=Man; K=Kvinna`) or `@name`, naming
-//! `codes/<name>.csv` (`code,label`) in the same directory. `code_system` names a code
-//! system the transcription does not spell out; it stays evidence.
+//! catalog. One directory per provider; `NEW-PROVIDER.md` in this crate describes the
+//! files and their columns, and `template/` is a filled-in example.
 
 use std::collections::BTreeMap;
 use std::path::Path;

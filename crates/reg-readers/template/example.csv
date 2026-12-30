@@ -1,0 +1,8 @@
+table,column,label,definition,data_type,unit,codes,code_system,sensitive,identifier,from,to
+persons;benefits,PersonNr,Personal identity number,The person's identity number.,text,,,,false,true,,
+persons,Sex,Sex,Legal sex.,text,,M=Man; F=Woman,,false,false,,
+persons,DispInc,Disposable income (SEK),Income after taxes and transfers in the year.,integer,SEK,,,false,false,,
+persons,HomeMun,Municipality,The municipality the person lived in.,text,,,SCB municipality codes,false,false,,
+benefits,PayMun,Municipality,The municipality that paid.,text,,,SCB municipality codes,false,false,,
+benefits,Benefit,Benefit type,The benefit paid.,text,,@benefit,,true,false,,
+benefits,Days,,Days paid.,integer,days,,,true,false,2019-01-01,
