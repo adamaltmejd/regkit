@@ -1,7 +1,5 @@
-//! The `Cargo.lock` dependency traversal shared by `reg-build`'s build script (its
-//! compiler digest) and `cargo xtask release-base-reuse` (its lockfile diff), included by
-//! `#[path]` in both so the two read one closure. Pure: each caller keeps its own error
-//! policy.
+//! The `Cargo.lock` dependency traversal of `reg-build`'s build script (its compiler
+//! digest), included by `#[path]`.
 
 use std::collections::BTreeSet;
 

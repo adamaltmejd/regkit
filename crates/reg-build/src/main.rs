@@ -18,12 +18,10 @@
 //! `verify` checks a catalog;
 //! `--previous` also refuses a removed or moved id unless that release is pre-v1, which it
 //! only reports. `compare` is that id check alone and verifies nothing: for the release,
-//! whose `build` or `restamp` has just verified the file. `holdings` compiles a steward's
-//! holdings database against `--base`; `--rebase` re-pairs one with a restamped base when
-//! nothing it was compiled from changed; `verify --catalog` checks the pair; `pin`
-//! rewrites the config's changed `[pins]` digests. `diff` exits 0 same, 1 different,
-//! 2 error. `restamp` writes the catalog under another `--catalog-version`. A refusal
-//! prints on stderr and exits 1.
+//! whose `build` has just verified the file. `holdings` compiles a steward's holdings
+//! database against `--base`; `verify --catalog` checks the pair; `pin` rewrites the
+//! config's changed `[pins]` digests. `diff` exits 0 same, 1 different, 2 error. A
+//! refusal prints on stderr and exits 1.
 
 mod alone;
 mod curation;
@@ -111,13 +109,9 @@ usage: reg-build COMMAND ARGUMENTS
               FILE --previous FILE
   diff      list what differs; exit 0 same, 1 different, 2 error
               [--holdings] OLD NEW [--json] [-n N (listed per section, default 20)]
-  restamp   write a copy under another version
-              FILE --catalog-version V --out FILE
-  holdings  build a data holder's database, or pair one with a restamped catalog
+  holdings  build a data holder's database
               --base FILE --steward NAME --steward-repo DIR --config FILE --out FILE
               [--report FILE] [--findings FILE]
-              --rebase HOLDINGS --base FILE --steward NAME --steward-repo DIR
-              --config FILE --out FILE
   pin       renew the input digests in a data holder's config
               --steward-repo DIR --config FILE
 ";
@@ -134,8 +128,8 @@ fn wants_help() -> bool {
     }
 }
 
-const COMMANDS: [&str; 10] = [
-    "read", "build", "lock", "mint", "verify", "compare", "diff", "restamp", "holdings", "pin",
+const COMMANDS: [&str; 9] = [
+    "read", "build", "lock", "mint", "verify", "compare", "diff", "holdings", "pin",
 ];
 
 struct Args {
@@ -588,7 +582,7 @@ fn build_with_provenance(
         }
     }
 
-    // A steward's pins and its holdings rebase cover each input's declared path only, so
+    // A steward's pins cover each input's declared path only, so
     // a reader there may read nothing outside it (a docs `sources = "../x"`).
     if admitted_pin.is_some() {
         for (input, output) in manifest.input.iter().zip(&outputs) {
@@ -985,42 +979,14 @@ fn verify_file(args: impl Iterator<Item = String>) -> Result<()> {
     previous.map_or(Ok(()), |previous| verify::compare(&file, &previous))
 }
 
-/// The id rules against the previous release alone, for a catalog `build` or `restamp`
-/// has just verified. It says so, lest its silence read as a passed `verify`.
+/// The id rules against the previous release alone, for a catalog `build` has just
+/// verified. It says so, lest its silence read as a passed `verify`.
 fn compare(args: impl Iterator<Item = String>) -> Result<()> {
     let usage = "usage: reg-build compare FILE --previous FILE";
     let (file, previous) = parse_checked(args, usage)?;
     verify::compare(&file, &previous.ok_or(usage)?)?;
     eprintln!("reg-build: compare: ids only; the catalog was not verified (`reg-build verify`)");
     Ok(())
-}
-
-/// `restamp FILE --catalog-version V --out FILE`, after the command word.
-fn restamp(mut args: impl Iterator<Item = String>) -> Result<()> {
-    let usage = "usage: reg-build restamp FILE --catalog-version V --out FILE";
-    let (mut file, mut version, mut out) = (None, None, None);
-    while let Some(arg) = args.next() {
-        let slot = match arg.as_str() {
-            "--catalog-version" => &mut version,
-            "--out" => &mut out,
-            flag if flag.starts_with("--") => {
-                return Err(format!("unknown flag {flag:?}; {usage}").into());
-            }
-            _ if file.is_none() => {
-                file = Some(arg);
-                continue;
-            }
-            _ => return Err(usage.into()),
-        };
-        if slot.is_some() {
-            return Err(usage.into());
-        }
-        *slot = Some(args.next().ok_or(usage)?);
-    }
-    let (Some(file), Some(version), Some(out)) = (file, version, out) else {
-        return Err(usage.into());
-    };
-    emit::restamp(Path::new(&file), &version, Path::new(&out))
 }
 
 fn main() -> ExitCode {
@@ -1040,7 +1006,6 @@ fn main() -> ExitCode {
         }
         Some("holdings") => holdings::run(args),
         Some("pin") => holdings::pin_args(args),
-        Some("restamp") => restamp(args),
         Some("compare") => compare(args),
         Some("verify") => {
             let args: Vec<String> = args.collect();

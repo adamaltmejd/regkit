@@ -192,66 +192,6 @@ fn git(root: &Path, args: &[&str]) -> Result<String> {
         .map_err(|_| "holdings_pin_invalid: invalid git output".into())
 }
 
-/// Refuse unless `built`, the commit a holdings file records, is `pin.commit` or an
-/// ancestor of it and git sees no difference between the two in the config or any path
-/// the build reads (contents, names, deletions and file modes), none of them reached
-/// through a symlink. `config` is the one `admit` read at `pin`.
-pub(super) fn unchanged_since(root: &Path, pin: &Pin, config: &Config, built: &str) -> Result<()> {
-    if built.len() != 40 || !built.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err("holdings_meta_invalid: invalid steward_commit".into());
-    }
-    let status = |args: &[&str]| {
-        Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(args)
-            .output()
-            .map(|out| out.status.code())
-            .map_err(|e| format!("holdings_pin_invalid: git: {e}"))
-    };
-    if status(&["merge-base", "--is-ancestor", built, &pin.commit])? != Some(0) {
-        return Err(
-            "holdings_rebase_refused: the holdings' steward commit is not in this history".into(),
-        );
-    }
-    let paths: Vec<String> = std::iter::once(pin.config.clone())
-        .chain(consumed(root, config)?)
-        .collect();
-    // Git compares a symlink as its target string, not the files it reaches.
-    for rel in &paths {
-        let mut at = root.to_path_buf();
-        for part in Path::new(rel).components() {
-            at.push(part);
-            if at
-                .symlink_metadata()
-                .is_ok_and(|m| m.file_type().is_symlink())
-            {
-                return Err(
-                    "holdings_rebase_refused: a steward input is reached through a symlink".into(),
-                );
-            }
-        }
-    }
-    let mut args = vec![
-        "--literal-pathspecs".to_owned(),
-        "diff".to_owned(),
-        "--quiet".to_owned(),
-        "--no-ext-diff".to_owned(),
-        "--no-renames".to_owned(),
-        built.to_owned(),
-        pin.commit.clone(),
-        "--".to_owned(),
-    ];
-    args.extend(paths);
-    let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    if status(&args)? != Some(0) {
-        return Err(
-            "holdings_rebase_refused: steward inputs changed since the holdings were built".into(),
-        );
-    }
-    Ok(())
-}
-
 /// The pin of the checkout at `root` as it stands; `admit` then refuses a dirty tree.
 pub(super) fn checkout(root: &Path, config: &str) -> Result<Pin> {
     Ok(Pin {
@@ -390,7 +330,7 @@ fn consumed(root: &Path, config: &Config) -> Result<Vec<String>> {
             "holdings_input_invalid: supplemental inputs must be inside the pinned checkout".into(),
         );
     }
-    // The list would be read outside the pins and missed by a rebase.
+    // The list would be read outside the pins.
     if manifest.text_cleaning.is_some() {
         return Err(
             "holdings_input_invalid: a supplemental manifest takes no text_cleaning".into(),
