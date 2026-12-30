@@ -1,9 +1,10 @@
 //! Versions that name shipped content move with that content, judged against the newest
 //! release tag (the previous release), so the release needs no one to judge them.
 //!
-//! - The export gate: when anything that builds into `reg-export-gate` (the sources of it
-//!   and of every workspace crate it depends on, normal or build, and the versions of its
-//!   external dependencies in `Cargo.lock`), the stock files it compiles in
+//! - The export gate: when anything that builds into `reg-export-gate` (the `src/`,
+//!   `Cargo.toml` and `build.rs` of it and of every workspace crate it depends on, normal
+//!   or build, the versions of its external dependencies in `Cargo.lock`, and the
+//!   toolchain in `rust-toolchain.toml`), the stock files it compiles in
 //!   (`reg_export_gate/schemas/`) or `reg_export_gate/export_gate.R` differs from the
 //!   previous release, the gate crate's version must be above that release's. Its
 //!   asset is named by that version, receipts record it and `export` relies on byte
@@ -32,6 +33,9 @@ const GATE: &str = "reg-export-gate";
 const GATE_R: &str = "reg_export_gate/export_gate.R";
 /// The stock schema and policy, compiled into the gate (`stock`).
 const GATE_SCHEMAS: &str = "reg_export_gate/schemas";
+/// What of a workspace crate builds into the binary: a crate's docs and tests do not.
+const CRATE_SOURCES: [&str; 3] = ["src", "Cargo.toml", "build.rs"];
+const TOOLCHAIN: &str = "rust-toolchain.toml";
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -249,9 +253,11 @@ fn gate_version_moves_with_the_gate() {
         Err(reason) => return eprintln!("skipping the gate version check: {reason}"),
     };
     let (dirs, externals) = gate_closure(&root);
-    let mut paths = dirs;
-    paths.push(GATE_R.to_owned());
-    paths.push(GATE_SCHEMAS.to_owned());
+    let mut paths: Vec<String> = dirs
+        .iter()
+        .flat_map(|dir| CRATE_SOURCES.map(|source| format!("{dir}/{source}")))
+        .collect();
+    paths.extend([TOOLCHAIN, GATE_R, GATE_SCHEMAS].map(str::to_owned));
     let mut reasons = changed(&root, &base, &paths);
     // simplify: compares every locked version of a name the gate uses, so a second copy
     // of that name moving elsewhere in the workspace also asks for a gate bump; read the
