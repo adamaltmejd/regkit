@@ -4064,9 +4064,16 @@ returns one ranked list.
    characters or holding a NUL is `invalid_parameter`; a `q` with no token returns no
    items without a query. `ops/fts.rs` (`terms`) is the one implementation;
    `docs_search` shares it (and keeps AND only).
-2. **Rank.** Primary matches first, then description matches absent from the primary
-   match set. Within each, `bm25(index, 10.0, 5.0, 1.0)` (name, label, body), ascending;
-   `här` and `har` match the same rows and rank them alike. The primary corpus and its
+2. **Rank.** A register, table or variable row named `q` comes before every other row:
+   the name its hit shows (a variable's latest label; on a steward, "Names next to ids")
+   equals `q` with case and diacritics folded as in matching (#2335) and spacing set aside
+   (`reg_core::label_key`); punctuation counts. `ops/search.rs` (`exact_names`) reads the
+   names of only the rows, in either origin, whose `label` starts with the query's tokens,
+   which finds a name because the builder writes it first there, and folds them with the
+   index's tokenizer (`same_names`). Then, among the named and among the rest, primary
+   matches first, then description matches absent from the primary match set. Within each,
+   `bm25(index, 10.0, 5.0, 1.0)` (name, label, body), ascending; `här` and `har` match the
+   same rows and rank them alike. The primary corpus and its
    scores are unaffected by descriptions. FTS5 scores a row by its weighted hit count
    against its whole token count, so a hit weighs most in an id or spelling and least in
    a definition or document text: a variable labelled `Vikt` ranks above a longer one

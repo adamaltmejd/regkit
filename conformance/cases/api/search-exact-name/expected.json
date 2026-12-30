@@ -1,0 +1,8 @@
+[
+  {
+    "status": 200,
+    "json": {
+      "/data/items/*/type": ["register", "table", "variable", "code", "document"]
+    }
+  }
+]

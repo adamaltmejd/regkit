@@ -51,10 +51,13 @@ params = { q = "string", type = "enum(register|table|variable|code|document)?", 
 result = "Page<SearchHit>"
 errors = ["invalid_ref", "not_found", "retired_ref", "ambiguous_ref", "invalid_period", "invalid_cursor", "stale_cursor"]
 note = """One ranked list per call over primary `search` and fallback `search_description` \
-(FTS5), deduplicated by `search_item.id`. Primary matches precede fallback matches; \
+(FTS5), deduplicated by `search_item.id`. Register, table and variable hits named `q` \
+come first, by the name the hit shows (on a paired steward, the reference's name over an \
+overlay's): a variable's is its latest label, the comparison folds case and diacritics \
+as the tokenizer does and sets spacing aside, and a column name or id is no name. Among them, \
+and among the rest, primary matches precede fallback matches; \
 within each index order is \
-bm25, then kind, then `sort_key`: there is no exact-identity \
-first rule and no type prior. Without `type` \
+bm25, then kind, then `sort_key`: there is no type prior. Without `type` \
 every kind ranks together; with `type` that kind only. `register` filters by \
 `search_item.register_id`; `period` keeps rows whose hull overlaps it. \
 `tag` accepts a tag slug or tag/<slug> and keeps only its member variables; unknown tags refuse with not_found, like unknown registers. A `code` hit \
