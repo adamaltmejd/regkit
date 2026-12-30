@@ -669,10 +669,12 @@ pub(crate) const STATA_MAX_INT64: i64 = (1i64 << 53) - 1;
 /// Stata's largest non-missing `double`; above it a value reads back as missing.
 pub(crate) const STATA_MAX_DOUBLE: f64 = 8.988_465_674_311_579e307;
 
-/// Stata 14+ (format 118), as haven writes it: per the runner's type table, `int` a
-/// long, `bigint` and decimals of up to 15 digits a double, wider decimals text, days
-/// `%td`, times `%tc`, text `str` with NULL as `""`. A column is named its `stata_name`
-/// when it has one, labelled with the full name.
+/// Stata 14+ (format 118), by the runner's type table: `int` as a long, `bigint` and
+/// decimals of up to 15 digits as a double, wider decimals as text, days `%td`, times
+/// `%tc`, text `str` with NULL as `""`. haven, which writes the delivered file, stores a
+/// number in the smallest type that holds it, so a delivered column may be narrower than
+/// the mock's. A column is named its `stata_name` when it has one, labelled with the full
+/// name.
 ///
 /// # Errors
 ///

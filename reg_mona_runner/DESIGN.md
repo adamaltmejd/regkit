@@ -164,8 +164,9 @@ information only and never gates, prompts or refuses.
   noticeable share of the extract's time. No figure is measured: agents are never on
   MONA. The console reports how long counting took.
 - **Size.** Rows times the column widths written in the order's format ("Types per
-  format"): a `.dta` long 4 bytes, a double 8; Parquet's own widths before
-  compression; a CSV field's usual text plus its comma; a string at its declared length.
+  format"): in `.dta` 4 bytes for an integer or `bit` and 8 for any other number or date,
+  however narrow the file stores it; Parquet's own widths before compression; a CSV
+  field's usual text plus its comma; a string at its declared length.
   Parquet's figure is then scaled to the size on disk by one factor, 0.11, calibrated
   on P1105 (2026-11-24: 33 GB written against 300 GB estimated); `.dta` and CSV are
   written uncompressed. It is rough: a declared string length is a maximum, and a CSV
@@ -374,21 +375,26 @@ large id. What each SQL type becomes:
 
   | SQL type                                                   | R value fetched | `.dta` (format 118)                       | `.parquet`             | `.csv`                |
   | ---------------------------------------------------------- | --------------- | ----------------------------------------- | ---------------------- | --------------------- |
-  | `tinyint`, `smallint`, `int`                               | integer         | long; above 2147483620 refused            | int32                  | digits                |
-  | `bigint`                                                   | text            | double `%20.0g`; at or above 2^53 refused | int64                  | digits                |
-  | `decimal(p, s)`, `numeric(p, s)`, p <= 15                  | text            | double `%20.0g`                           | decimal128(p, s)       | the decimal as text   |
+  | `tinyint`, `smallint`, `int`                               | integer         | number; above 2147483620 refused          | int32                  | digits                |
+  | `bigint`                                                   | text            | number `%20.0g`; at or above 2^53 refused | int64                  | digits                |
+  | `decimal(p, s)`, `numeric(p, s)`, p <= 15                  | text            | number `%20.0g`                           | decimal128(p, s)       | the decimal as text   |
   | `decimal(p, s)`, `numeric(p, s)`, p > 15                   | text            | str (exact digits)                        | decimal128(p, s)       | the decimal as text   |
-  | `float`, `real`                                            | double          | double; beyond Stata's range refused      | float64, float32       | 15 significant digits |
-  | `bit`                                                      | logical         | long 0/1                                  | bool                   | 0/1                   |
+  | `float`, `real`                                            | double          | number; beyond Stata's range refused      | float64, float32       | 15 significant digits |
+  | `bit`                                                      | logical         | number 0/1                                | bool                   | 0/1                   |
   | `date`                                                     | text            | `%td` day                                 | date32                 | `YYYY-MM-DD`          |
   | `datetime`, `datetime2`, `smalldatetime`                   | text            | `%tc`, cut to the millisecond            | timestamp(us, UTC), cut to the microsecond | `YYYY-MM-DD HH:MM:SS[.f]` |
   | `char`, `varchar`, `nchar`, `nvarchar`, `text`, `ntext`    | UTF-8 text      | str or strL; NULL as `""`                 | string                 | text                  |
   | `time`, `datetimeoffset`                                   | -               | refused at resolve (7)                    | refused at resolve (7) | refused at resolve (7) |
   | any other (`money`, binary, ...)                           | as odbc returns | refused at resolve (7)                    | refused at resolve (7) | as text               |
 
+A `.dta` number holds its value exactly. haven (2.6 and later) picks the storage type of
+each numeric column, dates and times included: the smallest of `byte`, `int`, `long` and
+`double` that holds every value in that file, so it can differ between files and between
+years of one column.
+
 An SCB löpnummer column (the order's `lopnr`, [../crates/DESIGN.md](../crates/DESIGN.md),
 "SCB löpnummer columns") is written as `bigint` whatever its storage: int64 in Parquet,
-digits in CSV, and in `.dta` a double `%20.0g`, refused at or above 2^53. Its storage
+digits in CSV, and in `.dta` a number `%20.0g`, refused at or above 2^53. Its storage
 must be an integer, a decimal, a double-precision `float` or text, as the holdings
 compiler requires (else exit 7 before any row is read): a `real` (`float(1..24)`) has
 already merged distinct keys above 2^24.
@@ -412,16 +418,17 @@ Choices behind the table:
   value a `.dta` file cannot hold exactly fails the order (exit 8) naming the column,
   never a value; a column whose type or name it cannot hold fails before any row is
   read (exit 7). The refusal names `parquet` and `csv`, which hold everything.
-- **`bigint` is a double in `.dta`.** Stata has no 64-bit integer. A double holds every
+- **`bigint` is a number in `.dta`.** Stata has no 64-bit integer. A double holds every
   integer below 2^53 (about 9 \* 10^15) exactly, which covers every pseudonymised
   `LopNr` and a 12-digit personal or organisation number, and a numeric id merges like
   SCB's own Stata deliveries. The alternative, a string, never refuses but makes every
   id a `destring` away from a merge with other numeric-id files. The value is checked
   after parsing, so one that rounded on parse is still caught (a value at or above 2^53
   parses to at least 2^53).
-- **A decimal goes by its declared precision**, a schema fact, so a column's Stata type
-  never depends on its rows: up to 15 digits fit a double, a wider decimal stays exact
-  as text. Parquet keeps decimal128 at the column's own precision and scale.
+- **A decimal goes by its declared precision**, a schema fact, so whether it is a number
+  or text in Stata never depends on its rows: up to 15 digits fit a double, a wider
+  decimal stays exact as text. Parquet keeps decimal128 at the column's own precision and
+  scale.
 - **Dates and date-times are fetched as ISO text** (`CONVERT` styles 23 and 121).
   Read raw, ODBC Driver 18 returns a `datetime` as an R date-time whose fraction
   carries float error (`13:45:06.787` as `13:45:06.786999`, MONA probe 2026-12-07),
@@ -459,8 +466,9 @@ Choices behind the table:
   the machine the runner runs on. haven cannot append, so a `.dta` file is collected whole and written once: the
   ceiling is MONA's RAM for the order's widest file (`simplify:` in the script).
 
-The type table is verified by the manual run on MONA (see Tests); a long (`%12.0g`) and
-a double (`%20.0g`) differ in the `.dta` display format.
+The type table is verified by the manual run on MONA (see Tests). In `.dta` a `bigint` or
+`decimal` number is shown `%20.0g`, an integer or `float` one in haven's default format
+for its storage type.
 
 ## Resuming
 
