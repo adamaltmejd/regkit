@@ -1426,12 +1426,13 @@ to solve for. No rule on a row's own parameters and restrictions tells these apa
 `models.parquet` carries a check-only `fit_params_true`, the fewest parameters of any
 fit the row rests on (a model row's own `params_true`; for a test, the smallest of the
 models it spans), named by `wald_chi2` as its `parameters` (OPS and COS, 2026-12-17).
-The rule fires on a row whose `params_true` or `fit_params_true` is 1 or less. Setup
-refuses a `wald_chi2` whose `parameters` is not that dedicated column (none, `rank`'s,
-or a count's truth such as `obs_true`, which a joint test of two intercept-only fits
-would hold at 70; review round 7), and a non-null `wald_chi2` beside a null
-`fit_params_true` is `unsupported_statistic`. The template's `model_counts()` computes it
-from the fits it is given, never from a hand-entered number.
+The rule fires on a row whose `params_true` or `fit_params_true` is 1 or less. The
+shipped table file's `wald_chi2` names that dedicated column, and `tests/stock` checks
+it, since the rule would miss with any other (none, `rank`'s, or a count's truth such as
+`obs_true`, which a joint test of two intercept-only fits would hold at 70; review round
+7). A non-null `wald_chi2` beside a null `fit_params_true` is
+`unsupported_statistic`. The template's `model_counts()` computes `fit_params_true` from
+the fits it is given, never from a hand-entered number.
 
 **The class** (`model::INFERENCE_CLASS`, `INFERENCE_CLASS` in `export_gate.R`) is every
 model statistic but the estimate. Each schema statistic, on an intercept-only row:
