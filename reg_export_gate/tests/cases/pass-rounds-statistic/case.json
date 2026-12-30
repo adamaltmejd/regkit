@@ -6,78 +6,18 @@
   "candidate": {
     "persons_by_year_group.parquet": {
       "columns": [
-        {
-          "name": "year",
-          "type": "int32",
-          "values": []
-        },
-        {
-          "name": "group",
-          "type": "string",
-          "values": []
-        },
-        {
-          "name": "n_true",
-          "type": "int64",
-          "values": []
-        },
-        {
-          "name": "n_key",
-          "type": "int32",
-          "values": []
-        }
+        {"name": "year", "type": "int32", "values": []},
+        {"name": "group", "type": "string", "values": []},
+        {"name": "n_true", "type": "int64", "values": []},
+        {"name": "n_key", "type": "int32", "values": []}
       ]
     },
     "summary_by_year.parquet": {
       "columns": [
-        {
-          "name": "year",
-          "type": "int32",
-          "values": [
-            2015,
-            2016,
-            2017,
-            2018,
-            2019,
-            2020
-          ]
-        },
-        {
-          "name": "n_true",
-          "type": "int32",
-          "values": [
-            10,
-            10,
-            10,
-            10,
-            10,
-            10
-          ]
-        },
-        {
-          "name": "n_key",
-          "type": "int32",
-          "values": [
-            33554432,
-            33554432,
-            33554432,
-            33554432,
-            33554432,
-            33554432
-          ]
-        },
-        {
-          "name": "mean_value",
-          "type": "double",
-          "values": [
-            "0x3fbf7ced916872b1",
-            0.12345,
-            "0x01aa5beebf2d16d6",
-            "0x7fe1c864f19027ea",
-            "0xc046cccccccccccd",
-            0
-          ]
-        }
+        {"name": "year", "type": "int32", "values": [2015, 2016, 2017, 2018, 2019, 2020]},
+        {"name": "n_true", "type": "int32", "values": [10, 10, 10, 10, 10, 10]},
+        {"name": "n_key", "type": "int32", "values": [33554432, 33554432, 33554432, 33554432, 33554432, 33554432]},
+        {"name": "mean_value", "type": "double", "values": ["0x3fbf7ced916872b1", 0.12345, "0x01aa5beebf2d16d6", "0x7fe1c864f19027ea", "0xc046cccccccccccd", 0]}
       ]
     }
   },
@@ -85,22 +25,8 @@
     "result": "pass",
     "export": {
       "summary_by_year.parquet": {
-        "n_persons": [
-          10,
-          10,
-          10,
-          10,
-          10,
-          10
-        ],
-        "mean_value": [
-          0.123,
-          0.1235,
-          "0x01aa5beebf2d16d6",
-          "0x7fe1c864f19027ea",
-          -45.6,
-          0
-        ]
+        "n_persons": [10, 10, 10, 10, 10, 10],
+        "mean_value": [0.123, 0.1235, "0x01aa5beebf2d16d6", "0x7fe1c864f19027ea", -45.6, 0]
       }
     }
   }

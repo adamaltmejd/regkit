@@ -6,146 +6,35 @@
   "candidate": {
     "effects_persons.parquet": {
       "columns": [
-        {
-          "name": "term",
-          "type": "string",
-          "values": [
-            "t1"
-          ]
-        },
-        {
-          "name": "n_true",
-          "type": "int64",
-          "values": [
-            100
-          ]
-        },
-        {
-          "name": "n_key",
-          "type": "int64",
-          "values": [
-            33554432
-          ]
-        },
-        {
-          "name": "estimate",
-          "type": "double",
-          "values": [
-            0.5
-          ]
-        }
+        {"name": "term", "type": "string", "values": ["t1"]},
+        {"name": "n_true", "type": "int64", "values": [100]},
+        {"name": "n_key", "type": "int64", "values": [33554432]},
+        {"name": "estimate", "type": "double", "values": [0.5]}
       ]
     },
     "cells_persons.parquet": {
       "columns": [
-        {
-          "name": "term",
-          "type": "string",
-          "values": [
-            "t1",
-            "t1"
-          ]
-        },
-        {
-          "name": "cell",
-          "type": "string",
-          "values": [
-            "above",
-            "below"
-          ]
-        },
-        {
-          "name": "cell_true",
-          "type": "int64",
-          "values": [
-            20,
-            5
-          ]
-        },
-        {
-          "name": "cell_key",
-          "type": "int64",
-          "values": [
-            33554432,
-            33554432
-          ]
-        },
-        {
-          "name": "persons_true",
-          "type": "int64",
-          "values": [
-            5,
-            5
-          ]
-        }
+        {"name": "term", "type": "string", "values": ["t1", "t1"]},
+        {"name": "cell", "type": "string", "values": ["above", "below"]},
+        {"name": "cell_true", "type": "int64", "values": [20, 5]},
+        {"name": "cell_key", "type": "int64", "values": [33554432, 33554432]},
+        {"name": "persons_true", "type": "int64", "values": [5, 5]}
       ]
     },
     "effects_clusters.parquet": {
       "columns": [
-        {
-          "name": "term",
-          "type": "string",
-          "values": [
-            "t1"
-          ]
-        },
-        {
-          "name": "n_true",
-          "type": "int64",
-          "values": [
-            100
-          ]
-        },
-        {
-          "name": "n_key",
-          "type": "int64",
-          "values": [
-            33554432
-          ]
-        },
-        {
-          "name": "estimate",
-          "type": "double",
-          "values": [
-            0.5
-          ]
-        }
+        {"name": "term", "type": "string", "values": ["t1"]},
+        {"name": "n_true", "type": "int64", "values": [100]},
+        {"name": "n_key", "type": "int64", "values": [33554432]},
+        {"name": "estimate", "type": "double", "values": [0.5]}
       ]
     },
     "cells_clusters.parquet": {
       "columns": [
-        {
-          "name": "term",
-          "type": "string",
-          "values": [
-            "t1",
-            "t1"
-          ]
-        },
-        {
-          "name": "cell",
-          "type": "string",
-          "values": [
-            "above",
-            "below"
-          ]
-        },
-        {
-          "name": "cell_true",
-          "type": "int64",
-          "values": [
-            20,
-            5
-          ]
-        },
-        {
-          "name": "cell_key",
-          "type": "int64",
-          "values": [
-            33554432,
-            33554432
-          ]
-        }
+        {"name": "term", "type": "string", "values": ["t1", "t1"]},
+        {"name": "cell", "type": "string", "values": ["above", "below"]},
+        {"name": "cell_true", "type": "int64", "values": [20, 5]},
+        {"name": "cell_key", "type": "int64", "values": [33554432, 33554432]}
       ]
     }
   },
@@ -153,32 +42,18 @@
     "result": "pass",
     "export": {
       "effects_persons.parquet": {
-        "n_persons": [
-          100
-        ],
-        "estimate": [
-          null
-        ]
+        "n_persons": [100],
+        "estimate": [null]
       },
       "cells_persons.parquet": {
-        "n_spells": [
-          null,
-          null
-        ]
+        "n_spells": [null, null]
       },
       "effects_clusters.parquet": {
-        "n_persons": [
-          100
-        ],
-        "estimate": [
-          null
-        ]
+        "n_persons": [100],
+        "estimate": [null]
       },
       "cells_clusters.parquet": {
-        "clusters": [
-          null,
-          null
-        ]
+        "clusters": [null, null]
       }
     },
     "suppressed": {

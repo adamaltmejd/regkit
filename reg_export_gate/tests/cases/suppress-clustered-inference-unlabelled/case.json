@@ -6,97 +6,19 @@
   "candidate": {
     "models.parquet": {
       "columns": [
-        {
-          "name": "model",
-          "type": "string",
-          "values": [
-            "wild_cluster"
-          ]
-        },
-        {
-          "name": "n_true",
-          "type": "int64",
-          "values": [
-            40
-          ]
-        },
-        {
-          "name": "n_key",
-          "type": "int64",
-          "values": [
-            33554432
-          ]
-        },
-        {
-          "name": "clusters_true",
-          "type": "int64",
-          "values": [
-            15
-          ]
-        },
-        {
-          "name": "clusters_key",
-          "type": "int64",
-          "values": [
-            33554432
-          ]
-        },
-        {
-          "name": "obs_true",
-          "type": "int64",
-          "values": [
-            40
-          ]
-        },
-        {
-          "name": "obs_key",
-          "type": "int64",
-          "values": [
-            33554432
-          ]
-        },
-        {
-          "name": "params_true",
-          "type": "int64",
-          "values": [
-            2
-          ]
-        },
-        {
-          "name": "rank",
-          "type": "int64",
-          "values": [
-            2
-          ]
-        },
-        {
-          "name": "estimate",
-          "type": "double",
-          "values": [
-            0.5
-          ]
-        },
-        {
-          "name": "p_value",
-          "type": "double",
-          "values": [
-            0.00006104
-          ]
-        },
-        {
-          "name": "ci_lower",
-          "type": "double",
-          "values": [
-            0.1
-          ]
-        },
-        {
-          "name": "ci_upper",
-          "type": "double",
-          "values": [
-            0.9
-          ]
-        }
+        {"name": "model", "type": "string", "values": ["wild_cluster"]},
+        {"name": "n_true", "type": "int64", "values": [40]},
+        {"name": "n_key", "type": "int64", "values": [33554432]},
+        {"name": "clusters_true", "type": "int64", "values": [15]},
+        {"name": "clusters_key", "type": "int64", "values": [33554432]},
+        {"name": "obs_true", "type": "int64", "values": [40]},
+        {"name": "obs_key", "type": "int64", "values": [33554432]},
+        {"name": "params_true", "type": "int64", "values": [2]},
+        {"name": "rank", "type": "int64", "values": [2]},
+        {"name": "estimate", "type": "double", "values": [0.5]},
+        {"name": "p_value", "type": "double", "values": [0.00006104]},
+        {"name": "ci_lower", "type": "double", "values": [0.1]},
+        {"name": "ci_upper", "type": "double", "values": [0.9]}
       ]
     }
   },
@@ -104,30 +26,14 @@
     "result": "pass",
     "export": {
       "models.parquet": {
-        "n_persons": [
-          40
-        ],
-        "n_obs": [
-          40
-        ],
-        "clusters": [
-          15
-        ],
-        "rank": [
-          2
-        ],
-        "estimate": [
-          0.5
-        ],
-        "p_value": [
-          null
-        ],
-        "ci_lower": [
-          null
-        ],
-        "ci_upper": [
-          null
-        ]
+        "n_persons": [40],
+        "n_obs": [40],
+        "clusters": [15],
+        "rank": [2],
+        "estimate": [0.5],
+        "p_value": [null],
+        "ci_lower": [null],
+        "ci_upper": [null]
       }
     },
     "suppressed": {

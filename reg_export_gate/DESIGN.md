@@ -2428,6 +2428,8 @@ validating each `gate` object), failing on any disagreement or skipped case. It 
 every expectation is in the JSON.
 
 - `description`: the behavior, and so the regression that breaks it.
+- Layout: each column, of a `columns` array and of `expect.export`, is one line of the
+  file; everything else is indented JSON.
 - `schema`, `policy`: paths relative to the case folder, or null for "not given". The
   shipped pair is `../../../schemas/aggregates.schema.json` and
   `../../../schemas/aggregates-min10.policy.json`; cases that need only some valid pair
