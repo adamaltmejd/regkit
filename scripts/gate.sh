@@ -259,7 +259,6 @@ regen() {
 		# The SPA's types, from the openapi.json just blessed.
 		run_in "$FRONTEND" bun install --frozen-lockfile &&
 		run_in "$FRONTEND" bun run gen:types &&
-		run env REG_META_BLESS=1 cargo test -p reg-run --test openapi_snapshot &&
 		# Cut from the committed openapi.json, so it runs after that file is blessed.
 		run env REG_META_BLESS=1 cargo test -p xtask --test project_schema_snapshot &&
 		# The MONA runner scripts' copies of reg_mona_runner/shared.R and facts.R.

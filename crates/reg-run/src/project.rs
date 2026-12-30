@@ -195,7 +195,7 @@ fn amount(text: &str, unit: impl Fn(char) -> Option<u64>) -> Option<u64> {
 /// is another version or another file, both names and versions. Hashes, a closed
 /// role and toolkit names and versions, never a path or a value, so the agent's
 /// status may carry it.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Mismatch {
     /// `schema` or `policy`.
@@ -207,7 +207,6 @@ pub struct Mismatch {
     // to start. Remove the default once no `runs/*/run.json` on a server has a
     // mismatch without it: retention keeps every record.
     #[serde(default)]
-    #[schema(required = true)]
     pub source: String,
     /// `unreadable` (missing or not JSON), `sha256` (other bytes under the pinned
     /// name and version, or a file without them), `name_version` (the pinned bytes,

@@ -1646,7 +1646,6 @@ dependencies = [
  "tokio",
  "toml",
  "ureq",
- "utoipa",
  "yamux",
 ]
 
