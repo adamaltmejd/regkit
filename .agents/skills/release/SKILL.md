@@ -30,9 +30,6 @@ breaking change without an entry.
 
 ## Dispatch
 
-A table shape a project is missing waits for nothing else: ask for the release as soon as it
-has merged, since the export gate reads only the table file it ships.
-
 Release when a change should reach users. Not while a multi-PR change is half merged:
 check for an open stack first. List open PR numbers only
 (`gh pr list --state open --json number --jq '.[].number'`) and read any of them
