@@ -95,9 +95,9 @@ pub(crate) fn expect_configs(cases: &[(String, PathBuf, Value)]) -> Vec<String> 
         let got = (
             String::from_utf8_lossy(&out.stdout).into_owned(),
             out.status.code(),
-            findings_of(&out.stderr),
+            findings_of(name, &out.stderr),
         );
-        if got != (line.to_owned(), Some(status), stderr.clone()) {
+        if got != (line.to_owned(), Some(status), Some(stderr.clone())) {
             failures.push(format!(
                 "{name}: check-config gave {got:?}, not {:?}",
                 (line, status, stderr)
@@ -107,16 +107,16 @@ pub(crate) fn expect_configs(cases: &[(String, PathBuf, Value)]) -> Vec<String> 
     failures
 }
 
-/// The findings on `stderr`: all of it but the line beside a refusal that names
-/// another table file or version than the shipped one.
-pub(crate) fn findings_of(stderr: &[u8]) -> String {
-    String::from_utf8_lossy(stderr)
-        .split_inclusive('\n')
-        .filter(|line| !line.starts_with("this gate reads only"))
-        .collect()
-}
+/// The cases whose refusal prints the line naming the table file the gate reads:
+/// another table file, and a policy for another version of it.
+const NOTED: [&str; 2] = ["setup-policy-other-schema", "setup-schema-not-shipped"];
 
-/// Whether `stderr` holds nothing but that line.
-pub(crate) fn silent(stderr: &[u8]) -> bool {
-    findings_of(stderr).is_empty()
+/// `stderr` less that line, or `None` unless it is there once in a `NOTED` case
+/// and not at all in any other.
+pub(crate) fn findings_of(case: &str, stderr: &[u8]) -> Option<String> {
+    let text = String::from_utf8_lossy(stderr);
+    let (notes, findings): (Vec<&str>, Vec<&str>) = text
+        .split_inclusive('\n')
+        .partition(|line| line.starts_with("this gate reads only the aggregates schema version "));
+    (notes.len() == usize::from(NOTED.contains(&case))).then(|| findings.concat())
 }

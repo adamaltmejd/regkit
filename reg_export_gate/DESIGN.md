@@ -889,8 +889,7 @@ it derives the others, from the published G.
   function of the true G, which the published G hides only by its noise (15 true
   clusters published as 10 beside a p-value of 2/2^15 give the 15 back), and an
   interval's bounds come from the same 2^G draws. The gate cannot tell a resampling
-  figure from anything but its label, which a pipeline may leave null or set
-  wrongly, so the rule does not rest on it: on a clustered row (a non-null
+  figure from anything but its label, which a pipeline may set wrongly, so the rule does not rest on it: on a clustered row (a non-null
   `clusters_true`) the supplied `p_value` is always suppressed, and `ci_lower` and
   `ci_upper` unless the row is labelled `normal` (`clustered_inference`), after the
   cluster rule; a normal interval is published only beside a published G, and the
@@ -2382,10 +2381,13 @@ every expectation is in the JSON.
   "schema", "policy", "tamper"}`. The runner first passes its `candidate` through the
   same gate (under its own `schema` and `policy`, paths relative to the case folder,
   else the case's) into a folder beside the output, then names that folder and its
-  receipt's hash as the case run's baseline. The hash is the gate's own: R and Rust
-  write different bytes. `tamper` names a file that gets one byte more after that run,
-  so the baseline no longer verifies. The two runs share the diagnostics folder, so a
-  refused case also shows that no earlier review is left.
+  receipt's hash as the case run's baseline. Or `{"export": {...}, "receipt": {...}}`,
+  the export of a table file the gate does not read, ready made: the runner writes
+  `export`'s files as it writes a candidate's and `receipt` beside them, with each
+  file's hash in its `files`. The hash named is the runner's or the gate's own: R and
+  Rust write different bytes. `tamper` names a file that gets one byte more, so the
+  baseline no longer verifies. A gate run that makes the baseline shares the diagnostics
+  folder with the case's, so a refused case also shows that no earlier review is left.
 - `gate_min` (optional): the oldest gate version that implements the behavior the case
   pins. The Rust runner fails a case whose `gate_min` is above its own version, since
   the reference implements every case. The R runner skips it while `gate_min` is above

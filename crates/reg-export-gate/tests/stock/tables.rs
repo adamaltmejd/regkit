@@ -199,33 +199,39 @@ fn count<'a>(file: &'a File, name: &str) -> Option<&'a Column> {
     file.column(name).filter(|c| c.role.is_count())
 }
 
-/// The rules `col` calls for: by each field it has, and by the name a rule
-/// finds it by, whether or not the file has what that rule reads.
+/// Every model statistic but the estimate (`model::INFERENCE_CLASS`).
+const INFERENCE_CLASS: [&str; 7] = [
+    "std_error",
+    "p_value",
+    "ci_lower",
+    "ci_upper",
+    "first_stage_f",
+    "r_squared",
+    "wald_chi2",
+];
+
+/// The rules `col` calls for: by its role, by each field it has, and by the name
+/// a rule finds it by, whether or not the file has what that rule reads.
 fn called_for(file: &File, col: &Column) -> Vec<Rule> {
     let name = col.name.as_str();
     let is_count = col.role.is_count();
     let fields = [
-        (col.support.is_some(), Support),
+        // Every statistic rests on a truth: the gate reads its `support`.
+        (col.role == Role::Statistic, Support),
         (col.unit_support.is_some(), UnitSupport),
         (col.nonzero.is_some(), Contributors),
         (col.dominance.is_some(), Dominance),
+        // A magnitude's contributors are counted beside its shares.
+        (col.dominance.is_some(), Contributors),
         (col.cells == Some(true), SupportCells),
         (name == "rank" && col.parameters.is_some(), Parameters),
         (col.persons.is_some(), Persons),
     ];
-    let inference = [
-        "std_error",
-        "p_value",
-        "ci_lower",
-        "ci_upper",
-        "first_stage_f",
-        "r_squared",
-        "wald_chi2",
-    ];
+    let inference = INFERENCE_CLASS.contains(&name);
     let names = [
-        (inference.contains(&name), InterceptOnly),
+        (inference, InterceptOnly),
         (
-            inference.contains(&name) || name == "estimate" || name == "clusters",
+            inference || name == "estimate" || name == "clusters",
             DegreesOfFreedom,
         ),
         (
@@ -264,7 +270,7 @@ fn runs(file: &File, col: &Column, rule: Rule) -> bool {
     match rule {
         Support => named(&col.support),
         UnitSupport => named(&col.unit_support),
-        Minimum(floor) => col.min_support == Some(floor),
+        Minimum(floor) => floor >= 1 && col.min_support == Some(floor),
         Contributors => named(&col.nonzero),
         Dominance => col.dominance.as_ref().is_some_and(|shares| {
             shares.len() == 2
@@ -397,6 +403,42 @@ fn naming(file: &File, name: &str) -> usize {
         .count()
 }
 
+/// A field only a column of its role holds, where the rules look for it.
+fn fields_fit_the_role(col: &Column, what: &str) {
+    let statistic = [
+        col.support.is_some(),
+        col.unit_support.is_some(),
+        col.min_support.is_some(),
+        col.parameters.is_some(),
+        col.cells.is_some(),
+        col.dominance.is_some(),
+        col.nonzero.is_some(),
+    ];
+    assert!(
+        col.role == Role::Statistic || !statistic.contains(&true),
+        "{what}: a statistic's field"
+    );
+    let count = [
+        col.units.is_some(),
+        col.cell_key.is_some(),
+        col.persons.is_some(),
+    ];
+    assert!(
+        col.role.is_count() || !count.contains(&true),
+        "{what}: a count's field"
+    );
+    let dimension = col.role == Role::Dimension;
+    assert!(
+        col.values.is_none() || dimension && col.ty == ColumnType::String,
+        "{what}: `values`"
+    );
+    assert!(col.required.is_none() || dimension, "{what}: `required`");
+    assert!(
+        col.parameters.is_none() || col.name == "rank" || col.name == "wald_chi2",
+        "{what}: parameters no rule reads"
+    );
+}
+
 /// One column, one role: each truth a rule reads as one thing only (`rank`'s
 /// parameters, `wald_chi2`'s fit parameters, the `n_obs` rows, the clusters) is
 /// a column no other field names, so a rule cannot read the wrong figure; a
@@ -439,6 +481,7 @@ fn every_column_has_one_role() {
         }
         for col in &file.columns {
             let what = format!("{at} {}", col.name);
+            fields_fit_the_role(col, &what);
             match col.role {
                 Role::Count | Role::PersonCount => {
                     assert_eq!(col.ty, ColumnType::Integer, "{what}: a count's type");
@@ -485,7 +528,16 @@ fn every_column_has_one_role() {
                     assert_eq!(col.ty, ty, "{what}: its type");
                 }
                 Role::ReviewFlag => assert_eq!(col.ty, ColumnType::String, "{what}: its type"),
-                Role::Dimension | Role::Statistic => {}
+                // A dimension is published as staged, under no rule: no figure
+                // and no name a rule finds a figure by.
+                Role::Dimension => {
+                    assert_ne!(col.ty, ColumnType::Double, "{what}: a figure");
+                    assert!(
+                        !INFERENCE_CLASS.contains(&col.name.as_str()) && col.name != "clusters",
+                        "{what}: a figure's name"
+                    );
+                }
+                Role::Statistic => {}
             }
         }
     }

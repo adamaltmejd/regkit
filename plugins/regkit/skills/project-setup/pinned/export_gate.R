@@ -115,9 +115,9 @@ export_gate <- local({
   # The inference class (R8, DESIGN.md): every model statistic but the
   # estimate, each of which on an intercept-only fit gives back the standard
   # error, or is suppressed with them all. The intercept-only rule suppresses
-  # it; setup requires it double, beside the parameter count. A model
-  # statistic added to the schema joins it unless it cannot reveal the
-  # standard error.
+  # it. The shipped table file has each as a double beside the parameter
+  # count, which the Rust crate's tests/stock checks. A model statistic added
+  # to it joins the class unless it cannot reveal the standard error.
   INFERENCE_CLASS <- c(
     "std_error", "p_value", "ci_lower", "ci_upper",
     "first_stage_f", "r_squared", "wald_chi2"
@@ -168,7 +168,6 @@ export_gate <- local({
   is_count <- function(x) {
     is.integer(x) && length(x) == 1L && !is.na(x) && x >= 1L
   }
-  is_flag <- function(x) is.logical(x) && length(x) == 1L && !is.na(x)
   is_object <- function(x) is.list(x) && !is.null(names(x))
   is_array <- function(x) is.list(x) && is.null(names(x)) && length(x) > 0L
   closed <- function(x, required, optional = character()) {
@@ -201,7 +200,7 @@ export_gate <- local({
     sha256(bytes)
   }
 
-  # A JSON file's parsed content and its SHA-256, or NULL if it is unreadable.
+  # A JSON file's bytes, parsed content and SHA-256, or NULL if it is unreadable.
   read_json_file <- function(path) {
     if (!is_string(path) || !file.exists(path) || dir.exists(path)) {
       return(NULL)
@@ -214,7 +213,7 @@ export_gate <- local({
         text <- rawToChar(bytes)
         Encoding(text) <- "UTF-8"
         doc <- jsonlite::parse_json(text, simplifyVector = FALSE)
-        list(doc = doc, sha256 = sha256(bytes))
+        list(doc = doc, sha256 = sha256(bytes), bytes = bytes)
       },
       error = function(e) NULL,
       warning = function(w) NULL
@@ -227,7 +226,7 @@ export_gate <- local({
   STOCK_SCHEMA <- list(name = "aggregates", version = 6L)
   STOCK_SCHEMA_SHA256 <- "d5db5b13dc0b76f91a22c10e477c21acb348c5766d7482651a6c76c67855ac3a"
 
-  is_stock_schema <- function(path) identical(lf_sha256(read_bytes(path)), STOCK_SCHEMA_SHA256)
+  is_stock_schema <- function(bytes) identical(lf_sha256(bytes), STOCK_SCHEMA_SHA256)
 
   # The line beside a setup refusal when the project pins another table file
   # than this gate reads, or NULL: a schema that is not those bytes, or a policy
@@ -242,7 +241,8 @@ export_gate <- local({
           identical(pin$name, STOCK_SCHEMA$name) &&
           is_int(pin$version, -.Machine$integer.max) &&
           pin$version != STOCK_SCHEMA$version
-        other_file <- !is.null(read_json_file(schema)) && !is_stock_schema(schema)
+        read <- read_json_file(schema)
+        other_file <- !is.null(read) && !is_stock_schema(read$bytes)
         if (other_file || other_version) {
           paste0(
             "this gate reads only the ",
@@ -277,7 +277,7 @@ export_gate <- local({
     if (is.null(read)) {
       refuse("setup", list(finding("schema_unreadable", where)))
     }
-    if (!is_stock_schema(path)) {
+    if (!is_stock_schema(read$bytes)) {
       refuse("setup", list(finding("schema_invalid", where)))
     }
     list(

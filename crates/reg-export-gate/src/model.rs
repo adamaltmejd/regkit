@@ -4,8 +4,9 @@
 //! statistic is a rank or a supplied p-value, which count holds the estimation
 //! rows or the clusters, and which dimension names a second unit. A file holding
 //! a column of one of these names, of its role (a statistic, a count, or for
-//! `inference` and `unit` a dimension), gets its rules, whatever schema declares
-//! it.
+//! `inference` and `unit` a dimension), gets its rules. The shipped table file
+//! is the only one read; `tests/stock` checks that its columns have the names,
+//! roles and types the rules find them by.
 
 use arrow_array::ArrayRef;
 
@@ -56,9 +57,10 @@ pub(crate) const SUPPLIED: [&str; 3] = [P_VALUE, CI_LOWER, CI_UPPER];
 /// The inference class (R8, `reg_export_gate/DESIGN.md`): every model
 /// statistic but the estimate, each of which on an intercept-only fit gives
 /// back the standard error, or is suppressed with them all. The
-/// intercept-only rule suppresses it; setup requires it `double`, beside the
-/// parameter count. A model statistic added to the schema joins it unless it
-/// cannot reveal the standard error.
+/// intercept-only rule suppresses it. The shipped table file has each as a
+/// `double` beside the parameter count, which `tests/stock` checks. A model
+/// statistic added to it joins the class unless it cannot reveal the standard
+/// error.
 pub(crate) const INFERENCE_CLASS: [&str; 7] = [
     STD_ERROR,
     P_VALUE,

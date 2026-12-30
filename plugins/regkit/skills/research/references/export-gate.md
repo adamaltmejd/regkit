@@ -20,7 +20,7 @@ release instead, whose version can be newer than the R file's.
 
 | File                           | SHA-256                                                            |
 | ------------------------------ | ------------------------------------------------------------------ |
-| `export_gate.R` (0.17.0)       | `d55833407ed0e5db14d223e3cd38a8610662a5456f3fabe71c909c6c0f680255` |
+| `export_gate.R` (0.17.0)       | `fefe5435e5b5b92e98dd632443a65262b861e90108ec176ac5d38438a3b5a290` |
 | `aggregates.schema.json` (6)   | `d5db5b13dc0b76f91a22c10e477c21acb348c5766d7482651a6c76c67855ac3a` |
 | `aggregates-min10.policy.json` (8) | `a206f43141f91c4297ac7312496daf00992fecc5c88522a35fcb75b82019f299` |
 | `cell_key.R` (0.8.0)           | `fd376f6610a3722489b76e8c0f8cf746de763ed4e72058b2ac0c2ca9ff957d54` |

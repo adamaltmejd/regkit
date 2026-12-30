@@ -1005,7 +1005,7 @@ source orders it over 2004–2023, remove `codes_from` (`identifier_codes`) and 
 Re-pin the gate files ("Re-pin the gate files"): on MONA `export_gate.R` and `run.R`; a
 runner server gets the gate with `reg-run update`, and a run awaiting review under the old
 gate is submitted again. The schema and policy are unchanged, and nothing else in the
-project has to change.
+project has to change unless it has a table file of its own (below).
 
 A project's own policy may now set a floor (`min_cell_count`) above a column's own minimum,
 such as 20; each figure takes the larger of the two.
