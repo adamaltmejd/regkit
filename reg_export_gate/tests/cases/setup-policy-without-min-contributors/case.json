@@ -7,6 +7,11 @@
   "expect": {
     "result": "refused",
     "code": "setup",
-    "findings": [{ "file": "policy.json", "rule": "policy_schema_mismatch" }]
+    "findings": [
+      {
+        "file": "policy.json",
+        "rule": "policy_schema_mismatch"
+      }
+    ]
   }
 }

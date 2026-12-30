@@ -6,90 +6,13 @@
   "candidate": {
     "figures.parquet": {
       "columns": [
-        {
-          "name": "table",
-          "type": "string",
-          "values": [
-            "tab_1",
-            "tab_1",
-            "tab_2",
-            "tab_2",
-            "tab_3",
-            "tab_4"
-          ]
-        },
-        {
-          "name": "statistic",
-          "type": "string",
-          "values": [
-            "mean",
-            "sd",
-            "mean",
-            "sd",
-            "mean",
-            "mean"
-          ]
-        },
-        {
-          "name": "n_true",
-          "type": "int64",
-          "values": [
-            200,
-            200,
-            200,
-            200,
-            200,
-            200
-          ]
-        },
-        {
-          "name": "n_key",
-          "type": "int64",
-          "values": [
-            33554432,
-            33554432,
-            33554432,
-            33554432,
-            33554432,
-            33554432
-          ]
-        },
-        {
-          "name": "nonzero_true",
-          "type": "int64",
-          "values": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            3
-          ]
-        },
-        {
-          "name": "value",
-          "type": "double",
-          "values": [
-            0,
-            null,
-            null,
-            null,
-            null,
-            0
-          ]
-        },
-        {
-          "name": "total",
-          "type": "int64",
-          "values": [
-            null,
-            0,
-            0,
-            0,
-            7,
-            0
-          ]
-        }
+        {"name": "table", "type": "string", "values": ["tab_1", "tab_1", "tab_2", "tab_2", "tab_3", "tab_4"]},
+        {"name": "statistic", "type": "string", "values": ["mean", "sd", "mean", "sd", "mean", "mean"]},
+        {"name": "n_true", "type": "int64", "values": [200, 200, 200, 200, 200, 200]},
+        {"name": "n_key", "type": "int64", "values": [33554432, 33554432, 33554432, 33554432, 33554432, 33554432]},
+        {"name": "nonzero_true", "type": "int64", "values": [0, 0, 0, 0, 0, 3]},
+        {"name": "value", "type": "double", "values": [0, null, null, null, null, 0]},
+        {"name": "total", "type": "int64", "values": [null, 0, 0, 0, 7, 0]}
       ]
     }
   },
@@ -97,22 +20,8 @@
     "result": "pass",
     "export": {
       "figures.parquet": {
-        "value": [
-          0,
-          null,
-          null,
-          null,
-          null,
-          0
-        ],
-        "total": [
-          null,
-          0,
-          0,
-          0,
-          7,
-          0
-        ]
+        "value": [0, null, null, null, null, 0],
+        "total": [null, 0, 0, 0, 7, 0]
       }
     },
     "review": {
