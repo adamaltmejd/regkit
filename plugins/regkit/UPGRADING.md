@@ -10,6 +10,10 @@ the tools accept in a project's own files. No tool converts them: edit them as b
   marketplace. On a runner server, a human also runs `reg-run update <server>`, then
   `reg-run connect <server>`.
 - Work in a clean Git tree and commit each entry on its own.
+- Before you edit a binding, run `reg-mock fetch` once on the project as it is (only a
+  `schema_version` an entry raises comes first), and read `order_changes.txt` if it writes
+  one (the `mock-data` skill, step 1). It compares with the last fetch, so it can no longer
+  once the bindings have changed. It does not replace the entries below.
 - Check the files, not memory of what the project was set up with. `regkit_version` in
   `project_data.json` names the release an order was written against, not which files the
   project has moved.

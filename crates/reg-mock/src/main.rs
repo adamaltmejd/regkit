@@ -248,6 +248,18 @@ fn run_fetch(mut args: impl Iterator<Item = String>) -> ! {
         catalog.rate_limit_wait().as_secs(),
         started.elapsed().as_secs_f64()
     );
+    let table = out.join("order_table.csv");
+    match saved.changes {
+        None => eprintln!("wrote {}; nothing to compare it with", table.display()),
+        Some(0) => eprintln!(
+            "{}: nothing changed by a new catalog release",
+            table.display()
+        ),
+        Some(n) => eprintln!(
+            "{n} changes to the order's columns: read {}",
+            out.join("order_changes.txt").display()
+        ),
+    }
     std::process::exit(0);
 }
 

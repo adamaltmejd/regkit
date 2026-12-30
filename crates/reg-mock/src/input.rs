@@ -83,6 +83,15 @@ pub struct Entry {
     pub variable: String,
     pub period: Period,
     pub spelling: String,
+    /// These four are the order table's alone.
+    #[serde(default)]
+    pub variable_name: String,
+    #[serde(rename = "type", default)]
+    pub dtype: Option<String>,
+    #[serde(default)]
+    pub value_set: Option<ValueSetRef>,
+    #[serde(default)]
+    pub classification: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -97,6 +106,8 @@ pub struct RowKeys {
 #[derive(Deserialize)]
 pub struct RowKeyColumn {
     pub variable: String,
+    #[serde(default)]
+    pub variable_name: String,
     pub spelling: String,
 }
 
@@ -139,6 +150,8 @@ pub struct Segment {
     pub coded: Option<String>,
     #[serde(default)]
     pub identifier: Option<bool>,
+    #[serde(default)]
+    pub sensitive: Option<bool>,
     /// The held file and column of a steward catalog's row; absent elsewhere.
     #[serde(default)]
     pub file: Option<String>,
@@ -186,4 +199,30 @@ pub struct CodeGroup {
     #[serde(default)]
     pub parent: Option<String>,
     pub codes: Vec<String>,
+}
+
+/// `resolve`, which a blocked `fetch` asks for the variables that have a column's name.
+#[derive(Deserialize)]
+pub struct Resolved {
+    pub columns: Vec<ResolvedColumn>,
+}
+
+#[derive(Deserialize)]
+pub struct ResolvedColumn {
+    /// As asked.
+    pub column: String,
+    pub matches: Vec<ResolvedMatch>,
+}
+
+#[derive(Deserialize)]
+pub struct ResolvedMatch {
+    pub fqid: String,
+    pub name: String,
+    pub tables: Vec<ResolvedTable>,
+}
+
+#[derive(Deserialize)]
+pub struct ResolvedTable {
+    pub fqid: String,
+    pub period: String,
 }

@@ -215,6 +215,23 @@ the fetch with the server's `catalog_mismatch`; fetch has no check of its own.
   `values/`, `classifications/`, `fetched_project.json`) are replaced only once every answer has arrived, and the saved set is then
   read as compile reads it, so a catalog redeployed during the fetch is refused there
   (`mixed_generations`), not at compile.
+- **Order table** (`order_table.rs`): `order_table.csv` in `DIR`, one row for each ordered
+  column, row keys included, and stretch of days with one set of facts: source, table,
+  release, column, variable and its name, type, value set, classification (the order
+  answer's), identifier and sensitive marks, date form and code spelling (the segments').
+  A row key's type, value set and classification are its segments'. A steward's order file
+  names no variable, so mode `materialize` also asks `order`, unsaved, and takes the stored
+  type from the order file. The next fetch compares by source, column, release and day,
+  only on days both the last and this project ask for, and is silent about a column the
+  project itself stopped binding and about a source it added. A mark counts only as `yes`.
+  It compares only across catalog releases (the order answer's `meta`): within one, a
+  difference is the project's own edit. Where `DIR` has no table, one is built from a saved
+  `order.json`, so the first fetch of a tool that writes it already compares; a steward's
+  first fetch cannot. `order_changes.txt` is written only
+  when there is something to say, and a difference does not fail the fetch. A refused order
+  keeps the table and the answers; `resolve` then says which variables of the register have
+  each column name of a refused binding (refusal item `order_changes`). Not seen: a new
+  meaning with the same facts, and a classification's code list changing under one id.
 - **Refusals**: `order_on_steward` (above); the catalog's error as `catalog_refused`, its code and message first,
   then one per item of its `issues` (`project_invalid`) or `findings`
   (`order_blocked`), errors first, each with its level and code, at its project path; `network` for a failed request;

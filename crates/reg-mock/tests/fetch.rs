@@ -63,7 +63,8 @@ fn serve(answers: Vec<(Value, Value)>) -> String {
                 let reply = if get.is_some() {
                     document
                 } else {
-                    let result = json!({"isError": false, "structuredContent": document});
+                    let refused = document.get("error").is_some();
+                    let result = json!({"isError": refused, "structuredContent": document});
                     json!({"jsonrpc": "2.0", "id": 1, "result": result})
                 };
                 ("200 OK", reply.to_string())
@@ -133,7 +134,7 @@ fn fetch_saves_every_page_after_a_rate_limit() {
             let dir = out.join(sub);
             for entry in std::fs::read_dir(&dir).expect("written") {
                 let path = entry.expect("an entry").path();
-                if path.is_file() {
+                if path.is_file() && path.extension().is_some_and(|e| e == "json") {
                     let name = path.strip_prefix(&out).expect("inside").to_string_lossy();
                     let document: Value =
                         serde_json::from_slice(&std::fs::read(&path).expect("readable"))
@@ -170,6 +171,75 @@ fn fetch_saves_every_page_after_a_rate_limit() {
         std::fs::write(&held, text.replace(from, to)).expect("a list changed");
         assert_eq!(fetch(answers.clone()), expected, "{from}");
     }
+}
+
+/// What a later catalog changed in the project's order is reported, by column and year:
+/// first against the saved answers, where there is no table yet. A column the project
+/// itself unbound and a year only it added are not. A refused order keeps the table and
+/// names what is behind the refused binding. A regression that pairs the wrong rows,
+/// reports the project's own edits, or rewrites the report when nothing changed fails here.
+#[test]
+fn fetch_reports_what_a_new_catalog_changed_in_the_order() {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/order_changes.json");
+    let fixture: Value =
+        serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("JSON");
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-order-changes");
+    let _ = std::fs::remove_dir_all(&out);
+    std::fs::create_dir_all(&out).expect("a directory");
+    let fetch = |catalog: &str, project: &str| {
+        let project = &fixture["projects"][project];
+        let order = json!(["order", {"operation": "order", "project": project}]);
+        let mut answers = vec![(order, fixture[catalog]["order"].clone())];
+        for call in fixture[catalog]["calls"].as_array().expect("calls") {
+            let called = json!([call["tool"], call["arguments"]]);
+            answers.push((called, call["document"].clone()));
+        }
+        let file = out.with_extension("project.json");
+        std::fs::write(&file, project.to_string()).expect("the project");
+        let url = serve(answers);
+        let run = Command::new(env!("CARGO_BIN_EXE_reg-mock"))
+            .env("HOME", &out)
+            .env_remove("XDG_CONFIG_HOME")
+            .args(["fetch", "--catalog", &url, "--mode", "order", "--project"])
+            .arg(&file)
+            .arg("--out")
+            .arg(&out)
+            .output()
+            .expect("runs");
+        let stderr = String::from_utf8_lossy(&run.stderr).into_owned();
+        (run.status.code(), stderr)
+    };
+    let report = out.join("order_changes.txt");
+    let lines = |expected: &str, releases: &str| {
+        let text = std::fs::read_to_string(&report).expect("a report");
+        let (header, lines) = text.split_once("\n\n").expect("a header");
+        assert!(header.contains(releases), "{header}");
+        assert_eq!(json!(lines.lines().collect::<Vec<_>>()), fixture[expected]);
+    };
+
+    let (code, stderr) = fetch("before", "before");
+    assert_eq!(code, Some(0), "{stderr}");
+    assert!(!report.exists());
+    std::fs::remove_file(out.join("order_table.csv")).expect("a table");
+
+    let (code, stderr) = fetch("after", "after");
+    assert_eq!(code, Some(0), "{stderr}");
+    lines("report", "0.1.0 -> 0.2.0");
+
+    std::fs::remove_file(&report).expect("a report");
+    let (code, stderr) = fetch("after", "after");
+    assert_eq!(code, Some(0), "{stderr}");
+    assert!(!report.exists());
+
+    let table = std::fs::read(out.join("order_table.csv")).expect("a table");
+    let (code, stderr) = fetch("blocked", "after");
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(stderr.contains("\"code\":\"order_changes\""), "{stderr}");
+    lines("blocked_report", "catalog 0.3.0");
+    assert_eq!(
+        std::fs::read(out.join("order_table.csv")).expect("kept"),
+        table
+    );
 }
 
 /// A catalog one API major behind is refused before its fields are read: by `fetch` on
