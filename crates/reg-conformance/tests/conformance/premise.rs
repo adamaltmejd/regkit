@@ -380,7 +380,8 @@ fn build_lock_writes_only_the_named_registers() {
     // Regression: `build --lock` records by one switch for the whole run, so a register it
     // does not name is no longer checked and its stale premise enters the catalog; or it
     // writes a lock although a named register has a refused statement; or its locks or
-    // catalog drift from `lock` then `build`. The expected bytes are the two steps'.
+    // catalog drift from `lock` then `build`; or `--strict` lets through what `--release`
+    // refuses. The expected bytes and refusals are the two steps'.
     let fixture = cases().join("build-report");
     let dir = scratch("build-lock");
     let inputs = dir.path().join("inputs");
@@ -426,6 +427,23 @@ fn build_lock_writes_only_the_named_registers() {
         assert!(ran.stderr.contains(needle), "{}", ran.stderr);
     }
     assert_eq!(register_lock(&one_pass, "b"), reviewed);
+
+    // `--strict` refuses here what `--release` refuses after `lock`: `b`'s skipped
+    // statement and both ledgers' faults.
+    let report = dir.path().join("report.json");
+    let refusals = |curation: &Path, flags: &[&str]| {
+        let mut args = flags.to_vec();
+        args.extend(["--report", report.to_str().unwrap()]);
+        build(curation, &args).refused(&[]);
+        assert!(!catalog.exists(), "a refused run wrote a catalog");
+        let found = read_json(&report).unwrap()["refusals"].to_string();
+        found.replace(curation.to_str().unwrap(), "")
+    };
+    curated("lock", &inputs, &two_steps, &["a".as_ref()]).ok();
+    assert_eq!(
+        refusals(&one_pass, &["--lock", "a", "--strict"]),
+        refusals(&two_steps, &["--release"])
+    );
 
     // A named register with a refused statement: nothing is written, for it or another.
     let refused = one_pass.join("registers/demo/a/curation.toml");

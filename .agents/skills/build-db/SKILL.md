@@ -80,8 +80,9 @@ error), report to OPS; do not run the build in the box.
   affected registers' locks and review the lock diff: `lock <registers…>` alone, or
   `build --lock <registers…>` to write them and the catalog in one run. Both refuse an
   invalid statement in those registers before writing any lock; `build --lock` checks
-  every other register and skips and reports a stale one. `--release` refuses `--lock`,
-  and the VM script runs `lock` and its `--release` build as two steps.
+  every other register and skips and reports a stale one; with `--strict` it refuses what
+  `--release` refuses. `--release` itself refuses `--lock`, and the VM script runs `lock`
+  and its `--release` build as two steps.
 - **Verify and compare.** `reg-build verify` is the single structural validation
   authority, and `build` runs it on every file it writes. `compare --previous` reports id
   changes without verifying (`verify --previous` does both). `diff` exits 0 for no changes,

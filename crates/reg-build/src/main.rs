@@ -4,9 +4,11 @@
 //! `read` writes each input's `<name>.jsonl` frame and `<name>.warnings` under `--out`.
 //! `build` writes the catalog to `--out`, the JSON report to `--report` and the findings
 //! (JSON Lines) to `--findings`; `--catalog-version` (default `dev`) is recorded in the
-//! file; `--release` refuses unplaced or split ledger ids and variables without one.
+//! file; `--release` refuses skipped curation statements, unplaced or split ledger ids and
+//! variables without one, and `--strict` refuses the same.
 //! `--lock [REGISTER...]` also rewrites those registers' curation locks in the same pass,
-//! as `lock` would, checking every other register's as `build` does; not with `--release`.
+//! as `lock` would, checking every other register's as `build` does; not with `--release`,
+//! which builds from committed locks.
 //! `read`, `build` and `lock` run every reader of `<curation>/inputs.toml` over `--inputs`,
 //! reading a release asset from `<assets>/<release>/<path>` (`gh release download` it
 //! first). `lock` rewrites the curation locks of the named registers (default all); with
@@ -89,6 +91,7 @@ usage: reg-build COMMAND ARGUMENTS
               --inputs DIR --curation DIR --out FILE [--assets DIR] [--report FILE]
               [--findings FILE] [--catalog-version V (default dev)]
               [--release | --lock [REGISTER...] (renew those locks too, default all)]
+              [--strict (refuse what --release does)]
   lock      renew the curation locks, of every register or those named
               [REGISTER...] --inputs DIR --curation DIR [--assets DIR] [--base FILE]
   verify    check a catalog, or a data holder's database against its catalog
@@ -133,7 +136,8 @@ struct Args {
     report: Option<PathBuf>,
     findings: Option<PathBuf>,
     catalog_version: String,
-    release: bool,
+    /// `--release` or `--strict`: refuse what a release refuses.
+    strict: bool,
     /// `build --lock`; `registers` names its registers, as `lock`'s.
     lock: bool,
     registers: Vec<String>,
@@ -150,7 +154,7 @@ struct BuildRefusal {
 fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<Args> {
     let (mut inputs, mut curation, mut out, mut assets, mut report, mut findings, mut version) =
         (None, None, None, None, None, None, None);
-    let (mut release, mut lock) = (false, false);
+    let (mut release, mut strict, mut lock) = (false, false, false);
     let mut registers = Vec::new();
     let mut base = None;
     while let Some(flag) = args.next() {
@@ -165,6 +169,10 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
             "--base" if command == "lock" => &mut base,
             "--release" => {
                 release = true;
+                continue;
+            }
+            "--strict" if command == "build" => {
+                strict = true;
                 continue;
             }
             "--lock" if command == "build" => {
@@ -187,7 +195,8 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
         }
         if lock && release {
             return Err(
-                "--release takes no --lock: a release build checks the committed locks".into(),
+                "--release takes no --lock: a release build checks the committed locks (--strict takes it)"
+                    .into(),
             );
         }
     }
@@ -206,7 +215,7 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
         report: report.map(PathBuf::from),
         findings: findings.map(PathBuf::from),
         catalog_version: version.unwrap_or_else(|| "dev".to_owned()),
-        release,
+        strict: release || strict,
         lock,
         registers,
         base: base.map(PathBuf::from),
@@ -242,7 +251,7 @@ fn ledger_refusal(path: &Path, id: &str, code: &str, reason: &str) -> Result<Str
         })?;
     let line = Lines::new(&text).at(key.span().start);
     Ok(format!(
-        "{}:{line}: {code}: ledger id {id:?} {reason} (--release)",
+        "{}:{line}: {code}: ledger id {id:?} {reason} (--release or --strict)",
         path.display()
     ))
 }
@@ -516,7 +525,7 @@ fn build_with_provenance(
     }
     let cleaning_digest = digests.split_off(manifest.input.len());
     let t = std::time::Instant::now();
-    if !args.release {
+    if !args.strict {
         for finding in &applied.findings {
             eprintln!("reg-build: {finding}");
         }
@@ -619,7 +628,7 @@ fn build_with_provenance(
     let t = std::time::Instant::now();
     let mut report = BTreeMap::new();
     let mut refusals = Vec::new();
-    if args.release {
+    if args.strict {
         let mut groups = BTreeMap::<_, Vec<_>>::new();
         for refusal in &applied.refusals {
             groups
@@ -636,7 +645,7 @@ fn build_with_provenance(
     for r in &mut resolved {
         let (provider, register) = (&r.register.provider, &r.register.register);
         let path = ledger_path(&args.curation, provider, register);
-        if args.release {
+        if args.strict {
             for (ids, kind, reason) in [
                 (
                     &r.report.unplaced_ids,

@@ -293,7 +293,7 @@ fn write(
             report: report.map(Path::to_path_buf),
             findings: findings.map(Path::to_path_buf),
             catalog_version: "supplemental".into(),
-            release: true,
+            strict: true,
             lock: false,
             registers: vec![],
             base: None,
