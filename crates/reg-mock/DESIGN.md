@@ -213,10 +213,11 @@ the fetch with the server's `catalog_mismatch`; fetch has no check of its own.
   `reg_webapp/DESIGN.md`).
 - **All or nothing**: the earlier answers (`order.json`, `manifest.json`, `segments/`,
   `values/`, `classifications/`, `fetched_project.json`) are replaced only once every answer
-  has arrived and the new set, written to `DIR/.staging`, reads as compile reads it, so a
-  catalog redeployed during the fetch is refused there (`mixed_generations`) with the
-  earlier answers kept, not at compile. The change report is written before they are
-  replaced and the order table after, so a refused or interrupted fetch loses no change.
+  has arrived and the new set, written to a temporary folder outside `DIR` (which is
+  committed), reads as compile reads it, so a catalog redeployed during the fetch is
+  refused there (`mixed_generations`) with the earlier answers kept, not at compile. The
+  change report is written before they are replaced and the order table after, so a
+  refused or interrupted fetch loses no change.
 - **Order table** (`order_table.rs`): `order_table.csv` in `DIR`, one row for each ordered
   column, row keys included, and stretch of days with one set of facts: source, table,
   release, column, variable and its name, type, value set, classification (the order

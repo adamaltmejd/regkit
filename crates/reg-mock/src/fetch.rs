@@ -849,9 +849,10 @@ fn fetch_answers(
     })
 }
 
-/// `saved` as `load_answers` reads it, from a folder of its own inside `out`.
+/// `saved` as `load_answers` reads it, from a temporary folder of this process: `out` is
+/// committed, so nothing an interrupted fetch leaves belongs there.
 fn load_staged(out: &Path, saved: &[(PathBuf, Value)]) -> Result<Answers, Vec<Refusal>> {
-    let staging = out.join(".staging");
+    let staging = std::env::temp_dir().join(format!("reg-mock-staging-{}", std::process::id()));
     let loaded = replace_answers(&staging, saved).and_then(|()| {
         load_answers(&staging).map_err(|mut r| {
             let (from, to) = (staging.display().to_string(), out.display().to_string());
