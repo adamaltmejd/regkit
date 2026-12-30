@@ -950,7 +950,16 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
 - `reg-build lock [REGISTER...] --inputs DIR --curation DIR [--assets DIR]` evaluates
   every register's statements and records only the requested locks (all by default). It
   refuses invalid statements before writing any lock; empty selections remove stale
-  locks. Builds check locks and never accept changed premises automatically.
+  locks. A build checks locks, and accepts a changed premise only for a register named
+  by `--lock`.
+- `reg-build build --lock [REGISTER...]` writes those locks (all by default) as `lock`
+  would and then the catalog, reading the inputs and applying curation once. The locks
+  are written before the catalog's curation digest is taken, so with no refused statement
+  both are byte for byte those of `lock` then `build`. Recording is switched per register:
+  every register not named has its premises checked, a stale one skipped and reported,
+  never recorded. A refusal in a named register, or one that is not one register's, ends
+  the run before any lock or catalog is written. `--release` refuses `--lock`, so a
+  release checks the committed locks in a process that did not write them.
 - Provenance paths are relative to the curation root, independent of working directory.
 - Rules never merge across keys, bind classifications or enrich; those are curated.
 
@@ -1137,7 +1146,8 @@ anything derived from all of them lives no longer than its phase.**
   evaluated, as canonical text with each object held once by digest; from then on its
   premise keeps only coordinates, as in a build. Holding the whole premises until the
   locks were written passed 13 GiB in the Fields stage; a real-seed lock now peaks near
-  9 GiB.
+  9 GiB. `build --lock` records its named registers the same way and writes the files
+  before resolve, so none of that text is held at the emitter's peak.
 
 **Frames and readers.**
 

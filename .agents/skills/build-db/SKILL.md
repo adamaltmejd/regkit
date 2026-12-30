@@ -75,9 +75,13 @@ error), report to OPS; do not run the build in the box.
   Read the report's warnings and confirm all expected providers and inputs are present.
   `reg-build read` dumps the source frames as JSONL without resolving, to inspect what a
   reader produced.
-- **Locks.** Builds check `curation.lock` premises and never accept a changed premise
-  automatically. After an intended curation or input change, `lock` the affected registers
-  and review the lock diff. It refuses invalid statements before writing any lock.
+- **Locks.** A build checks `curation.lock` premises and accepts a changed one only for a
+  register named by `--lock`. After an intended curation or input change, renew the
+  affected registers' locks and review the lock diff: `lock <registers…>` alone, or
+  `build --lock <registers…>` to write them and the catalog in one run. Both refuse an
+  invalid statement in those registers before writing any lock; `build --lock` checks
+  every other register and skips and reports a stale one. `--release` refuses `--lock`,
+  and the VM script runs `lock` and its `--release` build as two steps.
 - **Verify and compare.** `reg-build verify` is the single structural validation
   authority, and `build` runs it on every file it writes. `compare --previous` reports id
   changes without verifying (`verify --previous` does both). `diff` exits 0 for no changes,

@@ -367,3 +367,80 @@ fn losing_scb_row_values_reach_the_premise_cleaned() {
         "{warnings}"
     );
 }
+
+/// Register `r`'s lock in `curation`, if it has one.
+fn register_lock(curation: &Path, r: &str) -> Option<Vec<u8>> {
+    fs::read(curation.join(format!("registers/demo/{r}/curation.lock"))).ok()
+}
+
+#[test]
+// One scenario, read top to bottom: its steps share the curation they rewrite.
+#[allow(clippy::too_many_lines)]
+fn build_lock_writes_only_the_named_registers() {
+    // Regression: `build --lock` records by one switch for the whole run, so a register it
+    // does not name is no longer checked and its stale premise enters the catalog; or it
+    // writes a lock although a named register has a refused statement; or its locks or
+    // catalog drift from `lock` then `build`. The expected bytes are the two steps'.
+    let fixture = cases().join("build-report");
+    let dir = scratch("build-lock");
+    let inputs = dir.path().join("inputs");
+    copy_tree(&fixture.join("inputs"), &inputs).unwrap();
+    let two_steps = curation_copy(&fixture, &dir.path().join("two"));
+    let one_pass = curation_copy(&fixture, &dir.path().join("one"));
+    let catalog = dir.path().join("catalog.db");
+    let build = |curation: &Path, extra: &[&str]| {
+        let _ = fs::remove_file(&catalog);
+        let mut args = vec![OsStr::new("--out"), catalog.as_os_str()];
+        args.extend(extra.iter().map(OsStr::new));
+        curated("build", &inputs, curation, &args)
+    };
+
+    curated("lock", &inputs, &two_steps, &[]).ok();
+    build(&two_steps, &[]).ok();
+    let expected = fs::read(&catalog).unwrap();
+    build(&one_pass, &["--lock"]).ok();
+    for r in ["a", "b"] {
+        assert_eq!(register_lock(&one_pass, r), register_lock(&two_steps, r));
+    }
+    assert!(
+        fs::read(&catalog).unwrap() == expected,
+        "catalog bytes differ"
+    );
+
+    // `b`'s reviewed premise goes stale: the source rewords the label its statement replaces.
+    let reviewed = register_lock(&one_pass, "b");
+    let source = inputs.join("frame/registers.jsonl");
+    let row = r#""register":"b","table":"t","column":"Fresh","source_key":"fresh","label":"#;
+    edit(
+        &source,
+        &format!(r#"{row}"Fresh""#),
+        &format!(r#"{row}"Reworded""#),
+        false,
+    )
+    .unwrap();
+    let ran = build(&one_pass, &["--lock", "demo/a"]).ok();
+    for needle in [
+        "demo/b/curation.toml:1: premise-changed",
+        "(statement skipped)",
+    ] {
+        assert!(ran.stderr.contains(needle), "{}", ran.stderr);
+    }
+    assert_eq!(register_lock(&one_pass, "b"), reviewed);
+
+    // A named register with a refused statement: nothing is written, for it or another.
+    let refused = one_pass.join("registers/demo/a/curation.toml");
+    let valid = read(&refused).unwrap();
+    edit(&refused, "t: Fresh", "t: Nowhere", false).unwrap();
+    let locks = ["a", "b"].map(|r| register_lock(&one_pass, r));
+    build(&one_pass, &["--lock", "a", "b"]).refused(&["demo/a/curation.toml:1:"]);
+    assert_eq!(["a", "b"].map(|r| register_lock(&one_pass, r)), locks);
+    assert!(!catalog.exists(), "a refused run wrote a catalog");
+
+    // The same refusal in a register the run does not name is skipped, and `b` is written.
+    build(&one_pass, &["--lock", "b"]).ok();
+    assert_eq!(register_lock(&one_pass, "a"), locks[0]);
+    assert_ne!(register_lock(&one_pass, "b"), reviewed);
+
+    write(&refused, &valid).unwrap();
+    build(&one_pass, &["--release", "--lock"]).refused(&["--release takes no --lock"]);
+}

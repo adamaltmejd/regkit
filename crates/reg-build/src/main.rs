@@ -5,6 +5,8 @@
 //! `build` writes the catalog to `--out`, the JSON report to `--report` and the findings
 //! (JSON Lines) to `--findings`; `--catalog-version` (default `dev`) is recorded in the
 //! file; `--release` refuses unplaced or split ledger ids and variables without one.
+//! `--lock [REGISTER...]` also rewrites those registers' curation locks in the same pass,
+//! as `lock` would, checking every other register's as `build` does; not with `--release`.
 //! `read`, `build` and `lock` run every reader of `<curation>/inputs.toml` over `--inputs`,
 //! reading a release asset from `<assets>/<release>/<path>` (`gh release download` it
 //! first). `lock` rewrites the curation locks of the named registers (default all); with
@@ -85,7 +87,8 @@ usage: reg-build COMMAND ARGUMENTS
               --inputs DIR --curation DIR --out DIR [--assets DIR]
   build     build the catalog
               --inputs DIR --curation DIR --out FILE [--assets DIR] [--report FILE]
-              [--findings FILE] [--catalog-version V (default dev)] [--release]
+              [--findings FILE] [--catalog-version V (default dev)]
+              [--release | --lock [REGISTER...] (renew those locks too, default all)]
   lock      renew the curation locks, of every register or those named
               [REGISTER...] --inputs DIR --curation DIR [--assets DIR] [--base FILE]
   verify    check a catalog, or a data holder's database against its catalog
@@ -131,6 +134,8 @@ struct Args {
     findings: Option<PathBuf>,
     catalog_version: String,
     release: bool,
+    /// `build --lock`; `registers` names its registers, as `lock`'s.
+    lock: bool,
     registers: Vec<String>,
     base: Option<PathBuf>,
 }
@@ -145,7 +150,7 @@ struct BuildRefusal {
 fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<Args> {
     let (mut inputs, mut curation, mut out, mut assets, mut report, mut findings, mut version) =
         (None, None, None, None, None, None, None);
-    let mut release = false;
+    let (mut release, mut lock) = (false, false);
     let mut registers = Vec::new();
     let mut base = None;
     while let Some(flag) = args.next() {
@@ -162,13 +167,29 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
                 release = true;
                 continue;
             }
-            other if command == "lock" && !other.starts_with('-') => {
+            "--lock" if command == "build" => {
+                lock = true;
+                continue;
+            }
+            other if matches!(command, "build" | "lock") && !other.starts_with('-') => {
                 registers.push(other.to_owned());
                 continue;
             }
             other => return Err(format!("unknown flag {other:?}").into()),
         };
         *slot = Some(args.next().ok_or(format!("{flag} needs a value"))?);
+    }
+    if command == "build" {
+        if let (false, Some(name)) = (lock, registers.first()) {
+            return Err(
+                format!("{name:?} names a register: build takes one only with --lock").into(),
+            );
+        }
+        if lock && release {
+            return Err(
+                "--release takes no --lock: a release build checks the committed locks".into(),
+            );
+        }
     }
     let need =
         |v: Option<String>, flag: &str| v.map(PathBuf::from).ok_or(format!("{flag} is required"));
@@ -186,6 +207,7 @@ fn parse_args(command: &str, mut args: impl Iterator<Item = String>) -> Result<A
         findings: findings.map(PathBuf::from),
         catalog_version: version.unwrap_or_else(|| "dev".to_owned()),
         release,
+        lock,
         registers,
         base: base.map(PathBuf::from),
     })
@@ -479,8 +501,11 @@ fn build_with_provenance(
         &retired,
         &statements,
         &mut read,
-        false,
-        &[],
+        if args.lock {
+            curation::Locking::WriteAndCheck(&args.registers)
+        } else {
+            curation::Locking::Check
+        },
         base,
     )?;
     timing::done("read inputs and apply curation", t);
@@ -853,8 +878,7 @@ fn lock(args: &Args) -> Result<()> {
         &retired,
         &statements,
         &mut || Ok(split_frames(read_all(args, &manifest)?).1),
-        true,
-        &args.registers,
+        curation::Locking::Write(&args.registers),
         base.as_ref(),
     )?;
     for finding in &applied.findings {

@@ -44,6 +44,57 @@ fn is_lock_file(name: &str) -> bool {
     name == LOCK || DIGITS.chars().any(|digit| name == part(digit))
 }
 
+/// What a curation run does with the premise locks. The names are `lock`'s: a register
+/// as `provider/register` or by its handle alone, and no name means every register.
+#[derive(Clone, Copy)]
+pub(super) enum Locking<'a> {
+    /// `build`: every premise is checked and no lock is written.
+    Check,
+    /// `lock`: no premise is checked; the named registers' locks are written.
+    Write(&'a [String]),
+    /// `build --lock`: the named registers' locks are written, and every other register's
+    /// premises are checked as `build` checks them.
+    WriteAndCheck(&'a [String]),
+}
+
+impl<'a> Locking<'a> {
+    /// The registers named, where this run writes locks at all.
+    fn named(self) -> Option<&'a [String]> {
+        match self {
+            Self::Check => None,
+            Self::Write(named) | Self::WriteAndCheck(named) => Some(named),
+        }
+    }
+
+    /// Whether this run writes the lock of `register` (`provider/register`).
+    fn writes(self, register: &str) -> bool {
+        self.named().is_some_and(|named| {
+            named.is_empty()
+                || named
+                    .iter()
+                    .any(|n| n == register || register.rsplit('/').next() == Some(n.as_str()))
+        })
+    }
+
+    fn checks(self, register: &str) -> bool {
+        match self {
+            Self::Check => true,
+            Self::Write(_) => false,
+            Self::WriteAndCheck(_) => !self.writes(register),
+        }
+    }
+
+    /// Whether a refusal in `register` ends the run before any lock is written. `None`
+    /// is a refusal that belongs to no one register, so it may be a named one's.
+    fn stops_at(self, register: Option<&str>) -> bool {
+        match self {
+            Self::Check => false,
+            Self::Write(_) => true,
+            Self::WriteAndCheck(_) => register.is_none_or(|register| self.writes(register)),
+        }
+    }
+}
+
 /// A lock being recorded, held as canonical JSON text and filled as each statement is
 /// evaluated. Kept as premises until the end, the real seed's locks outgrew the box:
 /// every statement held its own copy of each value set it read (crates/DESIGN.md,
@@ -1299,8 +1350,13 @@ pub(super) fn after_refusals(
     .into()
 }
 
-fn refusal_findings(refusals: &[Refusal], record: bool) -> Result<Vec<String>> {
-    if record && !refusals.is_empty() {
+/// The skipped-statement findings of `refusals`, or all of them as one error where one
+/// ends the run ([`Locking::stops_at`]).
+fn refusal_findings(refusals: &[Refusal], locking: Locking) -> Result<Vec<String>> {
+    if refusals
+        .iter()
+        .any(|r| locking.stops_at(r.register.as_deref()))
+    {
         return Err(refusals
             .iter()
             .map(|r| r.message.as_str())
@@ -1585,11 +1641,8 @@ fn merge_fields(current: &Record, delta: &FieldDelta) -> Result<Record> {
 }
 
 /// The register's reviewed lock: `curation.lock` or its parts (`Recorded::into_files`).
-fn previous(directory: &Path, record: bool) -> Result<Reviewed> {
+fn previous(directory: &Path) -> Result<Reviewed> {
     let mut reviewed = Reviewed::default();
-    if record {
-        return Ok(reviewed);
-    }
     let mut files = Vec::new();
     for digit in std::iter::once(None).chain(DIGITS.chars().map(Some)) {
         let path = directory.join(digit.map_or_else(|| LOCK.to_owned(), part));
@@ -1749,7 +1802,10 @@ struct Work<'k, 's, 'l> {
     statements: Vec<&'s LocatedStatement>,
     directory: &'l std::path::PathBuf,
     ledger: &'l reg_resolve::Ledger,
-    old: &'l Reviewed,
+    /// The lock the premises are checked against, or `None` where the run checks none.
+    old: Option<&'l Reviewed>,
+    /// Whether the run records the premises.
+    writes: bool,
 }
 
 /// What evaluating one register's statements contributes to its stage.
@@ -1767,7 +1823,7 @@ struct Evaluation<'a> {
     >,
     refusals: Vec<Refusal>,
     findings: Vec<String>,
-    /// The reviewed premises a `lock` pass records.
+    /// The reviewed premises of a register whose lock the run writes.
     premises: Recorded,
 }
 
@@ -1776,14 +1832,12 @@ struct Evaluation<'a> {
 /// refusals and their skipped-statement findings. Each pass is dropped before the next
 /// read, so a rerun holds one corpus, and curation keeps no untouched copy of the records
 /// (crates/DESIGN.md, "Builder memory").
-#[allow(clippy::too_many_arguments)]
 pub(super) fn run(
     root: &Path,
     retired: &[crate::retired::Retired],
     statements: &[LocatedStatement],
     read: &mut dyn FnMut() -> Result<Vec<Record>>,
-    record: bool,
-    registers: &[String],
+    locking: Locking,
     base: Option<&crate::external::Context>,
 ) -> Result<Applied> {
     let mut statements = statements.iter().collect::<Vec<_>>();
@@ -1796,13 +1850,13 @@ pub(super) fn run(
         })
     };
     let mut applied = loop {
-        let pass = read().and_then(|records| {
-            run_selected(root, retired, &statements, records, record, registers, base)
-        });
+        let pass = read()
+            .and_then(|records| run_selected(root, retired, &statements, records, locking, base));
         match pass.map_err(|e| after(&reruns, e))? {
             Pass::Done(applied) => break *applied,
             Pass::Rerun { refused, refusals } => {
-                let skipped = refusal_findings(&refusals, record).map_err(|e| after(&reruns, e))?;
+                let skipped =
+                    refusal_findings(&refusals, locking).map_err(|e| after(&reruns, e))?;
                 statements.retain(|s| !refused.contains(&publication_identity(s)));
                 reruns.push((skipped, refusals));
             }
@@ -1819,15 +1873,15 @@ pub(super) fn run(
 
 /// Apply parent, bound, period, move, fact, identity and field stages in order. Each phase
 /// evaluates an immutable snapshot before applying accepted statements. Other kinds
-/// see only that resulting source view. `record` is explicit review acceptance.
+/// see only that resulting source view. Writing a register's lock (`locking`) is
+/// explicit review acceptance.
 #[allow(clippy::too_many_lines)]
 fn run_selected(
     root: &Path,
     retired: &[crate::retired::Retired],
     statements: &[&LocatedStatement],
     mut records: Vec<Record>,
-    record: bool,
-    registers: &[String],
+    locking: Locking,
     base: Option<&crate::external::Context>,
 ) -> Result<Pass> {
     let rerun_without =
@@ -1857,8 +1911,12 @@ fn run_selected(
         selected.insert((*register).clone());
         let directory = root.join("registers").join(provider).join(register);
         let ledger = ledger(root, provider, register, retired)?;
-        let old = previous(&directory, record)?;
-        locks.insert((provider, register), (directory, ledger, old));
+        let old = locking
+            .checks(&name)
+            .then(|| previous(&directory))
+            .transpose()?;
+        let writes = locking.writes(&name);
+        locks.insert((provider, register), (directory, ledger, old, writes));
     }
     crate::timing::done("curation ledgers and locks", t);
     // The claims as they stood before the respelling. The conflict check reads them beside
@@ -1895,7 +1953,7 @@ fn run_selected(
         } else {
             reg_resolve::curation::SharedSources::default()
         };
-        // Evaluate every register, even when recording only selected locks: linked
+        // Evaluate every register, even when writing only selected locks: linked
         // premises must see the same curated facts as an ordinary build.
         let mut accepted = Vec::new();
         let mut field_applications = BTreeMap::new();
@@ -1936,7 +1994,7 @@ fn run_selected(
         let work = groups
             .iter()
             .filter_map(|((provider, register), group)| {
-                let (directory, ledger, old) = locks.get(&(provider, register))?;
+                let (directory, ledger, old, writes) = locks.get(&(provider, register))?;
                 let statements = group
                     .iter()
                     .copied()
@@ -1948,7 +2006,8 @@ fn run_selected(
                     statements,
                     directory,
                     ledger,
-                    old,
+                    old: old.as_ref(),
+                    writes: *writes,
                 })
             })
             .collect::<Vec<_>>();
@@ -2004,6 +2063,7 @@ fn run_selected(
                     directory,
                     ledger,
                     old,
+                    writes,
                 } = *work;
                 let source = register_source(&registers, provider, register);
                 let content = statements.iter().map(|s| &s.statement).collect::<Vec<_>>();
@@ -2077,7 +2137,7 @@ fn run_selected(
                         }
                         continue;
                     }
-                    if !record
+                    if let Some(old) = old
                         && let Err(e) =
                             checked_premise(statement, &resolved.premise, old, directory)
                     {
@@ -2091,10 +2151,10 @@ fn run_selected(
                             .findings
                             .push(format!("{at}: redundant-set: set equals the source"));
                     }
-                    // Only `lock` writes reviewed premises; a build keeps none (#2196).
+                    // A register whose lock is not written keeps no premise (#2196).
                     // Recorded here, before the whole premise waits for its application: any
                     // later refusal reruns the pass and drops what it recorded.
-                    if record {
+                    if writes {
                         evaluation.premises.insert(
                             statement.identity.clone(),
                             LockedPremise::new(statement, &resolved.premise),
@@ -2215,7 +2275,7 @@ fn run_selected(
         let mut slots = structural_stage.then(|| Slots::new(std::mem::take(&mut records)));
         let mut release_moves = Vec::new();
         for (statement, premise, provider, register) in accepted {
-            let (_, ledger, _) = &locks[&(provider, register)];
+            let (_, ledger, ..) = &locks[&(provider, register)];
             let locator = statement_locator(root, statement)?;
             let asserted =
                 reg_resolve::curation::apply::asserted_value_set(&statement.statement, &locator);
@@ -2415,7 +2475,7 @@ fn run_selected(
         }
         if stage == Phase::Variables {
             let registers = by_register(&records);
-            for ((provider, register), (_, ledger, _)) in &locks {
+            for ((provider, register), (_, ledger, ..)) in &locks {
                 let assignments = evaluated
                     .iter()
                     .filter(|(s, _)| {
@@ -2469,7 +2529,7 @@ fn run_selected(
                     message: message.clone(),
                 })
                 .collect::<Vec<_>>();
-            refusal_findings(&messages, record)?;
+            refusal_findings(&messages, locking)?;
             let refused = linked
                 .refusals
                 .iter()
@@ -2656,23 +2716,17 @@ fn run_selected(
                 .map_err(|e| after_refusals(&refusals, e.into()))?;
         }
     }
-    for ((provider, register), (directory, _, _)) in locks {
-        if !registers.is_empty()
-            && !registers
-                .iter()
-                .any(|r| r == &format!("{provider}/{register}") || r == *register)
-        {
-            continue;
-        }
-        let Some(reviewed) = premises.remove(&(provider, register)) else {
+    // Only a register whose lock this run writes recorded anything.
+    for (key, (directory, ..)) in locks {
+        let Some(reviewed) = premises.remove(&key) else {
             continue;
         };
         for (file, text) in reviewed.into_files() {
             pending.push((directory.join(file), text));
         }
     }
-    if record {
-        for register in registers {
+    if let Some(named) = locking.named() {
+        for register in named {
             if !selected.contains(register) {
                 // A register without statements still exists as a curation directory.
                 let found = if let Some((provider, register)) = register.split_once('/') {
@@ -2694,11 +2748,13 @@ fn run_selected(
             }
         }
     }
-    findings.extend(refusal_findings(&refusals, record)?);
+    findings.extend(refusal_findings(&refusals, locking)?);
     result.refusals = refusals;
-    if record {
+    if locking.named().is_some() {
         // `pending` holds every serialization before any is written; a refused register
-        // never causes a partial review update in another register.
+        // never causes a partial review update in another register. Writing it here, before
+        // resolve, also frees the text before the emitter's peak, and the catalog's
+        // curation digest covers the new files.
         let mut existing = BTreeSet::new();
         if root.join("registers").is_dir() {
             super::tree(&root.join("registers"), "", &mut existing)?;
@@ -2708,12 +2764,7 @@ fn run_selected(
                 continue;
             };
             let path = root.join("registers").join(&file);
-            if (registers.is_empty()
-                || registers
-                    .iter()
-                    .any(|r| r == name || name.rsplit('/').next() == Some(r)))
-                && !pending.iter().any(|(p, _)| p == &path)
-            {
+            if locking.writes(name) && !pending.iter().any(|(p, _)| p == &path) {
                 std::fs::remove_file(&path).map_err(|e| format!("{}: {e}", path.display()))?;
             }
         }
