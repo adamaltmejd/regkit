@@ -10,10 +10,12 @@ the tools accept in a project's own files. No tool converts them: edit them as b
   marketplace. On a runner server, a human also runs `reg-run update <server>`, then
   `reg-run connect <server>`.
 - Work in a clean Git tree and commit each entry on its own.
-- Before you edit a binding, run `reg-mock fetch` once on the project as it is (only a
-  `schema_version` an entry raises comes first), and read `order_changes.txt` if it writes
-  one (the `mock-data` skill, step 1). It compares with the last fetch, so it can no longer
-  once the bindings have changed. It does not replace the entries below.
+- Where `.regkit/mock/order_table.csv` exists, run `reg-mock fetch` once on the project as
+  it is before you edit a binding (only a `schema_version` an entry raises comes first), and
+  read `order_changes.txt` if it writes one (the `mock-data` skill, step 1). It compares
+  with the last fetch, so it can no longer once the bindings have changed. It does not
+  replace the entries below. A project from 0.125.0 or older has no such file and nothing
+  to compare with: it fetches only in pass 2 below.
 - Check the files, not memory of what the project was set up with. `regkit_version` in
   `project_data.json` names the release an order was written against, not which files the
   project has moved.
@@ -44,7 +46,7 @@ have their old meaning: leave the entry until that catalog moves.
 | `.regkit/mock/mock_spec.json`                                           | After 0.124.0: mock keys and ids         |
 | bindings listed there, in `project_data.json`                           | After 0.124.0: check bindings            |
 | `run.R` (MONA)                                                          | After 0.125.0: versions per result       |
-| a step staging statistics or coefficients, an own gate policy, or a `describe_data.R` | After 0.125.0: export gate 0.16.0 |
+| a step staging statistics or coefficients, an own gate policy or table file, or a `describe_data.R` | After 0.125.0: export gate 0.17.0 |
 | a steward's order to run, its `delivery.period` or period-column rules  | After 0.125.0: last year on every file   |
 | bindings under `scb/fou/` in `project_data.json`                        | After 0.125.0: FoU company form columns  |
 | bindings listed there, in `project_data.json`                           | After 0.125.0: check bindings            |
@@ -54,8 +56,8 @@ have their old meaning: leave the entry until that catalog moves.
 | `scb/aktieagarstatistik/foretagets-bransch-naringsgren`                | After 0.125.0: shareholder industry codes |
 | `.regkit/mock/answers/`                                                | After 0.125.0: mock codes from classifications |
 | bindings listed there, in `project_data.json`                           | After 0.125.0: classification links that did not fit |
-| bindings listed there, in `project_data.json`                           | After 0.125.0: SUN 2000 levels and SNI 2025 `00000` |
 | a binding with `"type"` on a column listed there, or code reading it    | After 0.125.0: amounts typed as numbers  |
+| bindings listed there, in `project_data.json`                           | After 0.125.0: SUN 2000 levels and SNI 2025 `00000` |
 | a binding of an ATC column listed there                                 | After 0.125.0: veterinary ATC codes      |
 | a binding of a ULF or Barn-ULF education level column listed there      | After 0.125.0: never attended school     |
 | `.regkit/mock/answers/`                                                 | After 0.125.0: catalog API 12            |
@@ -63,7 +65,6 @@ have their old meaning: leave the entry until that catalog moves.
 | a binding of a SUN level column named there                             | After 0.125.0: SUN levels typed as text  |
 | a binding `filter`                                                      | After 0.125.0: more filters are checked  |
 | `scb/oljeleveranser-kommunvis/bolag` in `project_data.json`             | After 0.125.0: oil company names are identifiers |
-| pinned gate files in `src/`                                             | After 0.126.0: export gate 0.17.0        |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -140,8 +141,8 @@ sources only the files listed there.
 latest release:
 
 1. `reg-export-gate stock --out src` writes the gate's `aggregates.schema.json` and
-   `aggregates-min10.policy.json` over the copies in `src/`. A schema or policy the
-   project wrote under another name is not touched. It does not write `cell_key.R`: copy
+   `aggregates-min10.policy.json` over the copies in `src/`. A policy the project wrote
+   under another name is not touched. It does not write `cell_key.R`: copy
    that from the `project-setup` skill's `pinned/` into `src/`.
 2. `sha256sum src/aggregates.schema.json src/aggregates-min10.policy.json` (macOS:
    `shasum -a 256`).
@@ -160,8 +161,8 @@ pinned file from the plugin instead:
    `cell_key.R` from the `project-setup` skill's `pinned/` into `src/`.
 2. Note `DATA_DIR`, `PACKAGES` and any `MEMORY_GIB` or `TEMP_DIR` in the project's
    `run.R`, copy the skill's `template/run.R` over it and put them back. Its `PINS` match
-   the copied files. A project with its own schema or policy also keeps its `SCHEMA` or
-   `POLICY` line and that file's `PINS` entry.
+   the copied files. A project with its own policy also keeps its `POLICY` line and that
+   file's `PINS` entry.
 3. `Rscript run.R` (a mock run).
 4. Tell the researcher to upload `run.R` and every file in `src/`.
 
@@ -675,26 +676,36 @@ mock rules on the column.
 result (`built_with`) and names at the end of `run.Rout` the results made with other ones;
 it does not stop on them.
 
-1. Note `DATA_DIR`, `PACKAGES`, any `MEMORY_GIB` or `TEMP_DIR`, and a `SCHEMA` or
-   `POLICY` line of the project's own with its `PINS` entry, copy the `project-setup`
-   skill's `template/run.R` over `run.R` and put them back. If its other `PINS` differ
+1. Note `DATA_DIR`, `PACKAGES`, any `MEMORY_GIB` or `TEMP_DIR`, and a `POLICY` line of the
+   project's own with its `PINS` entry, copy the `project-setup` skill's `template/run.R`
+   over `run.R` and put them back. If its other `PINS` differ
    from the old file's, do "Re-pin the gate files" too.
 2. `Rscript run.R` (a mock run).
 3. Tell the researcher to upload `run.R`. Results already in `.regkit\targets\` on MONA
    have no record, so their versions are `"unknown"` until a step is built again; to
    record all of them, delete `.regkit\targets\` (never `.regkit\keys\`) before the run.
 
-## After 0.125.0: export gate 0.16.0
+## After 0.125.0: export gate 0.17.0
 
-Gate 0.16.0 reads `aggregates` schema 6 and policy `aggregates-min10` version 8. It suppresses
+Gate 0.17.0 reads `aggregates` schema 6 and policy `aggregates-min10` version 8. It suppresses
 a mean, a standard deviation or a control mean on 1 or 2 units with a non-zero value
 (`contributors_too_small`), and a count whose cell key is 0. A published 0 on no non-zero
-contributor is flagged `all_zero` for the person approving the export. Change the pipeline
-when the project takes that gate ("Re-pin the gate files"), and copy the `project-setup`
-skill's `template/src/disclosure.R` over `src/disclosure.R`. The copy replaces the file: first
-move any function of the project's own in it to another file in `src/`, listed in
-`SRC_FILES` in `src/pipeline.R` so that it is sourced. A runner server gets the gate with
-`reg-run update`, and a run awaiting review under the old gate is submitted again.
+contributor is flagged `all_zero` for the person approving the export. A project's own policy
+may set a floor (`min_cell_count`) above a column's own minimum, such as 20; each figure
+takes the larger of the two. Change the pipeline when the project takes that gate ("Re-pin
+the gate files"), and copy the `project-setup` skill's `template/src/disclosure.R` over
+`src/disclosure.R`. The copy replaces the file: first move any function of the project's own
+in it to another file in `src/`, listed in `SRC_FILES` in `src/pipeline.R` so that it is
+sourced. A runner server gets the gate with `reg-run update`, and a run awaiting review under
+the old gate is submitted again.
+
+The gate reads only the table file it ships (`aggregates.schema.json`), byte for byte but for
+line endings. A table file of the project's own, or an edited copy, is refused
+(`schema_invalid`), and no setting accepts it. A project with one takes the pinned
+`aggregates.schema.json` instead, names it and its hash in `run.R` or `runner.toml`, and
+stages each figure in the shipped table of its kind, as the template's `src/staging.R` does,
+with what steps 1 and 2 ask of those tables. A figure that no table holds is left out:
+request the table shape from the toolkit.
 
 1. In `statistics.parquet`, `statistic` is `mean` or `sd`, and `variable` names what it is
    of: `statistic = "mean_income"` becomes `statistic = "mean"`, `variable = "income"`. Any
@@ -707,12 +718,10 @@ move any function of the project's own in it to another file in `src/`, listed i
    Merge `dominance_shares(rows, by, value)` on the rows, which now returns it beside the
    shares; pass `shares = FALSE` only for a variable that can be negative. On a control
    mean, merge all its columns. Other coefficient rows are staged as before.
-3. A project with its own policy and the shipped schema adds `"min_contributors": 3`, and
-   names schema version 6 (`policy_schema_mismatch` otherwise). A project with its own
-   schema that names `dominance` also names `nonzero`, a check-only count, on those columns
-   (`schema_invalid` otherwise), and its policy then needs `min_contributors` too. A project's own
-   policy, with either schema, has `cell_key.key_bits` 26, the only size `cell_key.R` makes: the
-   gate refuses any other (`policy_invalid`).
+3. A project with its own policy ([own-policy.md](skills/research/references/own-policy.md))
+   adds `"min_contributors": 3`, names `aggregates` version 6 under `schema`
+   (`policy_schema_mismatch` otherwise), and has `cell_key.key_bits` 26, the only size
+   `cell_key.R` makes: the gate refuses any other (`policy_invalid`).
 4. `reg-mock calibrate` reads a describe package of schema 6 only, and a `describe_data.R`
    generated from now on stops at the start on an older pinned schema: re-pin the gate
    first, then generate it again with `reg-mock describe`.
@@ -999,25 +1008,6 @@ A mock of such a column with no codes of its own now draws the classification's 
 source orders it over 2004–2023, remove `codes_from` (`identifier_codes`) and `weights`
 (`weights_not_coded`) from the column in `mock_rules.json`, then run `reg-mock fetch`, `compile` and
 `generate` again: the mock draws ids there.
-
-## After 0.126.0: export gate 0.17.0
-
-Re-pin the gate files ("Re-pin the gate files"): on MONA `export_gate.R` and `run.R`; a
-runner server gets the gate with `reg-run update`, and a run awaiting review under the old
-gate is submitted again. The schema and policy are unchanged, and nothing else in the
-project has to change unless it has a table file of its own (below).
-
-A project's own policy may now set a floor (`min_cell_count`) above a column's own minimum,
-such as 20; each figure takes the larger of the two.
-
-The gate reads only the table file it ships (`aggregates.schema.json`), byte for byte but for
-line endings. A project with a table file of its own, or an edited copy, is refused
-(`schema_invalid`), and no setting accepts it. Such a project:
-
-1. Takes the pinned `aggregates.schema.json` again, and in `run.R` or `runner.toml` names it
-   and its hash; a policy of its own names `aggregates` version 6 under `schema`.
-2. Stages each figure in the shipped table of its kind, as the template's `src/staging.R`
-   does. A figure that no table holds is left out: request the table shape from the toolkit.
 
 ## Smaller plugin install (optional)
 

@@ -311,9 +311,9 @@ setup (`schema_invalid` or `policy_schema_mismatch`, by what differs), before th
 runner and under `reg-run local`, and the gate (Rust and R) and `reg-run local` print a line
 beside the refusal naming the version the gate reads.
 
-**5 to 6** (gate 0.16.0): `statistics.parquet` gains `variable`, its `statistic` is
+**5 to 6** (gate 0.17.0): `statistics.parquet` gains `variable`, its `statistic` is
 `mean` or `sd`, and it and `coefficients.parquet` gain `nonzero_true` ("What changed",
-"After 0.125.0: export gate 0.16.0"). A project on toolkit 0.119.0 or later pins version 5.
+"After 0.125.0: export gate 0.17.0"). A project on toolkit 0.119.0 or later pins version 5.
 An older one takes the current pinned files ([UPGRADING.md](../../../UPGRADING.md),
 "Re-pin the gate files") and makes what it stages match the shipped schema, starting from
 the template's `src/staging.R` and `src/disclosure.R`. Outputs a gate wrote under an old
@@ -326,20 +326,7 @@ re-pins to, newest first: which files to replace unchanged, what changes in the 
 own code, and what the first review after it shows. Copy replaced files from the
 `project-setup` skill's `pinned/` and `template/`, never by hand.
 
-### After 0.126.0: export gate 0.17.0
-
-- **Replace unchanged:** on MONA `export_gate.R`, and `run.R` for its `PINS`; on a runner
-  server `reg-run update <server>`. The schema and policy are unchanged, so `[gate]` in
-  `runner.toml` stays.
-- **In the project's code:** nothing, unless the project has a table file of its own: it
-  moves to the shipped one and stages its figures in those tables
-  ([UPGRADING.md](../../../UPGRADING.md), "After 0.126.0: export gate 0.17.0").
-- **What changed:** the gate reads only the table file it ships, by its bytes; a project's
-  own or edited one is refused (`schema_invalid`). A project's own policy may set a floor
-  above a column's own minimum, such as 20, the shipped median's; each figure takes the
-  larger of the two. Such a policy was refused before (`policy_schema_mismatch`).
-
-### After 0.125.0: export gate 0.16.0
+### After 0.125.0: export gate 0.17.0
 
 - **Replace unchanged:** the schema and policy (versions 6 and 8), and on MONA
   `export_gate.R` and `run.R` for its `PINS`; on a runner server the two `[gate]` lines of
@@ -348,10 +335,15 @@ own code, and what the first review after it shows. Copy replaced files from the
   `SRC_FILES` in `src/pipeline.R`.
 - **In the project's code:** name each statistic `mean` or `sd` with its `variable`;
   merge `dominance_shares()` on every statistic's rows and on a control mean's row
-  (`shares = FALSE` only for a variable that can be negative)
-  ([UPGRADING.md](../../../UPGRADING.md), "After 0.125.0: export gate 0.16.0").
+  (`shares = FALSE` only for a variable that can be negative). A table file of the
+  project's own gives way to the shipped one, and its figures are staged in those tables
+  ([UPGRADING.md](../../../UPGRADING.md), "After 0.125.0: export gate 0.17.0").
 - **What changed:** a mean, standard deviation or control mean on 1 or 2 units with a
-  non-zero value is suppressed, as is a count with a cell key of 0; new review flags.
+  non-zero value is suppressed, as is a count with a cell key of 0; new review flags. The
+  gate reads only the table file it ships, by its bytes; a project's own or edited one is
+  refused (`schema_invalid`). A project's own policy may set a floor above a column's own
+  minimum, such as 20, the shipped median's; each figure takes the larger of the two. Such a
+  policy was refused before (`policy_schema_mismatch`).
 - **First review after it:** `statistics.parquet` is not compared with the approved export
   (its columns gained `variable`): every row is new and none is listed as removed, so a newly
   suppressed statistic is not marked as a change. In the other files it shows as changed.
