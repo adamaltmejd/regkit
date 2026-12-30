@@ -8,7 +8,7 @@ never edit it, wrap it or paste it into project code. The R file imitates the Ru
 `reg-export-gate` binary a runner server and `reg-run local` run), which is the reference
 and can be ahead of it.
 
-**Pinned versions: export gate 0.16.0 (`export_gate.R`, which MONA runs), cell key
+**Pinned versions: export gate 0.17.0 (`export_gate.R`, which MONA runs), cell key
 0.8.0.** The files ship with this plugin, in the `project-setup` skill's `pinned/` folder,
 and a project copies them from there, byte for byte: never from the network. Their versions
 are the plugin's, independent of the catalog release a project orders from
@@ -20,7 +20,7 @@ release instead, whose version can be newer than the R file's.
 
 | File                           | SHA-256                                                            |
 | ------------------------------ | ------------------------------------------------------------------ |
-| `export_gate.R` (0.16.0)       | `79f26373649c6d56bc910b2aafdb1f42c02a798ffb474ebad9cca89c7cb5dbdb` |
+| `export_gate.R` (0.17.0)       | `678ba7c2c67050bf9fbfce776b2d8a07dda348efe2388f07cb659aae63013819` |
 | `aggregates.schema.json` (6)   | `d5db5b13dc0b76f91a22c10e477c21acb348c5766d7482651a6c76c67855ac3a` |
 | `aggregates-min10.policy.json` (8) | `a206f43141f91c4297ac7312496daf00992fecc5c88522a35fcb75b82019f299` |
 | `cell_key.R` (0.8.0)           | `fd376f6610a3722489b76e8c0f8cf746de763ed4e72058b2ac0c2ca9ff957d54` |
@@ -39,7 +39,9 @@ as computed; the gate writes the published counts, suppresses what rests on too 
 true persons and rounds. It derives nothing. The default policy (`aggregates-min10`):
 
 - **A floor of 10 true persons** under every published figure (a true count of 0 is
-  published as 0). Which figure rests on what is in the table "Suppressed" below.
+  published as 0). Which figure rests on what is in the table "Suppressed" below. A
+  project's own policy may set a higher floor (`min_cell_count`); a quantile keeps its
+  own minimum where that is higher still.
 - **Noise on every count**, up to 5 either way, drawn from the true count and its cell key.
   Every published N is perturbed, a model's rows and clusters included.
 - **4 significant digits** for every statistic.
@@ -321,6 +323,16 @@ Each version of the gate or the template that a project on toolkit 0.119.0 or la
 re-pins to, newest first: which files to replace unchanged, what changes in the project's
 own code, and what the first review after it shows. Copy replaced files from the
 `project-setup` skill's `pinned/` and `template/`, never by hand.
+
+### After 0.126.0: export gate 0.17.0
+
+- **Replace unchanged:** on MONA `export_gate.R`, and `run.R` for its `PINS`; on a runner
+  server `reg-run update <server>`. The schema and policy are unchanged, so `[gate]` in
+  `runner.toml` stays.
+- **In the project's code:** nothing.
+- **What changed:** a project's own policy may set a floor above a column's own minimum,
+  such as 20, the shipped median's; each figure takes the larger of the two. Such a policy
+  was refused before (`policy_schema_mismatch`).
 
 ### After 0.125.0: export gate 0.16.0
 

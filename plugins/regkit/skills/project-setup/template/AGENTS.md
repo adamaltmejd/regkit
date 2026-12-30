@@ -81,7 +81,7 @@ nothing else. Reproduce it on mock data.
 - Schema `aggregates` (version 6), policy `aggregates-min10` (version 8), cell key 0.8.0,
   as the `regkit` plugin ships them. Their hashes are `PINS` in `run.R` or `[gate]` in
   `runner.toml`; a run stops on a file that differs.
-- Export gate: on MONA the pinned `export_gate.R` 0.16.0; a runner server runs its own
+- Export gate: on MONA the pinned `export_gate.R` 0.17.0; a runner server runs its own
   `reg-export-gate`, and its receipts name that version.
 
 ## Skills (plugin `regkit`)

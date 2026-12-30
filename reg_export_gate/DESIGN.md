@@ -149,11 +149,11 @@ Every object is closed: an unknown key is a setup refusal.
     another unit): the count is floored on them too, and flagged `balanced_panel` when
     it divides back to them ("Observation counts are published").
   - `statistic`: names in `support` the count or check-only column in its own file that
-    it rests on; its truth is that column, or the count's `units`. `min_support` raises
-    the floor for this column and must exceed the policy's `min_cell_count`
-    (`policy_schema_mismatch`), so a schema can never appear to lower it. `unit_support`
-    names a second check-only truth the statistic rests on where it is non-null, at the
-    same minimum (a row's count of another unit; null on a persons-only row). `cells:
+    it rests on; its truth is that column, or the count's `units`. `min_support` is a
+    floor of this column's own: the gate uses the larger of it and the policy's
+    `min_cell_count`, so neither lowers the other. `unit_support` names a second
+    check-only truth the statistic rests on where it is non-null, at the same minimum (a
+    row's count of another unit; null on a persons-only row). `cells:
     true` rests the statistic on its row's support cells (below). `parameters`, on
     `rank`, names the check-only count of every estimated parameter ("Residual degrees
     of freedom"), valid there beside an `n_obs` count, where the rule reads it. On
@@ -283,7 +283,8 @@ a value past 2^31 − 1 is invalid in both gates, which read the same values (R 
 jsonlite, which gives those as doubles).
 
 - `min_cell_count`, a positive integer: the floor on every truth a published figure
-  rests on ("One floor of 10").
+  rests on ("One floor of 10"). A project's policy may set any higher one; where a
+  column's `min_support` is higher still, that applies to the column.
 - `min_contributors`, optional, a positive integer: the fewest contributors with a
   non-zero value that a figure naming `nonzero` may rest on, 0 aside ("A mean rests on
   its contributors"). A schema naming `nonzero` needs it (`policy_schema_mismatch`).
@@ -1891,7 +1892,7 @@ They are rule names in the receipt's record of suppressions.
 `--source`) or 64 lowercase hex digits (the R gate's `source`, a tree hash; "The source
 id in the receipt"). `policy_schema_mismatch` means the policy does not fit the schema:
 it names another
-schema name or version, a column's `min_support` does not exceed `min_cell_count`, or
+schema name or version, or
 the schema has a `review_flag` column and the policy no codes, names dominance shares
 and the policy no `dominance`, or has a count naming `persons` and the policy no
 `balanced_panel`. `paths_overlap` means
@@ -2278,7 +2279,7 @@ The Rust binary and the R file are two implementations of one check, an exceptio
 "one implementation per contract". One case corpus (schema and candidate folder →
 expected export or refusal) runs against both, so their agreement is the oracle. The
 binary is the reference; `EXPORT_GATE_VERSION` in the R file is its pin, in every
-receipt: it names the binary version the R file imitates (0.16.0, the binary's version too;
+receipt: it names the binary version the R file imitates (0.17.0, the binary's version too;
 `crates/reg-export-gate/DESIGN.md`, "The R gate follows"). The R file may lag the binary;
 the corpus marks a case with `gate_min`, and the R run skips a case past its version.
 

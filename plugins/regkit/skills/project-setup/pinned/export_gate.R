@@ -43,7 +43,7 @@
 #
 # Fixed toolkit code: copy it unchanged. Its version is in every receipt.
 
-EXPORT_GATE_VERSION <- "0.16.0"
+EXPORT_GATE_VERSION <- "0.17.0"
 
 export_gate <- local({
   RECEIPT <- "receipt.json"
@@ -722,12 +722,6 @@ export_gate <- local({
       refuse("setup", list(finding("policy_invalid", where)))
     }
     columns <- unlist(lapply(schema$files, `[[`, "columns"), recursive = FALSE)
-    # A column minimum raises the floor, never restates or lowers it.
-    lowers <- any(vapply(
-      columns,
-      function(col) !is.null(col$min_support) && col$min_support <= p$min_cell_count,
-      NA
-    ))
     unflagged <- is.null(p$review_flags) &&
       any(vapply(columns, function(col) col$role == "review_flag", NA))
     # The gate's own flags need their rule and their code.
@@ -740,7 +734,6 @@ export_gate <- local({
     if (
       p$schema$name != schema$name ||
         p$schema$version != schema$version ||
-        lowers ||
         unflagged ||
         shares ||
         panels ||
