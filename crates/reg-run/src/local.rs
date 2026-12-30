@@ -369,8 +369,20 @@ fn steps(f: &Files<'_>, job: &Job, cancel: &Arc<AtomicBool>) -> io::Result<Statu
         stderr: None,
     };
     let status = gate::status_for(supervise(&check, &cancelled, &mut |_| {})?);
+    if matches!(status, Status::GateRefused(_)) {
+        say_findings(&gate_dir);
+    }
     warn_near_caps(&gate_dir);
     Ok(status)
+}
+
+/// A refusal's findings, which the gate writes only to its report, as `wait` prints
+/// a server run's.
+fn say_findings(gate_dir: &Path) {
+    let report = gate::report(gate_dir);
+    for finding in report.iter().flat_map(|r| gate::mock_findings(r)) {
+        println!("finding: {}", gate::describe(&finding));
+    }
 }
 
 /// [`gate::job_status`] for a mock run, which has no server config to name an exit

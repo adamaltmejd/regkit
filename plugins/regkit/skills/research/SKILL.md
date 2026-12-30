@@ -204,9 +204,8 @@ A run is a mock run unless the server says otherwise, so every local run is one.
   Both tools run at the latest release (`project-setup` skill, `references/local-tools.md`).
   Its last line is the status the server would give: `awaiting_review` is a pass. On
   stderr are the gate folder's path and, on a pass, the export folder (`export/` in it) and
-  the number of cells the gate suppressed. On a refusal the terminal shows only the
-  category: the rule, file and column are in `.diagnostics/export_gate_report.json` in that
-  gate folder.
+  the number of cells the gate suppressed. On a refusal, one `finding:` line each names
+  the rule, file and column, or a `position`.
   While iterating, add `--keep-cache`: the run reuses the last such run's cache and skips
   unchanged steps ([runner.md](references/runner.md)). Before a submit, run once without
   it: a skipped step is not run again, so what would now fail in it does not show.

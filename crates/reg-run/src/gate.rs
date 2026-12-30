@@ -315,6 +315,23 @@ pub fn relay(report: &[u8], schema: &[u8], version: &str, category: Refusal) -> 
     })
 }
 
+/// Every finding of a report as it gives them, none when it cannot be read: what a
+/// mock run shows. A server run's findings reach the agent only through [`relay`].
+#[must_use]
+pub(crate) fn mock_findings(report: &[u8]) -> Vec<Finding> {
+    let findings = serde_json::from_slice::<Report>(report).map(|r| r.findings);
+    findings
+        .unwrap_or_default()
+        .into_iter()
+        .map(|f| Finding {
+            rule: f.rule,
+            file: f.file,
+            column: f.column,
+            position: f.position,
+        })
+        .collect()
+}
+
 /// Whether stored findings are ones [`relay`] could have given for a run with
 /// `status` and the pinned `schema`: relayed for the status's refusal category, at
 /// least one and at most [`MAX_FINDINGS`], every rule a closed code and every name
