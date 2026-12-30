@@ -2529,7 +2529,6 @@ fn run_selected(
                     message: message.clone(),
                 })
                 .collect::<Vec<_>>();
-            refusal_findings(&messages, locking)?;
             let refused = linked
                 .refusals
                 .iter()
@@ -2752,9 +2751,9 @@ fn run_selected(
     result.refusals = refusals;
     if locking.named().is_some() {
         // `pending` holds every serialization before any is written; a refused register
-        // never causes a partial review update in another register. Writing it here, before
-        // resolve, also frees the text before the emitter's peak, and the catalog's
-        // curation digest covers the new files.
+        // never causes a partial review update in another register. Writing it here, at the
+        // end of curation, frees the text before `complete_findings` and the emitter's
+        // peak, and the catalog's curation digest covers the new files.
         let mut existing = BTreeSet::new();
         if root.join("registers").is_dir() {
             super::tree(&root.join("registers"), "", &mut existing)?;

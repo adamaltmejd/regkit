@@ -1149,8 +1149,8 @@ anything derived from all of them lives no longer than its phase.**
   evaluated, as canonical text with each object held once by digest; from then on its
   premise keeps only coordinates, as in a build. Holding the whole premises until the
   locks were written passed 13 GiB in the Fields stage; a real-seed lock now peaks near
-  9 GiB. `build --lock` records its named registers the same way and writes the files
-  before resolve, so none of that text is held at the emitter's peak.
+  9 GiB. `build --lock` records its named registers the same way and writes the files at
+  the end of curation, so none of that text is held at the emitter's peak.
 
 **Frames and readers.**
 

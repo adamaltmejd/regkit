@@ -450,7 +450,7 @@ fn build_lock_writes_only_the_named_registers() {
     let valid = read(&refused).unwrap();
     edit(&refused, "t: Fresh", "t: Nowhere", false).unwrap();
     let locks = ["a", "b"].map(|r| register_lock(&one_pass, r));
-    build(&one_pass, &["--lock", "a", "b"]).refused(&["demo/a/curation.toml:1:"]);
+    build(&one_pass, &["--lock", "a", "b"]).refused(&["demo/a/curation.toml:1: empty match"]);
     assert_eq!(["a", "b"].map(|r| register_lock(&one_pass, r)), locks);
     assert!(!catalog.exists(), "a refused run wrote a catalog");
 
