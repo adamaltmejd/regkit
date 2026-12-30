@@ -815,6 +815,24 @@ conformance suite).
   Who may use a private steward site is decided at the edge: Cloudflare Access, or the
   site password (below).
 
+## Outage check (`.github/workflows/outage-check.yml`)
+
+One hourly workflow says whether regkit.se or data.swecov.se is down, with no secret:
+
+- regkit.se's `/` and `/api/context` answer 200. `/` is the SPA from the edge;
+  `/api/context` is `no-cache`, so the edge asks the origin before it answers.
+- data.swecov.se's `/` answers 401: the password lock holds. Without the password nothing
+  behind it can be read from outside.
+- `/healthz` answers 200 on both Fly origins (`<app>.fly.dev`), the one path the origin
+  lock leaves open; the edge worker does not forward it. It is the only check of
+  SWECOV's origin.
+
+A failed pass is tried again 5 minutes later, and a second failure turns the run red.
+The only notification is GitHub's mail for a red scheduled run, which goes to whoever
+last changed the cron line or last enabled the workflow. GitHub can delay or drop a
+scheduled run, and disables the schedule of a public repository after 60 days without
+activity.
+
 ## Site password (`edge/src/index.ts`, `edge/src/site_password.ts`)
 
 A steward with more users than Cloudflare Access's free plan seats (50 per account,
