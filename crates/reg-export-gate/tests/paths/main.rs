@@ -99,7 +99,7 @@ fn the_report_never_lands_in_an_export_whose_name_folds_to_diagnostics() {
             &source(),
             None
         ),
-        Ok(2)
+        Ok(7)
     );
     for entry in std::fs::read_dir(&root).expect("the root") {
         let dir = entry.expect("an entry").path();
@@ -116,7 +116,7 @@ fn a_planted_report_link_is_never_written_through() {
     // Regression: the report write followed a hard link (or symlink) named
     // like the report and replaced the staging file it pointed at.
     let (root, staging, schema, policy) = minimal("planted-report");
-    let target = staging.join("summary_by_year.parquet");
+    let target = staging.join("statistics.parquet");
     let before = std::fs::read(&target).expect("a staging file");
     let dir = root.join(".diagnostics");
     std::fs::create_dir(&dir).expect("a diagnostics folder");
@@ -131,7 +131,7 @@ fn a_planted_report_link_is_never_written_through() {
             &source(),
             None
         ),
-        Ok(2)
+        Ok(7)
     );
     assert_eq!(std::fs::read(&target).expect("still there"), before);
     let report = std::fs::read_to_string(dir.join("export_gate_report.json")).expect("a report");
@@ -156,7 +156,7 @@ fn an_output_that_is_a_link_is_not_cleared() {
             &source(),
             None,
         );
-        assert_eq!(first, Ok(2));
+        assert_eq!(first, Ok(7));
         std::os::unix::fs::symlink(elsewhere.join("export"), root.join("output")).expect("a link");
         let result = export_gate(
             &staging,
@@ -175,7 +175,7 @@ fn an_output_that_is_a_link_is_not_cleared() {
             std::fs::read_dir(elsewhere.join("export"))
                 .expect("kept")
                 .count(),
-            3,
+            8,
             "{spelling}"
         );
     }

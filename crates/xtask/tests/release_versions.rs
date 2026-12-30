@@ -292,24 +292,30 @@ fn gate_version_moves_with_the_gate() {
             ));
         }
     }
-    // The R gate's own copy of the stock schema version, for its stale-pin note.
-    let stock: serde_json::Value = serde_json::from_str(&read(
+    // The R gate's own copy of the table file's version, for its stale-pin note,
+    // and of its hash, by which it reads that file and no other.
+    let file = read(
         &root,
         None,
         &format!("{GATE_SCHEMAS}/aggregates.schema.json"),
-    ))
-    .expect("the stock schema parses");
-    let declared = format!(
-        "STOCK_SCHEMA <- list(name = \"aggregates\", version = {}L)",
-        stock["version"]
     );
-    if !read(&root, None, GATE_R)
-        .lines()
-        .any(|l| l.trim() == declared)
-    {
-        errors.push(format!(
-            "{GATE_R}: STOCK_SCHEMA must be `{declared}`, the stock schema's version"
-        ));
+    let stock: serde_json::Value = serde_json::from_str(&file).expect("the stock schema parses");
+    let gate_r = read(&root, None, GATE_R);
+    for declared in [
+        format!(
+            "STOCK_SCHEMA <- list(name = \"aggregates\", version = {}L)",
+            stock["version"]
+        ),
+        format!(
+            "STOCK_SCHEMA_SHA256 <- \"{}\"",
+            reg_core::sha256_hex(file.as_bytes())
+        ),
+    ] {
+        if !gate_r.lines().any(|l| l.trim() == declared) {
+            errors.push(format!(
+                "{GATE_R}: must hold `{declared}`, the shipped schema's"
+            ));
+        }
     }
     assert!(errors.is_empty(), "{}", errors.join("\n"));
 }

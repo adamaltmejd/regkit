@@ -1,14 +1,12 @@
 {
   "format": "reg-export-gate/policy",
   "format_version": 1,
-  "name": "minimal-min1",
+  "name": "corpus-min1",
   "version": 1,
   "description": "A policy whose p-table's last row can publish 0 under a floor of 1: truth 3 would draw that row's noise and publish 1.",
-  "schema": {
-    "name": "minimal",
-    "version": 1
-  },
+  "schema": { "name": "aggregates", "version": 6 },
   "min_cell_count": 1,
+  "min_contributors": 3,
   "statistic_significant_digits": 4,
   "cell_key": {
     "key_bits": 26,
@@ -42,5 +40,17 @@
       ]
     ]
   },
+  "dominance": [[1, 0.5], [2, 0.7]],
+  "review_flags": [
+    "small_group",
+    "nested_sample",
+    "sensitive_outcome",
+    "few_clusters",
+    "discrete_outcome",
+    "dominance",
+    "balanced_panel"
+  ],
+  "max_file_bytes": 8388608,
+  "max_rows": 100000,
   "r_squared_min_rank": 3
 }

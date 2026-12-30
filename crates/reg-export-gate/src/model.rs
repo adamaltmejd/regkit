@@ -23,9 +23,6 @@ pub(crate) const CI_LOWER: &str = "ci_lower";
 pub(crate) const CI_UPPER: &str = "ci_upper";
 pub(crate) const R_SQUARED: &str = "r_squared";
 pub(crate) const WALD_CHI2: &str = "wald_chi2";
-/// The check-only fit parameters `wald_chi2` names: the fewest parameters of any
-/// fit a row rests on.
-pub(crate) const FIT_PARAMS_TRUE: &str = "fit_params_true";
 pub(crate) const FIRST_STAGE_F: &str = "first_stage_f";
 pub(crate) const INFERENCE: &str = "inference";
 /// The `small_share` flag's columns, a mean and its value, and the dimension
@@ -40,8 +37,6 @@ pub(crate) const N_OBS: &str = "n_obs";
 /// A descriptive row's second unit: its name, and the count of it.
 pub(crate) const UNIT: &str = "unit";
 pub(crate) const N_UNITS: &str = "n_units";
-/// The persons count an exact `n_units` is floored beside.
-pub(crate) const N_PERSONS: &str = "n_persons";
 /// What the residual degrees-of-freedom rule suppresses: the model statistics
 /// and the cluster count, never the other counts, `rank` or `restrictions`.
 pub(crate) const DF_SCOPE: [&str; 9] = [

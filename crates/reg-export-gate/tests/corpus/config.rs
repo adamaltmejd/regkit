@@ -95,7 +95,7 @@ pub(crate) fn expect_configs(cases: &[(String, PathBuf, Value)]) -> Vec<String> 
         let got = (
             String::from_utf8_lossy(&out.stdout).into_owned(),
             out.status.code(),
-            String::from_utf8_lossy(&out.stderr).into_owned(),
+            findings_of(&out.stderr),
         );
         if got != (line.to_owned(), Some(status), stderr.clone()) {
             failures.push(format!(
@@ -105,4 +105,18 @@ pub(crate) fn expect_configs(cases: &[(String, PathBuf, Value)]) -> Vec<String> 
         }
     }
     failures
+}
+
+/// The findings on `stderr`: all of it but the line beside a refusal that names
+/// another table file or version than the shipped one.
+pub(crate) fn findings_of(stderr: &[u8]) -> String {
+    String::from_utf8_lossy(stderr)
+        .split_inclusive('\n')
+        .filter(|line| !line.starts_with("this gate reads only"))
+        .collect()
+}
+
+/// Whether `stderr` holds nothing but that line.
+pub(crate) fn silent(stderr: &[u8]) -> bool {
+    findings_of(stderr).is_empty()
 }

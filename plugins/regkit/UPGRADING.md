@@ -1010,6 +1010,15 @@ project has to change.
 A project's own policy may now set a floor (`min_cell_count`) above a column's own minimum,
 such as 20; each figure takes the larger of the two.
 
+The gate reads only the table file it ships (`aggregates.schema.json`), byte for byte but for
+line endings. A project with a table file of its own, or an edited copy, is refused
+(`schema_invalid`), and no setting accepts it. Such a project:
+
+1. Takes the pinned `aggregates.schema.json` again, and in `run.R` or `runner.toml` names it
+   and its hash; a policy of its own names `aggregates` version 6 under `schema`.
+2. Stages each figure in the shipped table of its kind, as the template's `src/staging.R`
+   does. A figure that no table holds is left out: request the table shape from the toolkit.
+
 ## Smaller plugin install (optional)
 
 A marketplace added without `--sparse` is a clone of the whole repository (about 760 MB in

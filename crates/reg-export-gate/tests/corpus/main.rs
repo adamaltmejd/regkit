@@ -382,7 +382,7 @@ fn expect_binary(f: &mut Failures, name: &str, case_dir: &Path, case: &Value, li
     f.check(out.status.code() == Some(status), || {
         format!("binary exit {:?} not {status}", out.status.code())
     });
-    f.check(out.stderr.is_empty(), || "binary wrote to stderr".into());
+    f.check(config::silent(&out.stderr), || "stderr not empty".into());
     let report =
         |root: &Path| std::fs::read(root.join(".diagnostics/export_gate_report.json")).ok();
     f.check(report(&run.root) == report(&library.root), || {

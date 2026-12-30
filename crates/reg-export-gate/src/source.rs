@@ -53,7 +53,7 @@ fn walk(root: &Path, rel: &str, out: &mut Vec<(String, Vec<u8>)>) -> std::io::Re
 }
 
 /// `bytes` with each CRLF pair read as LF; a lone CR stays.
-fn crlf_as_lf(bytes: &[u8]) -> Vec<u8> {
+pub(crate) fn crlf_as_lf(bytes: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(bytes.len());
     for (i, &b) in bytes.iter().enumerate() {
         if !(b == b'\r' && bytes.get(i + 1) == Some(&b'\n')) {

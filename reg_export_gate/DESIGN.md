@@ -62,74 +62,72 @@ second stop. Carrying code into the data side (the first stop) is the runner's
 
 ## Schemas
 
-A schema is a JSON file that declares exactly the files an export may hold. Per file:
-its name, its columns, each column's type and its role. JSON is readable from Rust and,
-on MONA, from R through jsonlite, which the extract runner already uses.
+The table file (the schema) is a JSON file that declares exactly the files an export may
+hold. Per file: its name, its columns, each column's type and its role. JSON is readable
+from Rust and, on MONA, from R through jsonlite, which the extract runner already uses.
+The toolkit ships one, `schemas/aggregates.schema.json`, and both gates read no other
+("Table file").
 
-Thresholds are not in the schema. A separate policy file beside the schema holds the
+Thresholds are not in the table file. A separate policy file beside it holds the
 disclosure parameters: the floor, the significant digits, the cell key method's
-p-table, the review flag codes. The schema says what each column is (a count of
+p-table, the review flag codes. The table file says what each column is (a count of
 persons, a statistic resting on a true count); the policy says how strict the rules on
-those roles are. The schema stays fixed while an institution's parameters change. Every
-disclosure parameter is the project's to set: the toolkit ships motivated defaults, each
-citing published best practice (the ESSnet and SDAP handbooks, SCB, ONS), never an ad
-hoc choice, and a project may replace any of them with its own reviewed schema and
-policy (maintainer, 2026-11-17). The method is fixed: every count is the gate's, from its
-truth and cell key (maintainer, 2026-12-09; "The disclosure control"). The schema in
-force is identified by name, version and content hash, and every check records them.
+those roles are. The table file stays fixed while an institution's parameters change.
+Every disclosure parameter is the project's to set: the toolkit ships motivated
+defaults, each citing published best practice (the ESSnet and SDAP handbooks, SCB,
+ONS), never an ad hoc choice, and a project may replace any of them with its own
+reviewed policy (maintainer, 2026-11-17). The table file is not the project's
+(maintainer, 2026-12-30, in place of the 17 November ruling's schema half): the rules
+find what they read by column name and field, so a project's own table file could leave
+a rule unapplied with no message. A project whose figure has no table leaves it out and
+asks for the shape, which is released as soon as it is ready. The method is fixed: every
+count is the gate's, from its truth and cell key (maintainer, 2026-12-09; "The
+disclosure control"). Every check records the table file and the policy by name,
+version and content hash.
 
 The code under check must not also define what the check accepts. In a trial project's
 earlier server flow each script brought its own schema (`schemas/<script>.R`) and its
 checks were project R (`src/export.R`, `EXPORT_COLUMNS`). An agent writing the analysis
-could widen the gate in the same commit. So schemas and policy are toolkit files, never
-project code.
+could widen the gate in the same commit. So the table file and the stock policy are
+toolkit files, and another policy is reviewed configuration, never project code.
 
-The choice of schema is configuration, kept in two places by mode:
+Where the pair is named depends on the mode:
 
-- **MONA.** It lives with the project, since MONA mode has no separate app.
+- **MONA.** It lives with the project, since MONA mode has no separate app: the project
+  setup copies the files in with the R file.
 - **Server.** The runner's server configuration, outside any repo an agent can write,
   names each file: a stock file by its name (`schema = "aggregates"`), taken from the
-  gate the server pins, or a hand-written file by its path; the project's `runner.toml`
-  pins the files by name, version and SHA-256 ("Private-server runner").
+  gate the server pins (`reg-export-gate stock`), or a file by its path, which for the
+  table file holds the shipped bytes; the project's `runner.toml` pins the files by
+  name, version and SHA-256 ("Private-server runner").
 
-Wherever the choice lives, the schema and policy files are toolkit files: on MONA the
-project setup copies them in with the R file, and on the server the pinned gate brings
-the stock ones (`reg-export-gate stock`) and the runner's configuration names one of
-them or a hand-written file. A policy change
-loosens or tightens disclosure, so it is a human, reviewed step.
+A policy change loosens or tightens disclosure, so it is a human, reviewed step.
 
-### Schema format (`format_version` 1)
+### Table file
 
-Every object is closed: an unknown key is a setup refusal.
+Setup compares the file at `--schema` with the gate's own, byte for byte but that each
+CRLF reads as LF, so an upload to MONA that rewrites line endings keeps the file (Rust
+compiles the file in; R holds its SHA-256). Any other bytes, an edited copy under the
+same name and version included, are `schema_invalid`: on a runner before the job
+(`check-config`), and always before anything is exported. No switch accepts another
+file, for tests either. The receipt records the SHA-256 of the bytes read. The file
+keeps its `name` and `version`, which a policy names and `reg-mock calibrate` and
+`describe_data.R` read.
+
+The gates do not check the file's shape. The Rust crate's `stock` tests do, on the
+shipped file, and they hold a hand-written list of every statistic and count by file and
+column with the rules it must have, or none beyond the floor with a reason. A column
+without a line, a listed rule whose field or companion column is missing, or a column
+whose name or fields call for a rule not listed fails. A new table shape takes its lines
+there, written from this note, never from the file.
+
+Its columns:
 
 ```json
-{
-  "format": "reg-export-gate/schema",
-  "format_version": 1,
-  "name": "minimal",
-  "version": 1,
-  "description": "optional",
-  "files": [
-    {
-      "name": "summary_by_year.parquet",
-      "description": "optional",
-      "columns": [
-        { "name": "year", "type": "integer", "role": "dimension" },
-        { "name": "n_true", "type": "integer", "role": "check_only" },
-        { "name": "n_key", "type": "integer", "role": "check_only" },
-        { "name": "n_persons", "type": "integer", "role": "person_count",
-          "units": "n_true", "cell_key": "n_key" },
-        { "name": "mean_value", "type": "double", "role": "statistic", "support": "n_true" }
-      ]
-    }
-  ]
-}
+{ "name": "n_persons", "type": "integer", "role": "person_count",
+  "units": "n_true", "cell_key": "n_key" }
 ```
 
-- `name` is a lowercase slug; `version` a positive integer. A file name is a lowercase
-  slug ending in `.parquet`, so `receipt.json` can never be a data file; a schema that
-  declares it anyway is refused by name (`schema_reserved_name`). Column names are
-  lowercase snake case.
 - `type` is one of `integer`, `double`, `string`, `boolean`, `date`. Each accepts these
   Arrow types in the Parquet file: `integer` → `int32` or `int64` (width is not a
   disclosure concern, and R writes `int32`), `double` → `double`, `string` → `string`
@@ -142,96 +140,51 @@ Every object is closed: an unknown key is a setup refusal.
   - `count` and `person_count`: an `integer` count the gate writes. It is absent from
     staging. `units` names the check-only column holding its truth (the true distinct
     persons, or the true count of whatever it counts), `cell_key` the check-only column
-    holding its cell key; every count names both (`units_required`, setup, otherwise).
-    The two roles are separate so a later policy can treat them differently; the policy
-    applies one method and one floor to both. `persons`, on a count, names a check-only
-    column of the persons it counts for (the persons behind a count of rows or of
-    another unit): the count is floored on them too, and flagged `balanced_panel` when
-    it divides back to them ("Observation counts are published").
+    holding its cell key; every count names both. The two roles are separate so a later
+    policy can treat them differently; the policy applies one method and one floor to
+    both. `persons`, on a count, names a check-only column of the persons it counts for
+    (the persons behind a count of rows or of another unit): the count is floored on
+    them too, and flagged `balanced_panel` when it divides back to them ("Observation
+    counts are published").
   - `statistic`: names in `support` the count or check-only column in its own file that
     it rests on; its truth is that column, or the count's `units`. `min_support` is a
     floor of this column's own: the gate uses the larger of it and the policy's
     `min_cell_count`, so neither lowers the other. `unit_support` names a second
     check-only truth the statistic rests on where it is non-null, at the same minimum (a
-    row's count of another unit; null on a persons-only row). `cells:
-    true` rests the statistic on its row's support cells (below). `parameters`, on
-    `rank`, names the check-only count of every estimated parameter ("Residual degrees
-    of freedom"), valid there beside an `n_obs` count, where the rule reads it. On
-    `wald_chi2` it is required and names exactly `fit_params_true`, a check-only integer
-    no other field names: the fewest parameters of any fit the row rests on, which the
-    intercept-only rule reads ("Intercept-only fits"). Anywhere else, or on
-    `wald_chi2` naming any other column (a count's truth, `rank`'s parameters), it is
-    `schema_invalid` (Bindings, below). `dominance` names two check-only `double` columns,
-    the largest unit's share and the two largest units' combined share of the
-    statistic's total ("A dominance flag the gate computes"). `nonzero` names the
-    check-only count of the statistic's contributors with a non-zero value ("A mean
-    rests on its contributors"); a statistic with `dominance` names it.
-  - **Bindings: one column, one role** (review round 8, OPS ruling 2026-12-17). Every
-    field above that names another column is a binding a rule reads. Each must name a
-    check-only column of its own kind, and a column a rule reads as one thing only is
-    named by no other field, so no rule reads a figure meant for another (with
-    `rank`'s parameters on a schools truth the estimate also rests on, the
-    intercept-only rule would compare 10 schools to 1). Setup refuses a schema that
-    breaks any of these (`schema_invalid` on `schema.json`, both gates; a support is
-    resolved through the count it names to that count's truth):
-
-    | Binding | Must name | Enforced by |
-    | --- | --- | --- |
-    | `units` (a count's truth) | a check-only `integer` | `units_required`; `schema_invalid` (kind) |
-    | `cell_key` | a check-only `integer`, named only as a key | `schema_invalid` (kind, not the count's `units`) |
-    | `persons` | a check-only `integer` truth | `schema_invalid` (kind); a public unit's: `exact_units_without_persons` |
-    | `support` | a count, or a check-only `integer` truth | `schema_invalid` (kind) |
-    | `unit_support` | a check-only `integer` truth | `schema_invalid` (kind) |
-    | `cells.within` | a check-only `integer` truth of its file | `schema_invalid` |
-    | `dominance` | two distinct check-only `double` shares, named only as shares | `schema_invalid` (kind) |
-    | `nonzero` | a check-only `integer` truth, named only by `nonzero` fields | `schema_invalid` (dedicated) |
-    | `rank.parameters` | a check-only `integer` named by nothing else, beside an `n_obs` count | `schema_invalid` (dedicated) |
-    | `wald_chi2.parameters` | `fit_params_true`, a check-only `integer` named by nothing else | `schema_invalid` (dedicated) |
-    | `n_obs.units` | a check-only `integer` named by nothing else | `schema_invalid` (dedicated) |
-    | `clusters.units` (the cluster count) | a check-only `integer` named by nothing else | `schema_invalid` (dedicated) |
-
-    The last five are *dedicated*: their rules read the column as a count of contributors,
-    a parameter count, a row count or a cluster count, never as persons. The truths of persons and of other
-    units (`units`, `persons`, `support`, `unit_support`, `within`) may be shared among
-    themselves, since every rule reads them as what they count (`n_true` is a count's
-    truth, the persons behind other counts, the support of statistics and the cells'
-    `within` at once). A person truth used as another unit's truth is the exact-units
-    case's (`exact_units_without_persons`, on the truth whatever the role).
-
-    **No binding rule keys on a role label** (review round 9). Each rule above decides
-    on which truth a field names, a support resolved through any column with `units`;
-    a role label is read only to refuse (a `clusters` that is not a count, a dimension
-    named for the inference class, an `n_units` that is a person count), never to
-    exempt. The rules this PR added, and what each reads:
-
-    | Rule | Read a role label | Reads now |
-    | --- | --- | --- |
-    | `exact_units_without_persons` | a `person_count`'s truth | any other field naming the `n_units` truth but `unit_support`; and its `persons` the truth of a gate-written `n_persons` (round 10) |
-    | one column, one role (`dedicated`) | `rank` and `wald_chi2` as statistics, `n_obs` and `clusters` as counts; a support resolved through counts only | the `parameters` and `units` fields of those names, whatever role; a support resolved through any column with `units` |
-    | the inference class (double, parameter count) | statistics only, so a dimension of those names escaped | also refuses a dimension of those names; a count (gate-written) or an unpublished column is not the figure |
-    | `intercept_only`, residual df, `clustered_inference`, the cluster count, the receipt `cell` | read by name; where a role does not match the rule does not run, and setup refuses each such schema (`parameters` off `rank` or without `n_obs`, `clusters` not a count, the inference class without the parameter count) | unchanged |
-    | public units (`exact`), `balanced_panel` on exact rows | read `unit` as a string dimension; another role makes no row exact, publishing less | unchanged |
-
-    A general check that a support names
-    persons rather than another unit is not made (#2915).
+    row's count of another unit; null on a persons-only row). `cells: true` rests the
+    statistic on its row's support cells. `parameters`, on `rank`, names the check-only
+    count of every estimated parameter ("Residual degrees of freedom"); on `wald_chi2`
+    it names `fit_params_true`, the fewest parameters of any fit the row rests on
+    ("Intercept-only fits"). `dominance` names two check-only `double` columns, the
+    largest unit's share and the two largest units' combined share of the statistic's
+    total ("A dominance flag the gate computes"). `nonzero` names the check-only count
+    of the statistic's contributors with a non-zero value ("A mean rests on its
+    contributors"); a statistic with `dominance` names it.
   - `check_only`: a true figure, a cell key or a dominance share, present in staging,
-    read by the rules, never exported, not scanned by the backstop. Some column must
-    name it, as exactly one of a truth (`support`, `unit_support`, `units`, `persons`,
-    `parameters`, `nonzero`, a file's `cells.within`), a key (`cell_key`), both `integer`, or a
-    share (`dominance`), `double`.
+    read by the rules, never exported, not scanned by the backstop.
   - `review_flag`: a `string` column, at most one per file, holding null or one code of
     the policy's `review_flags` ("Review flags"). Never exported.
 
-Staging holds the schema's columns less the gate-written counts, in the schema's order;
-the export holds the published columns (all but the check-only and review-flag ones),
+**One column, one role** (review round 8, OPS ruling 2026-12-17). Every field above that
+names another column is a binding a rule reads, and a column a rule reads as one thing
+only is named by no other field, so no rule reads a figure meant for another (with
+`rank`'s parameters on a schools truth the estimate also rests on, the intercept-only
+rule would compare 10 schools to 1). Those are `rank`'s parameters, `fit_params_true`,
+the `n_obs` and cluster truths and the non-zero contributors (named by `nonzero` fields
+only). The truths of persons and of other units may be shared among themselves, since
+every rule reads them as what they count. A truth behind a public unit's exact count is
+read by its own `units` and by `unit_support` only, or the exact count would publish
+persons ("Public units counted exactly"). The crate's tests hold each of these of the
+shipped file.
+
+Staging holds the file's columns less the gate-written counts, in the file's order; the
+export holds the published columns (all but the check-only and review-flag ones),
 gate-written ones included, in that order.
 
 A file's `cells`, `{ "file": "support.parquet", "within": "n_true" }`, names its support
 file and the check-only truth no cell of a row may exceed ("Support cells"). The support
-file is another file of the schema that names no cells itself, with a `string`
-dimension `cell` and exactly one count, whose `units` is the cell's truth; each of its
-other dimensions that the naming file has is a dimension there of the same type
-(`schema_invalid` otherwise). A statistic with `cells: true` needs a file with `cells`.
+file names no cells itself and has a `string` dimension `cell` and one count, whose
+`units` is the cell's truth.
 
 A regression term's cells: for a dummy (a factor level, an interaction of dummies), the
 persons with value 1 and the rest beside them; for the intercept, the persons at the
@@ -245,9 +198,6 @@ regression on a single unit, sequential regressions whose samples differ by a fe
 observations, and a model of only categorical variables as the disclosive cases). The
 gate cannot tell a dummy from a continuous term: the pipeline declares the cells, and the
 reviewer checks what they mean.
-
-A gate that predates a field refuses a schema naming it (`schema_invalid`), so an older
-gate fails closed; the format version stays 1 across additions.
 
 ### Policy format (`format_version` 1)
 
@@ -332,20 +282,16 @@ jsonlite, which gives those as doubles).
 - `exact_units`, optional (from policy version 6): the units the project declares
   public, distinct column-name strings matched against a count row's `unit`
   ("Public units counted exactly"). The shipped policy lists none;
-  the example's `cutoff` is a project's own. With a non-empty list, every `n_units`
-  the list can reach (a count of that name beside a string `unit`) must be a `count`
-  naming `persons`, those persons must be the truth of a gate-written `n_persons` in the
-  same file, and its `units` must be named by no other field of its file but
-  statistics' `unit_support` (not another count's truth, whatever that count's role,
-  nor a `persons` link or a support): otherwise the public count would drop the
-  person floor or publish persons exactly (`exact_units_without_persons`, setup, located
-  on the column).
+  the example's `cutoff` is a project's own. Every `n_units` of the table file is a
+  count naming its persons, the truth of the `n_persons` beside it, and its own truth is
+  read by nothing else but `unit_support`, so an exact count keeps the person floor and
+  publishes no persons.
 
 A gate that predates a field refuses a policy naming it (`policy_invalid`), so an older
 gate fails closed; a policy without `cell_key` (as any written for gate 0.8.0 or older)
 or without `r_squared_min_rank` (as any written for gate 0.14.0 or older) is
-`policy_invalid`. Duplicate keys in any schema or policy object are refused as
-`schema_invalid` or `policy_invalid` in both gates.
+`policy_invalid`. Duplicate keys in any policy object are refused as
+`policy_invalid` in both gates.
 
 ### The shipped files
 
@@ -356,15 +302,14 @@ and intercept-only estimates name their contributors (`min_contributors: 3`) and
 version 7 added
 `r_squared_min_rank: 3`), the
 toolkit's default for a real project's aggregate
-results (maintainer, 2026-11-17, 2026-12-09), in long form so one schema fits any
-project, and the only shipped pair. A project may replace it with its own. A file the
+results (maintainer, 2026-11-17, 2026-12-09), in long form so one table file fits any
+project, and the only shipped pair. A project may replace the policy, not the table
+file. A file the
 project does not use is written with zero rows. Its files, and what each field may
 reveal, are in "`aggregates` version 6"; its disclosure model is "The disclosure
 control". Versions 2 (a floor of 5,
 counts perturbed by the pipeline and checked by the gate), 3 and 4 and the `trial` and
-`mock-stats` pairs are in git history; a project that pinned a copy of one keeps its
-copy, which gate 0.13.0 and later refuses at setup (version 4's `clusters`, a statistic,
-is `schema_invalid`: the cluster rules read it as a count).
+`mock-stats` pairs are in git history; a gate reads none of them.
 
 The gate compiles the shipped pair in and writes it with `reg-export-gate stock --out
 DIR`; these are the stock files a runner server names by name ("Private-server runner";
@@ -390,12 +335,8 @@ not declare: a mean household income with a null `unit` is floored on persons on
 
 The gate guards against accidents, not deliberate bypasses (maintainer threat-model
 ruling, 2026-12-15; COS, 2026-12-17). In scope is anything reachable with the shipped
-schema and policy, or through a plausible honest mistake in a project schema: a wrong
-type, a missing binding, a column named for the wrong truth. Out of scope is a bypass
-that needs a hand-written project schema that deliberately mislabels or rebinds
-columns and has no effect on the shipped schema; such findings are tracked on #2915,
-not fixed release by release. Setup still refuses the shapes found so far (review
-rounds 7 to 9: "Bindings"), since each is a cheap generic rule.
+table file and a policy the gate accepts. A table file of another shape is not read
+("Table file").
 
 Sources: [S] SCB, *Handbok i statistisk röjandekontroll* (2015, updated 2018),
 <https://www.scb.se/contentassets/0cd92207266d40eb8829244d51d90b94/handbok_i_statistisk_rojandekontroll_2015_uppdaterad_2018.pdf>,
@@ -688,7 +629,7 @@ values (SD, SE, interval, total) names the same `nonzero`. A 0/1 outcome's ones 
 are floored as cells ("A binary outcome's ones and zeros"). A read figure staged without its
 count is `unsupported_statistic`, and more contributors than the row's persons or units
 is `truth_invalid`: a mock run meets both. A statistic naming `dominance` names `nonzero`
-too (`schema_invalid`). A non-zero figure beside a count of 0 contradicts it, as after a
+too. A non-zero figure beside a count of 0 contradicts it, as after a
 failed merge filled with 0; a demeaned mean can do it honestly (and then everyone in the
 group has 0), so it publishes and is flagged `nonzero_without_contributors`.
 
@@ -948,15 +889,12 @@ it derives the others, from the published G.
   function of the true G, which the published G hides only by its noise (15 true
   clusters published as 10 beside a p-value of 2/2^15 give the 15 back), and an
   interval's bounds come from the same 2^G draws. The gate cannot tell a resampling
-  figure from anything but its label, which a project schema may leave out or name
-  otherwise, so the rule does not rest on it: on a clustered row (a non-null
+  figure from anything but its label, which a pipeline may leave null or set
+  wrongly, so the rule does not rest on it: on a clustered row (a non-null
   `clusters_true`) the supplied `p_value` is always suppressed, and `ci_lower` and
   `ci_upper` unless the row is labelled `normal` (`clustered_inference`), after the
   cluster rule; a normal interval is published only beside a published G, and the
-  reader has the estimate and standard error. A statistic named `p_value`,
-  `ci_lower` or `ci_upper` must be a `double` beside the parameter count
-  (`schema_invalid` otherwise, "Intercept-only fits"), so no type escapes the
-  rule. The schema has no draw count independent of G that would let a
+  reader has the estimate and standard error. The table file has no draw count independent of G that would let a
   resampling figure through (review rounds 3 and 4, Codex on the p-value and on the
   label; the interval too, failing closed, COS 2026-12-17; `simplify:` suppressed
   whatever the design, until a project needs resampling inference with a fixed number
@@ -989,7 +927,7 @@ instrumental-variable study's included: p-values and confidence intervals, compa
 means, fit and test statistics and the estimator's design parameters, with estimates
 under two keys (`model`, `term`). The format it uses (gate-written counts with `units`
 and `cell_key`, a closed `values` dimension, `required`, `cells`, the `review_flag`
-role, the policy's `cell_key` and `review_flags`) is in "Schema format" and "Policy
+role, the policy's `cell_key` and `review_flags`) is in "Table file" and "Policy
 format"; the columns are in `schemas/aggregates.schema.json`. The maintainer's positions
 (2026-12-11):
 
@@ -1028,11 +966,9 @@ a project needs a sixth.
 The model rules read their columns by name: `rank`, `restrictions`, `estimate`,
 `std_error`, `p_value`, `ci_lower`, `ci_upper`, `r_squared`, `first_stage_f` and
 `wald_chi2` as statistics, `inference` and `unit` as dimensions, `n_obs`, `n_units` and
-`clusters` as counts; a `clusters` of any other role is `schema_invalid`. The
-degrees-of-freedom rule suppresses the model statistics and, of the counts, only
-`clusters`: a count that shares a statistic's name keeps its own rules. A file that holds
-a column of one of these names and roles gets its rules, whichever schema declares it; a
-project schema that names its columns otherwise gets none of them.
+`clusters` as counts. The degrees-of-freedom rule suppresses the model statistics and,
+of the counts, only `clusters`: a count that shares a statistic's name keeps its own
+rules.
 
 **`statistics.parquet`**: one mean-type statistic per row. `statistic` is `mean` or
 `sd` and nothing else (maintainer and COS, 2026-12-24), and `variable` names what it is
@@ -1475,10 +1411,10 @@ levels (accepted residual risk: "Exact statistics that solve for N (#2915)"). A 
 with covariates keeps its intercept's inference: there it is not one group's SD over its
 N. The rule runs after the value-dependent and cluster rules and before `few_parameters`
 (which runs last, on `r_squared` alone), so a cell an earlier rule reached keeps that
-reason and a 1-parameter fit's `r_squared` keeps `intercept_only`. Setup refuses
-(`schema_invalid`) a statistic of the class that is not a `double`, or in a file without
-the parameter count (`rank` naming its parameters, beside an `n_obs` count), so no file
-holds a figure the rule cannot reach (review round 4, OPS: fail closed).
+reason and a 1-parameter fit's `r_squared` keeps `intercept_only`. Every
+statistic of the class is a `double` in a file with the parameter count (`rank` naming
+its parameters, beside an `n_obs` count), so no file holds a figure the rule cannot
+reach (review round 4, OPS: fail closed).
 
 **A test across models** (round 6). A `models.parquet` test row may span several fits,
 and its own `params_true` counts them all: a joint test of two intercept-only fits has
@@ -1603,15 +1539,10 @@ figure. Everything else stays: the row's persons are floored and perturbed, `n_u
 is suppressed with them (a count of 12 cutoffs beside 9 persons goes), and a statistic
 on the row keeps its unit floor (`unit_support`), so a mean over 3 cutoffs is still
 suppressed. The key may be null on such a row (`cell_key_invalid` otherwise). The
-persons floor is what keeps the exact count safe, so setup refuses a list that could
-reach an `n_units` without a `persons` link, whose `persons` is not the truth of a
-gate-written `n_persons` in its file, or whose truth any other field of its file names
-but a statistic's `unit_support` (its units and persons swapped, say, even with the
-person count relabelled a plain count, or left out of a file of cutoff counts alone,
-where nothing else would name the persons' truth), which would publish the persons
-exactly (`exact_units_without_persons`; review rounds 1, 2, 9 and 10). The test reads
-which truth each field names, never a role label: a schema author can change a label,
-not what the rule reads. Its `balanced_panel` flag reads only published figures: the
+persons floor is what keeps the exact count safe, so every `n_units` of the table file
+has a `persons` link to the truth of the gate-written `n_persons` beside it, and no other
+field names its truth but a statistic's `unit_support` (review rounds 1, 2, 9 and 10).
+Its `balanced_panel` flag reads only published figures: the
 exact count, and every person count within D of the published one, since a flag on the
 hidden persons would name them (review round 2; the published-only principle of
 2026-12-09). The shipped policy lists no unit: whether a unit is public is the project's
@@ -1861,11 +1792,9 @@ The code is the category; the rule locates the finding. Both are stable.
 
 - `setup`: `staging_missing`, `output_parent_missing`, `paths_overlap`,
   `output_not_gate_export`, `output_not_removable`, `schema_unreadable`,
-  `schema_invalid`, `schema_version`, `schema_reserved_name`, `policy_missing`,
-  `policy_unreadable`, `policy_invalid`, `policy_version`, `policy_schema_mismatch`,
-  `units_required`, `exact_units_without_persons`, `source_invalid`,
-  `export_not_writable`, `move_failed`,
-  `internal_error` (Rust: an IO
+  `schema_invalid`, `policy_missing`, `policy_unreadable`, `policy_invalid`,
+  `policy_version`, `policy_schema_mismatch`, `source_invalid`, `export_not_writable`,
+  `move_failed`, `internal_error` (Rust: an IO
   or writer failure, reported without its message). In the binary's `review` only:
   `receipt_schema_mismatch`. In the R gate only: `jsonlite_missing`, `arrow_missing`,
   `arrow_too_old`, `sha256_missing`, `internal_warning`,
@@ -1887,7 +1816,8 @@ The value-dependent rules (`count_units_too_small`, `statistic_support_too_small
 `few_parameters` and `cell_key_zero`, suppress and pass; they are never refusals.
 They are rule names in the receipt's record of suppressions.
 
-`schema_version` and `policy_version` mean a `format_version` this gate does not read.
+`schema_invalid` means a table file other than the shipped one. `policy_version` means
+a `format_version` this gate does not read.
 `source_invalid` means a source that is not a full commit id (the binary's
 `--source`) or 64 lowercase hex digits (the R gate's `source`, a tree hash; "The source
 id in the receipt"). `policy_schema_mismatch` means the policy does not fit the schema:
@@ -2147,10 +2077,9 @@ it changes (maintainer, 2026-12-09). The review shows it with a warning pill.
   receipt. The render gives each row its `flags`; the page shows a pill per code, a
   stronger one when a flagged row is `changed` or `new` against the baseline, and a
   "flagged only" filter. A removed row has no flag: flags are this export's.
-- **Column-level flags: not now.** A schema could mark a whole column as risky, but the
-  default schema is the same for every project, so a column flag there would flag every
-  project's values, and a project's own schema gets the same effect by flagging every
-  row. Add one if a project schema needs it.
+- **Column-level flags: not now.** The table file could mark a whole column as risky, but
+  it is the same for every project, so a column flag there would flag every project's
+  values; a pipeline flags every row to get the same effect.
 
 ### The rendered review
 
@@ -2433,10 +2362,8 @@ every expectation is in the JSON.
   file; everything else is indented JSON.
 - `schema`, `policy`: paths relative to the case folder, or null for "not given". The
   shipped pair is `../../../schemas/aggregates.schema.json` and
-  `../../../schemas/aggregates-min10.policy.json`; cases that need only some valid pair
-  use the corpus pair in `pass-minimal/` (`schema.json`, `policy.json`: persons by year
-  and group, a mean by year, the shipped p-table, a floor of 10 and 4 digits); a setup
-  case carries its own beside `case.json`.
+  `../../../schemas/aggregates-min10.policy.json`; a case that needs another policy, or
+  a table file the gates must refuse or accept, carries its own beside `case.json`.
 - `candidate`: the staging folder, by file name. A Parquet file is `{"columns":
   [{"name", "type", "values", "metadata"}], "metadata": {...}, "inner_bytes": "..."}`
   with Arrow types `int32`, `int64`, `double`, `string`, `bool`, JSON `null` for a null
