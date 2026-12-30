@@ -1158,7 +1158,8 @@ Before approval `/release` serves no package: a fixed refusal. Errors are fixed 
 never text from a run, as `{"error": <code>}`: `bad_request`, `bad_host`, `bad_origin`,
 `unknown_project`, `unknown_run`, `over_budget`, `bad_cache`, `not_your_run`,
 `not_cancellable`, `not_approved`, `package_mismatch`, `runner_error` or
-`version_mismatch`.
+`version_mismatch`; and from `/git/` alone, `too_large` (413) for a request body over its
+cap.
 
 **Cancel** only stops work and grants nothing, so it does not touch start approval,
 which only a human gives (#2955). An agent cancels only a run submitted on the agent
