@@ -80,6 +80,33 @@ never `manifest.json` (`project-data` skill, step 9). The order file carries the
 the project it was made from: run `fetch` with `--order-file` again before you hand it
 over if `project_data.json` has changed.
 
+`fetch` also writes `order_table.csv` there, one row for each ordered column and stretch of
+days under a first line that names the catalog; commit it, and do not edit it. When a later
+catalog release changes what the project orders, it writes `order_changes.txt` beside it,
+one line a change as `source.column (years): what`, and says so on stderr; a file it did not
+mention is from an earlier fetch. Read the whole report and act on each line:
+
+| The line says                                  | What to do                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| now under another variable                     | tell the researcher it may be another variable and ask; never rebind it alone  |
+| column renamed                                 | change the name in `src/`                                                      |
+| years gone, or added                           | tell the researcher, and take gone years out of the code                       |
+| type, date form or code spelling               | check each conversion and comparison of the column, and its mock rules         |
+| codes added, removed or relabelled             | check each recode, filter and weight; results already made may be wrong        |
+| classification                                 | check code filters, groupings and a pinned version                             |
+| identifier mark                                | check joins and key rules                                                      |
+| sensitive mark                                 | tell the researcher (ethics approval)                                          |
+| variable name                                  | read both names; ask if the meaning differs                                    |
+
+At an upgrade, fetch **before** you edit any binding: the comparison is with the last
+fetch. A refused order (an id is gone, or a binding has no years left) writes no new table;
+when the catalog is new, the report names what each column behind the refused binding was
+and which variables have its name now (an `order_changes` item among the refusals). Treat
+one under another variable as above. Once the project is fixed, fetch again: that report
+compares the rest, but not the years your fix took out of a period, so read the refusal's
+`period_clipped` items before you fix. The report does not see a changed meaning behind the
+same facts (a reworded definition or a new unit).
+
 Commit `.regkit/mock/answers/`: compile reads only these files, so the mock never depends on
 the network again. Edits to delivery facts (`unit`, `unit_key`, `delivery`, a binding's
 `stored`) and to `statistics` need no new fetch. After any other project edit, fetch again:

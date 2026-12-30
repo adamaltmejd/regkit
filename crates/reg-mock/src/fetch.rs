@@ -10,16 +10,20 @@ use std::time::Duration;
 
 use reg_core::issue::Period;
 use reg_core::manifest::Manifest;
+use reg_core::project::ProjectData;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 use ureq::http::Uri;
 
 use crate::Refusal;
-use crate::compile::{FETCHED_PROJECT, load_answers, one_year_delivery, years};
-use crate::input::{
-    ClassificationCodes, Envelope, LogicalOrder, SegmentPage, ValuesPage, check_api,
+use crate::compile::{
+    Answers, FETCHED_PROJECT, Order, check_periods, load_answers, one_year_delivery, years,
 };
+use crate::input::{
+    ClassificationCodes, Envelope, LogicalOrder, Resolved, SegmentPage, ValuesPage, check_api,
+};
+use crate::order_table::{self, Previous, Row};
 
 /// Which order answer to save: the logical order (any catalog) as `order.json`, or a
 /// steward's order file, with the delivery's own names, as `manifest.json`.
@@ -627,6 +631,9 @@ fn catalog_refusals(at: &str, document: &Value) -> Vec<Refusal> {
 pub struct Fetched {
     pub answers: usize,
     pub kept: usize,
+    /// The changes written to `order_changes.txt`; `None` when there was no earlier order
+    /// to compare with.
+    pub changes: Option<usize>,
 }
 
 /// Save every answer `compile` reads into `out`: the order answer, every page of
@@ -637,6 +644,8 @@ pub struct Fetched {
 /// Pages are named `<answer>-0001.json`, ... A value set or code list saved by a fetch
 /// from the same catalog is not asked again. Replaces the answers saved before only once all are fetched, then checks
 /// them as `compile` will.
+/// Then writes the order table, and what a new catalog release changed in it. A refused
+/// order writes no table, and names the columns behind the refused bindings.
 ///
 /// # Errors
 ///
@@ -646,9 +655,9 @@ pub struct Fetched {
 /// the saved set (`mixed_generations` when the catalog was redeployed during the fetch).
 ///
 /// With `order_file` (mode `materialize` only), the order file itself, the answer's
-/// `data`, is also written there once the answers are saved and checked: the file the
-/// steward's extract runner reads, which the saved answer, wrapped with its `meta`, is
-/// not (#2679). `order_file_in_answers` when it would land inside `out`.
+/// `data`, is also written there once the answers are checked, before they are saved: the
+/// file the steward's extract runner reads, which the saved answer, wrapped with its
+/// `meta`, is not (#2679). `order_file_in_answers` when it would land inside `out`.
 pub fn fetch(
     catalog: &Catalog,
     project: &Value,
@@ -676,6 +685,47 @@ pub fn fetch(
     fetch_answers(catalog, project, mode, out, order_file).map_err(|r| catalog.redacted(r))
 }
 
+/// The order answer to save, what it reads, and the logical order for the order table.
+fn ask_order(
+    catalog: &Catalog,
+    project: &Value,
+    mode: Mode,
+) -> Result<(Value, Refs, LogicalOrder), Vec<Refusal>> {
+    let call = |operation| {
+        catalog.call(
+            "order",
+            &json!({ "operation": operation, "project": project }),
+        )
+    };
+    let order = call(mode.operation())?;
+    let (refs, logical) = match mode {
+        Mode::Order => {
+            let logical = parse::<LogicalOrder>(catalog, &order, mode.file())?;
+            (logical_refs(&logical), logical)
+        }
+        Mode::Materialize => {
+            let refs = delivery_refs(&parse::<Manifest>(catalog, &order, mode.file())?);
+            // The order table's names, which the order file does not give. Not saved:
+            // `compile` reads one order answer.
+            let answer = call("order")?;
+            if answer["meta"] != order["meta"] {
+                return Err(vec![Refusal::new(
+                    "mixed_generations",
+                    format!("{}: order", catalog.url),
+                    "the catalog was redeployed during the fetch: run `reg-mock fetch` again",
+                )]);
+            }
+            let logical = parse::<LogicalOrder>(catalog, &answer, "order")?;
+            // Never saved, so `load_answers` does not check them.
+            let periods = (logical.entries.iter().map(|e| &e.period))
+                .chain(logical.row_keys.iter().map(|k| &k.period));
+            check_periods(periods, Path::new("order")).map_err(|r| vec![r])?;
+            (refs, logical)
+        }
+    };
+    Ok((order, refs, logical))
+}
+
 fn fetch_answers(
     catalog: &Catalog,
     project: &Value,
@@ -683,15 +733,25 @@ fn fetch_answers(
     out: &Path,
     order_file: Option<&Path>,
 ) -> Result<Fetched, Vec<Refusal>> {
+    let previous = Previous::load(out).map_err(|r| vec![r])?;
     let mut saved: Vec<(PathBuf, Value)> = Vec::new();
-    let order = catalog.call(
-        "order",
-        &json!({ "operation": mode.operation(), "project": project }),
-    )?;
-    let refs = match mode {
-        Mode::Order => logical_refs(&parse::<LogicalOrder>(catalog, &order, mode.file())?),
-        Mode::Materialize => delivery_refs(&parse::<Manifest>(catalog, &order, mode.file())?),
+    let (order, refs, logical) = match ask_order(catalog, project, mode) {
+        Ok(answered) => answered,
+        Err(refusals) => return Err(blocked(catalog, project, out, &previous, refusals)),
     };
+    // The catalog took it, so a refusal here is this build's own: it reads another project
+    // schema.
+    let checked = reg_core::project::check(project).map_err(|result| {
+        (result.issues.into_iter())
+            .map(|i| {
+                Refusal::new(
+                    "project_invalid",
+                    i.path,
+                    format!("{}: {}", i.code, i.message),
+                )
+            })
+            .collect::<Vec<_>>()
+    })?;
     // The order file the runner reads is the answer's `data`, unwrapped.
     let bare = order_file.map(|path| (path, format!("{:#}\n", order["data"])));
     let meta = order["meta"].clone();
@@ -772,12 +832,155 @@ fn fetch_answers(
     }
     let answers = saved.len();
     saved.push((PathBuf::from(FETCHED_PROJECT), project.clone()));
-    replace_answers(out, saved)?;
-    load_answers(out).map_err(|r| vec![r])?;
+    // Read the new set as `compile` will, and report what it changed, before anything saved
+    // is replaced: a refused or interrupted fetch keeps what to compare with.
+    let staged = load_staged(out, &saved)?;
+    let (rows, changes) = report_changes(out, &previous, &checked, &meta, &logical, &staged)?;
+    previous.keep(out).map_err(|r| vec![r])?;
+    // Before the saved answers and table move: after a failed write, the next fetch still
+    // compares, and reports.
     if let Some((path, text)) = bare {
         std::fs::write(path, text).map_err(|e| io(path, &e))?;
     }
-    Ok(Fetched { answers, kept })
+    replace_answers(out, &saved)?;
+    order_table::write(out, &meta, &rows).map_err(|r| vec![r])?;
+    Ok(Fetched {
+        answers,
+        kept,
+        changes,
+    })
+}
+
+/// `saved` as `load_answers` reads it, from a temporary folder of this process: `out` is
+/// committed, so nothing an interrupted fetch leaves belongs there.
+fn load_staged(out: &Path, saved: &[(PathBuf, Value)]) -> Result<Answers, Vec<Refusal>> {
+    let staging = std::env::temp_dir().join(format!("reg-mock-staging-{}", std::process::id()));
+    let loaded = replace_answers(&staging, saved).and_then(|()| {
+        load_answers(&staging).map_err(|mut r| {
+            let (from, to) = (staging.display().to_string(), out.display().to_string());
+            r.at = r.at.replace(&from, &to);
+            vec![r]
+        })
+    });
+    let removed = std::fs::remove_dir_all(&staging);
+    let loaded = loaded?;
+    removed.map_err(|e| io(&staging, &e))?;
+    Ok(loaded)
+}
+
+/// The order table of `answers`, and the report of what changed in it, written here.
+fn report_changes(
+    out: &Path,
+    previous: &Previous,
+    project: &ProjectData,
+    meta: &Value,
+    logical: &LogicalOrder,
+    answers: &Answers,
+) -> Result<(Vec<Row>, Option<usize>), Vec<Refusal>> {
+    let manifest = match &answers.order {
+        Order::Delivery(manifest) => Some(&**manifest),
+        Order::Logical(_) => None,
+    };
+    let rows = order_table::build(logical, &answers.segments, manifest);
+    let changes = previous.changes(meta, project, &rows, &answers.values);
+    if let Some(lines) = &changes {
+        let header = format!(
+            "Order changes, catalog {} -> {}.\nEach line: source.column (years): what \
+             changed, in the years the project asked for both times.",
+            previous.release(),
+            order_table::release(meta),
+        );
+        order_table::write_changes(out, &header, lines).map_err(|r| vec![r])?;
+    }
+    let changes = changes.map(|lines| lines.len());
+    Ok((rows, changes))
+}
+
+/// The order's refusals, plus the report of the columns behind them where there is one.
+fn blocked(
+    catalog: &Catalog,
+    project: &Value,
+    out: &Path,
+    previous: &Previous,
+    mut refusals: Vec<Refusal>,
+) -> Vec<Refusal> {
+    match blocked_report(catalog, project, out, previous, &refusals) {
+        Ok(true) => refusals.push(Refusal::new(
+            "order_changes",
+            out.join(order_table::CHANGES).display().to_string(),
+            "what the columns of the refused bindings were, and which variables have their \
+             names now",
+        )),
+        Ok(false) => {}
+        Err(more) => refusals.extend(more),
+    }
+    refusals
+}
+
+/// Ask `resolve` which variables of its register have each blocked column's name now, and
+/// write the report; `false` when the last answers hold no such column, or came from
+/// this same catalog, so the refusal is of the project's own edit.
+fn blocked_report(
+    catalog: &Catalog,
+    project: &Value,
+    out: &Path,
+    previous: &Previous,
+    refusals: &[Refusal],
+) -> Result<bool, Vec<Refusal>> {
+    let Ok(project) = reg_core::project::check(project) else {
+        return Ok(false);
+    };
+    let errors = refusals
+        .iter()
+        .filter(|r| r.code == "catalog_refused" && r.message.starts_with("error "));
+    let mut lines = Vec::new();
+    let mut release = None;
+    for (register, columns) in previous.blocked(&project, errors.map(|r| r.at.as_str())) {
+        let names: BTreeSet<&str> = columns.iter().map(|c| c.column.as_str()).collect();
+        let mut now = BTreeMap::new();
+        for batch in names.into_iter().collect::<Vec<_>>().chunks(BATCH) {
+            let answer = catalog.call(
+                "resolve",
+                &json!({ "columns": batch, "register": register }),
+            )?;
+            let resolved: Resolved = parse(catalog, &answer, "resolve")?;
+            if previous.same_catalog(&answer["meta"]) {
+                return Ok(false);
+            }
+            release = Some(order_table::release(&answer["meta"]).to_owned());
+            now.extend(resolved.columns.into_iter().map(|c| (c.column, c.matches)));
+        }
+        lines.extend(columns.iter().map(|c| {
+            let has: Vec<String> = (now.get(&c.column).into_iter().flatten())
+                .map(|m| {
+                    let tables: Vec<String> = m
+                        .tables
+                        .iter()
+                        .map(|t| format!("{} {}", t.fqid, t.period))
+                        .collect();
+                    format!("{} {:?} ({})", m.fqid, m.name, tables.join(", "))
+                })
+                .collect();
+            let has = if has.is_empty() {
+                format!("no variable of {register} has this column name now")
+            } else {
+                format!("this column name is now under {}", has.join(", "))
+            };
+            format!("{}: was {} {:?}; {has}", c.at, c.variable, c.name)
+        }));
+    }
+    let Some(release) = release else {
+        return Ok(false);
+    };
+    let header = format!(
+        "The order is blocked at catalog {release}: there is no new order table, and the \
+         table and saved answers are still those of catalog {}.\nEach line: source.column \
+         (years) behind a refused binding, what it was, and which variables have the \
+         column name now.",
+        previous.release(),
+    );
+    order_table::write_changes(out, &header, &lines).map_err(|r| vec![r])?;
+    Ok(true)
 }
 
 /// Add each classification version's code list to `saved`, the one `out` holds where it is
@@ -823,7 +1026,7 @@ fn io(path: &Path, e: &std::io::Error) -> Vec<Refusal> {
 }
 
 /// Write `saved` into `out` in place of the answers and project saved there before.
-fn replace_answers(out: &Path, saved: Vec<(PathBuf, Value)>) -> Result<(), Vec<Refusal>> {
+fn replace_answers(out: &Path, saved: &[(PathBuf, Value)]) -> Result<(), Vec<Refusal>> {
     let stale = [
         "order.json",
         "manifest.json",

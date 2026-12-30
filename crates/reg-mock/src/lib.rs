@@ -11,6 +11,7 @@ pub mod describe;
 pub mod fetch;
 pub mod generate;
 pub mod input;
+mod order_table;
 pub mod population;
 mod rng;
 pub mod rules;
