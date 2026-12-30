@@ -63,6 +63,7 @@ have their old meaning: leave the entry until that catalog moves.
 | a binding of a SUN level column named there                             | After 0.125.0: SUN levels typed as text  |
 | a binding `filter`                                                      | After 0.125.0: more filters are checked  |
 | `scb/oljeleveranser-kommunvis/bolag` in `project_data.json`             | After 0.125.0: oil company names are identifiers |
+| pinned gate files in `src/`                                             | After 0.126.0: export gate 0.17.0        |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -998,6 +999,16 @@ A mock of such a column with no codes of its own now draws the classification's 
 source orders it over 2004–2023, remove `codes_from` (`identifier_codes`) and `weights`
 (`weights_not_coded`) from the column in `mock_rules.json`, then run `reg-mock fetch`, `compile` and
 `generate` again: the mock draws ids there.
+
+## After 0.126.0: export gate 0.17.0
+
+Re-pin the gate files ("Re-pin the gate files"): on MONA `export_gate.R` and `run.R`; a
+runner server gets the gate with `reg-run update`, and a run awaiting review under the old
+gate is submitted again. The schema and policy are unchanged, and nothing else in the
+project has to change.
+
+A project's own policy may now set a floor (`min_cell_count`) above a column's own minimum,
+such as 20; each figure takes the larger of the two.
 
 ## Smaller plugin install (optional)
 

@@ -100,7 +100,8 @@ pub struct Column {
     /// `balanced_panel` when its truth divides back to them.
     #[serde(default)]
     pub persons: Option<String>,
-    /// Raises the policy's `min_cell_count` for this statistic.
+    /// A floor of this statistic's own: the larger of it and the policy's
+    /// `min_cell_count` applies.
     #[serde(default)]
     pub min_support: Option<i32>,
     /// The `rank` statistic's check-only count of every estimated parameter,
@@ -848,8 +849,6 @@ pub fn stale_pin_note(schema: Option<&Path>, policy: Option<&Path>) -> Option<St
 /// columns need.
 fn written_for(policy: &Policy, schema: &Schema) -> bool {
     let columns = || schema.files.iter().flat_map(|f| &f.columns);
-    // A column minimum raises the floor, never restates or lowers it.
-    let lowers = columns().any(|c| c.min_support.is_some_and(|n| n <= policy.min_cell_count));
     let unflagged = policy.review_flags.is_none() && columns().any(|c| c.role == Role::ReviewFlag);
     // The gate's own flags and thresholds need their rule and their code.
     let shares = columns().any(|c| c.dominance.is_some()) && policy.dominance.is_none();
@@ -857,7 +856,7 @@ fn written_for(policy: &Policy, schema: &Schema) -> bool {
     let contributors = columns().any(|c| c.nonzero.is_some()) && policy.min_contributors.is_none();
     policy.schema.name == schema.name
         && policy.schema.version == schema.version
-        && !(lowers || unflagged || shares || panels || contributors)
+        && !(unflagged || shares || panels || contributors)
 }
 
 pub(crate) fn load_policy(path: Option<&Path>, schema: &Schema) -> Result<Policy, Refusal> {
