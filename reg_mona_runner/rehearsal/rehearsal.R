@@ -177,14 +177,20 @@ config_path <- file.path(work, "extract-config.json")
 jsonlite::write_json(config, config_path, auto_unbox = TRUE)
 Sys.setenv(REG_EXTRACT_CONFIG = config_path)
 
+# MONA's R runs in code page 1252. The runners run in it; this script does not, as its
+# setup sends non-ASCII names as text.
+mona_locale <- "sv_SE.CP1252"
+stopifnot("generate the sv_SE.CP1252 locale (README.md)" =
+  tolower(mona_locale) %in% tolower(system2("locale", "-a", stdout = TRUE)))
+
 # Runs a runner as the data manager does; its console and exit code.
 runner <- function(script) {
   log <- file.path(work, paste0(script, ".Rout"))
   status <- system2(
     file.path(R.home("bin"), "Rscript"), shQuote(file.path(runners, script)),
-    stdout = log, stderr = log
+    stdout = log, stderr = log, env = paste0("LC_ALL=", mona_locale)
   )
-  out <- readLines(log, warn = FALSE, encoding = "UTF-8")
+  out <- iconv(readLines(log, warn = FALSE), "CP1252", "UTF-8")
   cat(out, sep = "\n")
   list(status = status, out = out)
 }

@@ -14,7 +14,9 @@ database `rehearsal` and the login `rehearsal_reader` there.
    SQL Server". Both are Microsoft's packages (`mssql-server`, `msodbcsql18` from
    packages.microsoft.com; Ubuntu 22.04 for the 2022 server), and installing them accepts
    Microsoft's license terms.
-2. R with `DBI`, `odbc`, `jsonlite`, `haven` and `arrow`.
+2. R with `DBI`, `odbc`, `jsonlite`, `haven` and `arrow`, and the locale `sv_SE.CP1252`
+   (`sudo localedef -i sv_SE -f CP1252 sv_SE.CP1252`): the script runs `extract.R` and
+   `census.R` in code page 1252, as MONA's R does, and stops without it.
 3. From a checkout, or a copy of `reg_mona_runner/`:
 
    ```sh
@@ -24,6 +26,6 @@ database `rehearsal` and the login `rehearsal_reader` there.
    `REHEARSAL_SERVER` names another server than `localhost`. It prints both consoles,
    one `ok` or `FAIL` line per check, and exits 1 when any check fails.
 
-A pass is not proof of a MONA run. MONA's Windows, its R code page (1252), its file
-system, its sign-in (`Trusted_Connection`), its driver build and the size of its tables
-stay untried.
+A pass is not proof of a MONA run. MONA's Windows (code page 1252 is tried through a
+Linux locale only), its file system, its sign-in (`Trusted_Connection`), its driver
+build, its server settings and the size of its tables stay untried.
