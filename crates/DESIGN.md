@@ -960,9 +960,10 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   never recorded. A refusal in a named register, or one that is not one register's, ends
   the run before any lock or catalog is written. `--strict` refuses what `--release`
   refuses, through the same code, so a curation run can hold its catalog to the release's
-  refusals while writing locks; locks are written before those refusals, as by `lock`
-  then `build`. `--release` refuses `--lock`, so a release checks the committed locks in a
-  process that did not write them.
+  refusals while writing locks. A refused run keeps the written locks, and unlike `lock`, a
+  named lock that cites a statement skipped in another register is recorded without it, so
+  it is renewed once that register is fixed. `--release` refuses `--lock`, so a release
+  checks the committed locks in a process that did not write them.
 - Provenance paths are relative to the curation root, independent of working directory.
 - Rules never merge across keys, bind classifications or enrich; those are curated.
 
