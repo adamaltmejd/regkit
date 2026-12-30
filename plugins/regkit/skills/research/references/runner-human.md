@@ -40,8 +40,29 @@ while the human browses. `connect` opens the default browser, so for that profil
 `reg-run connect <server> --no-open`, then `reg-run open <server> --no-open`, and open
 the login page it prints in that profile, within a minute.
 
-Before you approve a run, open each of its tables and go through the checks listed on the
-review page.
+## Reviewing a run
+
+The gate has checked every table; the review covers what a program cannot judge. Before
+you approve:
+
+- **The right run.** The page shows the commit and branch, and the approved release it
+  compares with. If that release is not the one you expect, or none is named, read every
+  row.
+- **Warnings.** Where the job's log has a `TARGETS WITH WARNINGS` line that names steps,
+  their results are suspect: do not approve until the cause is known.
+- **New keys.** After a new key epoch (`reg-run keys new-epoch`) since the last approved
+  release every count has new noise, and someone with both exports can compare them and
+  come closer to the true counts. The page does not show the epoch: if you did not ask for
+  new keys and one was started, find out why before you approve.
+- **What to read.** Open each table and read its new, changed, removed and flagged rows,
+  the flagged ones of an unchanged table too: a flag can be new although the values are
+  not. Unchanged means equal to what was approved before, not approved again.
+- **What to check.** Go through the list on the review page: figures that give a group's
+  exact size back, one person's value, the groups behind a regression term, a household's
+  or workplace's value without its number of units, one small group across many tables,
+  and what each flag means.
+
+When you reject, say in the note which table and which check, never a value.
 
 ## The git remote
 

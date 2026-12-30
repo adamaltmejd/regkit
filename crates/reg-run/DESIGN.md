@@ -1017,7 +1017,14 @@ app in `reg_webapp/frontend` built at release and embedded, after it).
   does not stop: a minimum, a maximum or a percentile outside `quantiles.parquet`, a small
   share or an exact count given as a statistic (`small_share` misses a percentage), a
   weighted quantile whose weight sits on a few persons, and a Total row whose shown groups
-  leave one out. The review page lists these.
+  leave one out. The rest of the MONA checklist (the `research` skill's
+  `references/mona-review.md`) holds here too: the pairs of statistics that give a group's
+  exact size, the groups behind a regression term, a household's or workplace's mean without
+  its number of units, one small group across many tables, a changed figure beside its
+  earlier value, a new key epoch since the last approved release (which the page does not
+  show), what `balanced_panel`, `cell_key_zero` and each of the pipeline's flags mean, and
+  no approval while a warned step's cause is unknown. The review page lists all of
+  these, and a change to one checklist is made in the other.
 - **It never shows** staging, true figures or cell keys. The page is viewed on the
   reviewer's laptop, where browser extensions and in-browser AI can read it, so no view
   and no command reveals a true figure, and the render takes no staging; a human with
