@@ -1,0 +1,3 @@
+{"kind":"register","provider":"other","register":"c","name":"Register c"}
+{"kind":"table","provider":"other","register":"c","table":"t","name":"Table"}
+{"kind":"occurrence","provider":"other","register":"c","table":"t","column":"Y","source_key":"y","label":"Y","definition":"Written by a named person","quality_note":"Delete me","from":"2018-01-01","to":"2019-12-31"}

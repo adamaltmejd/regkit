@@ -584,7 +584,7 @@ impl Slots {
     }
 }
 
-fn ledger(
+pub(crate) fn ledger(
     root: &Path,
     provider: &str,
     register: &str,
@@ -1839,6 +1839,7 @@ pub(super) fn run(
     read: &mut dyn FnMut() -> Result<Vec<Record>>,
     locking: Locking,
     base: Option<&crate::external::Context>,
+    alone: bool,
 ) -> Result<Applied> {
     let mut statements = statements.iter().collect::<Vec<_>>();
     // Each rerun's skipped-statement findings and refusals, in pass order. An error in a
@@ -1850,8 +1851,9 @@ pub(super) fn run(
         })
     };
     let mut applied = loop {
-        let pass = read()
-            .and_then(|records| run_selected(root, retired, &statements, records, locking, base));
+        let pass = read().and_then(|records| {
+            run_selected(root, retired, &statements, records, locking, base, alone)
+        });
         match pass.map_err(|e| after(&reruns, e))? {
             Pass::Done(applied) => break *applied,
             Pass::Rerun { refused, refusals } => {
@@ -1883,6 +1885,7 @@ fn run_selected(
     mut records: Vec<Record>,
     locking: Locking,
     base: Option<&crate::external::Context>,
+    alone: bool,
 ) -> Result<Pass> {
     let rerun_without =
         |refused: BTreeSet<String>, refusals: Vec<Refusal>| Ok(Pass::Rerun { refused, refusals });
@@ -2618,7 +2621,11 @@ fn run_selected(
             ),
         });
     }
-    findings.extend(bound_sentinels(&records, &mut result)?);
+    let unused_sentinels = bound_sentinels(&records, &mut result)?;
+    // Alone, a declared code may be one an unread register's column holds.
+    if !alone {
+        findings.extend(unused_sentinels);
+    }
     let (sentinel_conflicts, sentinel_refusals) = sentinel_conflicts(root, &records, &result)?;
     conflicts.extend(sentinel_conflicts);
     refusals.extend(sentinel_refusals.into_iter().map(|message| Refusal {

@@ -1,0 +1,7 @@
+public = "bee"
+
+[tables]
+t = "t"
+
+[variables]
+income = ["t: Inc"]

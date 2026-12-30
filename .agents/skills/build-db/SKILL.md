@@ -83,6 +83,12 @@ error), report to OPS; do not run the build in the box.
   every other register and skips and reports a stale one; with `--strict` it refuses what
   `--release` refuses. `--release` itself refuses `--lock`, and the VM script runs `lock`
   and its `--release` build as two steps.
+- **One register alone.** `lock --alone <provider/register…>` and `build --alone …` (with
+  `--lock` to write the locks too, `--strict` for a release's refusals) read only those
+  registers' provider inputs, the registers their statements name and the classification
+  lists. They print what they read and the cross-register checks they leave out, which
+  only a full run makes, so a full build stays the check before a merge. A provider
+  whose inputs are an SCB-sized export gains nothing.
 - **Verify and compare.** `reg-build verify` is the single structural validation
   authority, and `build` runs it on every file it writes. `compare --previous` reports id
   changes without verifying (`verify --previous` does both). `diff` exits 0 for no changes,

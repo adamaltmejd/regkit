@@ -1,0 +1,6 @@
+[[statement]]
+kind = "link"
+subject = "var:paid"
+relation = "derived_from"
+object = "demo/bee/income"
+evidence = "The paid amount is computed from the income."
