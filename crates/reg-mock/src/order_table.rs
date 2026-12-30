@@ -643,6 +643,7 @@ fn read(table: &Path) -> Result<(Value, Vec<Row>), String> {
     let meta = head
         .strip_prefix("# ")
         .and_then(|meta| serde_json::from_str(meta).ok())
+        .filter(Value::is_object)
         .ok_or("no first line naming its catalog")?;
     let rows: Vec<Row> = csv::Reader::from_reader(body.as_bytes())
         .deserialize()
@@ -668,7 +669,11 @@ pub(crate) fn write(out: &Path, meta: &Value, rows: &[Row]) -> Result<(), Refusa
     let text = csv.into_inner().map_err(|e| failed(e.to_string()))?;
     std::fs::write(&temp, text)
         .and_then(|()| std::fs::rename(&temp, &path))
-        .map_err(|e| failed(e.to_string()))
+        .map_err(|e| {
+            // `out` is committed.
+            let _ = std::fs::remove_file(&temp);
+            failed(e.to_string())
+        })
 }
 
 /// Write the report, only when there is something to say: a later fetch that finds
