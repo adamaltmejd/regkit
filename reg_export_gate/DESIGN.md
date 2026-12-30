@@ -110,9 +110,10 @@ CRLF reads as LF, so an upload to MONA that rewrites line endings keeps the file
 compiles the file in; R holds its SHA-256). Any other bytes, an edited copy under the
 same name and version included, are `schema_invalid`: on a runner before the job
 (`check-config`), and always before anything is exported. No switch accepts another
-file, for tests either. The receipt records the SHA-256 of the bytes read. The file
-keeps its `name` and `version`, which a policy names and `reg-mock calibrate` and
-`describe_data.R` read.
+file, for tests either. The receipt records the SHA-256 of the bytes read; the R gate
+reads each CRLF as LF for it, of the policy too, so a receipt from MONA matches `run.R`'s
+pins after such an upload. The file keeps its `name` and `version`, which a policy names
+and `reg-mock calibrate` and `describe_data.R` read.
 
 The gates do not check the file's shape. The Rust crate's `stock` tests do, on the
 shipped file, and they hold a hand-written list of every statistic and count by file and
@@ -1893,10 +1894,11 @@ schema order, and each file's `suppressed` by column in schema order, then rule,
 cell (null first, then by name); rows are 1-based row numbers of the file, ascending. There is no timestamp, so a rerun over
 the same data under the same gate version (for R, the same arrow release) writes the
 same receipt. Hashes are of the file bytes the gate wrote; the schema and policy hashes
-are of the JSON files as read. A receipt lists row numbers, so it can grow past the data
-files' byte cap: both gates write and read back a receipt, and the binary its gate-time
-review, up to 64 MiB, and a receipt over that is `too_large` (structure) on
-`receipt.json`, so the gate never writes one it or the runner cannot read.
+are of the JSON files as read, with CRLF read as LF in the R gate ("Table file"). A
+receipt lists row numbers, so it can grow past the data files' byte cap: both gates write
+and read back a receipt, and the binary its gate-time review, up to 64 MiB, and a receipt
+over that is `too_large` (structure) on `receipt.json`, so the gate never writes one it or
+the runner cannot read.
 
 Reports, logs and diagnostics go in a `.diagnostics/` folder beside the output folder
 and are never exported. The gate writes one, `.diagnostics/export_gate_report.json`: the
