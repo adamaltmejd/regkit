@@ -16,9 +16,10 @@ bundles five skills:
 Projects are written in R. The catalog tools need nothing beyond the plugin. Mock data
 needs the `reg-mock` binary, and a project's pipeline and export gate need R where they run; a project on a private server with the
 toolkit's runner also needs the `reg-run` and `reg-export-gate` binaries ("Local tools"
-below). Locally the project template uses [rv](https://github.com/A2-ai/rv) for
-packages, [air](https://posit-dev.github.io/air/) for formatting and
-[jarl](https://jarl.etiennebacher.com/) for linting.
+below). Locally the project template uses [air](https://posit-dev.github.io/air/) for
+formatting and [jarl](https://jarl.etiennebacher.com/) for linting. A project on a
+private server keeps its packages with [rv](https://github.com/A2-ai/rv); a MONA project
+installs them into your own R library.
 
 A release can change what a project's files must hold: [UPGRADING.md](UPGRADING.md)
 says what an existing project changes.

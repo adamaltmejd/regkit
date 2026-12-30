@@ -161,15 +161,15 @@ export gate (`aggregates` schema 6, one policy, same key store as research runs)
 2. **Run it on the data server** (a local mock run first: `reg-run local describe` on a
    runner project, or `Rscript describe_data.R` locally on a MONA project with mock
    data). `describe_data.R` needs DuckDB, which setup leaves out of a project whose data
-   was not delivered. If `rproject.toml` lacks it, run `MAKEFLAGS=-j8 rv add duckdb`
-   first, in the background (it may compile for 20 minutes or more), and on MONA add
-   `"duckdb"` to `PACKAGES` in `run.R`, or the next mock run stops. On a runner server,
-   commit `rproject.toml` and `rv.lock`: the human runs `reg-run packages` before the
-   submit. Tell the user to read the file and column names in the package for ids and
-   personal names before they approve it or send it out: a file can be named after a
-   person, and a file pivoted wide by id has ids as column names. On mock data a failing
-   read or query also prints the DuckDB or R error; on delivered data only a code naming
-   the file and column:
+   was not delivered. On MONA add `"duckdb"` to `PACKAGES` in `run.R` and install it
+   here (the `project-setup` skill, "R tooling"). If the project has an `rproject.toml`
+   that lacks it, run `MAKEFLAGS=-j8 rv add duckdb` first, in the background (it may
+   compile for 20 minutes or more). On a runner server, commit `rproject.toml` and
+   `rv.lock`: the human runs `reg-run packages` before the submit. Tell the user to read
+   the file and column names in the package for ids and personal names before they
+   approve it or send it out: a file can be named after a person, and a file pivoted wide
+   by id has ids as column names. On mock data a failing read or query also prints the
+   DuckDB or R error; on delivered data only a code naming the file and column:
    - **A runner server (`reg-run`):** `describe_data.R` is the `[jobs.describe]` job in
      `runner.toml` (`run = "Rscript describe_data.R"`). Commit `describe_data.R`, submit
      `describe` as any job (`reg-run submit`), and wait for the human's review, approval
