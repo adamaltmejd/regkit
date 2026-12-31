@@ -6618,8 +6618,8 @@ evidence = "COS answer of 2026-12-26 (sensitive marks) and maintainer ruling 202
 [[statement]]
 kind = "set"
 subject = "var:famfpersonnr"
-fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer - familjeföreståndare'. Definition: 'Personer som är folkbokförda registreras inom folkbokföringen med personnummer som identitetsbeteckning.'"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer - familjeföreståndare'. Operational definition: 'Variabeln härleds med hjälp av uppgifter från FoB-blanketten och Registret över totalbefolkningen (RTB). Den äldste i familjen har valts till familjeföreståndare.' It is the census family table's only row key, so it identifies the family."
 
 [[statement]]
 kind = "set"

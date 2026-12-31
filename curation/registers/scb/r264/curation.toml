@@ -14669,13 +14669,13 @@ evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies
 kind = "set"
 subject = "var:handelsbolagets-organisationsnummer"
 fields.identifies = "firm"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Handelsbolagets organisationsnummer (V0142)'. Definition: 'Det handelsbolags organisationsnummer som den skattskyldige har andel i.'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Handelsbolagets organisationsnummer'. Definition: 'Det handelsbolags organisationsnummer som den skattskyldige har andel i.'"
 
 [[statement]]
 kind = "set"
 subject = "var:handelsbolagets-organisationsnummer-v7030"
 fields.identifies = "firm"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Handelsbolagets organisationsnummer (v7030, N3B)'. Definition: 'Det handelsbolags organisationsnummer som den skattskyldige har andel i.'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Handelsbolagets organisationsnummer'. Definition: 'Det handelsbolags organisationsnummer som den skattskyldige har andel i.'"
 
 [[statement]]
 kind = "set"

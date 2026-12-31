@@ -18193,7 +18193,7 @@ evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies
 kind = "set"
 subject = "var:orgnr-12-moderbolag"
 fields.identifies = "firm"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer 12 siffror för moderbolag (SCBID)'. Definition: 'Företagsenhetens organisationsnummer enligt SCB:s företagsdatabas (CFAR).'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer 12 siffror'. Operational definition: 'Organisationsnummer för moderbolag till svensk internationell koncern.'"
 
 [[statement]]
 kind = "set"

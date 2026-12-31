@@ -504,9 +504,3 @@ kind = "set"
 subject = "var:person-orgnr"
 fields.identifies = "person-or-organisation"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
-
-[[statement]]
-kind = "set"
-subject = "var:personnummer-for-galdenar-som-ar-enskild-firma-eller"
-fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer för gäldenär som är enskild firma eller privatperson'. Definition: 'Gäldenärens personnummer när gäldenären är en enskild firma eller en privatperson (från och med 1996). Levereras som löpnummer.'"

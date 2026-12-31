@@ -1429,7 +1429,7 @@ evidence = "Identifier: Namn, juridiska enheten names a firm or other organisati
 kind = "set"
 subject = "var:cfar-nummer"
 fields.identifies = "workplace"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer (Innovation i offentlig sektor - Arbetsställeenheter)'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
 
 [[statement]]
 kind = "set"

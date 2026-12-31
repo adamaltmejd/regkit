@@ -18617,4 +18617,4 @@ evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies
 kind = "set"
 subject = "var:personnummer-for-eleven-personnr-2"
 fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer för eleven'. Definition: 'Elevens personnummer, levererat som löpnummer.'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. The provider's export does not document this column; the delivered name is 'personnr', SCB's name for the personal number."

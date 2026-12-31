@@ -690,4 +690,4 @@ evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies
 kind = "set"
 subject = "var:personnummer-personnr-scb"
 fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer (PersonNr_SCB)'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

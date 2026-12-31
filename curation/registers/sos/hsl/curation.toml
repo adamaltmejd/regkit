@@ -592,4 +592,4 @@ evidence = "COS answers 2026-12-26 (sensitive marks, health sweep). Maintainer r
 kind = "set"
 subject = "var:personnr"
 fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Personnummer; om det saknas anges samordningsnummer, och om båda saknas anges n/a.' (curated description; the 2019- provider definition is a recorded error)."
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Om personnummer inte finns, ska samordningsnummer anges. Om inget av dessa finns, ska 'n/a' anges.'"

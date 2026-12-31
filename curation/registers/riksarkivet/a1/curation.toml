@@ -9076,13 +9076,13 @@ evidence = "Identifier: the applicant's application number. A serial number or i
 kind = "set"
 subject = "var:personnr-aenr"
 fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer i posten Arbetslivserfarenhet'. The sources give no definition."
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. The sources give no definition."
 
 [[statement]]
 kind = "set"
 subject = "var:personnr-alnr"
 fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer i posten Sökalternativ'. The sources give no definition."
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. The sources give no definition."
 
 [[statement]]
 kind = "set"
@@ -9094,22 +9094,22 @@ evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies
 kind = "set"
 subject = "var:personnr-btnr"
 fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer i posten Betyg'. The sources give no definition."
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. The sources give no definition."
 
 [[statement]]
 kind = "set"
 subject = "var:personnr-funr"
 fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer i posten Föreningsmeriter'. The sources give no definition."
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. The sources give no definition."
 
 [[statement]]
 kind = "set"
 subject = "var:personnr-smnr"
 fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer i posten Ämnesmeriter'. The sources give no definition."
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. The sources give no definition."
 
 [[statement]]
 kind = "set"
 subject = "var:personnr-sonr"
 fields.identifies = "person"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer i posten Ämnen för särskild behörighet'. Definition: 'Eftersom vissa sökande saknar de fyra sista siffrorna i personnumret finns fler nr (dvs ÅÅMMDD) med mer än en gång.'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Eftersom vissa sökande saknar de fyra sista siffrorna i personnumret finns fler nr (dvs ÅÅMMDD) med mer än en gång.'"

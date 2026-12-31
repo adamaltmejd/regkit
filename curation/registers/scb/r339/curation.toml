@@ -492,4 +492,4 @@ evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies
 kind = "set"
 subject = "var:unik-identitet-lagenhet"
 fields.identifies = "dwelling"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Universalt unik identitet (lägenhet)'. Definition: 'Identitetsbegrepp för registerpost'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Universalt unik identitet'. Operational definition: 'Unik identitet för lägenhet'"

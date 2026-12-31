@@ -123615,7 +123615,7 @@ evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": 
 kind = "set"
 subject = "var:bidnr"
 fields.identifies = "firm"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagets id-nummer (finansbolag)'. Definition: 'Företagets id-nummer'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagets id-nummer'. Definition: 'Företagets id-nummer'"
 
 [[statement]]
 kind = "set"
@@ -123627,7 +123627,7 @@ evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies
 kind = "set"
 subject = "var:foretagets-id-nummer"
 fields.identifies = "firm"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagets id-nummer (företag)'. Definition: 'Företagets id-nummer'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagets id-nummer'. Operational definition: 'Identitetsnummer för företaget'"
 
 [[statement]]
 kind = "set"
@@ -123639,16 +123639,16 @@ evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies
 kind = "set"
 subject = "var:person-orgnr"
 fields.identifies = "person-or-organisation"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer (BORGNR)'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
 
 [[statement]]
 kind = "set"
 subject = "var:person-orgnr-2"
 fields.identifies = "person-or-organisation"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer (BPNR)'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
 
 [[statement]]
 kind = "set"
 subject = "var:person-orgnr-bolag"
 fields.identifies = "person-or-organisation"
-evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer (ägande bolagets organisationsnummer)'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
