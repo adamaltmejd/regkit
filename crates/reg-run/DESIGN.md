@@ -1311,8 +1311,9 @@ One **laptop session** per `connect` run (maintainer ruling 2026-12-18).
   `session new <laptop id> connect` on it, once per run: so at the human's login and
   touch. A reconnect never mints; it keeps the run's tokens. The answer is the session
   id (not a secret; `connect` keeps it in memory) and two 256-bit tokens, human and
-  git. A second `connect` to the same server on the laptop refuses at the lock, before
-  it mints, so it never ends the live session.
+  git. A second `connect` to the same server on the laptop refuses at the lock, naming the
+  holder's process id (kept in the lock file), before it mints, so it never ends the live
+  session.
 - **`serve` alone owns sessions**, in `<state>/sessions.json` (0600, written by temp
   file and rename): per session its id, laptop id, kind (`connect` or `packages`),
   creation time, its tokens' SHA-256 and its browser sessions' SHA-256, never a token,
@@ -1552,10 +1553,16 @@ It says it is connected only once the runner answers through the tunnel: the UI'
 named), the `reg-run remote` command while the working folder has no remote named after
 the server, and the agent route (trial round 4: four lines became two or three). Every 30
 seconds it reads the human socket's `GET /runs` (the runs that need a human) and says so
-once per run and status. It stops promptly on SIGINT, SIGTERM or SIGHUP (a launchd stop or
-a logout signals `connect` alone, not the terminal's group): no wait of it is longer than a
-few seconds, and it stops its ssh children whenever it exits, on a signal, an error or a
-panic.
+once per run and status. It stops on SIGINT, SIGTERM or SIGHUP (a launchd stop or a
+logout signals `connect` alone, not the terminal's group), and kills its ssh children and
+removes its token file and login page whenever it exits, on a signal, an error or a panic.
+A signal only sets a flag the steps look at, and some cannot: a write to a terminal or
+pipe that takes no more, the browser's opener, a system call that hangs. So a signal thread
+ends the process itself 7 s after the first signal, or at a Ctrl-C after it: ssh groups
+killed, both files removed, no destructor run. A session not ended by then ends at the
+next `connect`. The wait for ssh's stderr to close is bounded (500 ms), since a process
+that left ssh's group, one that daemonized, can hold it for good. Nothing in the process
+helps while it is stopped (Ctrl-Z): its signals wait for `SIGCONT`.
 
 **A connection that stays up** (trial item U2, maintainer 2026-12-17). Before, a network
 change cost about 50 seconds of refused requests and a new login: ssh's keepalive took

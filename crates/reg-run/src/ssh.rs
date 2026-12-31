@@ -13,7 +13,7 @@ use std::io::{BufRead as _, BufReader, Read as _, Write as _};
 use std::os::unix::process::CommandExt as _;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::mpsc::{Receiver, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -24,8 +24,8 @@ use crate::locked;
 
 /// How often a wait looks at the stop flag and ssh.
 const SLICE: Duration = Duration::from_millis(50);
-/// How long a login that ended unanswered waits for its stdout reader to reach the
-/// pipe's end, where an answer may still be.
+/// How long after ssh ended its pipes' readers are waited for: a login that ended
+/// unanswered may still have its answer on stdout, and the last lines on stderr.
 const READER_ENDS: Duration = Duration::from_millis(500);
 /// ssh's last lines kept, for the reason a connection or a command failed.
 const KEEP_LINES: usize = 6;
@@ -81,22 +81,45 @@ fn options() -> [String; 14] {
     .map(str::to_owned)
 }
 
+/// The process groups of the ssh children not yet dropped, for an end that runs no
+/// destructor ([`kill_all`]). `connect` also holds it while it writes a file such an
+/// end removes, so none is written behind it.
+static GROUPS: Mutex<Vec<Pid>> = Mutex::new(Vec::new());
+
+pub(crate) fn groups() -> MutexGuard<'static, Vec<Pid>> {
+    locked(&GROUPS)
+}
+
+/// Kills every ssh group; no ssh starts while the guard returned is held.
+pub(crate) fn kill_all() -> MutexGuard<'static, Vec<Pid>> {
+    let groups = groups();
+    for &group in groups.iter() {
+        let _ = killpg(group, Signal::SIGKILL);
+    }
+    groups
+}
+
 /// An ssh child, its whole process group killed and the child reaped when it goes
 /// out of scope (on a signal, an error or a panic): a `ProxyJump`'s ssh or a
 /// `ProxyCommand` would outlive it, holding the pipes or waiting on the key.
 pub(crate) struct Ssh(Child);
 
 impl Ssh {
+    fn group(&self) -> Pid {
+        Pid::from_raw(self.0.id().cast_signed())
+    }
+
     /// Kills what is left of the group: the group outlives a reaped ssh while a
     /// member runs, so its id is still the group's.
     fn kill_group(&self) {
-        let _ = killpg(Pid::from_raw(self.0.id().cast_signed()), Signal::SIGKILL);
+        let _ = killpg(self.group(), Signal::SIGKILL);
     }
 }
 
 impl Drop for Ssh {
     fn drop(&mut self) {
         self.kill_group();
+        groups().retain(|&group| group != self.group());
         let _ = self.0.wait();
     }
 }
@@ -250,7 +273,7 @@ impl Failure {
 /// on a full pipe.
 struct Tail {
     heard: Arc<Mutex<Heard>>,
-    reader: Option<JoinHandle<()>>,
+    reader: JoinHandle<()>,
 }
 
 /// What a [`Tail`] has heard so far.
@@ -403,10 +426,7 @@ impl Tail {
                 locked(&shared).hear(String::from_utf8_lossy(line).into_owned(), raw);
             }
         });
-        Tail {
-            heard,
-            reader: Some(reader),
-        }
+        Tail { heard, reader }
     }
 
     fn heard(&self) -> std::sync::MutexGuard<'_, Heard> {
@@ -415,15 +435,16 @@ impl Tail {
 
     /// Whether the reader stopped: the pipe closed, or failed.
     fn stopped(&self) -> bool {
-        self.reader
-            .as_ref()
-            .is_none_or(std::thread::JoinHandle::is_finished)
+        self.reader.is_finished()
     }
 
-    /// Waits for the pipe to close (the child has exited): no line is lost.
-    fn finish(&mut self) {
-        if let Some(reader) = self.reader.take() {
-            let _ = reader.join();
+    /// Waits for the pipe to close (the child has exited), so no line is lost, for up
+    /// to [`READER_ENDS`]: a process that left ssh's group (one that daemonized) can
+    /// hold it open for good, and what was read by then is what ssh said.
+    fn finish(&self) {
+        let until = Instant::now() + READER_ENDS;
+        while !self.stopped() && Instant::now() < until {
+            std::thread::sleep(SLICE);
         }
     }
 }
@@ -505,7 +526,7 @@ impl Login {
         for option in options() {
             command.arg("-o").arg(option);
         }
-        let mut child = command
+        command
             .arg("--")
             .arg(server)
             .args(remote.words())
@@ -514,18 +535,28 @@ impl Login {
             .stderr(Stdio::piped())
             // Its own process group: the terminal's Ctrl-C reaches reg-run alone, which
             // still needs the session to release what it holds, and ends it last.
-            .process_group(0)
-            .spawn()
-            .map_err(|e| Failure::Other(format!("ssh: {e}")))?;
-        let (Some(stdin), Some(stdout), Some(stderr)) =
-            (child.stdin.take(), child.stdout.take(), child.stderr.take())
-        else {
+            .process_group(0);
+        // Spawned and listed in one step, so `kill_all` misses no ssh.
+        let mut child = {
+            let mut groups = groups();
+            let child = command
+                .spawn()
+                .map(Ssh)
+                .map_err(|e| Failure::Other(format!("ssh: {e}")))?;
+            groups.push(child.group());
+            child
+        };
+        let (Some(stdin), Some(stdout), Some(stderr)) = (
+            child.0.stdin.take(),
+            child.0.stdout.take(),
+            child.0.stderr.take(),
+        ) else {
             return Err(Failure::Other("ssh: no pipes".into()));
         };
         let login = Login {
             server: server.to_owned(),
             remote,
-            child: Ssh(child),
+            child,
             tail: Tail::of(stderr),
             up: false,
         };

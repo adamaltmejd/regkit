@@ -5,8 +5,12 @@
 use std::io::Write as _;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use tokio::signal::unix::{SignalKind, signal};
+
+/// How long a command [`flag_or_end`] watches has to stop by itself.
+const GRACE: Duration = Duration::from_secs(7);
 
 /// A flag set once any of `kinds` arrives. The handlers are in place when this
 /// returns, so no signal after it takes its default action.
@@ -17,6 +21,39 @@ use tokio::signal::unix::{SignalKind, signal};
 #[must_use]
 pub fn flag_on(kinds: &[SignalKind]) -> Arc<AtomicBool> {
     let flag = Arc::new(AtomicBool::new(false));
+    let set = flag.clone();
+    on(kinds, move |_| set.store(true, Ordering::Relaxed));
+    flag
+}
+
+/// [`flag_on`] for a command with steps that can block without looking at the flag
+/// (`connect`): `end`, which exits the process, runs [`GRACE`] after the first signal,
+/// or at once on a Ctrl-C after it.
+///
+/// # Panics
+/// As [`flag_on`].
+pub(crate) fn flag_or_end(
+    kinds: &[SignalKind],
+    end: impl Fn() + Clone + Send + 'static,
+) -> Arc<AtomicBool> {
+    let flag = Arc::new(AtomicBool::new(false));
+    let set = flag.clone();
+    on(kinds, move |kind| {
+        if !set.swap(true, Ordering::Relaxed) {
+            let end = end.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(GRACE);
+                end();
+            });
+        } else if kind == SignalKind::interrupt() {
+            end();
+        }
+    });
+    flag
+}
+
+/// Calls `heard` for each of `kinds` as it arrives, for as long as the process runs.
+fn on(kinds: &[SignalKind], heard: impl Fn(SignalKind) + Clone + Send + 'static) {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -25,25 +62,23 @@ pub fn flag_on(kinds: &[SignalKind]) -> Arc<AtomicBool> {
         let _context = runtime.enter();
         kinds
             .iter()
-            .map(|&kind| signal(kind).expect("a signal handler"))
+            .map(|&kind| (kind, signal(kind).expect("a signal handler")))
             .collect()
     };
-    let set = flag.clone();
     std::thread::spawn(move || {
         runtime.block_on(async move {
             let mut waits = tokio::task::JoinSet::new();
-            for mut stream in streams {
-                let set = set.clone();
+            for (kind, mut stream) in streams {
+                let heard = heard.clone();
                 waits.spawn(async move {
                     while stream.recv().await.is_some() {
-                        set.store(true, Ordering::Relaxed);
+                        heard(kind);
                     }
                 });
             }
             waits.join_all().await;
         });
     });
-    flag
 }
 
 /// Prints `prompt` and reads one line of stdin: empty at the end of input, `None`
@@ -76,7 +111,7 @@ pub fn until_stopped<T: Send + 'static>(
         if stop.load(Ordering::Relaxed) {
             return None;
         }
-        if let Ok(value) = result.recv_timeout(std::time::Duration::from_millis(100)) {
+        if let Ok(value) = result.recv_timeout(Duration::from_millis(100)) {
             return Some(value);
         }
     }
