@@ -22,6 +22,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 use tokio::signal::unix::SignalKind;
@@ -31,7 +32,7 @@ use crate::serve::BROWSER_HOST;
 use crate::sessions::{Kind, Minted};
 use crate::ssh::{self, Failure};
 use crate::tunnel::{Mux, Socket, Tunnel};
-use crate::{fsx, hold, signal};
+use crate::{fsx, hold, locked, signal};
 
 /// How often the runs that need a human are looked at: also how soon a connected
 /// laptop sees its session revoked.
@@ -1059,7 +1060,11 @@ pub fn connect(
     // Held until `connect` returns, across every reconnect; taken before the session
     // is minted, so a second `connect` refuses without ending the live session.
     let _lock = lock(server)?;
-    let files = Files([token_file(server)?, login_file(server)?]);
+    // Declared after the lock, so dropped (and disarmed) before it is released.
+    let files = Files(Arc::new(Mutex::new(Some([
+        token_file(server)?,
+        login_file(server)?,
+    ]))));
     let stop = signal::flag_or_end(
         &[
             SignalKind::interrupt(),
@@ -1067,20 +1072,26 @@ pub fn connect(
             SignalKind::hangup(),
         ],
         {
-            let (server, files) = (server.to_owned(), files.0.clone());
+            let (server, files) = (server.to_owned(), Arc::clone(&files.0));
             move || end_now(&server, &files)
         },
     );
     run(server, port, agent, open, &stop)
 }
 
-/// A running `connect`'s token file and login page, removed when this drops.
-struct Files([PathBuf; 2]);
+/// A running `connect`'s token file and login page; `None` once it has removed them.
+type Kept = Mutex<Option<[PathBuf; 2]>>;
+
+/// Removes what [`Kept`] names when this drops, and empties it: the process may live on
+/// (an error line that blocks), and a later `connect`'s files are not [`end_now`]'s.
+struct Files(Arc<Kept>);
 
 impl Drop for Files {
     fn drop(&mut self) {
+        // Not held while writing: `end_now` must not wait on a blocked line.
+        let left = locked(&self.0).take().map(|files| remove(&files));
         // Not `eprintln!`, which panics on a terminal that is gone.
-        for line in remove(&self.0) {
+        for line in left.into_iter().flatten() {
             let _ = writeln!(std::io::stderr(), "{line}");
         }
     }
@@ -1101,11 +1112,13 @@ fn remove(files: &[PathBuf]) -> Vec<String> {
 }
 
 /// Ends `connect` whatever it is blocked in ([`signal::flag_or_end`]): its ssh groups
-/// killed and `files` removed, then an exit that runs no destructor.
-fn end_now(server: &str, files: &[PathBuf]) {
+/// killed and what `kept` still names removed, then an exit that runs no destructor.
+fn end_now(server: &str, kept: &Kept) {
     // Held to the exit: no ssh starts and no file is written after this.
     let _groups = ssh::kill_all();
-    let mut lines = remove(files);
+    // Held to the exit too: `connect`'s lock is not released halfway through.
+    let kept = locked(kept);
+    let mut lines = kept.as_ref().map_or_else(Vec::new, |files| remove(files));
     lines.push(format!(
         "reg-run: ended without finishing its last step: a session still open on {server} ends at the next reg-run connect here"
     ));

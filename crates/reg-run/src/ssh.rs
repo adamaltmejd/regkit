@@ -109,17 +109,19 @@ impl Ssh {
         Pid::from_raw(self.0.id().cast_signed())
     }
 
-    /// Kills what is left of the group: the group outlives a reaped ssh while a
-    /// member runs, so its id is still the group's.
+    /// Kills what is left of the group and takes it off [`GROUPS`]: the group outlives
+    /// a reaped ssh while a member runs, so its id is still the group's, but once
+    /// killed it may be reused, and [`kill_all`] must not signal it.
     fn kill_group(&self) {
+        let mut groups = groups();
         let _ = killpg(self.group(), Signal::SIGKILL);
+        groups.retain(|&group| group != self.group());
     }
 }
 
 impl Drop for Ssh {
     fn drop(&mut self) {
         self.kill_group();
-        groups().retain(|&group| group != self.group());
         let _ = self.0.wait();
     }
 }
@@ -677,8 +679,8 @@ impl Login {
             Ok(Some(status)) => status,
             Err(e) => return Err(Failure::Other(format!("ssh: {e}"))),
         };
-        // A `ProxyCommand` left running would hold stderr open, and the join below
-        // would wait on it.
+        // Killed first: a `ProxyCommand` left running holds stderr open, and `finish`
+        // would wait its whole limit.
         self.child.kill_group();
         self.tail.finish();
         let heard = self.tail.heard();

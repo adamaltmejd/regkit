@@ -150,8 +150,10 @@ fn a_signal_ends_a_stuck_connect_and_what_it_made() {
     within(Duration::from_secs(10), "connect did not connect", || {
         kept("srv.ready").exists()
     });
-    // Its first look at the runs follows at once, and blocks on the line that says so.
-    std::thread::sleep(Duration::from_millis(500));
+    // Its first look at the runs follows at once, and `announce`'s "connected to"
+    // line, its first on stdout, blocks. Nothing outside shows that: time for one
+    // request on a loaded machine.
+    std::thread::sleep(Duration::from_secs(2));
     assert!(kept("srv.token").exists(), "no token file to remove");
     let pid = |text: String| Pid::from_raw(text.trim().parse().unwrap());
     let helper = pid(fs::read_to_string(helper).unwrap());
