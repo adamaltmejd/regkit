@@ -1115,3 +1115,21 @@ kind = "set"
 subject = "var:datumin"
 fields = { "date_encoding" = "yyyymmdd" }
 evidence = "#2674 first pass (maintainer ruling 2026-12-21): the variable's own text states the encoding. Operationell definition: \"ÅÅÅÅMMDD; ÅÅÅÅ=Årtal, MM=Månad, DD=Dag\""
+
+[[statement]]
+kind = "set"
+subject = "var:fastighetsnyckel"
+fields.identifies = "property"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Fastighetsnyckel'. Definition: 'En unik identitet för fastighet (registerenhet)'"
+
+[[statement]]
+kind = "set"
+subject = "var:lopnummer-for-arbetsstalle"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Löpnummer för arbetsställe'. The sources give no definition."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

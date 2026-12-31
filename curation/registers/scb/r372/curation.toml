@@ -1762,3 +1762,15 @@ kind = "set"
 subject = "var:person-orgnr"
 fields = { "description" = "Organisationsnummer för den juridiska enheten. Juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, en länsstyrelse eller SCB beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret." }
 evidence = "Maintainer ruling 2026-12-22 (#2431): curate the automatic descriptions that keeping every SCB text removes. The default took a sentence about one database table from the only year that states a text.\ncatalog:variable_text:19778:10592:18993\ncatalog:variable_text:19778:18993:19358"
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer (arbetsställe)'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

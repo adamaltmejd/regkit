@@ -1266,3 +1266,9 @@ kind = "set"
 subject = "var:psykologens-signatur"
 fields.identifier = true
 evidence = "Identifier: the signature code of the assessing psychologist, a person. A serial number or id of a person, firm, case, spell or household is an identifier, flag-more only (audit for #2984 finding 2). Provider definition: \"Identifierar bedömaren, inte den mönstrande.\""
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Personnummer'"

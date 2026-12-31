@@ -660,3 +660,9 @@ kind = "set"
 subject = "var:utvandringsdatum"
 fields = { "date_encoding" = "yyyymmdd" }
 evidence = "#2674 first pass (maintainer ruling 2026-12-21): the same variable from the same source as scb/rtb/utvandringsdatum, whose text states the encoding: \"Datum består av årtal, månad och dag. ÅÅÅÅMMDD\". This variable's documentation names that source: SCB export VariabelRegister_Källa \"Befolkningsregistret (RTB) : Utvandringar\""
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

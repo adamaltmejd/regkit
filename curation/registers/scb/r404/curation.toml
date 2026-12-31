@@ -4083,3 +4083,27 @@ kind = "set"
 subject = "var:ersattning-vid-forlangd-skolgang-cstudfsp"
 fields = { "sensitive" = false }
 evidence = "Not sensitive: The payment is extended child allowance or activity compensation at extended schooling and the value does not say which, so it tells no disability. SCB's UnikaRegisterVariabler states KansligVariabel = 1 on CSTUDFSp. Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive means GDPR articles 9 and 10, being in a health register does not make a variable sensitive, and where a source states the flag otherwise a statement quotes it."
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-samordningsnummer"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/samordningsnummer'. Definition: 'Alla personer som folkbokförs i Sverige får ett personnummer som identitetsbeteckning. Samordningsnummer är en identitetsbeteckning för en person som inte är eller har varit folkbokförd i Sverige.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

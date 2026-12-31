@@ -1960,3 +1960,9 @@ kind = "set"
 subject = "set:skordeomrade"
 fields = { "description" = "Skördeområde enligt indelningen i LBR (koderna 0111–2521). De två första siffrorna anger huvudsakligt län, den tredje hur många län som skär skördeområdet och den fjärde är ett löpnummer inom länet. Variablerna anger skördeområdet där odlingen finns för matpotatis, ekologisk matpotatis och stärkelsepotatis, samt det område där arealen finns och som används vid skattningarna." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nGemensam definition av skördeområdeskoden; skillnaden är gröda och användning.\ncatalog:variable_text:49251:16801:19358\ncatalog:variable_text:49317:16801:19358"
+
+[[statement]]
+kind = "set"
+subject = "var:foretagsidentitet"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagsidentitet'. Definition: 'Kod som identifierar ett företag i undersökningen.'"

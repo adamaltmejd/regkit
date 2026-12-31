@@ -6614,3 +6614,27 @@ kind = "set"
 subject = "var:sysselsattning-bostadsforestandarens-maka-bfmakasyss"
 fields = { "sensitive" = true }
 evidence = "COS answer of 2026-12-26 (sensitive marks) and maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The 1960 codes include interruption for sickness and invalidity; the other censuses, now a variable of their own, are not marked. Column label: \"Sysselsättning - bostadsföreståndarens maka\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:famfpersonnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer - familjeföreståndare'. Definition: 'Personer som är folkbokförda registreras inom folkbokföringen med personnummer som identitetsbeteckning.'"
+
+[[statement]]
+kind = "set"
+subject = "var:fastighetsbeteckning"
+fields.identifies = "property"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Fastighetsbeteckning'. Definition: 'Identitetsbegrepp som är uppbyggt med trakt, block och enhet. Ska kombineras med kommun för att identiteten ska vara unik.'"
+
+[[statement]]
+kind = "set"
+subject = "var:lghnr"
+fields.identifies = "dwelling"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Lägenhetsnummer'. Definition: 'Lägenhetsnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

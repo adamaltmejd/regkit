@@ -2575,3 +2575,15 @@ kind = "set"
 subject = "var:planerad-vardkontakt"
 fields = { "sensitive" = true }
 evidence = "COS answers and review round 1, 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The value states a contact with health care or a counsellor, or its form. Column label: \"Planerad vårdkontakt\". Socialstyrelsen states no sensitivity."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Personnummer eller samordningsnummer på patient. Om reservnummer är variabeln tom och värdet finns i RNR.'"
+
+[[statement]]
+kind = "set"
+subject = "var:pseudo"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Pseudonummer'. Definition: 'Pseudonymiserat personummer innebär att personummer på patient har omvandlats till ett annat ID för att förhindra identifiering av personer.'"

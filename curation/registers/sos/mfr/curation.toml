@@ -4507,3 +4507,15 @@ kind = "set"
 subject = "var:utskrivningsatt-fran-forlossning-den-forlosta"
 fields = { "sensitive" = true }
 evidence = "COS answers 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The value states how the patient was admitted to or discharged from care, death and special housing included. Column label: \"Utskrivningsätt från förlossning, den förlösta\". Socialstyrelsen states no sensitivity."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-mor"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer, den gravida/förlösta personen'. Definition: 'Den gravida och förlösta personens personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:unikt-lopnummer"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Unikt löpnummer'. Definition: 'Unikt löpnummer för varje född barn'"

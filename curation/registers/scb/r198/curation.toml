@@ -798,3 +798,9 @@ kind = "set"
 subject = "set:upplatelseform"
 fields = { "description" = "Det sätt på vilket en boende förfogar över sin bostad, till exempel med bostadsrätt, hyresrätt eller som kategoribostad." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nAlla medlemmar anger upplåtelseform; exemplen kommer från texterna för utvald lägenhet.\ncatalog:variable_text:12919:13514:14610\ncatalog:variable_text:12920:13149:13514"
+
+[[statement]]
+kind = "set"
+subject = "var:fastighetsbeteckning"
+fields.identifies = "property"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Fastighetsbeteckning'. Definition: 'Identitetsbegrepp som är uppbyggt med trakt, block och enhet. Ska kombineras med kommun för att identiteten ska vara unik.'"

@@ -13733,3 +13733,15 @@ kind = "set"
 subject = "var:utgift-for-tandvard"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. The household's \"Utgift för Tandvård\", so a positive value states that dental care was received. SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:hushallsid"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Hushållsidentitet'. Definition: 'Unik identifiering av enskilda hushåll.'"

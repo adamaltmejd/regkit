@@ -882,3 +882,9 @@ kind = "set"
 subject = "skord-av-slattervall-fr-o-m-2016: var:person-orgnr"
 fields.row_key = true
 evidence = "Row key: person-orgnr and addid identify a row: the farm register combines Addid with the organisation number to give a unique farm identity (maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

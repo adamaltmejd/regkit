@@ -228,3 +228,9 @@ kind = "assert"
 subject = "table:agi-huvud"
 fact = { entity = "table", fields = { description = "Arbetsgivardeklaration på arbetsgivarnivå (AGI Huvud): en rad per arbetsgivare (PeOrgNr) och redovisningsperiod (månad), med deklarationens summor (skatteavdrag, arbetsgivaravgifter, särskild löneskatt (SLF)) och deras underlag samt avdrag (FoU, regionalt stöd, rederi). Levererad från och med 2019-01." } }
 evidence = "Registerbeskrivning (catalog/source/transcriptions/scb/registers.csv: agi-huvud): \"Arbetsgivardeklaration på arbetsgivarnivå (AGI Huvud): en rad per arbetsgivare (PeOrgNr) och redovisningsperiod (månad), med deklarationens summor (skatteavdrag, arbetsgivaravgifter, SLF) och deras underlag samt avdrag (FoU, regionalt stöd, rederi). Levererad fr.o.m. 2019-01.\" Tabellen är registrets enda tabell, så beskrivningen återger registertexten."
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr-arbetsgivare"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer (arbetsgivare)'. Definition: 'Arbetsgivare och andra utbetalare; levereras pseudonymiserat (löpnumrerat).'"

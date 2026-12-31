@@ -383,3 +383,21 @@ kind = "set"
 subject = "outhyrda-privatagda: var:taxeringsid"
 fields.row_key = true
 evidence = "Row key: taxeringsenhet-id and taxeringsid identify a row: one row per tax-assessment unit, keyed on its id of each era (maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:foretagsidentifikation"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagsidentifikation'. Definition: 'Ägarens företagsidentifikation'"
+
+[[statement]]
+kind = "set"
+subject = "var:taxeringsenhet-id"
+fields.identifies = "assessment-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Identifikation, taxeringsenhet'. Definition: 'Identifikation. Identifierar taxeringsenheten i undersökningen'"
+
+[[statement]]
+kind = "set"
+subject = "var:taxeringsid"
+fields.identifies = "assessment-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Taxeringsid'. Definition: 'Taxeringsid'"

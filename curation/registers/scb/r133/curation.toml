@@ -588,3 +588,9 @@ kind = "set"
 subject = "set:omsattning"
 fields = { "description" = "Omsättning på företags arbetsställen enligt momsdeklarationer, uppdelad på bland annat inrikes omsättning, momsfri omsättning och export, med export till länder inom respektive utanför EU. Företagets uppgifter har fördelats ut på arbetsställena utifrån arbetsställets bransch och antal anställda." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nAlla medlemmar är omsättningsslag från momsuppgifter och har samma fördelning till arbetsställen; uppdelningen framgår av etiketterna.\ncatalog:variable_text:48582:10227:20454\ncatalog:variable_text:48584:8766:20454\ncatalog:variable_text:48586:1826:20454\ncatalog:variable_text:48590:8766:20454\ncatalog:variable_text:48593:10592:20454"
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"

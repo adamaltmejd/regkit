@@ -2409,3 +2409,9 @@ kind = "set"
 subject = "set:vindanpassat-skyddsavstand"
 fields = { "description" = "Hur vindanpassat skyddsavstånd till omgivningen har beräknats. Varje variabel är ett svarsalternativ: vindmätare, vindriktningsvisare, termometer, tabeller, annat sätt eller inte alls." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nSamma fråga; varje variabel är ett svarsalternativ.\ncatalog:variable_text:62564:13149:13514\ncatalog:variable_text:62567:13149:13514"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

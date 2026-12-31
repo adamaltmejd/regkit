@@ -9692,3 +9692,9 @@ kind = "set"
 subject = "tidsanvandningsundersokningen: sun2000grp"
 fields = { "classification" = "class/sun/sun2000-grupp" }
 evidence = "Column sun2000grp, labelled \"Utbildningsinriktning för individen\": Svensk utbildningsnomenklatur 2000 — Utbildningsgrupper; 97 of the 97 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

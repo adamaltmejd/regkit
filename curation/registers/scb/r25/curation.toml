@@ -30019,3 +30019,27 @@ kind = "set"
 subject = "var:rehabpenning-och-aktivitetsstod"
 fields = { "sensitive" = false }
 evidence = "Not sensitive: A sum that joins a sickness, disability or work-injury payment with others tells no illness (COS answer of 2026-12-26 on sums such as TARBUT). SCB's UnikaRegisterVariabler states KansligVariabel = 1 on TREHAKT. Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive means GDPR articles 9 and 10, being in a health register does not make a variable sensitive, and where a source states the flag otherwise a statement quotes it."
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:hushallsid"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Hushållsidentitet'. Definition: 'Unik identifiering av enskilda hushåll.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-organisationsnummer-personnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer (individer och dödsbon)'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

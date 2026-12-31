@@ -4762,3 +4762,21 @@ kind = "set"
 subject = "var:nregendomcfd"
 fields = { "description" = "Fastighetens egendomsnummer hos CFD, Lantmäteriet." }
 evidence = "Maintainer ruling 2026-12-22 (#2431): curate the automatic descriptions that keeping every SCB text removes. The definition and the row texts.\ncatalog:variable_text:28810:13149:13150\ncatalog:variable_text:28810:13514:13515\ncatalog:variable_text:28810:13879:13880\ncatalog:variable_text:28810:14245:14246\ncatalog:variable_text:28810:14610:14611\ncatalog:variable_text:28810:14975:14976\ncatalog:variable_text:28810:15340:15341\ncatalog:variable_text:28810:15706:15707\ncatalog:variable_text:28810:16071:16072\ncatalog:variable_text:28810:16436:16437\ncatalog:variable_text:28810:16801:16802\ncatalog:variable_text:28810:17167:17168\ncatalog:variable_text:28810:17532:17533\ncatalog:variable_text:28810:17897:17898\ncatalog:variable_text:28810:18262:18263\ncatalog:variable_text:28810:18628:18629\ncatalog:variable_text:28810:18993:18994\ncatalog:variable_text:28810:19358:19359\ncatalog:variable_text:28810:19723:19724\ncatalog:variable_text:28810:20089:20090"
+
+[[statement]]
+kind = "set"
+subject = "var:fastighetens-identitetsnummer"
+fields.identifies = "property"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Fastighetens identitetsnummer'. Definition: 'Fastighetens unika identitetsnummer.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:taxeringsenhetens-identitetsnummer"
+fields.identifies = "assessment-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Taxeringsenhetens identitetsnummer'. Definition: 'Identitetsbegrepp för taxeringsenheten'"

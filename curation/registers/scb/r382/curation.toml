@@ -3363,3 +3363,15 @@ kind = "set"
 subject = "var:scbid-pin"
 fields.identifier = true
 evidence = "Identifier: the code of a frame object, stable across sample years. A serial number or id of a person, firm, case, spell or household is an identifier, flag-more only (audit for #2984 finding 2). Provider definition: \"Identifierande kod för ramobjekt, samma kod används i alla urvalsår.\""
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:verksamhetsenhetens-identitetsnummer"
+fields.identifies = "activity-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Verksamhetsenhetens identitetsnummer'. Definition: 'Identitetsbegrepp för verksamhetsenhet. Verksamhetsenhet är en uppdelning av företagsenheten baserad på näringsgren.'"

@@ -4663,3 +4663,15 @@ kind = "set"
 subject = "sokande-och-antagna-till-hogskoleutbildning-pa-grundniva-och-avancerad-niva-ht2025: sunniva3"
 fields = { "classification" = "class/sun/sun2020-niva" }
 evidence = "Column sunniva3, labelled \"Utbildningsnivå (3 positioner, SUN 2020)\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; 50 of the 50 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-motsvarande-2"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer/motsvarande'. Definition: 'Personnummer/motsvarande med 12 tecken. Personnummer enligt folkbokföringen. I de fall personnumret är ofullständigt skapas en motsvarande identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-samord"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer/samordningsnummer'. Definition: 'Personer som är folkbokförda registreras inom folkbokföringen med personnummer som identitetsbeteckning. Samordningsnummer tilldelas av högskola eller SCB.'"

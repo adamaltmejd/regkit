@@ -1560,3 +1560,15 @@ kind = "set"
 subject = "set:disponibel-inkomst"
 fields = { "description" = "Disponibel inkomst för kosthushållet: summan av alla inkomster och positiva transfereringar (t.ex. barn-, social- och bostadsbidrag) minus slutlig skatt för hushållets medlemmar. Variablerna anger den i olika form: enligt 2004 års definition, justerad med skatteeffekten av boendet för användning i boendesammanhang, och per konsumtionsenhet." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nAlla tre är varianter av hushållets disponibla inkomst; definitionen anges i hushållsvariabeln och skillnaderna mellan varianterna beskrivs i ett led.\ncatalog:variable_text:14389:16436:16801\ncatalog:variable_text:14390:16436:16801\ncatalog:variable_text:14391:16436:16801"
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:hushallsid"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Hushållsidentitet'. Definition: 'Unik identifiering av enskilda hushåll.'"

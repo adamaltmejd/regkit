@@ -1800,3 +1800,9 @@ kind = "set"
 subject = "var:ersattningsbelopp-4"
 fields = { "sensitive" = false }
 evidence = "Not sensitive: A sum paid by Försäkringskassan that does not say what it was for tells no illness. SCB's UnikaRegisterVariabler states KansligVariabel = 1 on ERSATTNINGS_BELOPP, the column delivered here as four positions, and the asserted fact carried that mark. Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive means GDPR articles 9 and 10, being in a health register does not make a variable sensitive, and where a source states the flag otherwise a statement quotes it."
+
+[[statement]]
+kind = "set"
+subject = "var:person-samordnings-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/samordnings-/organisationsnummer'. Definition: 'Identitetsbegrepp för en aktör.'"

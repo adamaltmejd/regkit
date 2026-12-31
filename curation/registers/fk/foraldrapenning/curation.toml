@@ -282,3 +282,9 @@ kind = "set"
 subject = "fp-fall: var:persid"
 fields.row_key = true
 evidence = "Row key: persid is the table's only identifier and names its unit (K1 exact-name list; maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:persid"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'PERSID'. Definition: 'Individspecifikt löpnummer för mottagaren av föräldrapenning'"

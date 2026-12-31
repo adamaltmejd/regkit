@@ -402,3 +402,9 @@ kind = "set"
 subject = "var:kontaktperson"
 fields.identifier = true
 evidence = "Identifier: Kontaktperson names the contact person (maintainer ruling 2026-11-28, #2677: contact persons are identifiers; flag-more only). Provider definition: \"Namn på kontaktperson\""
+
+[[statement]]
+kind = "set"
+subject = "var:orgnr"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer'. Definition: 'Myndighetens eller företagets organisationsnummer.'"

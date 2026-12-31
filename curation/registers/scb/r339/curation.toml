@@ -481,3 +481,15 @@ kind = "set"
 subject = "lagenhetsregistret: var:unik-identitet-lagenhet"
 fields.row_key = true
 evidence = "Row key: lagenhetsnyckel and unik-identitet-lagenhet identify a row: one row per dwelling, keyed on the dwelling key and from 2019 the dwelling UUID; property, building, entrance and address ids and the flat number are attributes (maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:lagenhetsnyckel"
+fields.identifies = "dwelling"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Lägenhetsnyckel'. Definition: 'Unik identitet för lägenhet, bestående av riksnyckelprefix och riksnyckelid.'"
+
+[[statement]]
+kind = "set"
+subject = "var:unik-identitet-lagenhet"
+fields.identifies = "dwelling"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Universalt unik identitet (lägenhet)'. Definition: 'Identitetsbegrepp för registerpost'"

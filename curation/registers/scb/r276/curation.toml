@@ -4099,3 +4099,9 @@ kind = "set"
 subject = "var:nyttbeslutdbnr"
 fields.identifier = true
 evidence = "Identifier: the identity of a new land registration decision. A serial number or id of a person, firm, case, spell or household is an identifier, flag-more only (audit for #2984 finding 2). Provider definition: \"Verksamhetsmässig identitet på nytt beslut.\""
+
+[[statement]]
+kind = "set"
+subject = "var:fnr"
+fields.identifies = "property"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Fastighetsnyckel'. Definition: 'En unik identitet för fastighet (registerenhet)'"

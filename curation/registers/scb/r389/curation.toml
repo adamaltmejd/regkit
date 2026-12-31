@@ -834,3 +834,9 @@ kind = "set"
 subject = "set:gymnasiebakgrund"
 fields = { "description" = "Typ av gymnasieprogram för den senast avklarade gymnasieutbildningen sista juni det år mätningen avser. Finns indelad enligt SUN 2000 och enligt SUN 2020." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nSamma definition för alla tre; skillnaden är utbildningsnomenklaturens version.\ncatalog:variable_text:41208:16436:20089"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

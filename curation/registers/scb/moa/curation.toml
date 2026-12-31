@@ -179,3 +179,9 @@ kind = "set"
 subject = "grundtabell: ssyk"
 fields = { "classification" = "class/ssyk/ssyk1996" }
 evidence = "Column SSYK, labelled \"Yrkeskod (SSYK 96)\": Standard för svensk yrkesklassificering 1996; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Personens personnummer.'"

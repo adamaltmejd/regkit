@@ -19640,3 +19640,15 @@ kind = "set"
 subject = "aku-januari-2021: uarbsni2025_5"
 fields = { "classification" = "class/sni/sni2025" }
 evidence = "Column UarbSNI2025_5, labelled \"Näringsgren SNI2025 (femsifferkod) i senaste arbetet, personer utan arbete som haft arbete senaste 8 åren\": Svensk standard för näringsgrensindelning 2025; 835 of the 835 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-urval"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Urvalspersonens personnummer'. Definition: 'SCB:s register över totalbefolkn. (RTB)'"

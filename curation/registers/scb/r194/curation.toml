@@ -750,3 +750,9 @@ kind = "set"
 subject = "set:statsbidrag"
 fields = { "description" = "Statsbidrag som verksamheten finansieras eller delfinansieras med, uppdelat på bidrag för eleverna och bidrag för lokalerna." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nGemensam inledande text om statsbidrag; skillnaden är vad bidraget avser.\ncatalog:variable_text:49172:15706:16801\ncatalog:variable_text:49202:15706:16801"
+
+[[statement]]
+kind = "set"
+subject = "var:skolenhetskod"
+fields.identifies = "school"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Skolenhet'. Definition: 'Skolenhet är en administrativ enhet där lärare och/eller elever finns. Skolenheten speglar inte byggnad/fastighet utan avser en organisatorisk enhet på en adress.'"

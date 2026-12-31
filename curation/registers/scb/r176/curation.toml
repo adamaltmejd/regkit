@@ -1692,3 +1692,9 @@ kind = "set"
 subject = "livsmedelsforsaljning-fordelad-pa-varugrupper: EMV @2014"
 fields = { value_set_drop = ["15830:A _"] }
 evidence = "COS decision 2026-12-24 (#3107). '15830:A _' ('Felaktigt värde') is a junk item the smallint column cannot hold, not a missing-value code."
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

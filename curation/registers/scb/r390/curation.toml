@@ -1571,3 +1571,9 @@ kind = "set"
 subject = "set:stora-n"
 fields = { "description" = "Antal enheter i aktuellt stratum i populationen. Fas 1 avser första gången urvalspersonen är med i undersökningen, fas 2 den panelgrupp som urvalspersonen tillhör." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nGemensam definition; fasen skiljer.\ncatalog:variable_text:28535:16801:19723\ncatalog:variable_text:28536:16801:19723"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

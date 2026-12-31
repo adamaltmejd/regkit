@@ -158,3 +158,9 @@ kind = "set"
 subject = "var:satsnummer"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Batch number of the vaccine the person got (\"Vaccinets sats-/batchnummer\"), which identifies the drug. The holder's transcribed variable list states it not sensitive."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Person- eller samordningsnummer för den vaccinerade.'"

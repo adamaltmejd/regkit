@@ -876,3 +876,9 @@ kind = "set"
 subject = "var:datumavbrott"
 fields = { "special_values" = [{ code = "19000101", label = "Kursdeltagaren har inte avbrutit kursen" }] }
 evidence = "Operationell definition: \"1900-01-01 00:00:00 avser att kursdeltagaren inte har avbrutit kursen.\""
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

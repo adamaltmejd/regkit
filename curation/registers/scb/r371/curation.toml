@@ -33459,3 +33459,21 @@ kind = "set"
 subject = "individregister: bkungr02 @2008"
 fields = { "classification" = "class/sni/sni2002" }
 evidence = "Column BKUNGR02, labelled \"Näringsgrenskod, SNI 2002\": Svensk standard för näringsgrensindelning 2002; 777 of the 778 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:familjehushallsidentitet"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Familjehushållsidentitet'. Definition: 'Identitiet för familjehushållet'"
+
+[[statement]]
+kind = "set"
+subject = "var:hushallsid"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Hushållsidentitet'. Definition: 'Unik identifiering av enskilda hushåll.'"
+
+[[statement]]
+kind = "set"
+subject = "var:scbid"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Identitetsnummer för SCB'. Definition: 'Identitetsnummer för SCB.'"

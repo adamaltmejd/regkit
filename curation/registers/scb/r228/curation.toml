@@ -2896,3 +2896,15 @@ kind = "set"
 subject = "set:utdelning-fran-samfallighet"
 fields = { "description" = "Utdelning till delägare i samfälligheter, uppdelad efter samfällighetens slag: marksamfälligheter och regleringssamfälligheter som utgör särskild taxeringsenhet (varav den del som kommer från intäkt av skogsbruk särskilt) samt samfälligheter av annat slag, där uppgiften avser delägarens skattepliktiga andel i inkomster som är avkastning på kapital." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nMedlemmarna är utdelning från olika slag av samfälligheter; typen skiljer dem åt. Stavfel (texeringsenhet) rättat.\ncatalog:variable_text:20400:11687:11688\ncatalog:variable_text:20401:11687:11688\ncatalog:variable_text:20402:11687:11688"
+
+[[statement]]
+kind = "set"
+subject = "var:identitetsnummer-hink-hushall"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Identitetsnummer för hink-hushåll'. Definition: 'Identitetsnummer för hink-hushåll. Ett HINK-hushåll kan ha följande sammansättning: 1. Två vuxna (gifta/sammanboende/registrerade partnerskap) samt deras eventuella barn under 18 år. 2. En vuxen med eventuella barn under 18 år.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

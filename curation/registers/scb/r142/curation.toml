@@ -947,3 +947,9 @@ kind = "set"
 subject = "var:redovisningsmanad"
 fields = { "description" = "Den månad som statistiken avser (referensmånad)." }
 evidence = "Maintainer ruling 2026-12-22 (#2431): curate the automatic descriptions that keeping every SCB text removes. The default added a note on the data source that only the later years state.\ncatalog:variable_text:46664:13149:19723\ncatalog:variable_text:46664:19723:20819"
+
+[[statement]]
+kind = "set"
+subject = "var:identitet-for-uppgiftslamnare"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Identitet för uppgiftslämnare'. Definition: 'Kontrollnummer för uppgiftslämnande företag.'"

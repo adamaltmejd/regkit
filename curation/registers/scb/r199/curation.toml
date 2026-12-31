@@ -1447,3 +1447,9 @@ kind = "set"
 subject = "var:agarens-forvaltarens-namn-fnamn"
 fields.identifier = true
 evidence = "Identifier: Ägarens/förvaltarens namn (FNamn) names a firm or other organisation (legal unit, employer, owner or respondent); a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Fastighetsägarens/fastighetsförvaltarens namn\""
+
+[[statement]]
+kind = "set"
+subject = "var:idnr"
+fields.identifies = "dwelling"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Identitetsnummer'. Definition: 'Identifierande löpnummer'"

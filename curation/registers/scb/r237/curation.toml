@@ -160907,3 +160907,27 @@ kind = "set"
 subject = "ulf-2021: plsni2007kod"
 fields = { "classification" = "class/sni/sni2007" }
 evidence = "Column PLSNI2007kod, labelled \"Näringsgren, nuvarande arbete (5-siffrig)\": Svensk standard för näringsgrensindelning 2007; 821 of the 854 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-2"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Persnr'. Definition: 'Variabeln anger personnummer för respektive individ i undersökningen.'"
+
+[[statement]]
+kind = "set"
+subject = "var:pnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Pnr'. Definition: 'Variabeln anger personnummer för respektive individ i undersökningen.'"

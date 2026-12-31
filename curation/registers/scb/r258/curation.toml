@@ -20658,3 +20658,15 @@ kind = "set"
 subject = "befolkningens-it-anvandning: a1 @2015"
 fields = { "value_set" = "d90af33bd8780d2d8cda15dce2b32d91552a055bb0c7884dd78a1d8123d1d194" }
 evidence = "OPS go of 2026-12-27 on the maintainer's rulings: a mark follows what the variable means (GDPR articles 9 and 10), and a mark that rests on other content is cleared. A1 in 2015 is computer access at home by its variable name and question, the same as A1 in 2016 and COMP in 2013; SCB's UnikaRegisterVariabler states it not sensitive. Vardemangder gives its row (CVID 502232) the list \"Sysselsättning\" (main activity, code 4 \"Sjukskriven\"), the list H8 holds that year. That list is withdrawn, the list SCB gives the same question in 2013 and 2016 stands in its place, and the sensitive mark set for those codes is removed. Type and length (float, 53) are the same as on H8 and on A1 in 2016, so they tell neither way."
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:uppgiftslamnarens-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Uppgiftslämnarens personnummer'. Definition: 'Uppgiftslämnarens personnummer'"

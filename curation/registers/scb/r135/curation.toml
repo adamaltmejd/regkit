@@ -1058,3 +1058,9 @@ kind = "set"
 subject = "industrins-varuproduktion: vsni_2025"
 fields = { "classification" = "class/sni/sni2025" }
 evidence = "Column Vsni_2025, labelled \"Näringsgren\": Svensk standard för näringsgrensindelning 2025; 835 of the 835 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

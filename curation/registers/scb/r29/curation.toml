@@ -20997,3 +20997,15 @@ kind = "set"
 subject = "tillaggsurval-utrikesfodda: bkungr02"
 fields = { "classification" = "class/sni/sni2002" }
 evidence = "Column BKUNGR02, labelled \"Näringsgren från anställningen med störst inkomst enligt SNI2002\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

@@ -839,3 +839,9 @@ kind = "set"
 subject = "var:uppdaterad-av-handlaggare"
 fields.identifier = true
 evidence = "Identifier: the user id of a case officer, a person. A serial number or id of a person, firm, case, spell or household is an identifier, flag-more only (audit for #2984 finding 2). Provider definition: \"Uppdaterad av handläggare med aktuell användaridentitet.\""
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Personnummer. Personnummer eller F-, T- eller U-nummer; F/T/U-numren är unika inom en antagningsomgång men kan inte förutsättas vara unika över tid (Uttagsspecifikation UHR 2026).'"
