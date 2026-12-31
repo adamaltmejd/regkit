@@ -8,7 +8,7 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use reg_core::manifest::Encoding;
+use reg_core::manifest::{Encoding, Identifies};
 use reg_core::{Interval, SpecialValue, fold_identity, intersect};
 use reg_frame::address::{Address, GuardField, PeriodSet};
 use reg_frame::statement::{AssertFact, Statement};
@@ -60,6 +60,7 @@ pub fn variable_level_setter(statement: &Statement) -> Option<&str> {
                     | "definition"
                     | "special_values"
                     | "code_spelling"
+                    | "identifies"
             )
         }))
     .then_some(variable)
@@ -2297,6 +2298,7 @@ pub fn apply_metadata(
     }
     let mut descriptions = BTreeMap::<usize, (&str, &Locator)>::new();
     let mut special_values = BTreeMap::<usize, (&[SpecialValue], &Locator)>::new();
+    let mut identified = BTreeMap::<usize, (&Identifies, &Locator)>::new();
     for (index, occurrence) in resolved.occurrences.iter().enumerate() {
         let row = &occurrence.occurrence;
         let identity = crate::OccurrenceIdentity::new(row, occurrence.source_period());
@@ -2365,6 +2367,18 @@ pub fn apply_metadata(
                     apply::MetadataValue::CodeSpelling(spelling) => {
                         if let Some(variable) = occurrence.variable {
                             resolved.variables[variable].code_spelling = Some(*spelling);
+                        }
+                    }
+                    apply::MetadataValue::Identifies { identifies, at } => {
+                        if let Some(variable) = occurrence.variable {
+                            one_per_variable(
+                                &mut identified,
+                                (variable, &resolved.variables[variable].slug),
+                                (identifies, at),
+                                "variable-identifies-conflict",
+                                "identities",
+                            )?;
+                            resolved.variables[variable].identifies = Some(*identifies);
                         }
                     }
                     apply::MetadataValue::Notice(message) => notice = Some((*message).clone()),

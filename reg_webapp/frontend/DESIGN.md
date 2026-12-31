@@ -1678,8 +1678,12 @@ grow new visual language meanwhile.
   too, has a **Rows are about** `Select` (Persons, Firms) that writes its `unit`. The order
   does not read it, but mock data is refused without it, so until one is chosen the Select
   reads "Choose persons or firms" over "Needed to make mock data.". It is no finding and
-  blocks no download, and the page never chooses for the reader (new rule, proposed by the
-  implementer). A card's
+  blocks no download (new rule, proposed by the implementer). Where the table's row
+  identifiers settle it (`show`'s `unit`, crates/DESIGN.md "What an identifier
+  identifies"), the page fills it into a source that states none, added here or in an
+  opened file, and it stays a choice like any other; it never replaces a stated value, and
+  elsewhere never chooses (maintainer ruling, 2026-12-31: fill it in where the catalog
+  makes it clear, ask where it does not). A card's
   column years load with its own table, not with other cards: a column the catalog does
   not know shows its own error and leaves the card's other columns their years, and
   adding or removing a column reloads no other (#2232). There is one check and no button

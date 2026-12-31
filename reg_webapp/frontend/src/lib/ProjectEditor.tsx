@@ -1,4 +1,11 @@
-import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  For,
+  Show,
+} from "solid-js";
 import {
   type CatalogSegment,
   type Context,
@@ -51,6 +58,7 @@ import {
 } from "./reactive";
 import { SourceCard } from "./SourceCard";
 import { REGKIT_SITE } from "./site";
+import { commitSourceEdit, fillUnits } from "./source_edits";
 import { tableYears } from "./study_window";
 import { Button } from "./ui/Button";
 import { ConfirmDialog } from "./ui/ConfirmDialog";
@@ -748,6 +756,20 @@ function Sources(props: {
       props.draft.window ?? null,
       bounds(),
     ),
+  );
+  // Where a table's row key settles persons or firms, the card does not ask. A
+  // project drafted on another catalog is left as it is.
+  createEffect(
+    () =>
+      props.draft.catalog === props.context?.catalog
+        ? fillUnits(
+            props.draft,
+            (table) => reads.tables().find(({ fqid }) => fqid === table)?.unit,
+          )
+        : null,
+    (filled) => {
+      if (filled) commitSourceEdit(filled);
+    },
   );
   const toHeading = () => focusAfterRemoval([() => heading]);
   return (

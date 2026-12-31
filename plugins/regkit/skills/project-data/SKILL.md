@@ -101,7 +101,10 @@ the `catalog-search` skill. `reg-mock`, used below, is a local tool at the lates
    Parquet.
    - **Set `unit` on every source**, `"person"` or `"firm"`: what its rows are about.
      Ordering does not need it, but `reg-mock compile` refuses a source without it
-     (`unit_missing`).
+     (`unit_missing`). Take the `unit` of the source's table where `show <table>` gives one
+     (for a register's only table, `show <register>` gives it on that `tables` row). Where
+     it gives none, ask the user; never guess from the table's name. A source entered by
+     hand has no table to show, so ask. Keep a `unit` the file already states.
    - **Set `unit_key` too**: the column holding that unit's id, spelled as delivered. It
      marks the id that mock files join on. It is usually a row key (`PersonNr` on SCB's
      registers, `LopNr` on a steward's catalog), which `order` lists in `row_keys` once
