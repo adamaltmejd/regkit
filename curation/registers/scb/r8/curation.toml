@@ -73,30 +73,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/fordonsreg.toml:27
 
 [[statement]]
 kind = "set"
-subject = "ovriga-fordonsslag: AgKat where key = 'v2187' and type = 'decimal' and release = 'r13635'"
-fields = { type = "integer" }
-evidence = "value set: 10 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "ovriga-fordonsslag: DirImp where key = 'v2998' and type = 'decimal' and release = 'r13635'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "ovriga-fordonsslag: Leas where key = 'v3006' and type = 'decimal' and release = 'r13635'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "ovriga-fordonsslag: Status where key = 'v461' and type = 'decimal' and release = 'r13635'"
-fields = { type = "integer" }
-evidence = "value set: 4 integer codes"
-
-[[statement]]
-kind = "set"
 subject = "bussar: kom @1980-12-31"
 fields = { "classification" = "class/lkf/lkf1981" }
 evidence = "python-builder-pre-cutover:curation/classifications/LKF1981.toml:18\n\nLegacy exact value-set label: LKF 1981-01-01/ Län, kommuner och församlingar"

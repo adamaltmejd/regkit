@@ -1,18 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "labour-cost-survey: Urvkod where key = 'v14720' and type = 'decimal' and release = 'r3486'"
-fields = { type = "integer" }
-evidence = "value set: 5 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "labour-cost-survey: Urvkod where key = 'v14720' and type = 'decimal' and release = 'r550'"
-fields = { type = "integer" }
-evidence = "value set: 5 integer codes"
-
-[[statement]]
-kind = "set"
 subject = "labour-cost-survey: {sni3,sni4,sni5} @2008"
 fields = { "classification" = "class/sni/sni2007" }
 evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
