@@ -19722,13 +19722,13 @@ evidence = "These codes are labelled as unknown or missing on this list and as c
 [[statement]]
 kind = "set"
 subject = "aku-januari-2021: BiSNI2007_1 @2021-01-01..2026-12-31"
-fields = { sentinels = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] }
+fields = { sentinels = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "X"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
 
 [[statement]]
 kind = "set"
 subject = "aku-januari-2021: UarbSNI2007_1 @2021-01-01..2026-12-31"
-fields = { sentinels = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] }
+fields = { sentinels = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "X"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
 
 [[statement]]
@@ -19742,3 +19742,15 @@ kind = "set"
 subject = "var:personnr-urval"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Urvalspersonens personnummer'. Definition: 'SCB:s register över totalbefolkn. (RTB)'"
+
+[[statement]]
+kind = "set"
+subject = "aku-januari-2021: HsSNI2007_1 @2021-01-01..2026-12-31"
+fields = { sentinels = ["X"] }
+evidence = "SCB labels X 'Partiellt bortfall' on this list and 'Övriga' on another list of SNI 2007, so the column's list marks it, not the version."
+
+[[statement]]
+kind = "set"
+subject = "aku-april-2005-dec-2020: {BiSNI2007_1,HuSNI2007_1,UArbSNI2007_1} @2008-01-01..2020-12-31"
+fields = { sentinels = ["X"] }
+evidence = "SCB labels X 'Partiellt bortfall' on this list and 'Övriga' on another list of SNI 2007, so the column's list marks it, not the version."

@@ -5107,3 +5107,9 @@ kind = "set"
 subject = "var:utbildningsniva-aggregat-old"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "halvarsvis: HuSNI2007_1 @2010-01-01..2010-06-30"
+fields = { sentinels = ["X"] }
+evidence = "SCB labels X 'Uppgift saknas' on this list and 'Övriga' on another list of SNI 2007, so the column's list marks it, not the version."

@@ -1136,7 +1136,7 @@ delivered_codes = [
   { delivered = "9500", book = ["95"] },
   { delivered = "9800", book = ["98"] },
 ]
-sentinel_codes = ["0", "00", "000", "0000", "00000", "000000", "G99", "NULL", "U99", "XX", "XXXX", "XXXXX", "xxx", "00009", "04", "21850", "34", "48", "9999", "X", "[NULL]"]
+sentinel_codes = ["0", "00", "000", "0000", "00000", "000000", "G99", "NULL", "U99", "XX", "XXXX", "XXXXX", "xxx", "00009", "04", "21850", "34", "48", "9999", "[NULL]"]
 evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:1; reviewed D-9 family/version mapping"
 name = "Svensk standard för näringsgrensindelning 2007"
 family_name = "Svensk standard för näringsgrensindelning (SNI)"

@@ -16435,3 +16435,9 @@ kind = "set"
 subject = "var:personnr"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "arbetsmiljoundersokningen-2015: SNI1 @2024-01-01..2024-12-31"
+fields = { sentinels = ["X"] }
+evidence = "SCB labels X 'Uppgift saknas' on this list and 'Övriga' on another list of SNI 2007, so the column's list marks it, not the version."

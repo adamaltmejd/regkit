@@ -26217,3 +26217,9 @@ kind = "set"
 subject = "var:personnr"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "individer: astlan @1990-01-01..1990-12-31"
+fields = { sentinels = ["99"] }
+evidence = "SCB labels 99 'Utländsk adress' on the column's 1990 list; it is no code of LKF 1991."
