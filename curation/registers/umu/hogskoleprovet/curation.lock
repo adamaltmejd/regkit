@@ -6,6 +6,7 @@
 },"statements":{
 "07d2707af3dd5725242e59f9f11177c14a4f713f028e873d428e5b4f68dec266":{"objects":[],"subjects":{"count":1,"identities_sha256":"ee233aa026748f38c67e8996d1922bfc4c2f1dd3f35e9f27e434eb18a911a764","variable":"allman-orientering"}},
 "08b51d6f1adaf0228c68c97ce7daa79cb274f0fbf49a989480fc3cbbb94dc5ea":{"objects":[],"subjects":{"count":1,"identities_sha256":"c42d3f42dd92b2f132cd0a20509aee22e6c6fc1121b9b593213780935d767594","variable":"engelsk-lasforstelse"}},
+"0d4036183076bade695563a842c3e266af8a63faf9e381b3c9bd06ef94456b56":{"objects":[],"subjects":{"count":1,"identities_sha256":"a7cd039ec319408e15996a03bbdeba8dd3a79fc8d197b8608df0c2ed0a827705","variable":"lopnr-personnr"}},
 "1133185ef805302f7edd5edfc06ac82ab23defe33aa29f0b01ea1e503038b5ef":{"objects":[],"subjects":{"count":1,"identities_sha256":"2259ed23dd5e97a39c7fc89709a2710a451a5dc0e3e511a7add06d641c6fee2e","variable":"studietekniska-fardigheter"}},
 "27b5c7e357621312183fdab60529bb2fa7aaea4a37cd34f2ce34c18327596d81":{"objects":[],"subjects":{"count":1,"identities_sha256":"f64071ec5aa549177803c80574d4dcf636f6f75feca07983e7be83c25325d494","variable":"meningskomplettering"}},
 "282a3701badff616c6941dded7cd6da844cb33d4321be3dfc80829b0b64d8660":{"objects":[],"subjects":{"count":1,"identities_sha256":"ee233aa026748f38c67e8996d1922bfc4c2f1dd3f35e9f27e434eb18a911a764","variable":"allman-orientering"}},

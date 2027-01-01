@@ -25,18 +25,19 @@ Every subdirectory is a case. The directory name is the case ID, in lowercase sn
 
 ### `input.json`
 
-A `project_data.json` payload as authored by a researcher (11.0.0: `catalog` `global`
+A `project_data.json` payload as authored by a researcher (`catalog` `global`
 unless the case is about it, `extract_format` `parquet` unless the case is about it, `table` a 2- or 3-part public id or `manual` + `period`,
 `bindings` with 3-segment binding FQIDs or `manual`, 3-segment
 `class/<family>/<version>` classification pins). Both well-formed and deliberately
 malformed inputs live here; the case ID says which. The validator reads any JSON value,
 so a payload need not deserialize into the project types.
 
-A string `schema_version` is the current contract version
-(`reg_core::project::SCHEMA_VERSION`), so every input reads as a project the validate
-operation would accept. Structural validation ignores the value, so a contract bump
-re-authors the corpus by rewriting that one line. Only cases about the field's shape
-(absent, null, non-string, or a non-object root) carry anything else.
+A string `schema_version` is the token `@project_schema`, which stands for the current
+contract version in `../../versions.json`, so every input reads as a project the
+validate operation would accept and a contract bump edits that table alone. Structural
+validation ignores the value; the browser's `checkProject` does not, so
+`reg_core.test.ts` fills the token in. Only cases about the field's shape (absent,
+null, non-string, or a non-object root) carry anything else.
 
 ### `expected_ValidationResult.json`
 

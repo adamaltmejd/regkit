@@ -15,9 +15,6 @@ use serde_json::Value;
 pub use error::{Code, Error, Spec};
 pub use holdings::Steward;
 
-/// `api_version` in `conformance/api/operations.toml`: the operation set and its JSON
-/// shapes, not the `project_data.json` schema (`reg_core::project::SCHEMA_VERSION`).
-pub const API_VERSION: &str = "11.0.0";
 const DB_FILENAME: &str = "reg_meta.db";
 /// The `meta` keys every catalog carries (`reg-build`'s `schema.sql` and `checks.sql`).
 const REQUIRED_META: [&str; 10] = [
@@ -79,7 +76,10 @@ impl Catalog {
         if version != Some(supported.as_str()) {
             return Err(refuse(
                 version,
-                format!("schema version {version:?} is not {supported:?}"),
+                format!(
+                    "its schema version is {}, and this program reads {supported}",
+                    version.unwrap_or("missing")
+                ),
             ));
         }
         if let Some(key) = REQUIRED_META.iter().find(|key| !meta.contains_key(**key)) {

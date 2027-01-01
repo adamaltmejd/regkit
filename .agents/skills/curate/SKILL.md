@@ -1,11 +1,10 @@
 ---
 name: curate
 description: >-
-  Register Research Toolkit catalog curation workflow: curated variable and set
-  descriptions and identity fixes (splits, merges, occurrence corrections, set
-  membership) after new data, a new register or a curation sweep. Use for any pass that
-  writes `[[statement]]` entries in `curation/registers/`, alone or as parallel lanes with
-  automated review. Not for real-seed builds (build-db) or releases (release).
+  Catalog curation. Use for any pass that writes `[[statement]]` entries in
+  `curation/registers/` (descriptions, splits, merges, occurrence corrections, set
+  membership), alone or as parallel lanes. Not for real-seed builds (build-db) or
+  releases (release).
 ---
 
 # Curate
@@ -20,8 +19,8 @@ diffs are [build-db](../build-db/SKILL.md); releases are [release](../release/SK
 
 Every ruling cited in a statement's evidence or a PR body must exist: a maintainer
 ruling (date, issue or PR) or `crates/DESIGN.md`. A pass run without maintainer review
-needs a written delegation, cited in every PR. Without one, stop at the review gate and
-ask.
+needs a written delegation, cited in every PR; in a lane OPS started, OPS's brief is that
+delegation. Without one, stop at the review gate and ask.
 
 ## Worklist and partition
 
@@ -53,6 +52,9 @@ ask.
     description and list it as a finding.
 - Boilerplate shared by many columns (a definition reused by dozens, "uppgifterna kan
   vara imputerade") is left out, not generalised.
+- The LISA register markdown (`catalog/docs/markdown/lisa/*.md` in the private inputs
+  repository) is a build artifact: fix that repository's `tools/parse_lisa_docs.py`, not
+  the output.
 - A public source is allowed only when it is located and cited in the evidence.
 
 ## Descriptions
@@ -98,7 +100,8 @@ ask.
   none.
 - A set left with one member is refused by `reg-build lock` and the build
   (`set-too-small`), at the statement that names the set.
-- A new ledger id follows the label-slug rule (`crates/DESIGN.md`, "The ledger") and the
+- A new ledger id follows the label-slug rule (`crates/DESIGN.md`, "The ledger"), which
+  `reg-build mint <provider/register>` applies to the ids still missing, and the
   conventions in the register's `ids.toml`.
 - Before splitting, grep the stewards' `curation/` and `ids.toml` for the variable's
   pid. A steward that holds it re-locks at its bump; list it in the PR. Never write

@@ -16,6 +16,8 @@
 //! runner-file guard (`layout_on_runner_files`, `path_on_runner_files`) while still
 //! allowing manual files in a delivery spec fails here.
 
+mod common;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -96,7 +98,7 @@ fn relative_file(spec: &Spec, file: &SpecFile) -> String {
 
 #[test]
 fn delivery_facts_compile_generate_and_refuse_violations() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/delivery");
+    let fixture = common::fixtures().join("delivery");
     let out_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-delivery");
     let _ = std::fs::remove_dir_all(&out_dir);
     std::fs::create_dir_all(&out_dir).expect("tmp dir");
@@ -265,7 +267,7 @@ fn assert_spec_refusals(fixture: &Path, out_dir: &Path) {
 /// answers for another period fails here.
 #[test]
 fn a_renamed_column_joins_under_its_stored_name_without_a_new_fetch() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/rename");
+    let fixture = common::fixtures().join("rename");
     let out_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-rename");
     std::fs::create_dir_all(&out_dir).expect("tmp dir");
     let read = |name: &str| -> Value {

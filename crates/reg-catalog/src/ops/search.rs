@@ -3,6 +3,7 @@
 
 use std::fmt::Write as _;
 
+use reg_core::label_key;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use serde_json::Value;
@@ -17,8 +18,9 @@ const TYPES: &[&str] = &["register", "table", "variable", "code", "document"];
 /// How deep a ranked list pages (`operations.toml`).
 const DEPTH: usize = 1000;
 
-/// The rank (rule 2) and its ties (rule 3).
-const ORDER: &str = "m.tier, m.rank, i.kind, i.sort_key";
+/// The rows named `q` (`?9`) first, then the rank (rule 2) and its ties (rule 3).
+const ORDER: &str =
+    "i.sort_key IN (SELECT value FROM json_each(?9)) DESC, m.tier, m.rank, i.kind, i.sort_key";
 
 // Keep the original corpus and its scores unchanged. Only description matches that
 // miss the primary index follow it, with base text retained for cross-field ANDs.
@@ -52,8 +54,9 @@ pub const OPERATIONS: &[Operation] = &[Operation {
     tool: Some("search"),
     description: "Search registers, tables, variables, codes and documents by text. A hit \
             matches every word of `q`; when nothing does, hits matching the most words come \
-            first. The order is rough: a variable with exactly that name can be far down, so \
-            narrow with `register` and `type`. For exact column names use `resolve`.",
+            first. Registers, tables and variables named exactly `q` (case and diacritics aside) come before \
+            all other hits; the rest of the order is rough, so narrow with `register` and \
+            `type`. For exact column names use `resolve`.",
     params: &[
         Param::required("q", Type::String),
         Param::optional("type", Type::Enum(TYPES)),
@@ -153,9 +156,11 @@ fn search(server: &Server, params: &Params) -> Result<Value, Error> {
     if let Some(tag) = params.get("tag") {
         require_tag(server, &conn, tag)?;
     }
-    let mut page = search_origin(server, params, &conn, "cursor", "reference")?;
+    let named = exact_names(server, params["q"])?;
+    let mut page = search_origin(server, params, &conn, "cursor", "reference", &named)?;
     if let Some(extra) = server.catalog.connect_holdings()? {
-        let supplemental = search_origin(server, params, &extra, "steward_cursor", "steward")?;
+        let supplemental =
+            search_origin(server, params, &extra, "steward_cursor", "steward", &named)?;
         page.steward = Some(StewardSearchPage {
             owner: server.catalog.steward().expect("admitted holdings").owner,
             items: supplemental.items,
@@ -199,6 +204,7 @@ fn search_origin(
     conn: &Connection,
     cursor_name: &str,
     origin: &str,
+    named: &str,
 ) -> Result<SearchPage, Error> {
     let terms = fts::terms(params["q"])?;
     let kind = params
@@ -282,7 +288,8 @@ fn search_origin(
             end,
             tag,
             sql_int(take + 1),
-            sql_int(offset)
+            sql_int(offset),
+            named
         ],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
     )?;
@@ -324,6 +331,72 @@ fn matching(
     terms.retain(|t| seen.insert(t.clone()));
     let json = serde_json::to_string(&terms).expect("terms serialize");
     Ok((ANY_MATCHES, json, terms.join(" OR ")))
+}
+
+/// The public ids, as a JSON array, of the registers, tables and variables named `q`
+/// (`same_names`), by the name a hit shows (`name_hits`): in steward mode an id the
+/// reference catalog defines goes by its reference name, never the overlay's.
+fn exact_names(server: &Server, q: &str) -> Result<String, Error> {
+    let terms = fts::terms(q)?;
+    if terms.is_empty() {
+        return Ok("[]".into());
+    }
+    // A term is `"tok"*`: without the stars, the phrase of the whole tokens. The builder
+    // puts an origin's name first in `label`, so the names to compare are those of the
+    // rows that start with it, in either origin; a row's `sort_key` is its public id.
+    let phrase = format!("label : ^ {}", terms.join(" + ").replace('*', ""));
+    let origins = server.catalog.origins()?;
+    let mut found: Vec<(refs::Named, String)> = Vec::new();
+    for conn in &origins {
+        found.extend(rows(
+            conn,
+            "SELECT i.kind, i.sort_key
+             FROM search s JOIN search_item i ON i.id = s.rowid
+             WHERE search MATCH ? AND i.kind IN ('register', 'table', 'variable')",
+            [&phrase],
+            |row| {
+                let kind = match row.get::<_, String>(0)?.as_str() {
+                    "register" => refs::Named::Register,
+                    "table" => refs::Named::Table,
+                    _ => refs::Named::Variable,
+                };
+                Ok((kind, row.get(1)?))
+            },
+        )?);
+    }
+    let shown = refs::names_in(&origins, found.iter().map(|(_, pid)| pid.as_str()))?;
+    let names: Vec<(&str, String)> = found
+        .iter()
+        .filter_map(|(kind, pid)| Some((pid.as_str(), shown.get(*kind, pid)?)))
+        .collect();
+    Ok(serde_json::to_string(&same_names(q, &names)?).expect("ids serialize"))
+}
+
+/// The ids of the `(id, name)` pairs whose name is `q` as search compares text: by the
+/// index tokenizer's case and diacritic fold (#2163, #2335), spacing aside. The tokenizer
+/// itself does the folding, here with punctuation and spaces as token characters, so that
+/// a whole name is one token and punctuation still tells names apart.
+fn same_names(q: &str, names: &[(&str, String)]) -> Result<Vec<String>, Error> {
+    let conn = Connection::open_in_memory()?;
+    conn.execute_batch(
+        "CREATE VIRTUAL TABLE shown USING fts5(
+           pid UNINDEXED, name,
+           tokenize = \"unicode61 remove_diacritics 2 categories 'L* M* N* Co P* S* Z*'\")",
+    )?;
+    let keys: Vec<(&str, String)> = names
+        .iter()
+        .map(|(pid, name)| (*pid, label_key(name)))
+        .collect();
+    conn.execute(
+        "INSERT INTO shown SELECT value ->> 0, value ->> 1 FROM json_each(?)",
+        [serde_json::to_string(&keys).expect("names serialize")],
+    )?;
+    Ok(rows(
+        &conn,
+        "SELECT pid FROM shown WHERE shown MATCH ?",
+        [format!("\"{}\"", label_key(q).replace('"', "\"\""))],
+        |row| row.get(0),
+    )?)
 }
 
 /// Count and page share all filters. In steward mode a register, table or variable

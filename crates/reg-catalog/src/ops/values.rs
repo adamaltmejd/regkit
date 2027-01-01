@@ -28,14 +28,16 @@ pub const OPERATIONS: &[Operation] = &[
         description: "Codes and labels. For a variable's codes give `ref` (the variable), with \
         `period` and `table` to narrow: the (code, label) rows of every list it uses there, \
         as one table per family of lists that are versions of one another, newest first, \
-        each with its years. A row applies through its family's `period`, or through its \
-        own where it has one. `used` says which table and column use a list where there \
-        are several, and `unlisted` the years with no code list (where it names a \
+        each with its `period`: when the variable is delivered with those lists, written \
+        as the `period` parameter is, in years, months (`2000-05,2000-11`), terms or dates. \
+        A row applies through its family's `period`, or through its own where it has one. \
+        `used` says which table and column use a list where there are several, and \
+        `unlisted` the periods with no code list (where it names a \
         `classification`, read that one). A family pages on its own: repeat the request \
         with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one \
         list's items: `parent` steps through a hierarchy one level at a time. `q` searches \
         codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without \
-        years. Or give `code` and `label` to find the value sets that hold that pair: \
+        periods. Or give `code` and `label` to find the value sets that hold that pair: \
         `label` is the exact label, and is left out only when the item has none. The \
         blank code is a code like any other. `compare` with `classification` lists the \
         codes added, removed and relabelled from the `compare` version to the \

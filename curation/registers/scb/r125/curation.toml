@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "situationen-pa-arbetsmarknaden-for-personer-med-funktionsnedsattning: Aux_Fodland where key = 'v6442' and type = 'decimal' and release = 'r19751'"
@@ -888,3 +887,9 @@ kind = "set"
 subject = "var:yrkesbenamning-huvud"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:uenr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'UENR'. Definition: 'UENR - individuella id-nr'"

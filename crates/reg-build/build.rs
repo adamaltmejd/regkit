@@ -9,11 +9,14 @@
 //! but a hashed source fails the build until it is listed in `EXTRA`. `reg-meta`, whose
 //! version a release stamps into `Cargo.lock`, is not in the closure, so the same sources
 //! at two release versions give one digest, and any change to a file the builder
-//! compiles gives another. A steward may reuse its holdings only while this digest and
-//! the base catalog's content are unchanged (`reg-build holdings --rebase`).
+//! compiles gives another.
 
 #[path = "lock_closure.rs"]
 mod lock_closure;
+/// `REG_SHOWN_VERSION`, for `--version`. Not hashed: a release version must not move the
+/// digest.
+#[path = "../reg-mock/build.rs"]
+mod shown_version;
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -27,6 +30,7 @@ use sha2::{Digest, Sha256};
 const EXTRA: [&str; 0] = [];
 
 fn main() {
+    shown_version::main();
     let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let root = normalize(&manifest_dir.join("../.."));
     let lock_path = root.join("Cargo.lock");

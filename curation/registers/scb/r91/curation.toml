@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:antal-imputerade-foretag-per-stratum-arbetare"
@@ -655,7 +654,6 @@ subject = "konjunkturstatistik-loner-for-privat-sektor: var:cfar-nummer"
 fields.row_key = true
 evidence = "Row key: cfar-nummer identifies a row: rows are workplaces of the sampled firms, and a workplace belongs to one firm, so the firm's orgnr is an attribute (maintainer ruling 2026-11-14; ambiguous-table review)."
 
-
 [[statement]]
 kind = "set"
 subject = "konjunkturstatistik-loner-for-privat-sektor: var:undersokningsmanad"
@@ -709,3 +707,9 @@ kind = "set"
 subject = "konjunkturstatistik-loner-for-privat-sektor: RESNI_2007 @2009-01-01..2009-12-31"
 fields = { sentinels = ["20101"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"

@@ -1,6 +1,6 @@
 {
   "data": {
-    "project": { "project_hash": "efcb681494931fb0dbbc5f0b811ac623c2881d3c0ce3f88abd3e5f36fe69e034" },
+    "project": { "project_hash": "@project_hash:../project_data.json" },
     "entries": [
       {
         "source": "par",
@@ -39,8 +39,9 @@
         "spelling": "DIA"
       }
     ],
+    "findings": [],
     "school_year_tables": [],
     "row_keys": []
   },
-  "meta": { "generation": "g1" }
+  "meta": { "api_version": "@api_version", "generation": "g1" }
 }

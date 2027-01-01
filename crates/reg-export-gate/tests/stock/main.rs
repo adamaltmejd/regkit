@@ -1,4 +1,6 @@
-//! The stock files, as `stock --out` writes them.
+//! The stock files the gates ship.
+
+mod tables;
 
 use std::path::Path;
 use std::process::Command;

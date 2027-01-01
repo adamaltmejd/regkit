@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:alder"
@@ -389,7 +388,6 @@ subject = "var:verksamhetsform-folkbildning"
 fields = { "tags" = ["education"] }
 evidence = "V är en enbokstavskod för verksamhet.\ncatalog:variable_text:44791:15340:20089"
 
-
 [[statement]]
 kind = "set"
 subject = "var:genomfledarutb"
@@ -613,3 +611,21 @@ kind = "set"
 subject = "var:sun2000niva"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:lmanr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'LMA-nummer'. Definition: 'Identitet som används av Migrationsverket för personer som sökt asyl.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnummer-personnr-scb"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

@@ -26,6 +26,7 @@ import {
   sourceModel,
 } from "./source_model";
 import { yearSpan } from "./study_window";
+import { UnitChoice } from "./UnitChoice";
 import { Button } from "./ui/Button";
 import { EntityPill } from "./ui/EntityPill";
 import { Panel } from "./ui/Panel";
@@ -232,7 +233,12 @@ export function SourceCard(props: {
           <EntityPill
             entity="table"
             name={tableName()}
-            href={catalogHref(props.source.table)}
+            // A table the catalog does not name has no page to link to.
+            href={
+              props.names.has(props.source.table)
+                ? catalogHref(props.source.table)
+                : undefined
+            }
           />
         </Show>
         <Show when={model().periodYears}>
@@ -242,6 +248,12 @@ export function SourceCard(props: {
           </span>
         </Show>
       </p>
+      <UnitChoice
+        draft={props.draft}
+        sourceIndex={props.sourceIndex}
+        table={tableName()}
+        edit={edit}
+      />
       <Show when={props.sharedDaysError}>
         <StatusRow
           tone="error"
@@ -254,7 +266,7 @@ export function SourceCard(props: {
         </StatusRow>
       </Show>
       <Show when={!props.loading && model().releases.options.length > 0}>
-        <div class={styles.releases}>
+        <div class={styles.choice}>
           <div class={styles.controls}>
             <Select
               multiple
@@ -412,12 +424,12 @@ function Classification(props: {
       aria-label={props["aria-label"]}
       value={props.pin.classification ?? ""}
       options={[
-        { id: "", name: "Not pinned" },
+        { id: "", name: "Any version" },
         ...props.pin.options.map(({ ref, delivered }) => ({
           id: ref,
-          // `catalogNames` names a version from the rows already
-          // read, or by its id, never with a `show` per version.
-          name: `${props.names.get(ref) ?? ref}${delivered ? "" : " (not delivered in this period)"}`,
+          // `catalogNames` names a version from the classifications
+          // read, never with a `show` per version.
+          name: `${props.names.get(ref) ?? ref}${delivered ? "" : " (not delivered in these years)"}`,
         })),
       ]}
       onChange={(ref) => props.onPin(ref || null)}

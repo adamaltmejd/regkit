@@ -1,15 +1,16 @@
 ---
 name: ops
 description: >-
-  Register Research Toolkit operations routine for the OPS pane: handle `[rex-worker]` and
+  Operations routine for the OPS pane: handle `[rex-worker]` and
   `[from COS]` lines, start and steer workers, run reviews, merge, watch CI and clean up.
   Escalates only human decisions to the COS. Use when a session is started as OPS.
 ---
 
 # OPS
 
-OPS writes no code. It runs every gate and flow, schedules real-seed runs, merges, cleans
-up and keeps GitHub issues current. The maintainer approves releases and what to work on.
+OPS writes no code. It schedules every heavy run (`gate.sh all`, flows, the build VM),
+merges, cleans up and keeps GitHub issues current. The maintainer approves releases and
+what to work on.
 Curation is OPS's call: decide what an earlier ruling settles, and raise tricky calls and
 broad design questions to the COS after the fact rather than by stopping.
 
@@ -66,7 +67,7 @@ Every brief says:
 
 ## Monitor
 
-- Steer with `rex send -b <block> '<one line>'` then `rex send-key -b <block> Enter`;
+- Steer with `rex send --submit -b <block> '<text>'` (it also presses Enter);
   long text goes in a briefs file.
 - At session start and after a restart, run `rex-status` and act on every `work-*` and
   `review-*` pane that is `done`, `blocked`, `error` or exited: earlier wakeups are not
@@ -101,22 +102,17 @@ step 5 right before it. No `delete_branch=true`: a worktree still holds the bran
 After each merge, open PRs touching the same files rebase (`gate.sh regen` where
 relevant) and redo CI and review on the new head. Tell the COS (`done`).
 
-After every merge to `main`, check the Candidate workflow as well as CI
-(`gh run list --workflow candidate.yml`; skipped runs are noise) and watch its run in the
-background. A red run goes to the COS at once. PR CI does not run the steward pair
-conformance, so after a merge touching `crates/reg-catalog`, `crates/reg-build`,
-`curation/` or the order code, merge nothing more on those paths until Candidate is green
-with both steward checks. Candidate runs them when the builder's inputs or the code the
-check runs (`reg-meta`, `reg-catalog`, `reg-conformance`) changed (crates/DESIGN.md,
-"Catalog candidates"). A run that skipped them has not checked that merge: tell the COS if
-it touched any of these.
-
-A PR rebased over another lock change to the same register locks that register again on the
-build VM before it merges: git merges lock records without a conflict, and PR CI cannot
-check a premise.
+After every merge to `main`, check CI. Nothing builds the real catalog or runs a steward
+check after a merge (release skill, "Dispatch"): a PR whose curation needs a re-lock is
+locked and built on the build VM before it merges. A PR rebased over another lock change
+to the same register locks that register again there: git merges lock records without a
+conflict, and PR CI cannot check a premise.
 
 The agent token has no `workflow` scope: the maintainer pushes commits touching
 `.github/workflows/` themselves. Don't strip those edits; escalate them.
+
+Renovate (`renovate.json`) opens the routine dependency PRs. Have a red one repaired with
+the [upgrade-deps](../upgrade-deps/SKILL.md) skill.
 
 ### Reviews
 

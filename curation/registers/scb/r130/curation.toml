@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:agrupp"
@@ -899,13 +898,11 @@ subject = "var:personalkategori"
 fields = { "description" = "Visar individens personalkategori." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar stavningen utan att ändra betydelsen.\ncatalog:variable_text:42858:9496:13879"
 
-
 [[statement]]
 kind = "set"
 subject = "var:sjuklon-1"
 fields = { "description" = "Sjuklön för första perioden." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar stavningen av perioden.\ncatalog:variable_text:42865:16801:17532"
-
 
 [[statement]]
 kind = "set"
@@ -1080,6 +1077,7 @@ kind = "set"
 subject = "var:manadslon"
 fields = { series_break = { at = "2011", text = "Från och med 2011 ingår även förmåner i månadslönebegreppet." } }
 evidence = "current-scb-inputs.zip/Timeseries.csv row=120\n\nCVID 291969 = slk 2011 column mlon; variable split at 2011 (manadslon-exkl-natura 1996-2010, manadslon from 2011). \"Från och med 2011\"."
+
 [[statement]]
 kind = "set"
 subject = "lonestrukturstatistik-kommuner: sjuk1 where key = 'v36036'"
@@ -1207,3 +1205,9 @@ kind = "set"
 subject = "var:yrkesuppgift"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

@@ -1,11 +1,9 @@
 ---
 name: code-cleanup
 description: >-
-  Register Research Toolkit whole-tree cleanup. Use when asked for a cleanup, YAGNI,
-  simplification or consolidation review, and before a release: audit every package for
-  dead code, duplication, wrong-altitude fixes and unmeasured cost, then land the
-  deletions one commit per module, handing anything that touches a load-bearing guard or
-  removes a feature to the maintainer.
+  Whole-tree audit for dead code, duplication and needless complexity, then landing the
+  deletions. Use when asked for a cleanup, YAGNI, simplification or consolidation review,
+  and before a release.
 ---
 
 # Code cleanup
@@ -28,10 +26,8 @@ git ls-files 'crates/*.rs' | xargs wc -l | tail -1
 git ls-files 'scripts/*.sh' 'reg_webapp/dev/*.sh' | xargs wc -l | tail -1
 ```
 
-Compare each suite's wall time with its budget in ARCHITECTURE.md → "Tiers". Rust:
-`cargo test --workspace`; its dependency check traces each direct dependency in a
-crate's `Cargo.toml` to a use in that crate's sources, tests, examples or `build.rs`
-(`rg`).
+Compare each suite's wall time with its budget in ARCHITECTURE.md → "Tiers", which says
+where the budgets apply.
 
 ## 1. Mechanical checks
 
@@ -122,11 +118,8 @@ each into one of three piles.
 ## 4. Land
 
 Edit directly, in an isolated worktree. One commit per module, the message naming what
-was removed. Before each push, run the gate steps CI runs for the touched module
-(`bash scripts/gate.sh <step>`): `lint` always, `g0` for `scripts/` and `crates/` (it
-includes `crates`), `rust` for `conformance/` and the Rust server, `frontend` plus
-`flows` for `reg_webapp/frontend` and `reg_webapp/dev`, and `r` for the R packages
-(or narrow by hand with `Rscript -e 'testthat::test_dir("<pkg>/tests/testthat")'`). For
+was removed. Before each push, run `bash scripts/gate.sh lint` and the gate steps
+AGENTS.md → "Lint and test" lists for the touched module (`flows` waits for a go). For
 the edge worker, run
 `bunx wrangler@<pin> deploy --dry-run --config reg_webapp/edge/wrangler.jsonc`, with the
 wrangler pin `.github/workflows/container-build.yml` and `steward-deploy.yml` deploy

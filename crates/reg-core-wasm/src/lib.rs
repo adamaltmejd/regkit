@@ -6,7 +6,7 @@
 //! importer is `reg_webapp/frontend/src/lib/reg_core.ts`.
 
 use reg_core::project::{SCHEMA_VERSION, SourcePeriod, StudyWindow, check};
-use reg_core::{Interval, IssueLevel, ValidationIssue, ValidationResult};
+use reg_core::{Fqid, Interval, IssueLevel, ValidationIssue, ValidationResult};
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -23,6 +23,21 @@ pub fn project_schema_version() -> String {
 #[must_use]
 pub fn fold_identity(s: &str) -> String {
     reg_core::fold_identity(s)
+}
+
+/// Whether `s` is, by the FQID grammar (`reg_core::Fqid`), the id of a register or of a
+/// table or variable in one: what the SPA may ask the catalog to name.
+#[wasm_bindgen]
+#[must_use]
+pub fn is_register_fqid(s: &str) -> bool {
+    matches!(s.parse(), Ok(Fqid::Register { .. } | Fqid::Variable { .. }))
+}
+
+/// Whether `s` is an FQID of any kind (`reg_core::Fqid`).
+#[wasm_bindgen]
+#[must_use]
+pub fn is_fqid(s: &str) -> bool {
+    s.parse::<Fqid>().is_ok()
 }
 
 /// `reg_core::project::check` over JSON text, as the `{ok, issues}` JSON the server's

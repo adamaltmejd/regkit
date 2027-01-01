@@ -17,6 +17,14 @@ export interface DeliveryColumn {
   years?: string;
 }
 
+/** Whether a row identifier is a personal identity number, by the catalog's
+ * naming of identifiers: the variable is `personnr`, or `personnr-` and whose
+ * it is. A serial number (`lopnr`) and a firm's or workplace's id are not. */
+export function isPersonNumber(column: DeliveryColumn): boolean {
+  const name = column.variable.slice(column.variable.lastIndexOf("/") + 1);
+  return name === "personnr" || name.startsWith("personnr-");
+}
+
 interface Named {
   key: string;
   name: string;

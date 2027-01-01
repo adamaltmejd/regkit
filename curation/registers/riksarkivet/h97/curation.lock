@@ -41,6 +41,7 @@
 "21b287b377bbd9df32b40083d2db25405dfa6abaed73417101f98b2cfcef5957":{"objects":[],"subjects":{"count":1,"identities_sha256":"49b284cc95294ba8f58d1c674ae39bd0f4abd8bef280fe9925b9695a7c03e53e","variable":"antal-arskurser-for-amnet"}},
 "2368d5fbcff45ce3a1855b8bc9f48e1d1ceb2ea0768f5744635e8db646ca7770":{"objects":[],"subjects":{"count":1,"identities_sha256":"1ca6eed857e6cc846b92235b391191e4b70b1d71fed6339562db445b8ff4029d","variable":"utbildningsort"}},
 "23e6eafde857843a58018691b1b8ce0547599faeb7d929e6a4ab3fc8002a8e71":{"objects":[],"subjects":{"count":1,"identities_sha256":"227708c578fdaddc6b23c75964e01a4678828a3041c283f3bb5ef33827adae4c","variable":"utbildningsland"}},
+"259c0317de50568733fd01eb7109f1f24735cd7b6673b27f10f2a1ab15be95c1":{"objects":[],"subjects":{"count":12,"identities_sha256":"c5d1f21d5e2d0b34dc5bd80d39363227f863fad4c46e86b4d2bee4a9d20d7a01","variable":"personnr"}},
 "25aa921c34d59aff16a59de507267cc7b7108d8e5f7a5f326628fda39d63c11c":{"objects":[],"subjects":{"count":1,"identities_sha256":"703d3968c7611cc83d987ecf7161387ab099fb276f77eb65dc4ac59f0c5b18e7","variable":"intern-studievagskod"}},
 "26dccecb799074dc319260dce2c4eabd56a2bd88afc1751ba586247a8adb7d38":{"objects":[],"subjects":{"count":1,"identities_sha256":"10992c2ca708ca67973ea348c28cba1e1dfd77d0e736bb5bd17e810a83ef78a4","variable":"manader-med-godkand-ale"}},
 "2a0e1b33fdae32b37630af88e511873d8b5ca936465877455116900aa89ba9b4":{"objects":[],"subjects":{"count":1,"identities_sha256":"f472fbd65973d23a4809845eb13c40b1f42a2a79fbec80cc820792e9caeb5be1","variable":"ovrig-utbildning"}},

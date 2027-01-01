@@ -173,7 +173,7 @@ export function BrowseTree(props: {
       data-browse-column="registers"
     >
       <div class={styles.header}>
-        <span class="micro-label">Providers</span>
+        <span class="micro-label">Data holders</span>
       </div>
       <div ref={box} class={styles.scroller} onFocusIn={onFocusIn}>
         <Show
@@ -188,15 +188,15 @@ export function BrowseTree(props: {
             when={root().value !== null}
             fallback={
               <StatusRow tone="error" live="alert" class={styles.error}>
-                The provider list did not load. Reload the page to try again.
+                The data holders did not load. Reload the page to try again.
               </StatusRow>
             }
           >
             <Tree
               aria-label={
                 families().value?.length
-                  ? "Providers and classifications"
-                  : "Providers"
+                  ? "Data holders and classifications"
+                  : "Data holders"
               }
               class={styles.tree}
               items={items()}

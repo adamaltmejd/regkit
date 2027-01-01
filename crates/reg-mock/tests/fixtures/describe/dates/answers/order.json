@@ -1,6 +1,6 @@
 {
   "data": {
-    "project": { "project_hash": "e817edcc38fdd14fd5dbe9e5bd21c43d68d63354ab88be1f1360ee12d0f5f6b7" },
+    "project": { "project_hash": "@project_hash:../project.json" },
     "entries": [
       {
         "source": "kurs",
@@ -21,7 +21,8 @@
         "columns": [{ "variable": "scb/komvux/personnr", "spelling": "PersonNr" }]
       }
     ],
+    "findings": [],
     "school_year_tables": []
   },
-  "meta": { "generation": "g1" }
+  "meta": { "api_version": "@api_version", "generation": "g1" }
 }

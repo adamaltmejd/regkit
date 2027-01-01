@@ -1,6 +1,6 @@
 {
   "data": {
-    "project": { "project_hash": "a12f9c40edafedffe7014017b71202ee303098a04dd8428177fa67cef8471756" },
+    "project": { "project_hash": "@project_hash:../project_ok.json" },
     "entries": [
       {
         "source": "lisa",
@@ -21,6 +21,7 @@
         "spelling": "Start"
       }
     ],
+    "findings": [],
     "school_year_tables": [],
     "row_keys": [
       {
@@ -34,5 +35,5 @@
       }
     ]
   },
-  "meta": { "generation": "g1" }
+  "meta": { "api_version": "@api_version", "generation": "g1" }
 }

@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:alder"
@@ -668,3 +667,9 @@ kind = "set"
 subject = "lonestrukturstatistik-hela-ekonomin: sni2007 @2009-01-01..2009-12-31"
 fields = { sentinels = ["75112", "80301"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

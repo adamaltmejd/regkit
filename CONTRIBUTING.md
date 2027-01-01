@@ -16,9 +16,9 @@ cargo install cargo-machete --locked
 ## Testing
 
 ```bash
-bash scripts/gate.sh all   # the full gate before a PR
-bash scripts/gate.sh rust  # build, determinism, conformance, release and runner suites
 cargo test --workspace     # the crates
+bash scripts/gate.sh rust  # build, determinism, conformance, release and runner suites
+bash scripts/gate.sh all   # everything CI runs; heavy, not needed before a PR
 ```
 
 Conformance checks on a real artifact run only with
@@ -26,7 +26,9 @@ Conformance checks on a real artifact run only with
 `conformance/README.md`).
 
 There are no git hooks: CI (`ci.yml`) runs the gate on every PR to main, and we merge
-only on green (GitHub does not enforce it). Run the relevant steps locally before pushing.
+only on green (GitHub does not enforce it). Before pushing, run the step for what you
+changed, once: `AGENTS.md`, "Lint and test", lists them. An agent runs `all` and `flows`
+only with a go (`AGENTS.md`, "Working").
 
 ## Linting
 
@@ -34,6 +36,11 @@ only on green (GitHub does not enforce it). Run the relevant steps locally befor
 bash scripts/gate.sh lint   # shellcheck
 cargo fmt --all             # fix Rust formatting
 ```
+
+## A new data provider
+
+[`crates/reg-readers/NEW-PROVIDER.md`](crates/reg-readers/NEW-PROVIDER.md) describes the
+CSV files a provider without a machine-readable export fills in, and how to take them in.
 
 ## Releasing
 

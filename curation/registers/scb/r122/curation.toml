@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "assert"
 subject = "aku-januari-2021: COVIDA @2021,2022"
@@ -17734,6 +17733,7 @@ kind = "set"
 subject = "var:hogsta-utb-ej-utbreg"
 fields = { "label" = "Högsta avslutade utbildning (enkätfråga)", "description" = "Högsta avslutade utbildningsnivå enligt enkätfrågan \"Vilken är din högsta avslutade utbildning?\". Gäller personer som inte studerar aktivt och, 2013–2020, även personer som studerar aktivt." }
 evidence = "Maintainer ruling 2026-11-14: variants of one concept for different row kinds are merged and the variable carries a label and description covering both kinds.\nVarId 30145 (\"ej i utbildningsregistret\") and VarId 30146 (\"aktivt studerande\") are both documented under UTB61524 in 2013-2020 with the same question."
+
 [[statement]]
 kind = "set"
 subject = "aku-april-2005-dec-2020: grad where key = 'v31220'"
@@ -19730,3 +19730,15 @@ kind = "set"
 subject = "aku-januari-2021: UarbSNI2007_1 @2021-01-01..2026-12-31"
 fields = { sentinels = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-urval"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Urvalspersonens personnummer'. Definition: 'SCB:s register över totalbefolkn. (RTB)'"

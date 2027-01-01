@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "panelurval-befolkningen: carb03"
@@ -19800,6 +19799,7 @@ kind = "set"
 subject = "var:identitetsnummer-hushall"
 fields = { series_break = { at = "1998", text = "1998 och framåt gäller familjebegrepp enligt RTB. Tidigare används familjebegreppet taxeringshushåll" } }
 evidence = "current-scb-inputs.zip/Timeseries.csv row=96\n\nCVID 13906 = linda 2004 column BIDNRF, ledger \"BIDNRF @ 2000-01-01\" (1993-2004, taxeringshushåll-based). \"1998 och framåt\"."
+
 [[statement]]
 kind = "link"
 subject = "var:cbrutto"
@@ -20583,3 +20583,15 @@ kind = "set"
 subject = "tillaggsurval-utrikesfodda-taxeringshushall: MAKEBOST @1991-01-01..1991-12-31"
 fields = { sentinels = ["99"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "punktskatter-for-energi: v701_34"
@@ -94212,6 +94211,7 @@ kind = "set"
 subject = "var:forbrukad-mangd-el"
 fields = { "description" = "Förbrukad mängd el, i kilowattimmar, i ansökningar om återbetalning för industri och för vattenbruk." }
 evidence = "Maintainer 2026-11-14: variants of one concept for different row kinds are placed under one variable; the description covers every variant merged into this variable. Source: SCB Registerinformation, the operational definitions of VarId 25874 and VarId 39787 on ELFORBMNG in 2018-2023 read \"Avser återbetalningsansökan för industri, el\" and \"... för vattenbruk, el\", both in kilowatt hours."
+
 [[statement]]
 kind = "link"
 subject = "var:l26"
@@ -122680,3 +122680,45 @@ kind = "set"
 subject = "individtabeller: BKUNGR @2003-01-01..2003-12-31"
 fields = { sentinels = ["72201"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "var:bidnr"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagets id-nummer'. Definition: 'Företagets id-nummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:foretagets-id-nummer"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagets id-nummer'. Operational definition: 'Identitetsnummer för företaget'"
+
+[[statement]]
+kind = "set"
+subject = "var:handelsbolagets-organisationsnummer"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Handelsbolagets organisationsnummer'. Definition: 'Det handelsbolags organisationsnummer som den skattskyldige har andel i.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr-2"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr-bolag"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

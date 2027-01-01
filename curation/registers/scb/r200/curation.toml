@@ -12391,3 +12391,15 @@ kind = "set"
 subject = "var:kraftstationens-namn"
 fields.identifier = true
 evidence = "Identifier: Kraftstationens namn names a plant or power station (maintainer ruling 2026-11-28, #2677: energy and wood-fuel plant and power-station names are identifiers; flag-more only). Provider definition: \"Kraftstationens namn\""
+
+[[statement]]
+kind = "set"
+subject = "var:foretagets-id-nummer"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagets id-nummer'. Definition: 'Företagets id-nummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:orgnr"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer'. Definition: 'Myndighetens eller företagets organisationsnummer.'"

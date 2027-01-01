@@ -51,7 +51,11 @@ fn every_branch_gets_the_one_store() {
     git(&dir, &["branch", "agent/b"]);
     server.push(&dir, "agent/a");
     server.push(&dir, "agent/b");
-    let a = run(&server, "agent/a", "cache `main`, no earlier run");
+    let a = run(
+        &server,
+        "agent/a",
+        "cache <code>main</code>, no earlier run",
+    );
     let b = run(&server, "agent/b", "last used by agent/a (run 1)");
     assert_eq!(agent_status(&server, b)["cache"], used("agent/a", a));
     server.push(&dir, ":agent/a");
@@ -92,7 +96,11 @@ fn a_cache_named_at_submit_outlives_the_start() {
 
     let refused = submit("../main");
     assert_eq!(refused.status.code(), Some(1), "{refused:?}");
-    assert_eq!(refused.stderr, b"reg-run: refused: bad_cache\n");
+    assert_eq!(
+        String::from_utf8_lossy(&refused.stderr),
+        "reg-run: refused: bad_cache: a cache name is lowercase letters, digits and single \
+         hyphens, and starts with a letter\n"
+    );
     assert!(
         !server.run_dir(1).exists(),
         "a refused submission left a run"
@@ -381,5 +389,8 @@ fn a_store_is_deleted_only_as_a_human_confirmed_it() {
     assert!(stores.join(".gone-backup/kept").is_file());
     let next = submit_with(&server, None);
     let start = page(&format!("/runs/{next}/start"));
-    assert!(start.contains("cache `main`, no earlier run"), "{start}");
+    assert!(
+        start.contains("cache <code>main</code>, no earlier run"),
+        "{start}"
+    );
 }

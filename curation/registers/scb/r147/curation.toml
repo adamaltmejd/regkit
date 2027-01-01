@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "godselmedelsanvandning-2016: storan"
@@ -659,7 +658,6 @@ subject = "var:wkout-strl"
 fields = { "tags" = ["methods"] }
 evidence = "Id:ts angivna indelning stämmer bara med en av perioderna.\ncatalog:variable_text:21640:17713:18078\ncatalog:variable_text:21640:18809:19174"
 
-
 [[statement]]
 kind = "set"
 subject = "var:djurid"
@@ -846,3 +844,9 @@ kind = "set"
 subject = "var:lan"
 fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2009, lkf/lkf2011, lkf/lkf2013, lkf/lkf2015, lkf/lkf2018, lkf/lkf2022)."
+
+[[statement]]
+kind = "set"
+subject = "var:foretagsidentitet"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagsidentitet'. Definition: 'Kod som identifierar ett företag i undersökningen.'"

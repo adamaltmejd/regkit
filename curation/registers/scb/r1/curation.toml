@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "assert"
 subject = "arbetsstalleenheter: jurform @2015..2022"
@@ -1643,3 +1642,27 @@ kind = "set"
 subject = "juridiska-enheter: KommunSate @1999-01-01..1999-12-31"
 fields = { sentinels = ["1483"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:lokal-verksamhetsenhetsnummer"
+fields.identifies = "activity-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Lokal verksamhetsenhetsnummer'. Definition: 'Identitetsbegrepp för lokal verksamhetsenhet. Lokal verksamhetsenhet skapas genom en geografiskt uppdelning av en verksamhetsenhet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:verksamhetsenhetens-identitetsnummer"
+fields.identifies = "activity-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Verksamhetsenhetens identitetsnummer'. Definition: 'Identitetsbegrepp för verksamhetsenhet. Verksamhetsenhet är en uppdelning av företagsenheten baserad på näringsgren.'"

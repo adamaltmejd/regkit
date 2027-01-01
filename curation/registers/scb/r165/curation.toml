@@ -3726,3 +3726,9 @@ kind = "set"
 subject = "var:lopnr"
 fields.identifier = true
 evidence = "Identifier: Löpnummer identifies the sampled firm (provider operational definition: \"Löpnumren används internt vid enkätutskick och avbockning etc. Löpnummer kan ha mellan 2 och 5 positioner och sätts i samband med urvalsdragningen.\") (maintainer ruling 2026-11-28, #2677: a bare Löpnummer with the unit unstated is an identifier unless it is a plain row number; flag-more only)."
+
+[[statement]]
+kind = "set"
+subject = "var:orgnr"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer'. Definition: 'Myndighetens eller företagets organisationsnummer.'"

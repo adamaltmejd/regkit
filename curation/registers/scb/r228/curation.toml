@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:ackumulerad-studieskuld"
@@ -2884,3 +2883,15 @@ kind = "set"
 subject = "var:kommun-smahus-eget-hem-pa-lantbruksfastighet"
 fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:identitetsnummer-hink-hushall"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Identitetsnummer för hink-hushåll'. Definition: 'Identitetsnummer för hink-hushåll. Ett HINK-hushåll kan ha följande sammansättning: 1. Två vuxna (gifta/sammanboende/registrerade partnerskap) samt deras eventuella barn under 18 år. 2. En vuxen med eventuella barn under 18 år.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

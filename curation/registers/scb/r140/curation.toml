@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:agkat"
@@ -695,3 +694,9 @@ kind = "set"
 subject = "var:lan"
 fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:taxeringsid"
+fields.identifies = "assessment-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Taxeringsid'. Definition: 'Taxeringsid'"

@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "november: region where key = 'v14850' and type = 'decimal' and release = 'r11486'"
@@ -2922,3 +2921,9 @@ kind = "set"
 subject = "var:yrke-huvudsakliga-sysselsattningen"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:uppgiftslamnarens-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Uppgiftslämnarens personnummer'. Definition: 'Uppgiftslämnarens personnummer'"

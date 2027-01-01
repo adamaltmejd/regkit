@@ -392,8 +392,7 @@ never leave the server.
   point at the original: they read its files, and are built again when those change or
   go.
 - **The old per-branch folders** (`<state>/caches/`, through 0.121.0) are never read or
-  written again, so none is taken for a cache; a human moves the one to keep
-  (`plugins/regkit/UPGRADING.md`).
+  written again, so none is taken for a cache.
 
 **The stores page and cleanup** (maintainer, 2026-12-23). `/projects/<project>/stores`,
 on the human socket, lists each store: a folder under `stores/<project>/` with a cache
@@ -750,7 +749,8 @@ cell key, and a small cell never refuses a run.
 - **The schema and policy files come from the server config,** never from the commit.
   The config names each per project, with no default: a **stock** file by its name
   (`policy = "aggregates-min10"`), one of the files the pinned gate ships ("The gate
-  pin"), or a hand-written file by its absolute **path**. Stock files are the
+  pin"), or a file by its absolute **path**: a hand-written policy, or a schema holding the
+  shipped table file's bytes, the only one the gate reads. Stock files are the
   toolkit's, so a schema or policy release reaches a server with its gate, by `reg-run
   update`, with no hand copy and no config edit; a path is the admin's own file
   (maintainer, 2026-12-18, plan `gate-files`, Q2 to Q5). A config that names a stock
@@ -1018,7 +1018,14 @@ app in `reg_webapp/frontend` built at release and embedded, after it).
   does not stop: a minimum, a maximum or a percentile outside `quantiles.parquet`, a small
   share or an exact count given as a statistic (`small_share` misses a percentage), a
   weighted quantile whose weight sits on a few persons, and a Total row whose shown groups
-  leave one out. The review page lists these.
+  leave one out. The rest of the MONA checklist (the `research` skill's
+  `references/mona-review.md`) holds here too: the pairs of statistics that give a group's
+  exact size, the groups behind a regression term, a household's or workplace's mean without
+  its number of units, one small group across many tables, a changed figure beside its
+  earlier value, a new key epoch since the last approved release (which the page does not
+  show), what `balanced_panel`, `cell_key_zero` and each of the pipeline's flags mean, and
+  no approval while a warned step's cause is unknown. The review page lists all of
+  these, and a change to one checklist is made in the other.
 - **It never shows** staging, true figures or cell keys. The page is viewed on the
   reviewer's laptop, where browser extensions and in-browser AI can read it, so no view
   and no command reveals a true figure, and the render takes no staging; a human with
@@ -1137,9 +1144,8 @@ it. Per-agent tokens come with a server several people's agents share.
 The agent socket has no page or approval. It refuses any request that carries an Origin
 or a Host that is not loopback, so the agent route must present a loopback address.
 
-**The agent API** is a committed contract, like `reg-meta`'s OpenAPI snapshot
-(`openapi.json` in the crate, a snapshot test). Its types and OpenAPI document are
-`src/api.rs` (`scripts/gate.sh regen` blesses the file); request → answer goldens are
+**The agent API** is a committed contract: its routes are the table below, its request
+and answer types `src/api.rs`, and its request → answer goldens
 `tests/runner/agent_api.json`. A malformed run id or `wait` answers a fixed code, never
 the framework's text:
 
@@ -1157,7 +1163,11 @@ the framework's text:
 notification if many agents wait).
 
 Before approval `/release` serves no package: a fixed refusal. Errors are fixed codes,
-never text from a run.
+never text from a run, as `{"error": <code>}`: `bad_request`, `bad_host`, `bad_origin`,
+`unknown_project`, `unknown_run`, `over_budget`, `bad_cache`, `not_your_run`,
+`not_cancellable`, `not_approved`, `package_mismatch`, `runner_error` or
+`version_mismatch`; and from `/git/` alone, `too_large` (413) for a request body over its
+cap.
 
 **Cancel** only stops work and grants nothing, so it does not touch start approval,
 which only a human gives (#2955). An agent cancels only a run submitted on the agent
@@ -1243,7 +1253,8 @@ git and CLI ("Sessions" below; maintainer ruling 2026-12-18). There is no runner
 `Accept`; the CLI gets the status there): the run's job, project, commit, branch and
 submitter, the job's message and an exit code other than 0, its cache ("Caches") with
 its path on the server, which nothing on the agent socket gives, a link to the project's
-stores (the run list links them too), each status it has had
+stores (the run list links them too), one line with a link to the decision the run waits
+for (its start, or its review unless another gate gated it), each status it has had
 with its time (UTC), links to the start's diff, the
 review, a refusal's gate findings, the note to the agent as one section (on a final
 run that is not approved), and a link to the logs (the raw-log route, plain text) with
@@ -1300,8 +1311,9 @@ One **laptop session** per `connect` run (maintainer ruling 2026-12-18).
   `session new <laptop id> connect` on it, once per run: so at the human's login and
   touch. A reconnect never mints; it keeps the run's tokens. The answer is the session
   id (not a secret; `connect` keeps it in memory) and two 256-bit tokens, human and
-  git. A second `connect` to the same server on the laptop refuses at the lock, before
-  it mints, so it never ends the live session.
+  git. A second `connect` to the same server on the laptop refuses at the lock, naming the
+  holder's process id (kept in the lock file), before it mints, so it never ends the live
+  session.
 - **`serve` alone owns sessions**, in `<state>/sessions.json` (0600, written by temp
   file and rename): per session its id, laptop id, kind (`connect` or `packages`),
   creation time, its tokens' SHA-256 and its browser sessions' SHA-256, never a token,
@@ -1519,8 +1531,9 @@ so. It prints one line when it starts retrying.
 (which file, where the server takes it from, both SHA-256s or both versions, which side is
 behind and what to do: re-pin `runner.toml` `[gate]`, or `reg-run update <server>`); for `env_missing`, that the lockfile
 changed or no environment is built yet, and `reg-run packages <server> <project> <ref>`
-then a new submission (#2953). One function, `project::explain`, gives both texts to all
-three, each printed as a `<status>:` line (`wait` has no project or ref in the status
+then a new submission (#2953); for `ref_not_found`, to push the branch to the runner; for
+`job_not_found`, to fix `runner.toml` at that commit and push. One function,
+`project::explain`, gives the four texts to all three, each printed as a `<status>:` line (`wait` has no project or ref in the status
 answer, so it prints them as placeholders).
 
 **`reg-run connect <server>`** reads the ssh host from the laptop's own config, never
@@ -1540,10 +1553,16 @@ It says it is connected only once the runner answers through the tunnel: the UI'
 named), the `reg-run remote` command while the working folder has no remote named after
 the server, and the agent route (trial round 4: four lines became two or three). Every 30
 seconds it reads the human socket's `GET /runs` (the runs that need a human) and says so
-once per run and status. It stops promptly on SIGINT, SIGTERM or SIGHUP (a launchd stop or
-a logout signals `connect` alone, not the terminal's group): no wait of it is longer than a
-few seconds, and it stops its ssh children whenever it exits, on a signal, an error or a
-panic.
+once per run and status. It stops on SIGINT, SIGTERM or SIGHUP (a launchd stop or a
+logout signals `connect` alone, not the terminal's group), and kills its ssh children and
+removes its token file and login page whenever it exits, on a signal, an error or a panic.
+A signal only sets a flag the steps look at, and some cannot: a write to a terminal or
+pipe that takes no more, the browser's opener, a system call that hangs. So a signal thread
+ends the process itself 7 s after the first signal, or at a Ctrl-C after it: ssh groups
+killed, both files removed, no destructor run. A session not ended by then ends at the
+next `connect`. The wait for ssh's stderr to close is bounded (500 ms), since a process
+that left ssh's group, one that daemonized, can hold it for good. Nothing in the process
+helps while it is stopped (Ctrl-Z): its signals wait for `SIGCONT`.
 
 **A connection that stays up** (trial item U2, maintainer 2026-12-17). Before, a network
 change cost about 50 seconds of refused requests and a new login: ssh's keepalive took
@@ -1883,7 +1902,10 @@ rename; the lock and the temporary file live in that folder, which a project's
 - it prints the status the server would give as its last stdout line and exits 0 for
   `awaiting_review` and `finished`, 10 for any other status, 2 when it cannot start; the job's and the
   gate's output show on the terminal (it is mock), and the gate folder is kept in the
-  system's temporary folder, its path on stderr;
+  system's temporary folder, its path on stderr. The gate writes a refusal's findings only to
+  its report, so `local` prints each as a `finding:` line, as `wait` prints a server run's.
+  They are the report's own, not the server's checked relay (`gate::relay`, "A refusal's
+  findings"), which stays the only way a server run's findings reach the agent;
 - `validate` and the job get the environment the server gives (`engine::base_env`):
   nothing of the caller's but `PATH` (the server's is its config's) and the locale,
   `HOME` and `TMPDIR` in the run's scratch folder, and `REG_CPUS` (trial, 2026-12-15:
@@ -2474,7 +2496,7 @@ real gate.
 
 - **Status sequences:** a `runner.toml` plus a fake job (exits with a given code, or
   writes a given staging folder) gives an expected status sequence, as data.
-- **Agent API goldens:** request → response files, plus the OpenAPI snapshot.
+- **Agent API goldens:** request → response files.
 - **Stock files:** the harness's project `p` names the stock schema and policy, so every
   status sequence runs through `gate pin`'s extraction and stock resolution against the
   real workspace gate; the expected bytes are `reg_export_gate/schemas/`, the source

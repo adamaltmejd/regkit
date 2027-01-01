@@ -480,3 +480,9 @@ kind = "set"
 subject = "var:beslutsdatum-atb-anvandningsdatum"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Dental care date (\"FKs beslutsdatum eller ATB användningsdatum\"). Socialstyrelsen states no sensitivity."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Patientens personnummer'"

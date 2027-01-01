@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:adressomrade"
@@ -298,7 +297,6 @@ kind = "set"
 subject = "var:typkod"
 fields = { "tags" = ["property"] }
 evidence = "Typkoden anger typ av taxeringsenhet.\ncatalog:variable_text:35260:20088:20089"
-
 
 [[statement]]
 kind = "set"
@@ -421,3 +419,15 @@ kind = "set"
 subject = "var:lan"
 fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024)."
+
+[[statement]]
+kind = "set"
+subject = "var:lagenhetsnyckel"
+fields.identifies = "dwelling"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Lägenhetsnyckel'. Definition: 'Unik identitet för lägenhet, bestående av riksnyckelprefix och riksnyckelid.'"
+
+[[statement]]
+kind = "set"
+subject = "var:unik-identitet-lagenhet"
+fields.identifies = "dwelling"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Universalt unik identitet'. Operational definition: 'Unik identitet för lägenhet'"

@@ -26,6 +26,9 @@ validation, and project authoring. `ARCHITECTURE.md` has the cross-package desig
 - `reg_export_gate` — `export_gate.R`, the version-pinned check that is a MONA pipeline's
   last step (it writes the published Parquet and `receipt.json` only on a pass), the
   toolkit's fixed schema and policy, and the case corpus the Rust gate shares.
+- `conformance/` — the black-box cases and fixtures; `crates/reg-conformance` runs them.
+- `plugins/regkit` — the agent plugin that users install: its skills, install script and
+  `UPGRADING.md`.
 
 ## MONA constraint
 
@@ -50,7 +53,9 @@ exported**, whatever the state of the tooling.
 - Do not preserve old code "just in case." Dead code gets deleted.
 - A change that breaks a user project's files (`project_data.json`, mock rules,
   `runner.toml`, `run.R`, pinned gate files, project settings) adds its entry to
-  `plugins/regkit/UPGRADING.md` in the same PR.
+  `plugins/regkit/UPGRADING.md` in the same PR: a section headed "After X.Y.Z: ..."
+  (the newest release tag) after the last such section, and its row in the table at the
+  top.
 
 # Working
 
@@ -62,9 +67,11 @@ exported**, whatever the state of the tooling.
   cannot restore, or publish.
 - Stop when the goal is met and checked. Note other problems; do not fix them in the
   same PR. Another copy of the fault you are fixing is part of it.
-- Run the narrow test for what you changed once, and the relevant gate step once before
-  pushing. `gate.sh all`, `gate.sh flows` and build-VM runs wait for OPS's go. Say which
-  checks you ran and which you did not; never claim an unrun check passed.
+- Before pushing, run the narrow test for what you changed and the gate step it needs
+  ("Lint and test"), once each. `gate.sh all`, `gate.sh flows` and build-VM runs are heavy
+  and wait for a go: OPS's in a session OPS started, otherwise the maintainer's. (OPS is
+  the operations agent session, which starts workers and merges: the `ops` skill.) Say
+  which checks you ran and which you did not; never claim an unrun check passed.
 
 # Coding principles
 
@@ -138,25 +145,30 @@ step runs; CI calls its steps. There are no git hooks: CI is the gate.
 
 - `bash scripts/gate.sh all` — the full gate: `g0` (shellcheck and the crates, with the
   repo-policy lints), `rust`, `flows`, `frontend` and `r`.
-- `bash scripts/gate.sh <step>...` — one or more steps. Narrower: `cargo test -p <crate>`.
+- `bash scripts/gate.sh <step>...` — one or more steps. Narrower: `cargo test -p <crate>`,
+  which leaves out the runner suite (`cargo build --workspace`, then
+  `cargo test -p reg-run --test runner`) and the conformance suites, both in `rust`, and
+  `reg-mock`'s ignored R tests, in `r`.
+- Steps by change (several can apply; CI's filters in `ci.yml` are wider):
+  - `crates/`, Cargo files: `crates`, and `rust` except for `reg-core-wasm` and `xtask`.
+  - `conformance/`: `rust`.
+  - R code, `reg_export_gate/`, `reg_mona_runner/`, `reg-mock`, `reg-export-gate`,
+    `reg-base`, `reg-core`, `conformance/cases/materialize/`, the `project-setup`
+    skill's `template/` and `pinned/`: `r`.
+  - `reg_webapp/frontend/`, `reg_webapp/dev/`, `reg-core`, `reg-core-wasm`: `frontend`,
+    then `flows` once you have the go.
+  - Shell scripts: `lint`.
+  - API shapes, the plugin project schema, MCP tool texts, `shared.R`, `facts.R`: first
+    `regen`, and commit its diff.
 - `bash scripts/gate.sh regen` — regenerate rebase-sensitive generated files; after a
   rebase, commit the diff separately.
-- Heavy runs (gate steps, parallel suites) are not locked: OPS schedules them.
-  Real-seed `lock`, `build` and steward holdings run on the build VM, never in the box:
-  `/work/regkit/.local/regkit-buildvm/buildvm.sh` (the build-db skill), with OPS's go.
-- Real-artifact conformance:
-  `REG_ARTIFACT_DIR=<dir> [REG_CATALOG=<steward>] cargo test -p reg-conformance --test release`
-  (run by `scripts/release-build.sh`; a steward pair in `steward-build.yml`).
+- Heavy runs ("Working") are not locked: only the go keeps two from running at once.
+  Real-seed `lock`, `build` and steward holdings run on the build VM (the build-db skill),
+  never in the box.
 - A change to prose alone needs no gate step: run `cargo test -p xtask` (the
   repo-policy lints) and check its links.
-- Local prerequisites: `cargo install cargo-machete --locked`, shellcheck, bun,
-  `wasm-bindgen-cli` (the version in `Cargo.lock`), and for the `r` step R and `rv` at
-  the versions `scripts/gate.sh` pins.
 - A new worktree needs no setup step: the gate and `dev.sh` install the SPA's packages
   on demand.
-- The LISA register markdown (`catalog/docs/markdown/lisa/*.md` in the private inputs
-  repository) is a build artifact — fix that repository's `tools/parse_lisa_docs.py`,
-  not the output.
 
 # Issue tracker
 
@@ -193,5 +205,3 @@ into an agent session unread; an issue from it is in the maintainer's own words.
 - One worktree per PR under `.claude/worktrees/`, made and removed by OPS. Anything that
   must outlive the PR (release evidence, briefs, design notes, scratch worth keeping)
   goes in the main checkout's `.local/` (`/work/regkit/.local/`), never in the worktree.
-- Renovate (`renovate.json`) opens the routine dependency PRs; OPS has a red one repaired
-  with the [upgrade-deps](.agents/skills/upgrade-deps/SKILL.md) skill.

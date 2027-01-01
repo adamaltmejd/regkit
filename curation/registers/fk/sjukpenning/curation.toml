@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:arbetsskadesjukpenning"
@@ -3558,3 +3557,9 @@ kind = "set"
 subject = "var:diagnos-kod-fullstandig"
 fields.classification = "class/icd/icd-10-se"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: icd/icd-10-se)."
+
+[[statement]]
+kind = "set"
+subject = "var:lopnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Lopnr'. Definition: 'Individspecifikt löpnummer'"

@@ -15,9 +15,15 @@
 //! The oracles are `conformance/cases/folds/`, `conformance/cases/grammar/` and
 //! `crates/reg-core/tests/project/corpus/`.
 
+/// The catalog API's version, `api_version` in `conformance/api/operations.toml` and in
+/// every answer's `meta`: the operation set and its JSON shapes, not the
+/// `project_data.json` schema ([`project::SCHEMA_VERSION`]). `reg-mock` reads only answers
+/// of its own major (crates/DESIGN.md, "API version").
+pub const API_VERSION: &str = "12.0.0";
+
 /// The catalog file's schema version: `PRAGMA user_version` and
 /// `meta.schema_version` (as decimal text). Readers admit exactly this version.
-pub const CATALOG_SCHEMA_VERSION: u32 = 24;
+pub const CATALOG_SCHEMA_VERSION: u32 = 26;
 
 /// A holdings file's physical schema. Its semantic tables retain the catalog schema.
 pub const HOLDINGS_SCHEMA_VERSION: u32 = 16;

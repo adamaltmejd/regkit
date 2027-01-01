@@ -1,15 +1,6 @@
 //! `reg-mock`: local mock data (`DESIGN.md`). `order` and `fetch` call the catalog;
 //! `compile`, `generate` and `calibrate` run offline on what `fetch` saved.
 //!
-//! ```text
-//! reg-mock order --catalog URL --project FILE --operation validate|order|materialize_order
-//! reg-mock fetch --catalog URL --project FILE --mode order|materialize --out DIR [--order-file FILE]
-//! reg-mock compile --project FILE --rules FILE --answers DIR --out FILE
-//! reg-mock generate --spec FILE --out DIR [--seed N] [--persons N] [--allow-large]
-//! reg-mock describe --project FILE --answers DIR --out FILE [--structure-only | --figures SOURCE[=YEAR,...] ...]
-//! reg-mock calibrate --project FILE --rules FILE --answers DIR --package DIR --out FILE [--persons national|N]
-//! ```
-//!
 //! `order` is the catalog's `order` tool on the project file, so a caller passes the file
 //! and not its text: it prints the answer (`{data, meta}`) on stdout and saves nothing.
 //! `validate` exits 0 with a project's findings too (`data.ok` says whether it has an
@@ -60,12 +51,67 @@ use reg_mock::spec::{SPEC_VERSION, Spec};
 use reg_mock::{generate, write};
 use serde_json::{Value, json};
 
-const USAGE: &str = "reg-mock order --catalog URL --project FILE --operation validate|order|materialize_order\n       \
-                     reg-mock fetch --catalog URL --project FILE --mode order|materialize --out DIR [--order-file FILE]\n       \
-                     reg-mock compile --project FILE --rules FILE --answers DIR --out FILE\n       \
-                     reg-mock generate --spec FILE --out DIR [--seed N] [--persons N] [--allow-large]\n       \
-                     reg-mock describe --project FILE --answers DIR --out FILE [--structure-only | --figures SOURCE[=YEAR,...] ...]\n       \
-                     reg-mock calibrate --project FILE --rules FILE --answers DIR --package DIR --out FILE [--persons national|N]";
+/// Each command with its part of the usage text: what it is for, its synopsis and what
+/// the flags whose names do not say it mean.
+const COMMANDS: [(&str, &str); 6] = [
+    (
+        "order",
+        "order: check or order a project; prints the catalog's answer and saves nothing
+  reg-mock order --catalog URL/mcp --project FILE --operation validate|order|materialize_order",
+    ),
+    (
+        "fetch",
+        "fetch: save the catalog's answers for compile, describe and calibrate
+  reg-mock fetch --catalog URL/mcp --project FILE --mode order|materialize --out DIR [--order-file FILE]
+  --mode        order for the global catalog, materialize for a data holder's
+  --order-file  also write the order file the data holder's extract reads (with materialize)",
+    ),
+    (
+        "compile",
+        "compile: turn the project, the mock rules and the saved answers into the mock spec
+  reg-mock compile --project FILE --rules FILE --answers DIR --out FILE",
+    ),
+    (
+        "generate",
+        "generate: write the mock files the spec describes
+  reg-mock generate --spec FILE --out DIR [--seed N] [--persons N] [--allow-large]
+  --seed         default 1; the same seed gives the same files
+  --persons      mock persons, default 10,000
+  --allow-large  allow more than 1,000,000 persons or an estimated 2 GiB of files",
+    ),
+    (
+        "describe",
+        "describe: write the R script that describes the delivered data
+  reg-mock describe --project FILE --answers DIR --out FILE [--structure-only | --figures SOURCE[=YEAR,...] ...]
+  --structure-only  the script reads no file for figures
+  --figures         only these sources' files, or those of the years listed",
+    ),
+    (
+        "calibrate",
+        "calibrate: draft new mock rules from an approved export of the describe script
+  reg-mock calibrate --project FILE --rules FILE --answers DIR --package DIR --out FILE [--persons national|N]
+  --persons  the persons the delivery covers: every resident (national) or N",
+    ),
+];
+
+fn usage_text() -> String {
+    let commands = COMMANDS.map(|(_, text)| text).join("\n\n");
+    format!(
+        "reg-mock: local mock data for a register project
+usage: reg-mock COMMAND OPTIONS
+       reg-mock COMMAND --help
+       reg-mock --version
+
+{commands}
+"
+    )
+}
+
+/// The usage text of `command` alone.
+fn command_usage(command: &str) -> Option<&'static str> {
+    let (_, text) = COMMANDS.iter().find(|(name, _)| *name == command)?;
+    Some(text)
+}
 
 /// `help`, `-h` or `--help` alone, or as a subcommand's first argument, prints the usage
 /// on stdout. Later arguments are values and are not scanned.
@@ -73,15 +119,12 @@ fn help() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let text = match args[..] {
-        ["help" | "-h" | "--help"] => Some(USAGE),
-        [command, "-h" | "--help", ..] => USAGE
-            .lines()
-            .map(str::trim_start)
-            .find(|line| line.starts_with(&format!("reg-mock {command} "))),
+        ["help" | "-h" | "--help"] => Some(usage_text()),
+        [command, "-h" | "--help", ..] => command_usage(command).map(|text| format!("{text}\n")),
         _ => None,
     };
     if let Some(text) = text {
-        println!("usage: {text}");
+        print!("{text}");
         std::process::exit(0);
     }
 }
@@ -99,12 +142,16 @@ fn main() {
         Some("--version") => {
             println!("reg-mock {}", env!("REG_SHOWN_VERSION"));
         }
-        _ => usage("expected a subcommand"),
+        Some(other) => usage(&format!("unknown command {other:?}")),
+        None => usage("expected a command"),
     }
 }
 
+/// A usage error: `message`, then the usage of the command given, or all of it.
 fn usage(message: &str) -> ! {
-    eprintln!("{message}\nusage: {USAGE}");
+    let command = std::env::args().nth(1).unwrap_or_default();
+    let text = command_usage(&command).map_or_else(usage_text, |text| format!("{text}\n"));
+    eprint!("{message}\n{text}");
     std::process::exit(64);
 }
 
@@ -201,6 +248,18 @@ fn run_fetch(mut args: impl Iterator<Item = String>) -> ! {
         catalog.rate_limit_wait().as_secs(),
         started.elapsed().as_secs_f64()
     );
+    let table = out.join("order_table.csv");
+    match saved.changes {
+        None => eprintln!("wrote {}; nothing to compare it with", table.display()),
+        Some(0) => eprintln!(
+            "{}: nothing changed by a new catalog release",
+            table.display()
+        ),
+        Some(n) => eprintln!(
+            "{n} changes to the order's columns: read {}",
+            out.join("order_changes.txt").display()
+        ),
+    }
     std::process::exit(0);
 }
 
@@ -280,8 +339,8 @@ fn run_calibrate(mut args: impl Iterator<Item = String>) -> ! {
         refuse(&[Refusal::new(
             "calibrate_out",
             out.display().to_string(),
-            "name the draft beside --rules and not as it: lookup files are found from that \
-             folder, and the two are compared",
+            "write the draft to the same folder as the --rules file, under another name: lookup \
+             files are found from that folder, and you compare the two",
         )]);
     }
     let answers = load_answers(&answers).unwrap_or_else(|r| refuse(&[r]));

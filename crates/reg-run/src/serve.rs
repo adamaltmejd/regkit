@@ -858,8 +858,9 @@ fn page_run(State(app): State<App>, id: Result<UrlPath<String>, PathRejection>) 
     for change in &run.history {
         let _ = writeln!(
             history,
-            "<tr><td>{}</td><td>{} UTC</td></tr>",
+            "<tr><td>{}: {}</td><td>{} UTC</td></tr>",
             change.status,
+            change.status.words(),
             utc(change.at)
         );
     }
@@ -908,13 +909,14 @@ fn page_run(State(app): State<App>, id: Result<UrlPath<String>, PathRejection>) 
     let wait_note = wait_reason
         .as_ref()
         .map_or_else(String::new, |w| format!(" ({})", escape(&w.describe())));
+    let waits = waits_for_you(&run, live);
     let ended = job_ended(&run);
     let store = store_line(&app.engine.store, &run);
     let page = format!(
         "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Run {id}</title></head>\n\
          <body><p>{links}</p>\n<h1>Run {id}: {job} of {project}</h1>\n\
-         <p>Status: <strong>{status}</strong>{wait_note}. Commit <code>{commit}</code> of branch <code>{branch}</code>, \
-         submitted by {user} ({role}).</p>\n{ended}{store}\
+         <p>Status: <strong>{status}</strong>: {words}{wait_note}. Commit <code>{commit}</code> of branch <code>{branch}</code>, \
+         submitted by {user} ({role}).</p>\n{waits}{ended}{store}\
          <table>\n<tr><th>Status</th><th>Since</th></tr>\n{history}</table>\n\
          {findings}{note}\
          <h2>Log</h2>\n<p>A log can hold values, so it is for a human only, never the agent. \
@@ -922,6 +924,7 @@ fn page_run(State(app): State<App>, id: Result<UrlPath<String>, PathRejection>) 
         job = escape(&run.job),
         project = escape(&run.project),
         status = run.status,
+        words = run.status.words(),
         commit = escape(run.commit.as_deref().unwrap_or("none")),
         branch = escape(&run.branch),
         user = escape(&run.submitter.user),
@@ -930,10 +933,27 @@ fn page_run(State(app): State<App>, id: Result<UrlPath<String>, PathRejection>) 
     ([(header::CACHE_CONTROL, "no-store")], Html(page)).into_response()
 }
 
+/// The run page's line on the decision the run waits for, with the link to its page;
+/// not where another gate gated it ([`gate_changed`] then says what to do).
+fn waits_for_you(run: &Run, live: &GateBinary) -> String {
+    let id = run.id;
+    match run.status {
+        Status::AwaitingStartApproval => format!(
+            "<p><strong>This run waits for you:</strong> \
+             <a href=\"/runs/{id}/start\">read the commit, then start or reject it</a>.</p>\n"
+        ),
+        Status::AwaitingReview if crate::engine::gated_by(run, live) => format!(
+            "<p><strong>This run waits for your review:</strong> \
+             <a href=\"/runs/{id}/review\">review the export, then approve or reject it</a>.</p>\n"
+        ),
+        _ => String::new(),
+    }
+}
+
 /// A page's line on the run's store: its name, and who had it before.
 fn cache_line(cache: Option<&CacheUse>) -> String {
     cache.map_or_else(String::new, |c| {
-        format!("<p>The job's store: {}.</p>\n", escape(&c.describe()))
+        format!("<p>The job's {}.</p>\n", code_spans(&c.describe()))
     })
 }
 
@@ -944,7 +964,7 @@ fn store_line(store: &Store, run: &Run) -> String {
     };
     let path = store.cache(&run.project, &cache.name);
     format!(
-        "{}<p>On the server: <code>{}</code>. <a href=\"/projects/{}/stores\">The project's stores</a>.</p>\n",
+        "{}<p>On the server: <code>{}</code>. <a href=\"/projects/{}/stores\">The project's caches</a>.</p>\n",
         cache_line(Some(&cache)),
         escape(&path.display().to_string()),
         escape(&run.project)
@@ -1052,12 +1072,16 @@ fn gate_section(run: &Run) -> String {
     } else if let Some(text) =
         crate::project::explain(run.status, run.mismatch.as_ref(), &run.project, &run.branch)
     {
-        let heading = if run.status == Status::EnvMissing {
-            "The environment"
-        } else {
-            "The gate files"
+        let heading = match run.status {
+            Status::EnvMissing => "The environment",
+            Status::GateConfigMismatch => "The gate files",
+            _ => "What to do",
         };
-        let _ = write!(findings, "<h2>{heading}</h2>\n<p>{}</p>\n", escape(&text));
+        let _ = write!(
+            findings,
+            "<h2>{heading}</h2>\n<p>{}</p>\n",
+            code_spans(&text)
+        );
     } else if matches!(run.status, Status::GateRefused(_)) {
         findings.push_str(
             "<h2>The gate's findings</h2>\n<p>The gate's report could not be read: the log \
@@ -1160,9 +1184,9 @@ fn refusal_text(code: &str) -> &'static str {
              or confirm that it is not one."
         }
         "stale_receipt" => "The export changed since the page was shown: reload the review.",
-        "store_in_use" => "A queued, awaiting-start or running run names this store.",
-        "store_changed" => "A run has used the store since the page was shown: reload it.",
-        "unknown_store" => "There is no such store now.",
+        "store_in_use" => "A run that is queued, awaits its start or runs uses this cache.",
+        "store_changed" => "A run has used the cache since the page was shown: reload it.",
+        "unknown_store" => "There is no such cache now.",
         "not_a_reviewer" => "Your account is not a reviewer of this project.",
         "gate_changed" => {
             "The server's gate changed since this run was gated: it cannot be approved. \
@@ -1262,7 +1286,7 @@ async fn page_start(State(app): State<App>, UrlPath(id): UrlPath<u64>) -> Respon
              <form method=\"post\" action=\"/runs/{id}/start/reject\"><button>Reject</button></form>"
         )
     } else {
-        format!("<p>Status: {}</p>", run.status)
+        format!("<p>Status: {}: {}.</p>", run.status, run.status.words())
     };
     let page = format!(
         "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Run {id}: start</title></head>\n\
@@ -1593,8 +1617,9 @@ fn render_row(row: &serde_json::Value, columns: &[serde_json::Value]) -> String 
 /// What the export gate does not stop, listed on the review page for the approver.
 const REVIEW_CHECKS: &str = "<p>Check before approving:</p>\n\
      <ul>\n\
-     <li>Watch for figures that pin a group's exact N, especially across repeated exports \
-     and partitions (a Total row beside all group means).</li>\n\
+     <li>Watch for figures from which a group's exact size can be worked out, especially \
+     from several exports together, or where the groups make up a whole (a Total row beside \
+     all group means).</li>\n\
      <li>Read the text columns for ids and personal names; in a describe run they hold the \
      delivery's file and column names. On rows flagged <code>id_like_labels</code> read the \
      labels: they may be ids.</li>\n\
@@ -1621,7 +1646,58 @@ const REVIEW_CHECKS: &str = "<p>Check before approving:</p>\n\
      weight.</li>\n\
      <li>A Total row whose shown groups leave one out gives that group back by \
      subtraction.</li>\n\
+     <li>For one group, a standard deviation beside the standard error of its mean, the mean \
+     of a square or a logarithm beside the mean and standard deviation, two kinds of standard \
+     deviation, or the R² of a model of group dummies beside the groups' means and standard \
+     deviations give its exact size: never approve those.</li>\n\
+     <li>support.parquet lists the groups each regression term compares, with their sizes. \
+     The pipeline names them, and the gate cannot tell that one is missing: ask the agent \
+     which persons each term rests on, and check that the smallest group the estimate \
+     compares is among them.</li>\n\
+     <li>Everyone in a household, family, workplace or school shares its value, so its mean \
+     needs the number of groups beside the number of persons (unit and n_units). Where unit \
+     is empty or the column is not there, only persons were counted: have the code changed. \
+     A describe run never has it: have the figures of that variable's source left out.</li>\n\
+     <li>A small group shown in several tables, each with other neighbours, gives a \
+     difference in each, and the average of many comes close to its true figure.</li>\n\
+     <li>A changed figure beside its earlier value can show something about the few persons \
+     who made the difference.</li>\n\
+     <li>After a new key epoch (reg-run keys new-epoch) since the last approved release every \
+     count has new noise, and someone with both exports can compare them and come closer to \
+     the true counts. This page does not show the epoch: if you did not ask for new keys and \
+     one was started, find out why before you approve.</li>\n\
+     <li>Where the job's log has a TARGETS WITH WARNINGS line that names steps, their results \
+     are suspect: do not approve until the cause is known.</li>\n\
+     </ul>\n\
+     <p>Other flags on a row, the gate's two first and then the pipeline's:</p>\n\
+     <ul>\n\
+     <li><code>balanced_panel</code>: a count of rows (person-years, say) from which the \
+     exact number of persons follows by division. You decide whether that number may be \
+     known.</li>\n\
+     <li><code>cell_key_zero</code>: a count was removed because its key was 0. On many rows \
+     it is an error in the code, so reject and say so; on one it can, very rarely, be \
+     chance.</li>\n\
+     <li><code>small_group</code>: a group just above 10 persons, or a weighted figure that \
+     rests on few.</li>\n\
+     <li><code>nested_sample</code>: one of several samples that differ by a few persons; the \
+     difference between two of them can show those persons.</li>\n\
+     <li><code>sensitive_outcome</code>: health, crime, ethnicity and the like.</li>\n\
+     <li><code>few_clusters</code>: each cluster weighs much; check what a cluster is.</li>\n\
+     <li><code>discrete_outcome</code>: an outcome with few values in a group of fewer than a \
+     few hundred persons; the exact counts can sometimes be worked out from the figure.</li>\n\
+     <li><code>dominance</code> set by the pipeline: one unit may dominate a variable that \
+     can be negative. Judge it as above.</li>\n\
      </ul>\n";
+
+/// What the approver does with the tables listed below it, while there is a decision.
+fn read_tables(status: Status) -> &'static str {
+    if status == Status::AwaitingReview {
+        "<p><strong>Open each table and read its new, changed, removed and flagged rows before \
+         you approve.</strong></p>\n"
+    } else {
+        ""
+    }
+}
 
 /// The review page (DESIGN.md, "Review"): the gate's rewritten tables as the
 /// package would release them, the change against the baseline current now, the
@@ -1682,10 +1758,11 @@ async fn page_review(
             } else {
                 ""
             };
+            let read = read_tables(run.status);
             let mut html = format!(
                 "<p>{baseline}</p>\n\
                  {REVIEW_CHECKS}\
-                 {restarted}<p><a href=\"?flagged=1\">Flagged rows only</a> · \
+                 {restarted}{read}<p><a href=\"?flagged=1\">Flagged rows only</a> · \
                  <a href=\"?\">All rows</a></p>\n"
             );
             let files = review["files"].as_array().map_or(0, Vec::len);
@@ -1721,11 +1798,12 @@ async fn page_review(
          td,th{{padding:.1em .5em;text-align:left}}.scroll{{overflow-x:auto}}</style></head>\n\
          <body><p><a href=\"/\">Runs</a> · <a href=\"/runs/{id}/start\">Commit and diff</a> · \
          <a href=\"/runs/{id}/log\">Logs</a></p>\n<h1>Run {id}: review {job} of {project}</h1>\n\
-         <p>Status: {status}. Commit <code>{commit}</code> of branch <code>{branch}</code>.</p>\n{store}{body}{reject}</body></html>\n",
+         <p>Status: {status}: {words}. Commit <code>{commit}</code> of branch <code>{branch}</code>.</p>\n{store}{body}{reject}</body></html>\n",
         store = cache_line(run.cache_use().as_ref()),
         job = escape(&run.job),
         project = escape(&run.project),
         status = run.status,
+        words = run.status.words(),
         commit = escape(run.commit.as_deref().unwrap_or_default()),
         branch = escape(&run.branch),
     );
@@ -1901,6 +1979,25 @@ async fn sync(State(app): State<App>, UrlPath(project): UrlPath<String>, body: B
     }
 }
 
+/// `text` escaped, each `` `command` `` in it shown as code.
+fn code_spans(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut code = false;
+    for part in escape(text).split_inclusive('`') {
+        let Some(before) = part.strip_suffix('`') else {
+            out.push_str(part);
+            continue;
+        };
+        out.push_str(before);
+        out.push_str(if code { "</code>" } else { "<code>" });
+        code = !code;
+    }
+    if code {
+        out.push_str("</code>");
+    }
+    out
+}
+
 fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -1944,7 +2041,7 @@ async fn page_runs(State(app): State<App>) -> Response {
         }
         let status = match &wait_reason {
             Some(w) => format!("{} ({})", run.status, escape(&w.describe())),
-            None => run.status.to_string(),
+            None => format!("{}: {}", run.status, run.status.words()),
         };
         let _ = writeln!(
             rows,
@@ -1969,7 +2066,7 @@ async fn page_runs(State(app): State<App>) -> Response {
     let stores = stores.join(" · ");
     let page = format!(
         "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>reg-run</title></head>\n\
-         <body><h1>Runs</h1>\n<p>Stores: {stores}</p>\n<table>\n<tr><th>Run</th><th>Project</th><th>Job</th><th>Branch</th>\
+         <body><h1>Runs</h1>\n<p>Caches: {stores}</p>\n<table>\n<tr><th>Run</th><th>Project</th><th>Job</th><th>Branch</th>\
          <th>Commit</th><th>Status</th><th>Submitted by</th><th></th></tr>\n{rows}</table></body></html>\n"
     );
     ([(header::CACHE_CONTROL, "no-store")], Html(page)).into_response()
@@ -2032,9 +2129,9 @@ async fn page_stores(State(app): State<App>, UrlPath(project): UrlPath<String>) 
         );
     }
     let table = if stores.linked {
-        "<p>The stores folder is a link: nothing is listed or removed through it.</p>\n".to_owned()
+        "<p>The caches folder is a link: nothing is listed or removed through it.</p>\n".to_owned()
     } else if rows.is_empty() {
-        "<p>No stores.</p>\n".to_owned()
+        "<p>No caches.</p>\n".to_owned()
     } else {
         format!(
             "<table>\n<tr><th>Cache</th><th>Size</th><th>Last run</th><th>Branch</th>\
@@ -2045,12 +2142,12 @@ async fn page_stores(State(app): State<App>, UrlPath(project): UrlPath<String>) 
         .free
         .map_or_else(|| "unknown".to_owned(), status::rounded_bytes);
     let page = format!(
-        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Stores of {name}</title>\n\
+        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Caches of {name}</title>\n\
          <style>td,th{{padding:.1em .6em;text-align:left;white-space:nowrap}}</style></head>\n\
-         <body><p><a href=\"/\">Runs</a></p>\n<h1>Stores of {name}</h1>\n\
+         <body><p><a href=\"/\">Runs</a></p>\n<h1>Caches of {name}</h1>\n\
          <p>Free disk space: {free}. On the server: <code>{folder}</code>.</p>\n\
-         <p>A store is removed automatically when only runs submitted with <code>--cache</code> \
-         have used it and none has for {days} days. A store a job used through \
+         <p>A cache is removed automatically when only runs submitted with <code>--cache</code> \
+         have used it and none has for {days} days. A cache a job used through \
          <code>runner.toml</code> or its own name, or one copied, moved or renamed by hand, is removed \
          only when you delete it.</p>\n{table}</body></html>\n",
         name = escape(&project),
@@ -2089,15 +2186,15 @@ async fn page_delete_store(
     );
     let (name, project) = (escape(&row.name), escape(&project));
     let page = format!(
-        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Delete store {name}</title></head>\n\
-         <body><p><a href=\"/projects/{project}/stores\">Stores of {project}</a></p>\n\
-         <h1>Delete store <code>{name}</code> of {project}?</h1>\n\
+        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Delete cache {name}</title></head>\n\
+         <body><p><a href=\"/projects/{project}/stores\">Caches of {project}</a></p>\n\
+         <h1>Delete cache <code>{name}</code> of {project}?</h1>\n\
          <p><code>{folder}</code></p>\n<p>Size: {size}. {last}</p>\n\
          <p><strong>This cannot be undone.</strong> The next run with this cache name computes \
-         everything again. A store copied from this one computes again the files it still reads \
+         everything again. A cache copied from this one computes again the files it still reads \
          here.</p>\n\
          <form method=\"post\"><input type=\"hidden\" name=\"last\" value=\"{seen}\">\
-         <button>Delete the store</button></form>\n\
+         <button>Delete the cache</button></form>\n\
          <p><a href=\"/projects/{project}/stores\">Keep it</a></p></body></html>\n",
         folder = escape(&stores.folder.join(&row.name).display().to_string()),
         size = size_text(row.size),

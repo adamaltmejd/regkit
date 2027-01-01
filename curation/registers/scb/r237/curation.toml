@@ -15864,6 +15864,30 @@ evidence = "The 1990 column carries the list of 1991, which SCB names LKF 1989, 
 
 [[statement]]
 kind = "set"
+subject = "individer-16plus-ulf: ut3013"
+fields = { "classification" = "class/sun/sun2000-niva" }
+evidence = "COS brief 2026-12-29: an unknown-value marker does not unbind a list, and code 0 is treated alike in ulf/sun2000niva and the three ULF links that stayed.\nSCB's operational definition of UT3013: 'Utbildningsnivå, tvåsiffrig kod enligt SUN2000'. Codes 10-64 are SUN 2000's two-digit level."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ut3013 @2002..2009"
+fields = { sentinels = ["0","5","21"] }
+evidence = "COS brief 2026-12-29: an unknown-value marker does not unbind a list, and code 0 is treated alike in ulf/sun2000niva and the three ULF links that stayed.\nThe column's list labels 5 and 21 'Okänt värde' and 0 'Ej gått i skolan'; none of the three is a SUN 2000 level."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ut3013 @2010..2012"
+fields = { sentinels = ["0","21"] }
+evidence = "COS brief 2026-12-29: an unknown-value marker does not unbind a list, and code 0 is treated alike in ulf/sun2000niva and the three ULF links that stayed.\nThe column's list labels 21 'Okänt värde' and 0 'Ej gått i skolan'; neither is a SUN 2000 level."
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: ut3014"
+fields = { sentinels = ["0"] }
+evidence = "COS brief 2026-12-29: an unknown-value marker does not unbind a list, and code 0 is treated alike in ulf/sun2000niva and the three ULF links that stayed.\nThe column's list labels 0 'Ej gått i skolan', which is not a SUN 2000 level."
+
+[[statement]]
+kind = "set"
 subject = "var:a-region"
 fields = { "sets" = [] }
 evidence = "Regional indelning.\ncatalog:variable_text:45948:13879:15340"
@@ -160727,3 +160751,27 @@ kind = "set"
 subject = "var:yrke-ssyk-2012-4-siffrig-make-maka-sambo"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-2"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Persnr'. Definition: 'Variabeln anger personnummer för respektive individ i undersökningen.'"
+
+[[statement]]
+kind = "set"
+subject = "var:pnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Pnr'. Definition: 'Variabeln anger personnummer för respektive individ i undersökningen.'"

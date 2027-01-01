@@ -74,6 +74,7 @@
 "1cdc0c74d6d20f3cbf7c1b6a106ebbb20e0f8bb157c1481dc7ee7bb5b69c4340":{"objects":[],"subjects":{"count":30,"identities_sha256":"20f3282657b313caf356b4bd1969719409a5cb3615d47a70c7bbfce7462540bd","variable":"lonesumma-grundlon"}},
 "1d97b3ddb56af1cbc4a51337b7a40baf8cb0f46fe1dbdf8096f4e6317ee43aa0":{"objects":[],"subjects":{"count":4,"identities_sha256":"853d3112a2fea7aef48597f3c1f4032601e190b03e2f9c608e55badff1f7588f","variable":"kollavt-proc"}},
 "227d39efc9732070aa30d8f4493a51a0828e14a5a296c921a8c4b31d3b1ce00f":{"objects":[],"subjects":{"count":4,"identities_sha256":"028be32a52736e7654b9352fcb0301d90ad0fae3ad8719b0ef21edc17443e02f","variable":"kollavt"}},
+"259c0317de50568733fd01eb7109f1f24735cd7b6673b27f10f2a1ab15be95c1":{"objects":[],"subjects":{"count":30,"identities_sha256":"f20229886eb755a469e77785fb10845a3ba4b3fd510bbf2b2c44ba2e958f9bb1","variable":"personnr"}},
 "27a555788fe7291addbd47ddd71bb9e709f064872474660b90f55027e8dba561":{"objects":[],"subjects":{"count":30,"identities_sha256":"d93f51c6e0a37024279453ec5b4436ec726f55daaebca84aaa9c5fa0e5f03e91","variable":"alder"}},
 "29678f08e4b80c2a77ea7aaadc7738eb93cb84b213f0b1e1c2799d58c0839ba5":{"objects":[],"subjects":{"count":30,"identities_sha256":"300adde9e030ef7e1489d8cb9dfa8b0ae18595272474a36451e67f6cd83d198f","variable":"stratum"}},
 "297796bd776289668c28fd1b7207c9816a2ed8ce2bdcc5cced1b94f5017258d1":{"objects":[],"subjects":{"count":30,"identities_sha256":"7df1448469d6b79b264ef819ce075d5a1be04c493d7adf14abd6abefd1b48769","variable":"lillanarb"}},

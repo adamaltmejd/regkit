@@ -1,0 +1,25 @@
+repo = "fixture"
+commit = "fixture"
+# Both lists name texts of the other provider only.
+text_cleaning = "cleaning.toml"
+drop_quality_notes = ["Delete me"]
+
+[[provider]]
+pid = "demo"
+name = "Demo"
+
+[[provider]]
+pid = "other"
+name = "Other"
+
+[[input]]
+name = "demo-frame"
+reader = "frame"
+path = "demo"
+provider = "demo"
+
+[[input]]
+name = "other-frame"
+reader = "frame"
+path = "other"
+provider = "other"

@@ -8,7 +8,7 @@ never edit it, wrap it or paste it into project code. The R file imitates the Ru
 `reg-export-gate` binary a runner server and `reg-run local` run), which is the reference
 and can be ahead of it.
 
-**Pinned versions: export gate 0.16.0 (`export_gate.R`, which MONA runs), cell key
+**Pinned versions: export gate 0.17.0 (`export_gate.R`, which MONA runs), cell key
 0.8.0.** The files ship with this plugin, in the `project-setup` skill's `pinned/` folder,
 and a project copies them from there, byte for byte: never from the network. Their versions
 are the plugin's, independent of the catalog release a project orders from
@@ -20,16 +20,18 @@ release instead, whose version can be newer than the R file's.
 
 | File                           | SHA-256                                                            |
 | ------------------------------ | ------------------------------------------------------------------ |
-| `export_gate.R` (0.16.0)       | `79f26373649c6d56bc910b2aafdb1f42c02a798ffb474ebad9cca89c7cb5dbdb` |
+| `export_gate.R` (0.17.0)       | `fefe5435e5b5b92e98dd632443a65262b861e90108ec176ac5d38438a3b5a290` |
 | `aggregates.schema.json` (6)   | `d5db5b13dc0b76f91a22c10e477c21acb348c5766d7482651a6c76c67855ac3a` |
 | `aggregates-min10.policy.json` (8) | `a206f43141f91c4297ac7312496daf00992fecc5c88522a35fcb75b82019f299` |
 | `cell_key.R` (0.8.0)           | `fd376f6610a3722489b76e8c0f8cf746de763ed4e72058b2ac0c2ca9ff957d54` |
 
 The schema has one file per kind of figure: `counts`, `statistics` (means and standard
 deviations), `quantiles`, `coefficients`, `models` (fit and joint tests), `design` (an
-estimator's settings) and `support` (the cells model rows rest on), each `.parquet`. A
-project that needs another schema or policy: [own-schema.md](own-schema.md). The
-researcher decides that.
+estimator's settings) and `support` (the cells model rows rest on), each `.parquet`. The
+gate reads no other table file, an edited copy of this one included. For a figure that no
+table holds, leave it out and ask the researcher to request the table shape from the
+toolkit; never put it in a file that means something else. A project that needs another
+policy: [own-policy.md](own-policy.md). The researcher decides that.
 
 ## The disclosure policy
 
@@ -39,7 +41,9 @@ as computed; the gate writes the published counts, suppresses what rests on too 
 true persons and rounds. It derives nothing. The default policy (`aggregates-min10`):
 
 - **A floor of 10 true persons** under every published figure (a true count of 0 is
-  published as 0). Which figure rests on what is in the table "Suppressed" below.
+  published as 0). Which figure rests on what is in the table "Suppressed" below. A
+  project's own policy may set a higher floor (`min_cell_count`); a quantile keeps its
+  own minimum where that is higher still.
 - **Noise on every count**, up to 5 either way, drawn from the true count and its cell key.
   Every published N is perturbed, a model's rows and clusters included.
 - **4 significant digits** for every statistic.
@@ -84,7 +88,7 @@ never gives a row or a value.
 | `truth_invalid` | A true count that cannot be: negative; `nonzero_true` above the row's persons or units; `params_true` below `rank`; `obs_true` below `n_true`; `cell_true` above its row's `n_true`; a count of units, rows or clusters without `n_true` | count everything on the same rows, those the figure was computed on |
 | `cell_key_invalid` | A key without its count or a count without its key, a key that is not 0 on a true 0, or a key out of range | take count and key together from `cell_counts()`, `term_counts()` or `model_counts()`; never fill either after a merge |
 | `review_flag_invalid` | A code the policy does not list | use a code from the list above |
-| `too_large` | A file, staged or as the gate writes it, over 8 MiB or 100,000 rows, or a receipt or review too long to read back | publish fewer rows; the researcher may raise the caps ([own-schema.md](own-schema.md)) |
+| `too_large` | A file, staged or as the gate writes it, over 8 MiB or 100,000 rows, or a receipt or review too long to read back | publish fewer rows; the researcher may raise the caps ([own-policy.md](own-policy.md)) |
 | `missing_column`, `extra_column`, `column_order`, `column_type` | The columns are not those the schema stages, in its order and types | stage through the template's `src/staging.R`, unedited |
 | `unreadable` | Not a Parquet file, or text that is not UTF-8 | the same; read text with its right encoding |
 | **`disclosure`** | | |
@@ -97,7 +101,7 @@ never gives a row or a value.
 | **`setup`** | Not the analysis: | the researcher looks at it |
 | `arrow_missing`, `arrow_too_old`, `jsonlite_missing`, `sha256_missing` | The R gate needs R 4.2 or newer, `arrow` 9.0.0 or newer, `jsonlite`, and `digest` on R older than 4.5, and could not install them | install the package from the server's repository |
 | `output_not_gate_export`, `output_not_removable`, `export_not_writable`, `move_failed` | The export folder holds something the gate did not write (`desktop.ini`, say), cannot be written, or is open in another program | empty it or close the program, and run again |
-| `schema_unreadable`, `schema_invalid`, `schema_version`, `schema_reserved_name`, `policy_missing`, `policy_unreadable`, `policy_invalid`, `policy_version`, `policy_schema_mismatch`, `units_required`, `exact_units_without_persons` | The schema or policy cannot be read, is not a version this gate reads, or the two do not fit each other | take the pinned files again ("Schema migrations"); for a project's own, [own-schema.md](own-schema.md) |
+| `schema_unreadable`, `schema_invalid`, `policy_missing`, `policy_unreadable`, `policy_invalid`, `policy_version`, `policy_schema_mismatch` | A file cannot be read, the schema is not the table file this gate ships, or the policy does not fit it | take the pinned files again ("Schema migrations"); for a project's own policy, [own-policy.md](own-policy.md) |
 | `staging_missing`, `output_parent_missing`, `paths_overlap`, `source_invalid`, `baseline_invalid` | The call to the gate is wrong | on MONA, take the template's `run.R` again |
 | `internal_warning`, `internal_error` | R, arrow or the disk failed inside the gate | reproduce it on mock data; if it only happens on the server, the researcher looks |
 
@@ -300,16 +304,16 @@ rests on the published, perturbed `n_obs` (and `clusters`) and is labelled so
 
 ## Schema migrations
 
-A gate reads one version of the `aggregates` schema, the one in this plugin's `pinned/`
-folder (now 6): a gate that adds a version drops the old one, and release notes and the
-plugin update say so. A project pinned to another version is refused at setup
-(`schema_invalid` or `policy_schema_mismatch`, by what differs), and the gate (Rust and R)
-and `reg-run local` print a line beside the refusal naming the version the gate reads and
-the one the project pins.
+A gate reads one `aggregates` table file, the one in this plugin's `pinned/` folder (now
+version 6), by its bytes (line endings aside): a gate that changes it drops the old one, and
+release notes and the plugin update say so. A project pinned to another file is refused at
+setup (`schema_invalid` or `policy_schema_mismatch`, by what differs), before the job on a
+runner and under `reg-run local`, and the gate (Rust and R) and `reg-run local` print a line
+beside the refusal naming the version the gate reads.
 
-**5 to 6** (gate 0.16.0): `statistics.parquet` gains `variable`, its `statistic` is
+**5 to 6** (gate 0.17.0): `statistics.parquet` gains `variable`, its `statistic` is
 `mean` or `sd`, and it and `coefficients.parquet` gain `nonzero_true` ("What changed",
-"After 0.125.0: export gate 0.16.0"). A project on toolkit 0.119.0 or later pins version 5.
+"After 0.125.0: export gate 0.17.0"). A project on toolkit 0.119.0 or later pins version 5.
 An older one takes the current pinned files ([UPGRADING.md](../../../UPGRADING.md),
 "Re-pin the gate files") and makes what it stages match the shipped schema, starting from
 the template's `src/staging.R` and `src/disclosure.R`. Outputs a gate wrote under an old
@@ -322,7 +326,7 @@ re-pins to, newest first: which files to replace unchanged, what changes in the 
 own code, and what the first review after it shows. Copy replaced files from the
 `project-setup` skill's `pinned/` and `template/`, never by hand.
 
-### After 0.125.0: export gate 0.16.0
+### After 0.125.0: export gate 0.17.0
 
 - **Replace unchanged:** the schema and policy (versions 6 and 8), and on MONA
   `export_gate.R` and `run.R` for its `PINS`; on a runner server the two `[gate]` lines of
@@ -331,10 +335,15 @@ own code, and what the first review after it shows. Copy replaced files from the
   `SRC_FILES` in `src/pipeline.R`.
 - **In the project's code:** name each statistic `mean` or `sd` with its `variable`;
   merge `dominance_shares()` on every statistic's rows and on a control mean's row
-  (`shares = FALSE` only for a variable that can be negative)
-  ([UPGRADING.md](../../../UPGRADING.md), "After 0.125.0: export gate 0.16.0").
+  (`shares = FALSE` only for a variable that can be negative). A table file of the
+  project's own gives way to the shipped one, and its figures are staged in those tables
+  ([UPGRADING.md](../../../UPGRADING.md), "After 0.125.0: export gate 0.17.0").
 - **What changed:** a mean, standard deviation or control mean on 1 or 2 units with a
-  non-zero value is suppressed, as is a count with a cell key of 0; new review flags.
+  non-zero value is suppressed, as is a count with a cell key of 0; new review flags. The
+  gate reads only the table file it ships, by its bytes; a project's own or edited one is
+  refused (`schema_invalid`). A project's own policy may set a floor above a column's own
+  minimum, such as 20, the shipped median's; each figure takes the larger of the two. Such a
+  policy was refused before (`policy_schema_mismatch`).
 - **First review after it:** `statistics.parquet` is not compared with the approved export
   (its columns gained `variable`): every row is new and none is listed as removed, so a newly
   suppressed statistic is not marked as a change. In the other files it shows as changed.

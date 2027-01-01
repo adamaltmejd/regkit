@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:foradlingsvarde-miljo"
@@ -132,3 +131,9 @@ kind = "set"
 subject = "var:naringsgren"
 fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:orgnr"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer'. Definition: 'Myndighetens eller företagets organisationsnummer.'"

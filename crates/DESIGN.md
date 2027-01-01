@@ -129,7 +129,6 @@ reg-meta serve: HTTP API + /mcp (hosted)
 - `xtask`: repository tooling, not shipped. `cargo xtask gh-issue` is the
   trust gate for issue reads (maintainer or the agent account only); its tests hold the
   repo-policy lints.
-  `scripts/release-build.sh` (step 8a) and `candidate.yml` run `release-base-reuse`.
   The holdings asset's content gate is part of the pair verifier
   (`reg-build/src/holdings/scope.rs`), not here: a steward repository verifies its pair
   with the released `reg-build` alone.
@@ -199,96 +198,18 @@ plugin declares one hosted MCP server at a fixed address, the global catalog
 (`https://regkit.se/mcp`); a project adds its steward's catalog
 (such as `https://data.swecov.se/mcp`) as a second server, `steward-catalog`.
 
-**Catalog candidates.** The catalog is built after the merge that changes it, not at
-release. A main push runs `candidate.yml` when, since the newest release and since the
-nearest candidate on its history, either the builder's inputs changed or the code the
-steward check runs did: the workspace closures of `reg-meta` and `reg-conformance`
-(`cargo xtask release-base-reuse --since`, 8a's diff plus those closures). When only
-the latter changed, 8a carries the existing catalog, so the candidate takes minutes and
-holds that catalog with this commit's binaries. It runs `scripts/release-build.sh` at
-main's own `0.0.0-dev` (`catalog-build.yml`, which release.yml's catalog job also
-runs), with the id compare, diff and release conformance against the newest release. A
-rerun of an older run never cancels a newer one, and a push never cancels a running one:
-the whole run queues behind it, so it decides on a finished steward status; one is pending
-at most, the newest push replacing an older pending one.
-Its artifact `catalog-candidate` (kept 30 days) holds
-the catalog, the Linux `reg-build` and `reg-meta`, the conformance test binary and an
-`identity` file (commit, catalog sha256, generation) under `SHA256SUMS`. A candidate's
-catalog is compressed at `zstd -3`, not a release's `-19`: the file is never published,
-since a release restamps and recompresses it. Each steward
-then checks exactly that artifact, by its id, before any release can carry it: the
-candidate dispatches the steward's `check.yml` (the toolkit's reusable
-`steward-check.yml`, called at `@main`), which re-locks the steward's `next-toolkit`
-branch merged with `main` (else `main`) against the candidate's catalog, builds its
-holdings and runs pair conformance, keeps their output on the runner and publishes
-nothing. The results come back to the public repository only as the commit status
-`steward-checks`, whose target is the candidate's run and whose text names the
-artifact id, catalog sha256 and generation. A main push is skipped when nothing
-`--since` compares changed since the newest release, even if that release's server code
-never passed, or since a candidate that passed. A failed candidate never stands, so a
-toolkit fix can replace it. A release carries the candidate nearest on its commit's
-history (`scripts/find-candidate.sh`, `scripts/fetch-candidate.sh`; `release-base-reuse
---candidate`, then `reg-build restamp` to the release version) when no builder input
-changed since it and its status is green for that very artifact, and refuses a catalog
-that is neither carried from the previous release nor from such a candidate, unless
-dispatched with `steward_override`. It refuses server code too, with the same override,
-since a catalog carried from the previous release reads no status and the nearest
-candidate with an artifact may be older than the code: unless `--since` finds no change
-since the previous release, the candidate nearest on the commit's history must have a
-green status and `--since` must find none since it. A same-repository PR labelled
-`check-stewards` runs the same pipeline on its head, as advice (status
-`steward-checks/pr`): only main's candidates count for a release. A steward change the
-next toolkit needs goes on the steward's `next-toolkit` branch, which the check tests.
-The bump to the release that carries the checked candidate artifact (named in its notes;
-a release that carried that catalog forward counts too, back to the steward's pin; a
-candidate carried under `steward_override` does not) lands it with the new pin, in one
-PR, and any other release's bump leaves it. A candidate for a server change alone, with
-the builder's inputs unchanged since the previous release, is not carried, so a steward
-change its check needs must work with both toolkits and be on the steward's `main` before
-the release. Every release bumps every steward.
-
-**Holdings rebase.** A steward release whose holdings would compile to the same content
-reuses its previous release's holdings instead of rebuilding them (maintainer
-2026-12-18). `reg-build holdings --rebase HOLDINGS --base FILE` (with the build's
-`--steward`, `--steward-repo`, `--config` and `--out`) writes the holdings with only
-`catalog_sha256` rewritten to the new base's, so the exact pair admission (`reg-catalog`
-at boot; `reg-build verify --steward-repo` at the recorded commit) accepts the pair
-unchanged.
-It refuses unless everything the holdings were compiled from is unchanged:
-
-- the base: its `generation_id` (a restamp keeps it), and its normalized digest, which
-  the compile records as `catalog_normalized_sha256`. Generation hashes the build's
-  inputs, not the rows, so only the second proves the new base is the compiled one up
-  to its version stamp. A restamp rewrites only `meta`'s page (`VACUUM INTO` lays out
-  every other page alike), so the digest is SHA-256 over the file's pages with that
-  page replaced by `meta`'s rows, sorted and length-framed, `catalog_version` fixed.
-  One read-only pass (`emit::catalog_digests`) gives it and the exact pin. It is
-  defined only where `meta` is that page: the file is exactly its pages, none free, and
-  `meta` is one index-leaf page whose rows cannot overflow. Otherwise the compile
-  records none and a rebase refuses;
-- the compiler: this `reg-build`'s `compiler_digest` (a hash of everything it compiles
-  from, without the version stamp);
-- the steward: the checkout, admitted as a build admits it (every pin names a present
-  input with its digest), has the recorded repository, config path and input manifest;
-  the recorded commit is an ancestor of `HEAD`, and `git diff` finds no change between
-  the two in the config or any consumed path (contents, names, deletions, modes), none
-  of them reached through a symlink (git compares a link, not what it reaches). A
-  steward build refuses a reader that reads outside its input's declared path (a docs
-  `sources = "../x"`), so those paths are all the build reads.
-
-A directory pin hashes a single file's bytes without its name; the `git diff` covers a
-rename there, and the digest stays as it is, since changing it would move every pin.
-The rebase then runs the pair verifier on its output, reading
-the steward sources at `HEAD`. The recorded `steward_commit` and `generation_id` stay:
-the holdings name the commit they were compiled from, and their content did not move.
-A rebase there and back gives back the input bytes. `steward-build.yml` rebases the
-previous release (digest-checked) when it can and builds on any refusal; pair
-conformance runs on the result either way. Admitting a pair by generation alone, or
-deploying reused holdings beside their old catalog bytes, were the rejected
-alternatives. For a rebase to apply, a restamp must move no steward lock: a lineage
-premise on a base id records its kind and the catalog generation, not the file digest
-(below).
-
+**Release catalog.** The release builds its catalog from the pinned inputs at the
+released commit (`catalog-build.yml`, `scripts/release-build.sh`), with the id compare,
+diff and release conformance against the newest release. Nothing builds the real catalog
+before that run, and no steward checks a toolkit release before it publishes (maintainer
+2026-12-30): a release that a steward cannot take is published, its bump there goes red,
+nothing is published or deployed for that steward, and its site stays on the last good
+release until one side is fixed. Every release dispatches every steward's bump
+(reg_webapp/DESIGN.md, "Steward repositories"), and that release build is the steward
+check. `release.yml -f stop_at_draft=true` shows a fault in the full build without
+publishing. A steward change the next toolkit needs that also works with the pinned one
+goes on the steward's `main` first; one that does not is paired by hand (release skill,
+"A stuck steward bump").
 
 ## The catalog builder
 
@@ -485,6 +406,31 @@ A flag on a column that holds no id at all (a survey answer, an admission round,
 period) is an error, whether the provider or a reader rule states it: curation sets
 `identifier = false` and cites what shows it. The exception is the child's two birth
 dates in `sos/mfr`, which stay flagged although they are not ids.
+
+**What an identifier identifies.** `identifies` says what kind of thing an identifier
+variable's values name: `person`, `firm`, `person-or-organisation` (the number is its
+holder's, `PeOrgNr`), `workplace` (CFAR, a FAD workplace), `activity-unit`
+(verksamhetsenhet, local ones included), `household-or-family`, `school`, `property`,
+`dwelling` or `assessment-unit` (taxeringsenhet). It is a fact of the variable, stated on
+`var:<id>` by curation only (`set identifies`), and unstated wherever the sources leave it
+open: a name alone does not settle it (`lopnr` numbers a person on the FK registers,
+`lopnummer` a surveyed object on others). The exception is a column the provider's export
+does not document whose delivered name is SCB's own name for one kind of number
+(`personnr`, `PersonNr`, `CfarLopNr`): there the name states it. The list is closed, with
+no catch-all: cases and care contacts, vehicles, shipments, map objects, securities,
+buildings and addresses, enterprise units and survey record or respondent numbers stay
+unstated. A number whose definition says it numbers an individual is `person`, though a
+survey assigned it.
+
+A table's `unit` (`show`) is what a project source of it is about, `person` or `firm`,
+served where every identifier in its `row_keys` identifies that one and absent otherwise,
+also for a table whose row is a school or a dwelling (maintainer 2026-12-31). An
+identifier here is a key variable flagged `identifier` or carrying `identifies`, so a
+period or category column of the key says nothing and an unmarked id leaves the table
+unsettled. Several person ids in one key (a parent and a child) are persons. It is derived
+when read, never stored, from the same `row_keys` the response lists, so a data holder's
+catalog answers from the holder's declared keys. The SPA writes it into a source that has
+no `unit`, and the `project-data` skill has an agent take it; neither overwrites one.
 
 **Sensitive flags.** `sensitive` marks personal data under GDPR articles 9 and 10
 (maintainer ruling, 2026-12-22). An id of a person, firm, case or record is not sensitive
@@ -917,18 +863,17 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   table moves. Dependencies are evidence, never extra rows selected for rewriting.
   Application and conflict detection always use full in-memory subjects.
 - Variable-level setters are `var:` setters containing only `sets`, `tags`, `facets`,
-  `label`, `description`, `definition`, `special_values`, `code_spelling` or
-  `classification`. Their locked
-  `subjects` record the variable slug, the number of distinct selected columns and the
-  SHA-256 of those columns' identities (table, release, source key, spelling, period).
-  Occurrence field values and container facts (register, table and release objects) are
-  not premises for them: these fields apply metadata to the matched variable without
+  `label`, `description`, `definition`, `special_values`, `code_spelling`, `identifies` or
+  `classification`. Their locked `subjects` record the variable slug, the number of distinct
+  selected columns and the SHA-256 of those columns' identities (table, release, source key,
+  spelling, period). Occurrence field values and container facts (register, table and release
+  objects) are not premises for them: these fields apply metadata to the matched variable without
   consuming either. `label`, `description` and `definition` replace the provider's texts,
   so those setters also hold one SHA-256 of the labels, definitions and operational
   definitions on the selected rows, each beside its column's identity, with a column-year
   whose rows disagree on one. A provider rewording what was replaced reopens them. Sets
-  and tags stay membership only, as do `special_values` and `code_spelling`: a changed
-  type or code list under them reopens nothing. None of these nine fields locks a
+  and tags stay membership only, as do `special_values`, `code_spelling` and `identifies`: a
+  changed type or code list under them reopens nothing. None of these ten fields locks a
   value set or classification: those dependencies arise from other setter fields, which
   retain full premises. A variable-level entry therefore has constant size. Every other
   statement, including mixed setters with occurrence-level fields, keeps the full
@@ -977,7 +922,32 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
 - `reg-build lock [REGISTER...] --inputs DIR --curation DIR [--assets DIR]` evaluates
   every register's statements and records only the requested locks (all by default). It
   refuses invalid statements before writing any lock; empty selections remove stale
-  locks. Builds check locks and never accept changed premises automatically.
+  locks. A build checks locks, and accepts a changed premise only for a register named
+  by `--lock`.
+- `reg-build build --lock [REGISTER...]` writes those locks (all by default) as `lock`
+  would and then the catalog, reading the inputs and applying curation once. The locks
+  are written before the catalog's curation digest is taken, so with no refused statement
+  both are byte for byte those of `lock` then `build`. Recording is switched per register:
+  every register not named has its premises checked, a stale one skipped and reported,
+  never recorded. A refusal in a named register, or one that is not one register's, ends
+  the run before any lock or catalog is written. `--strict` refuses what `--release`
+  refuses, through the same code, so a curation run can hold its catalog to the release's
+  refusals while writing locks. A refused run keeps the written locks, and unlike `lock`, a
+  named lock that cites a statement skipped in another register is recorded without it, so
+  it is renewed once that register is fixed. `--release` refuses `--lock`, so a release
+  checks the committed locks in a process that did not write them.
+- **One register alone.** `lock` and `build` take `--alone` with the registers named. The
+  run curates those, every register their links name by public id (and theirs, in turn)
+  and every register that asserts a version of a classification family they name. It
+  reads the inputs of those registers' providers and the inputs of no provider, drops
+  the other registers' records and skips their statements. It exists so that a provider
+  with small inputs of its own is curated without the whole corpus: a named register's
+  lock is the full run's, byte for byte. It does not make the checks that need registers
+  it did not read, and says so: unused `text_cleaning` and `drop_quality_notes` entries,
+  unused classification sentinel codes, and conflicts with those registers (shared code
+  lists, classification versions, source links, public names). Its catalog holds only
+  the curated registers, so `--release` refuses `--alone`; the full build is the check
+  before a merge and a release.
 - Provenance paths are relative to the curation root, independent of working directory.
 - Rules never merge across keys, bind classifications or enrich; those are curated.
 
@@ -1031,7 +1001,8 @@ Kind-specific content is:
 "Date encodings"), `code_spelling` (a `var:` subject; see "Row filters by code"),
 `notice`, `coverage`, `classification`,
 `tags`, `sentinels`, `role`, `row_key`, `axes`, `facets`, `long_format`, `cumulative` (a
-`table:` subject, `true` only; see "Cumulative tables") and `series_break`
+`table:` subject, `true` only; see "Cumulative tables"), `identifies` (a `var:` subject; see
+"What an identifier identifies") and `series_break`
 (alone in its statement; see "Series breaks"). Source-shaped assertion fields have a
 separate closed schema: table `name`, `description` and `coverage`; occurrence `label`,
 `definition`, `unit`, `type`, `length`, `sensitive`, `identifier` and `spelling`. An
@@ -1119,13 +1090,7 @@ release assets are left unchanged.
   builds from the same pins would otherwise differ in bytes.
 - CI builds twice and compares bytes.
 - `catalog_version` is the one value a build takes from its version (`generation_id`
-  does not hash it), so `reg-build restamp FILE --catalog-version V --out FILE` writes
-  the bytes a fresh build at `V` would: it updates that meta row and `VACUUM INTO`s
-  from a copy whose schema cookie is one lower, so the written cookie matches a fresh
-  build's, and checks it. Release step 8a carries the previous release's catalog, or a
-  catalog candidate, forward with it when `cargo xtask release-base-reuse` finds the
-  builder's inputs unchanged since it; published pairs (0.104.1 → 0.104.2, 0.104.2 →
-  0.105.0) restamp to the fresh build's bytes.
+  does not hash it).
 - The period grammar, interval algebra and text folds come from `reg-core`, as
   everything else does ("One implementation per contract").
 
@@ -1164,7 +1129,8 @@ anything derived from all of them lives no longer than its phase.**
   evaluated, as canonical text with each object held once by digest; from then on its
   premise keeps only coordinates, as in a build. Holding the whole premises until the
   locks were written passed 13 GiB in the Fields stage; a real-seed lock now peaks near
-  9 GiB.
+  9 GiB. `build --lock` records its named registers the same way and writes the files at
+  the end of curation, so none of that text is held at the emitter's peak.
 
 **Frames and readers.**
 
@@ -1217,14 +1183,29 @@ anything derived from all of them lives no longer than its phase.**
   (`unminted-variable`) until `ids.toml` mints an id. A person writing that id follows
   the label-slug rule: NFKD ASCII folding, lowercase
   hyphenation and pure unit parentheticals removed, without general stop-word removal.
+  (A unit parenthetical holds the variable's stated unit, or `%`, `procent`, `kr`,
+  `kronor`, `sek`, `tkr`, `mkr`, `år`, `månader`, `veckor`, `dagar` or `timmar`.)
   Prefer the latest label when its slug is unique among the register's variables, then
   the latest unique label from another canonical period. Otherwise append the anchor's
   full column spelling slug to the label slug, shortening only the label at a hyphen
   boundary to keep the id within 60 characters. Only remaining collisions take numeric
   suffixes from `-2`, in anchor order, with the same length limit and the column intact.
   With no usable canonical label, use the column alone. Reserve existing, retired and
-  table ids before allocating new ones. Existing ids, including manually shortened label
-  slugs, are never renamed.
+  table ids before allocating new ones; `class` is not an id and counts as taken.
+  Existing ids, including manually shortened label slugs, are never renamed.
+  A person or organisation number takes a fixed name instead of its label's slug:
+  `personnr` for the subject's person number (personnummer or samordningsnummer), and by
+  role `personnr-barn`, `personnr-mor`, `personnr-far` and so on; `person-orgnr` for a
+  number that is either a person or an organisation number; `orgnr` for an organisation
+  number, and `orgnr-foretaget` for a company-specific one. The prefix `lopnr-` is added
+  if and only if the provider's own metadata says the column is pseudonymised or
+  de-identified; SCB's export does not, so SCB's ids stay plain. A column that is only
+  named as a serial or pseudonym number is none of these and keeps its own descriptive
+  id. `reg-build mint REGISTER` prints the ids the label-slug rule gives the variables
+  without one, as ledger lines, and writes nothing: it reads the register as `--alone`
+  does, and proposes none while a statement is refused. It does not apply the number
+  names, which would mean guessing the identity from a name; a person changes those
+  lines.
 - **Retirements.** For ids published before v1, a rename switches the id; no retirement,
   redirect or rename warning is required. For ids published from v1,
   `curation/retired.toml` permanently records each retired public id, its kind,
@@ -1239,6 +1220,8 @@ anything derived from all of them lives no longer than its phase.**
 - **The transcription format** (`reg-readers/src/transcription.rs`) is how a provider
   without a machine-readable export enters: per provider, `registers.csv`, optional
   `tables.csv`, one CSV per register with one row per column, and `codes/` lists.
+  `reg-readers/NEW-PROVIDER.md` describes it, with a filled-in `template/`, for the
+  people who fill it in and for whoever takes it into the catalog.
 - **The fold** is `reg-core`'s `fold_identity` of the trimmed name; it applies no NFC.
 
 **Resolution.**
@@ -1459,7 +1442,7 @@ anything derived from all of them lives no longer than its phase.**
   hashing to its address, and with `--previous` the id rules against the previous
   release. `emit` runs it on the staged file before replacing the output, so conformance
   and the release skill call the same authority. `reg-build compare FILE --previous FILE`
-  is the id rules alone, for release step 8b, whose file `build` or `restamp` has just
+  is the id rules alone, for release step 8b, whose file `build` has just
   verified in the same job: it verifies nothing, and says so. Within one process a
   catalog is verified once: `holdings` passes its base on as a value only `verify` can
   make. The schema version is
@@ -1994,6 +1977,22 @@ the order check's to state in its own tests; the rules that shape them:
   or table, so a file overlapping one that has the variable names only the days nothing
   delivers, and overlapping periods read as one (#2617). A gap inside a file, or where no
   file is delivered, still gives nothing.
+- The years a table skips are not reported either. A table is not delivered year after
+  year when more of its primary releases start after a year without one than follow on
+  from the release before (years in the source's unit; releases of the same years count
+  once). A table that comes in separate parts of a year (two primary releases within one
+  year that share no day: halves, quarters, months) never skips, however its years lie;
+  releases of the same days are no parts. The whole years between two of a skipping
+  table's releases that hold no release and no column of a serving table are then in no
+  `period_clipped`, `coverage_gap` or clip. The order answer's clip `ordered` does not
+  leave them out, while the order file's `clips[].ordered` states the exact held days,
+  without them. The entries list only delivered days, and a request for such years alone
+  is still `outside_availability`. Reported as above: years before the first release or
+  after the last, a delivered file without the variable, and a missing year of a table
+  delivered year after year (a tie counts as one). The table's `cadence` does not decide
+  this: it is the greatest common step, so elections three and four years apart read
+  `year`. The limit: a table delivered every other year that misses one delivery says
+  nothing of that year either.
 - A `period_clipped` names another variable that has data in a serving table on the
   clipped days when the catalog links the two: a `continues` edge either way, or the
   same delivered column (the folded column name) in that table. Each is named with the
@@ -2378,7 +2377,9 @@ Do not use programme id ranges or `UNION ALL` of unqualified row ids.
 `reg-build verify <holdings-db> --catalog <catalog-db> --steward-repo <dir>` validates
 the pair, including cross-file references that SQLite cannot enforce as foreign keys. It
 admits the clean steward checkout against the repository, commit, config and input pins
-recorded in the holdings file, then independently re-reads the storage export. Every
+recorded in the holdings file, then independently re-reads the storage export. A steward
+build refuses a reader that reads outside its input's declared path (a docs
+`sources = "../x"`), so the pins cover all the build reads. Every
 exported table and exact physical column must be present at its `ordinal_position`, with
 no extra coordinates; every table must match its source schema and table type, every
 column its storage type, length, precision and scale. Compiler-recorded counts are
@@ -2854,8 +2855,8 @@ Ordinary supplemental curation records its locks with
 digests that the re-lock changed; it adds and drops no pin. The same premise path runs
 during holdings compilation. A referenced base public id records its kind and the
 catalog generation in the ordinary premise; changing the base's content requires
-explicit lock review, and a restamp (another `catalog_version`, the same generation)
-moves no lock. `holding_relation` stores these ordinary `derived_from` links with
+explicit lock review, and a new release with no curation change (another
+`catalog_version`, the same generation) moves no lock. `holding_relation` stores these ordinary `derived_from` links with
 qualified public-id endpoints and local statement provenance. The supplemental subject
 and reference object retain their own database origins, including reverse graph queries.
 Only derivation crosses this boundary; identity/succession relations are not imported as
@@ -3476,11 +3477,27 @@ classification, whose codes are wider than the delivered value set.
 | --- | --- | --- |
 | `filter_variable_not_coded` | error | a selected segment has `coded = no`, or is an identifier (a key list is the separate cohort filter, ruling 6) |
 | `filter_type` | error | a prefix on a variable whose catalog type is not `text`, or an exact code that is not an optional `-` and 1 to 18 digits on an `integer` variable (the range the runner binds as `bigint`); other types (`decimal`, `date`, ...) refuse any filter |
-| `filter_code_unknown` | error | an exact code in no checked value set, in either spelling (below), at `.../filter/codes/{k}` |
-| `filter_prefix_unknown` | error | a prefix that starts no code of a checked value set, in either spelling, at `.../filter/prefixes/{k}` |
+| `filter_code_unknown` | error | an exact code in no checked value set, in either spelling (below), where no checked classification holds current codes only, at `.../filter/codes/{k}` |
+| `filter_prefix_unknown` | error | a prefix that starts no code of a checked value set, in either spelling, where no checked classification holds current codes only, at `.../filter/prefixes/{k}` |
+| `filter_code_unlisted` | warning | such a code or prefix where a checked classification holds current codes only (below), at `.../filter/codes/{k}` or `.../prefixes/{k}` |
 | `filter_codes_unchecked` | warning | no selected segment has a value set or classification: the codes are passed on unchecked |
 | `filter_code_spelling` | error | an entry with a dot on a variable stated `undotted` (below), at `.../filter/codes/{k}` or `.../prefixes/{k}` |
 | `filter_spelling_unstated` | warning | the filter selects only one spelling of an entry, at `.../filter/codes/{k}` or `.../prefixes/{k}` |
+
+**Lists of current codes only.** A publisher's list may hold only the codes in use when it
+was fetched, while a column holds the codes in use in its own years (`I84` in ICD-10-SE). A
+classification version states this, `current_codes_only` in
+`curation/classifications.toml` (ICD-10-SE, ICD-11-SE, KVÅ and MDC); it is never inferred,
+and the artifact holds it on `class_version`. NordDRG's DRG list, ICF and KSI also hold
+current codes only, with no column linked to them: each is marked when it is first linked.
+Where any classification version of the selected segments states it, an entry that no
+checked list has is `filter_code_unlisted`, naming the entry and those versions, since a
+retired code cannot be told from a typing error. So it also warns where a column links
+several lists and only some are current-only, and where the selected years split between a
+current-only list and a complete one. The refusal stays where no selected segment links a
+current-only version (a period or a pin that selects complete lists only); the column's own
+value sets change neither. The entry is matched as written, and one with a mark also gets
+`filter_spelling_unstated` on a `text` column. `reg-mock compile` repeats the warning.
 
 **Spelling.** A delivery may write a classification's codes without its marks
 (ICD-10's dot, ICD-8's comma). A gated export from a trial project published no
@@ -3623,7 +3640,9 @@ generator drops a row whose value in the column the filter does not admit (a val
 a unit attribute, or a missing one in a year the column is not held), as the runner
 would. So that few rows are dropped, a filtered column is never missing and draws only
 codes its filter admits. With a value set, it draws from the codes the filter admits; a
-value set with no such code is left as it is, so the file has no rows; without one (`filter_codes_unchecked`), from the exact codes and the prefixes as written
+value set with no such code gets the entries passed on as `filter_code_unlisted`, and
+without any is left as it is, so the file has no rows; without a value set
+(`filter_codes_unchecked`), from the exact codes and the prefixes as written
 (simplify: a prefix is drawn as itself, not completed to a longer code). The filter is
 taken where the file's rows are decided: the manifest's `code_filter` in the delivery
 layout, and in the standard layout the same union rule over the sources sharing the
@@ -3807,7 +3826,7 @@ There are three sources:
 
 - **census**: the database, read on the platform by `census.R` and exported as rounded
   counts, names and types. A census fact is stale when its object's fingerprint changes
-  (columns, types and row count; outside the steward's stable schemas also a view's
+  (columns and types; outside the steward's stable schemas also row count and a view's
   definition or run-time types), when the object is new, or when
   the census version of that measure changes; a key check also when the declared key
   or its löpnummer marks change; every census fact when the steward's delivery label
@@ -4057,9 +4076,16 @@ returns one ranked list.
    characters or holding a NUL is `invalid_parameter`; a `q` with no token returns no
    items without a query. `ops/fts.rs` (`terms`) is the one implementation;
    `docs_search` shares it (and keeps AND only).
-2. **Rank.** Primary matches first, then description matches absent from the primary
-   match set. Within each, `bm25(index, 10.0, 5.0, 1.0)` (name, label, body), ascending;
-   `här` and `har` match the same rows and rank them alike. The primary corpus and its
+2. **Rank.** A register, table or variable row named `q` comes before every other row:
+   the name its hit shows (a variable's latest label; on a steward, "Names next to ids")
+   equals `q` with case and diacritics folded as in matching (#2335) and spacing set aside
+   (`reg_core::label_key`); punctuation counts. `ops/search.rs` (`exact_names`) reads the
+   names of only the rows, in either origin, whose `label` starts with the query's tokens,
+   which finds a name because the builder writes it first there, and folds them with the
+   index's tokenizer (`same_names`). Then, among the named and among the rest, primary
+   matches first, then description matches absent from the primary match set. Within each,
+   `bm25(index, 10.0, 5.0, 1.0)` (name, label, body), ascending; `här` and `har` match the
+   same rows and rank them alike. The primary corpus and its
    scores are unaffected by descriptions. FTS5 scores a row by its weighted hit count
    against its whole token count, so a hit weighs most in an id or spelling and least in
    a definition or document text: a variable labelled `Vikt` ranks above a longer one
@@ -4119,8 +4145,8 @@ items, so segments that deliver the same codes share one set, and a segment with
 value set has `value_set: null`. `values` reads a set by its hash, or lists the sets
 holding a code and label. The blank code `""` is an item like any other. Classifications
 (versions, codes) use curated identities. `curation/classifications.toml` holds
-family/version metadata, served names, publisher, existence periods, sentinel codes and
-explicit succession edges. A family is one classification as a researcher knows it (SUN,
+family/version metadata, served names, publisher, existence periods, sentinel codes,
+`current_codes_only` ("Row filters by code") and explicit succession edges. A family is one classification as a researcher knows it (SUN,
 with its level, field, group and aggregate codes; ICD with KS87-P), so its versions can
 run side by side. Each version of a family with several lines states its `part` (SUN's
 "Utbildningsnivå"), and every version of such a family states one, or the build refuses
@@ -4140,9 +4166,15 @@ refusing an unrelated version at the binding's classification field. A pin never
 substitutes a version or reinterprets codes.
 
 A `set classification` statement says the column's codes are the version's codes at one of
-its published levels, dots and missing-value codes aside. A column that holds another list
-(a reporting grouping, a survey's own numbering, a list whose codes mean something else) is
-not bound, however close its label.
+its published levels, dots aside and setting aside the codes that stand outside the
+classification: an unknown value, or a state it has no code for (never attended school).
+Such a code does not unbind a list: it is marked a sentinel, by the version's
+`sentinel_codes` or, where the version uses the same digits for something else, by
+`set sentinels` on the list. A column that holds another list (a reporting grouping, a
+survey's own numbering, a list whose other codes mean something else) is not bound, however
+close its label. A column may be linked to a list marked as current-only
+(`current_codes_only`), also over earlier years, and its filters then warn of a code the list
+lacks ("Row filters by code").
 
 **Year windows inside an occurrence (#2749, maintainer rulings 2026-12-07).** Some
 source occurrences span several editions: Socialstyrelsen documents a diagnosis column
@@ -4179,7 +4211,8 @@ not catalogued (ICD-7, TÅL), or a transition year whose edition differs by regi
 and MFR 1997, Skåne coding ICD-9 that year). MFR's `ICD` columns state each record's
 edition, ICD-9 included; PAR's documents only ICD-10 and no main diagnosis, so the
 source evidence for PAR 1997 is the documented regional switch. A column whose string
-mixes classifications (PAR's `DIAGNOS` with ATC codes) takes no binding at all.
+mixes classifications (PAR's `DIAGNOS` with ATC codes), or whose rows hold one of two
+(PAR's `ATG`, KVÅ or ATC), takes no binding at all; its description names them.
 
 `show` at `class` lists the classifications, each with its description, its versions
 (`fqid`, `name`, `period`, `part`, in start order), its version count and the span from
@@ -4653,10 +4686,14 @@ and not FQID kinds.
   On a PR it only warns and skips the image build. So merge, then release when the
   maintainer runs it; a gap is allowed, with deployments blocked until the matching
   release publishes.
-- **API version.** `API_VERSION` versions the operation set and its JSON shapes, apart
-  from the `project_data.json` schema (`reg_core::project::SCHEMA_VERSION`); `meta`
-  reports both on every response, as `api_version` and `project_schema_version`, so a
-  client reads the project version the server admits instead of copying it.
+- **API version.** `reg_core::API_VERSION` versions the operation set and its JSON
+  shapes, apart from the `project_data.json` schema
+  (`reg_core::project::SCHEMA_VERSION`); `meta` reports both on every response, as
+  `api_version` and `project_schema_version`, so a client reads the project version the
+  server admits instead of copying it. `reg-mock` refuses answers of another major
+  (`reg-mock/DESIGN.md`), so raise the major when a reader of an older server's answers
+  would misread them or miss something it needs: a field renamed or dropped, or an
+  operation or parameter it starts to use.
 - **Releases** are tagged `vX.Y.Z`: one tag names the toolkit release. Each release
   carries the `reg_meta.db.zst` catalog asset (documents included) and the binaries.
   Steward holdings are released in each steward's repository. `project_data.json`

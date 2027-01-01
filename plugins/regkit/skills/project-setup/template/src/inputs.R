@@ -1,13 +1,15 @@
 # The delivered files, from the order answer (project-data skill): each source's files
 # by delivery year (never parsed from a file name) and its stored column names by the
-# project's names. A file that pools several years is listed without a year name and
-# maps the delivery's year column to `year`. A file is a path inside the one input
-# folder (REG_DATA), the server's data folder, which the mock folder,
-# .regkit/mock-data/, mirrors (`raw/<file>.parquet`, say).
+# project's names. A name is matched in each file ignoring case; a column the delivery
+# renames between years lists every name it has had, c("<name>", "<other name>"). A file
+# that pools several years is listed without a year name and maps the delivery's year
+# column to `year`. A file is a path inside the one input folder (REG_DATA), the
+# server's data folder, which the mock folder, .regkit/mock-data/, mirrors
+# (`raw/<file>.parquet`, say).
 SOURCES <- list(
   # <source> = list(
   #   files = c("<year>" = "<file>.parquet"),
-  #   columns = c(person_id = "<stored name>", <name> = "<stored name>")
+  #   columns = list(person_id = "<stored name>", <name> = "<stored name>")
   # )
 )
 
@@ -23,6 +25,33 @@ source_files <- function(name) {
   file.path(Sys.getenv("REG_DATA"), unname(source$files))
 }
 
+# The name each column of `columns` has in `file`: the one of its listed names that the
+# file holds, ignoring case, as a delivery's column names are case-insensitive. The error
+# lists only the project's names: a file's own column names can hold ids.
+file_columns <- function(file, columns) {
+  have <- arrow::ParquetFileReader$create(file)$GetSchema()$names
+  vapply(
+    names(columns),
+    function(column) {
+      held <- have[tolower(have) %in% tolower(columns[[column]])]
+      if (length(held) != 1L) {
+        stop(
+          basename(file),
+          ": column ",
+          column,
+          ": the file holds ",
+          if (length(held)) "more than one" else "none",
+          " of its names in SOURCES (",
+          paste(columns[[column]], collapse = ", "),
+          ")"
+        )
+      }
+      held
+    },
+    ""
+  )
+}
+
 # One source as a data frame with the project's column names and `year`.
 # simplify: Parquet only; add a reader per format when a delivery needs one.
 read_source <- function(name, files = source_files(name)) {
@@ -30,11 +59,12 @@ read_source <- function(name, files = source_files(name)) {
   frames <- lapply(seq_along(files), function(i) {
     years <- names(source$files)
     year <- if (is.null(years)) "" else years[[i]]
+    stored <- file_columns(files[[i]], source$columns)
     d <- as.data.frame(arrow::read_parquet(
       files[[i]],
-      col_select = unname(source$columns)
+      col_select = unname(stored)
     ))
-    d <- setNames(d[source$columns], names(source$columns))
+    d <- setNames(d[stored], names(stored))
     # arrow gives an int64 column as integer64 when a year holds a value beyond 32 bits,
     # and rbind() then reads those bits as tiny decimals: make it a double, exact below 2^53.
     for (column in names(d)[vapply(d, inherits, logical(1), "integer64")]) {
@@ -101,6 +131,23 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
     }
     names_out
   }
+  check_label <- function(file, labelled) {
+    if (labelled == mock) {
+      return(invisible())
+    }
+    stop(
+      file,
+      if (mock) {
+        paste0(
+          " is not marked as mock data, and this is a mock run: generate it again with ",
+          "reg-mock, or keep its metadata when you rewrite it"
+        )
+      } else {
+        " is mock data, and this is a real run: put the delivered file in its place"
+      },
+      call. = FALSE
+    )
+  }
   read_magic <- function(path) {
     tryCatch(
       suppressWarnings({
@@ -137,7 +184,7 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
   for (folder in folders) {
     rel_manifest <- if (folder == ".") "mock_manifest.json" else paste0(folder, "/mock_manifest.json")
     manifest <- file.path(dir, folder, "mock_manifest.json")
-    here <- if (length(files)) tolower(basename(files[dirname(files) == folder])) else character()
+    here <- files[dirname(files) == folder]
     if (mock) {
       if (!file.exists(manifest)) {
         stop(
@@ -148,13 +195,25 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
         )
       }
       listed <- read_manifest(manifest, rel_manifest)
-      if (!all(here %in% listed)) {
-        stop("a mock input file is not in its folder's mock_manifest.json", call. = FALSE)
+      unlisted <- here[!tolower(basename(here)) %in% listed]
+      if (length(unlisted)) {
+        stop(
+          "not listed in the mock_manifest.json beside it: ",
+          paste(unlisted, collapse = ", "),
+          ". Generate the mock data again with reg-mock, or add the file to that list",
+          call. = FALSE
+        )
       }
     } else if (file.exists(manifest)) {
       listed <- read_manifest(manifest, rel_manifest)
-      if (any(here %in% listed)) {
-        stop("a real-mode input is listed in its folder's mock_manifest.json", call. = FALSE)
+      mocked <- here[tolower(basename(here)) %in% listed]
+      if (length(mocked)) {
+        stop(
+          "the mock_manifest.json beside it lists it as mock data, and this is a real run: ",
+          paste(mocked, collapse = ", "),
+          ". Put the delivered files in a folder without mock data",
+          call. = FALSE
+        )
       }
     }
   }
@@ -194,7 +253,7 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
         next
       }
       labelled <- "reg_mock" %in% names(res$meta)
-      if (labelled != mock) stop(file, ": the mock label does not match the mode", call. = FALSE)
+      check_label(file, labelled)
     } else if (has_dta || ext == "dta") {
       res <- read_dta_header(path)
       if (!isTRUE(res$ok)) {
@@ -202,7 +261,7 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
         next
       }
       labelled <- identical(attr(res$hdr, "label"), MOCK_DTA_LABEL)
-      if (labelled != mock) stop(file, ": the mock label does not match the mode", call. = FALSE)
+      check_label(file, labelled)
     } else if (ext %in% unmarked_ext) {
       next
     } else {
@@ -212,7 +271,7 @@ check_input_files <- function(dir, files, mock, allow_unreadable = FALSE) {
         next
       }
       labelled <- "reg_mock" %in% names(res$meta)
-      if (labelled != mock) stop(file, ": the mock label does not match the mode", call. = FALSE)
+      check_label(file, labelled)
     }
   }
   invisible(unreadable)

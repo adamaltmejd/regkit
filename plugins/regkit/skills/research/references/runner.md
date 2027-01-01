@@ -63,6 +63,7 @@ When `printenv REG_RUN_URL` is empty:
 - **Codex:** tell the user to put `[shell_environment_policy]` with
   `set = { REG_RUN_URL = "http://127.0.0.1:7651" }` in their own Codex config
   (`~/.codex/config.toml`) and restart Codex.
+
 Never use the human address, `http://127.0.0.1:7650`, or a remote pointed at it: it asks
 for a password. Once per project folder:
 
@@ -74,6 +75,10 @@ Everything pushed there is visible to every agent of the project, so only code g
 there. An agent pushes only to `agent/*` branches; `main` is a human's.
 
 ## Commands
+
+These are the agent's. The researcher alone runs `reg-run connect`, `packages` and
+`update`, at a terminal: name them when they are needed
+([runner-human.md](runner-human.md) says what each does), never run them.
 
 | Command                                   | What it does                                                 |
 | ----------------------------------------- | ------------------------------------------------------------ |
@@ -102,8 +107,10 @@ plain `curl` to `$REG_RUN_URL` is refused `version_mismatch`. Use the commands.
 `submit`, `wait` and `cancel` stop at once with `version_mismatch` when the local `reg-run` and the
 server's speak different runner protocols (different releases with the same protocol
 work); the message says which side to update. Tell the researcher: the server is
-updated with `reg-run update <server>` (see "A human's commands"), the local one
-with `brew upgrade regkit`, or the plugin's installer without Homebrew.
+updated with `reg-run update <server>`, the local one
+with `brew upgrade regkit`, or the plugin's installer without Homebrew. After a toolkit
+release, name `update` before `connect`: `connect` and `packages` stop the same way
+while the server's reg-run is the older one.
 `reg-run local` exits 0 for `awaiting_review` and `finished`, 10 for any other status (printed as its
 last line; a pin that differs is `gate_config_mismatch`) and 2 when it cannot start
 (no `.regkit/mock-data/`). Its exit status is its own, not the job's code ("Job
@@ -130,48 +137,18 @@ and the locale of yours, and a scratch `HOME`, so your R user library, `R_LIBS` 
   hold a tenth of the real combinations, so the real file may be refused `too_large`.
   Split the file, or ask the researcher about raising the cap in the project's policy.
 
-## A human's commands
-
-The researcher runs these at a terminal, never the agent. Name them when they are needed;
-[runner-human.md](runner-human.md) has what each does, the ssh login to use and the git
-dependencies.
-
-- `reg-run connect <server>`: the session that `submit`, `wait`, `cancel` and git need
-  running.
-- `reg-run packages <server> <project> <ref>`: builds the lockfile's packages on the
-  server (after `env_missing`, or a commit that adds or changes `rv.lock`).
-- `reg-run update <server>`: moves the server's reg-run and gate to the latest release.
-
-**Update the server before connecting.** `connect`, `packages` and `submit` stop with
-`version_mismatch` while the server's reg-run speaks an older runner protocol than the
-laptop's. After a toolkit release (once per server) the order is: `reg-run update
-<server>`, then `reg-run connect <server>`. Never
-tell the researcher to `connect` before the server is on the current release: when the
-laptop's reg-run is newer than the server's, name `update` first.
-
 ## What the server needs
 
-A human on the server provides these; tell the researcher what is missing.
+The server's human provides R of the project's minor version, `rv` and the system
+libraries the packages need, and sets the project's data folder, package hosts and
+budget in the server config; tell the researcher what is missing. How to set a server up
+is in [runner-server.md](runner-server.md). For the project:
 
-- **R version.** `rv.lock` and `rproject.toml` carry the R minor (`r_version = "4.5"`),
-  and the server's sync needs an installed R of that minor.
-- **Linger on the runner's account.** A runner kept up by a `systemd --user` unit stops
-  at logout without it (`inactive (dead)`); `reg-run serve` warns at start. The server's
-  human runs `loginctl enable-linger` once.
-- **`rv` on the server config's `path`.** Without it R warns "rv is not installed!" and
-  finds no packages. The laptop's `PATH` needs it too, for `reg-run local`.
-- **System libraries.** `reg-run packages` refuses `sync_failed` when a built package
-  needs a system library the server lacks (or a newer glibc); its log names each one
-  (`igraph` needs `libglpk.so.40`, Ubuntu's `libglpk40`). The server's human installs
-  it and runs packages again. The check runs `R CMD ldd`: `ldd` must be on the server
-  config's `path`.
-- **Package `hosts`** in the server config list every host the repository redirects a
-  download to, not only its own (Posit Package Manager sends downloads to
-  `rspm-sync.rstudio.com`); a missing one fails the sync. The project's `rproject.toml`
-  repository (`https://packagemanager.posit.co/cran/latest` in the reference) must be on
-  the list.
-- **Job size.** `cpus` and `memory` in `runner.toml` must fit the server's budget, or
-  `reg-run submit` is refused `over_budget`.
+- `rv.lock` and `rproject.toml` carry the server's R minor (`r_version = "4.5"`).
+- Every repository in `rproject.toml` must be on a host the server config lists.
+- `cpus` and `memory` in `runner.toml` must fit the server's budget, or `reg-run submit`
+  is refused `over_budget`.
+- The laptop's `PATH` needs `rv` too, for `reg-run local`.
 
 ## Job messages
 
@@ -262,7 +239,9 @@ process the runner cannot read (an `ssh-agent`, say).
   first), `job_not_found` (no such job, or `runner.toml` does not parse), `env_missing`
   (the server has no packages for this lockfile; `reg-run submit` and `wait` print an
   `env_missing:` line with the command: a human runs `reg-run packages <server> <project>
-  <ref>` on the laptop, then submit again),
+  <ref>` on the laptop, then submit again. It also comes when `runner.toml` has no
+  `[environment]` and the server config gives the project one: add it, which
+  `packages` cannot do),
   `gate_config_mismatch` (`[gate]` differs from the server's files; `reg-run submit`
   prints it at once and exits 10, `reg-run wait` prints it too: a `gate_config_mismatch:` line naming
   the file and both SHA-256s. The server's file is authoritative: a human runs

@@ -11,6 +11,8 @@
 //! specs, double-counts `zero_rate`, breaks determinism, or drops any refusal code or
 //! location fails here.
 
+mod common;
+
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::{Command, Output};
@@ -139,6 +141,7 @@ fn write_answers_ok(project_path: &Path, dir: &Path) {
                 order_entry("lisa", 2, t, "scb/lisa/antal_float", "AntalFloat"),
                 order_entry("lisa", 3, t, "scb/lisa/antal_ovr_dec", "AntalOvrDec"),
             ],
+            "findings": [],
             "school_year_tables": [],
             "row_keys": [{
                 "source": "lisa",
@@ -148,7 +151,7 @@ fn write_answers_ok(project_path: &Path, dir: &Path) {
                 "columns": [{ "variable": "scb/lisa/personnr", "spelling": "PersonNr" }]
             }]
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": common::versions::stamp("@api_version"), "generation": "g1" }
     });
     let segments = json!({
         "data": {
@@ -161,7 +164,7 @@ fn write_answers_ok(project_path: &Path, dir: &Path) {
             ],
             "next_cursor": null
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": common::versions::stamp("@api_version"), "generation": "g1" }
     });
     std::fs::write(
         dir.join("order.json"),
@@ -201,6 +204,7 @@ fn write_answers_refused(project_path: &Path, dir: &Path) {
                     "spelling": "ConflictDate"
                 }
             ],
+            "findings": [],
             "school_year_tables": [],
             "row_keys": [
                 {
@@ -215,7 +219,7 @@ fn write_answers_refused(project_path: &Path, dir: &Path) {
                 }
             ]
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": common::versions::stamp("@api_version"), "generation": "g1" }
     });
     let segments = json!({
         "data": {
@@ -251,7 +255,7 @@ fn write_answers_refused(project_path: &Path, dir: &Path) {
             ],
             "next_cursor": null
         },
-        "meta": { "generation": "g1" }
+        "meta": { "api_version": common::versions::stamp("@api_version"), "generation": "g1" }
     });
     std::fs::write(
         dir.join("order.json"),
@@ -267,7 +271,7 @@ fn write_answers_refused(project_path: &Path, dir: &Path) {
 
 #[test]
 fn marginals_compile_generate_and_refuse_violations() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/marginals");
+    let fixture = common::fixtures().join("marginals");
     let out_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-marginals");
     let _ = std::fs::remove_dir_all(&out_dir);
     std::fs::create_dir_all(&out_dir).expect("tmp dir");

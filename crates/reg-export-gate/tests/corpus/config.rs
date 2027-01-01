@@ -95,9 +95,9 @@ pub(crate) fn expect_configs(cases: &[(String, PathBuf, Value)]) -> Vec<String> 
         let got = (
             String::from_utf8_lossy(&out.stdout).into_owned(),
             out.status.code(),
-            String::from_utf8_lossy(&out.stderr).into_owned(),
+            findings_of(name, &out.stderr),
         );
-        if got != (line.to_owned(), Some(status), stderr.clone()) {
+        if got != (line.to_owned(), Some(status), Some(stderr.clone())) {
             failures.push(format!(
                 "{name}: check-config gave {got:?}, not {:?}",
                 (line, status, stderr)
@@ -105,4 +105,18 @@ pub(crate) fn expect_configs(cases: &[(String, PathBuf, Value)]) -> Vec<String> 
         }
     }
     failures
+}
+
+/// The cases whose refusal prints the line naming the table file the gate reads:
+/// another table file, and a policy for another version of it.
+const NOTED: [&str; 2] = ["setup-policy-other-schema", "setup-schema-not-shipped"];
+
+/// `stderr` less that line, or `None` unless it is there once in a `NOTED` case
+/// and not at all in any other.
+pub(crate) fn findings_of(case: &str, stderr: &[u8]) -> Option<String> {
+    let text = String::from_utf8_lossy(stderr);
+    let (notes, findings): (Vec<&str>, Vec<&str>) = text
+        .split_inclusive('\n')
+        .partition(|line| line.starts_with("this gate reads only the aggregates schema version "));
+    (notes.len() == usize::from(NOTED.contains(&case))).then(|| findings.concat())
 }

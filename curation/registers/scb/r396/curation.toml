@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "registerdata-for-integration: kommun @1997..2005"
@@ -283,7 +282,6 @@ subject = "var:regionala-statistikomraden-kod"
 fields = { "description" = "Kod för regionalt statistikområde (RegSO) i formatet 0114R001, från 2020. Områdets namn finns i en egen variabel." }
 evidence = "Etiketten anger kod i detta format; den operationella definitionen anger RegSO-kod.\n0.74.0 catalog, key v41253, releases r17845, r18443, r18973, r19658; reg_meta.db:occurrence:421268,421280,421292"
 
-
 [[statement]]
 kind = "set"
 subject = "set:alder"
@@ -309,3 +307,9 @@ kind = "set"
 subject = "var:lan"
 fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1998, lkf/lkf1999, lkf/lkf2000, lkf/lkf2001, lkf/lkf2002, lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

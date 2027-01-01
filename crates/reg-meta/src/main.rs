@@ -1,10 +1,4 @@
-//! `reg-meta`: the catalog server.
-//!
-//! ```text
-//! reg-meta serve --db DIR --port N [--host ADDR] [--public-host HOST]
-//!                [--write-limit N] [--mmap-size BYTES] [--catalog NAME] [--feedback]
-//! reg-meta --version
-//! ```
+//! `reg-meta`: the catalog server ([`USAGE`]).
 //!
 //! `serve` admits `DIR/reg_meta.db`. `--catalog NAME` additionally admits its pinned
 //! `DIR/reg_meta_NAME.db` holdings partner; the default `global` opens the base only.
@@ -43,7 +37,7 @@ use axum::middleware::from_fn_with_state;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodRouter, get, post};
 use reg_catalog::ops::{self, Cache, Download, Meta, Operation, Param, Raw, Run, Server, body};
-use reg_catalog::{Catalog, DEFAULT_MMAP_SIZE, Error};
+use reg_catalog::{Catalog, Code, DEFAULT_MMAP_SIZE, Error};
 use serde_json::{Value, json};
 use tokio::sync::{Semaphore, SemaphorePermit};
 
@@ -53,6 +47,41 @@ use crate::usage::Usage;
 use crate::validator::Validators;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+const USAGE: &str = "\
+reg-meta: serves a catalog: the HTTP API (described at /openapi.json) and MCP at /mcp
+usage: reg-meta serve --db DIR --port N [options]
+       reg-meta --help | --version
+  --db DIR            the folder that holds reg_meta.db
+  --port N            the port to listen on; 0 picks a free one, printed on stderr
+  --catalog NAME      also serve the data holder's tables in DIR/reg_meta_NAME.db
+  --host ADDR         the IP address to listen on (default 127.0.0.1)
+  --public-host HOST  the host name users reach /mcp by, besides localhost
+  --write-limit N     MCP and POST requests one client can send at once, before the
+                      limit of one a second (default 200)
+  --mmap-size BYTES   memory-mapped bytes per connection (default 2 GiB; 0 is off)
+  --feedback          accept feedback through MCP and the web form
+";
+
+/// Whether the arguments ask for the usage: `help`, `-h` or `--help`, alone or right after
+/// the command.
+fn wants_help() -> bool {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    matches!(
+        args[..],
+        ["help" | "-h" | "--help"] | ["serve", "help" | "-h" | "--help", ..]
+    )
+}
+
+/// `invalid_parameter` for `parameter`, saying what is wrong with it.
+fn usage_error(parameter: &str, message: &str) -> Error {
+    Error::new(
+        Code::InvalidParameter,
+        format!("{message}; `reg-meta --help` prints the usage."),
+        vec![parameter.into()],
+    )
+}
 
 struct Args {
     db: PathBuf,
@@ -66,12 +95,17 @@ struct Args {
 }
 
 fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, Error> {
-    if args.next().as_deref() != Some("serve") {
-        return Err(Error::invalid_parameter(
-            "mode",
-            "must be \"serve\", the first argument",
-        ));
+    match args.next().as_deref() {
+        Some("serve") => {}
+        Some(other) => {
+            return Err(usage_error(
+                "command",
+                &format!("unknown command {other:?}"),
+            ));
+        }
+        None => return Err(usage_error("command", "a command is missing")),
     }
+    let missing = |flag: &str| usage_error(flag, &format!("{flag} is missing"));
     let (mut db, mut port, mut catalog) = (None, None, None);
     let (mut host, mut public_host, mut write_limit, mut mmap_size) = (None, None, None, None);
     let mut feedback = false;
@@ -103,8 +137,9 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, Error> {
     Ok(Args {
         feedback,
         port: port
-            .and_then(|p| p.parse().ok())
-            .ok_or_else(|| Error::invalid_parameter("--port", "is required: a port number"))?,
+            .ok_or_else(|| missing("--port"))?
+            .parse()
+            .map_err(|_| Error::invalid_parameter("--port", "must be a port number"))?,
         host: match host {
             Some(host) => host
                 .parse()
@@ -122,9 +157,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Args, Error> {
                 })?,
             None => limit::DEFAULT_BURST,
         },
-        db: db
-            .ok_or_else(|| Error::invalid_parameter("--db", "is required"))?
-            .into(),
+        db: db.ok_or_else(|| missing("--db"))?.into(),
         catalog: catalog.unwrap_or_else(|| "global".to_owned()),
         mmap_size: match mmap_size {
             Some(bytes) => bytes
@@ -168,6 +201,10 @@ fn refuse(err: &Error) -> ! {
 
 #[tokio::main]
 async fn main() {
+    if wants_help() {
+        print!("{USAGE}");
+        return;
+    }
     // The release the binary was built in (`scripts/set-version.sh`); `0.0.0-dev` off a release.
     if std::env::args().skip(1).eq(["--version"]) {
         println!("reg-meta {VERSION}");

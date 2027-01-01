@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "barn-uppfoljning: AlderSlut where key = 'v241' and type = 'decimal' and release = 'r11251'"
@@ -5069,3 +5068,21 @@ kind = "set"
 subject = "var:utbnivabomor"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:familjeidentitet"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Familjeidentitet'. Definition: 'Familjeidentitet avser den unika identitet som tilldelas samtliga personer inom samma familj.'"
+
+[[statement]]
+kind = "set"
+subject = "var:familjeidentitet-rtb"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Familjeidentitet (RTB-familj)'. Definition: 'Familjeidentitet är en härledd variabel som utgörs av personnumret för den äldste personen i en s.k. RTB-familj.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

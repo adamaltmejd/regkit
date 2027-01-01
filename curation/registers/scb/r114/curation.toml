@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:agarkontroll"
@@ -809,3 +808,15 @@ kind = "set"
 subject = "var:sektortillhorighet"
 fields.classification = "class/sektor"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sektor/sektor2000)."
+
+[[statement]]
+kind = "set"
+subject = "var:organisationsnummer-10-siffror"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer 10 siffror'. Definition: 'Företagsenhetens organisationsnummer enl CFAR. 10 siffror används som kopplingsvariabel.'"
+
+[[statement]]
+kind = "set"
+subject = "var:orgnr"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer'. Definition: 'Myndighetens eller företagets organisationsnummer.'"

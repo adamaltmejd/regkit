@@ -1,0 +1,10 @@
+{
+  "note": "A table's `unit` is what every identifier in its row key is curated to number, `person` or `firm`, and is absent otherwise; a register's `tables` rows carry it too, which is an implicit table's only route. `imp` is keyed on a person's number and `nam/a` on a firm's. `ark` is keyed on three identifiers of which only `id` is curated, so it has none. Fails if an unmarked identifier in the key is skipped instead of leaving the unit unstated, if the two marks are confused, or if the implicit table's row drops the field. Oracle: the fixture's curation.",
+  "fixture": "orders",
+  "requests": [
+    { "operation": "show", "path": "/api/catalog/demo/imp" },
+    { "operation": "show", "path": "/api/catalog/demo/nam/a" },
+    { "operation": "show", "path": "/api/catalog/demo/ark" },
+    { "operation": "show", "path": "/api/catalog/demo/imp/lopnr" }
+  ]
+}

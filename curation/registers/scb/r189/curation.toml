@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "link"
 subject = "var:hmannamn"
@@ -1585,13 +1584,11 @@ subject = "var:vt9"
 fields = { "tags" = ["education"] }
 evidence = "VT är en källkod; den delade etiketten kräver disambiguering med källkolumnen.\ncatalog:variable_text:21782:7121:8582"
 
-
 [[statement]]
 kind = "set"
 subject = "var:beh-yrk"
 fields = { "description" = "Gy-behörighet till yrkesprogram. Behörigheten beräknas från vilka ämnen eleven har godkänt i och det totala antalet godkända ämnen." }
 evidence = "private:ev-2066"
-
 
 [[statement]]
 kind = "set"
@@ -1599,13 +1596,11 @@ subject = "var:behorighet-estetiska-program"
 fields = { "description" = "Gy-behörighet till estetiska programmet. Behörigheten beräknas från vilka ämnen eleven har godkänt i och det totala antalet godkända ämnen." }
 evidence = "private:ev-2067"
 
-
 [[statement]]
 kind = "set"
 subject = "var:behorighet-naturvetenskapsprogram-teknikprogram"
 fields = { "description" = "Gy-behörighet till naturvetenskapsprogrammet och teknikprogrammet. Behörigheten beräknas från vilka ämnen eleven har godkänt i och det totala antalet godkända ämnen." }
 evidence = "private:ev-2068"
-
 
 [[statement]]
 kind = "set"
@@ -1613,13 +1608,11 @@ subject = "var:behorighet-programinriktade-individuella-val"
 fields = { "description" = "Programinriktat individuellt val. Behörigheten beräknas från vilka ämnen eleven har godkänt i och det totala antalet godkända ämnen." }
 evidence = "private:ev-2069"
 
-
 [[statement]]
 kind = "set"
 subject = "var:betyg-bild"
 fields = { "description" = "Betyg i ämnet bild" }
 evidence = "private:ev-2070"
-
 
 [[statement]]
 kind = "set"
@@ -1627,13 +1620,11 @@ subject = "var:betyg-i-amnet-hem-och-konsumentkunskap"
 fields = { "description" = "Betyg i ämnet hem- och konsumentkunskap" }
 evidence = "private:ev-2071"
 
-
 [[statement]]
 kind = "set"
 subject = "var:betyg-i-amnet-idrott-och-halsa"
 fields = { "description" = "Betyg i ämnet idrott och hälsa" }
 evidence = "private:ev-2072"
-
 
 [[statement]]
 kind = "set"
@@ -1641,13 +1632,11 @@ subject = "var:betyg-modersmal"
 fields = { "description" = "Betyg i ämnet modersmål." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nVariabeln mäter betyg, inte undervisningsämnet i sig.\ncatalog:valueset:7353\ncatalog:variable_text:21714:10043:20270"
 
-
 [[statement]]
 kind = "set"
 subject = "var:betyg-religion"
 fields = { "description" = "Betyg i ämnet religion" }
 evidence = "private:ev-2073"
-
 
 [[statement]]
 kind = "set"
@@ -1655,13 +1644,11 @@ subject = "var:betyg-samhallskunskap"
 fields = { "description" = "Betyg i ämnet samhällskunskap" }
 evidence = "private:ev-2074"
 
-
 [[statement]]
 kind = "set"
 subject = "var:betyg-slojd"
 fields = { "description" = "Betyg i ämnet slöjd" }
 evidence = "private:ev-2075"
-
 
 [[statement]]
 kind = "set"
@@ -1669,13 +1656,11 @@ subject = "var:betyg-svenska"
 fields = { "description" = "Betyg i ämnet svenska" }
 evidence = "private:ev-2076"
 
-
 [[statement]]
 kind = "set"
 subject = "var:betyg-teckensprak"
 fields = { "description" = "Betyg i ämnet teckenspråk" }
 evidence = "private:ev-2077"
-
 
 [[statement]]
 kind = "set"
@@ -1683,13 +1668,11 @@ subject = "var:betyg-teknik"
 fields = { "description" = "Betyg i ämnet teknik" }
 evidence = "private:ev-2078"
 
-
 [[statement]]
 kind = "set"
 subject = "var:bi"
 fields = { "description" = "Betyg i ämnet biologi" }
 evidence = "private:ev-2079"
-
 
 [[statement]]
 kind = "set"
@@ -1697,13 +1680,11 @@ subject = "var:fy"
 fields = { "description" = "Betyg i ämnet fysik" }
 evidence = "private:ev-2080"
 
-
 [[statement]]
 kind = "set"
 subject = "var:ge"
 fields = { "description" = "Betyg i ämnet geografi" }
 evidence = "private:ev-2081"
-
 
 [[statement]]
 kind = "set"
@@ -1711,13 +1692,11 @@ subject = "var:hi"
 fields = { "description" = "Betyg i ämnet historia" }
 evidence = "private:ev-2082"
 
-
 [[statement]]
 kind = "set"
 subject = "var:ke"
 fields = { "description" = "Betyg i ämnet kemi" }
 evidence = "private:ev-2083"
-
 
 [[statement]]
 kind = "set"
@@ -1725,13 +1704,11 @@ subject = "var:moderna-sprak-elevens-val-betyg"
 fields = { "description" = "Betyg i moderna språk inom ramen för elevens val." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nDriftdefinitionen och betygsvärdena visar att variabeln mäter betyg, inte undervisning.\ncatalog:valueset:7383\ncatalog:variable_text:21716:11139:20270"
 
-
 [[statement]]
 kind = "set"
 subject = "var:moderna-sprak-elevens-val-sprak"
 fields = { "description" = "Moderna språk inom ramen för elevens val (språk)" }
 evidence = "private:ev-2084"
-
 
 [[statement]]
 kind = "set"
@@ -1739,13 +1716,11 @@ subject = "var:moderna-sprak-sprakval"
 fields = { "description" = "Moderna språk inom ramen för språkval (språk)" }
 evidence = "private:ev-2085"
 
-
 [[statement]]
 kind = "set"
 subject = "var:moderna-sprak-sprakval-betyg"
 fields = { "description" = "Betyg i moderna språk inom ramen för språkval." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nDriftdefinitionen och betygsvärdena visar att variabeln mäter betyg, inte undervisning.\ncatalog:valueset:7353\ncatalog:variable_text:21719:11139:20270"
-
 
 [[statement]]
 kind = "set"
@@ -2495,3 +2470,9 @@ kind = "set"
 subject = "var:sunniva-far"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

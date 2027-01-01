@@ -38,7 +38,7 @@ use utoipa::openapi::{
     OpenApi, OpenApiBuilder, PathItem, PathsBuilder, Ref, RefOr, Required, Schema, Type as Json,
 };
 
-use crate::{API_VERSION, Catalog, Code, Error};
+use crate::{Catalog, Code, Error};
 
 /// What a running server answers from: the admitted catalog, the `context` computed
 /// when it was admitted and the server's version (`regkit_version`).
@@ -326,7 +326,8 @@ impl Param {
 }
 
 /// The description of a [`Type::Period`] parameter.
-const PERIOD: &str = "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year)";
+const PERIOD: &str = "2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30, HT2019 or VT2019 (autumn or \
+    spring term) or LA2019 (the school year 2019/20)";
 /// The description of a `table` that narrows an answer.
 const TABLE: &str = "Keep only this table: its id, or its name";
 
@@ -694,7 +695,7 @@ impl Meta {
     #[must_use]
     pub fn new(catalog: &Catalog) -> Self {
         Self {
-            api_version: API_VERSION,
+            api_version: reg_core::API_VERSION,
             project_schema_version: reg_core::project::SCHEMA_VERSION,
             generation: catalog.generation().to_owned(),
             catalog_version: catalog.meta("catalog_version").to_owned(),

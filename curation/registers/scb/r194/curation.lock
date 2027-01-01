@@ -67,6 +67,7 @@
 "77bafcb6907e3ae0ab7924037cb48beb26fe3cd62790b5f6755342200d7dc587":{"objects":[],"subjects":{"count":3,"identities_sha256":"39586f9bdf43077308d5108dfb5fa6c12f6533c9392f48e5d578776462a1e4e8","variable":"lokaler"}},
 "77d18448859ebf01a6e1fba869fa015325a927532ea402fa690a4e344e0528d5":{"objects":[],"subjects":{"count":3,"identities_sha256":"f2dca0e9b6141ec8b39c8096b1d60b00e81b64761519aa9305273429d21e01d4","variable":"typ-av-gymnasieprogram"}},
 "7b65e795d239c5ee0219c5b5dee8fb12d393a766e034971dbaaf37c3e1f5f623":{"objects":[],"subjects":{"count":3,"identities_sha256":"6ffcac8d57f9ab1d721a57d2f700ec8348b0696bcabf678cc7515483334ed903","variable":"lokalbidrag"}},
+"7c05b6dfffeb0f58406994ea938612c71f22528d4982bf35b78cb23da5438c57":{"objects":[],"subjects":{"count":3,"identities_sha256":"7d0fdbe40a2c9959d22bfd51a60e800bd7e58c723a7b8702bc1e21308197cb85","variable":"skolenhetskod"}},
 "7d91782ee81898e16ea36524eac0aa6b4ef5f16fc4f3a0eba00bedc0b4aa77e8":{"objects":[],"subjects":{"count":3,"identities_sha256":"fff0e4e1b7d49b855aca04458b2fd122962ddcf8af2fb7d7b6bf4746bc1522c3","variable":"varldsdel"}},
 "7e69c3a81ec2f0be49d0d5505a932cb34db4ad8c1596b02787395e5d007cccf0":{"objects":[],"subjects":{"count":3,"identities_sha256":"172a718de9dfbc260ffede3d494efef86593546daa1347fec234496012a5d091","variable":"koplan"}},
 "80129867c99c816cbac83168fd0e586df6de78413bb371239c4c303c6fdbcf40":{"objects":[],"subjects":{"count":3,"identities_sha256":"f2dca0e9b6141ec8b39c8096b1d60b00e81b64761519aa9305273429d21e01d4","variable":"typ-av-gymnasieprogram"}},

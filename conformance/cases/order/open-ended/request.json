@@ -2,7 +2,7 @@
   "note": "`opn`'s two columns are documented from 1 July 2018 with no end, so their segments end at the open sentinel. The table has no release and one dated bound, so it is a calendar one: fails if `school_year_tables` lists it (the drug register's case). Fails if ordering 2019 and 2021 stops giving one entry per column and requested year (the entry is the clipped request over the segment, so its end is the request's, not `null`), clips anything, stops reporting `coverage_end_unstated` over each ordered stretch (2019 and 2021, around the year left out; merged into one finding with no `period` it crashed the server, #3175), or reports it once per variable instead of once per stretch with both in `related_fqids`. Oracle: the fixture's JSONL, reg-resolve's open bound (an unstated `to` is open) and logical-order.md §1 and §3.",
   "fixture": "orders",
   "project": {
-    "schema_version": "11.0.0",
+    "schema_version": "@project_schema",
     "regkit_version": "0.64.0",
     "catalog": "global",
     "name": "Order case",

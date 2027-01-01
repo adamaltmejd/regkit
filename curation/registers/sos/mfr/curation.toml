@@ -2780,14 +2780,14 @@ evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\npyth
 [[statement]]
 kind = "set"
 subject = "var:atgardskod-barnet"
-fields = { "description" = "Barnets åtgärdskoder 1–12 i en sträng, enligt Socialstyrelsens klassifikation av vårdåtgärder (KVÅ)." }
-evidence = "Docs description review 2026-11-02; one variable, one description. The provider historical variable list names this exact code and matching label, and records the catalog start year. Cleaned Swedish only. For OFRI fields, the definition cell says ofrivillig graviditet while both its label and category explicitly say ofrivillig barnlöshet; the description follows that documented category and treatment, not a new clinical inference. An open-ended source occurrence is addressed by its unique key without cutting it at 2099.\nhttps://www.socialstyrelsen.se/globalassets/sharepoint-dokument/dokument-webb/statistik/statistik-register-medicinskafodelseregistret-metadata.xlsx; sheet Metadata - Variabelnivå, extracted row 29, column BFLOP; staged:57d66f36601120d701f8ec543f26e6330f09530910da6df7b8cc5846fa9f7027:page:12:chars:6174-6393\n\nMaintainer audit follow-up 2026-11-02: Verified in supplied provider workbook quote: Drops the coding system the source names (KVÅ); no classification is attached to the occurrences, so the description is the only place for it.\nrel070-base/reg_meta.db:occurrence:522396"
+fields = { "description" = "Barnets åtgärdskoder 1–12 i en sträng, från 2007 enligt Socialstyrelsens klassifikation av vårdåtgärder (KVÅ)." }
+evidence = "Health code columns (COS brief 2026-12-29): a column that no one classification covers states its code systems in the description.\ncatalog/source/Socialstyrelsen/Metadata_Medicinska födelseregistret (MFR)_webb.xlsx: 'Metadata - Variabelnivå' row 29. KVÅ replaced the earlier code lists in 2007 (PAR 'Metadata - Variabelnivå' row 129)."
 
 [[statement]]
 kind = "set"
 subject = "var:atgardskod-forlosta"
-fields = { "description" = "Den förlöstas åtgärdskoder 1–12 i en sträng, under och efter förlossningen, enligt Socialstyrelsens klassifikation av vårdåtgärder (KVÅ)." }
-evidence = "Docs description review 2026-11-02; one variable, one description. The provider historical variable list names this exact code and matching label, and records the catalog start year. Cleaned Swedish only. For OFRI fields, the definition cell says ofrivillig graviditet while both its label and category explicitly say ofrivillig barnlöshet; the description follows that documented category and treatment, not a new clinical inference. An open-ended source occurrence is addressed by its unique key without cutting it at 2099.\nhttps://www.socialstyrelsen.se/globalassets/sharepoint-dokument/dokument-webb/statistik/statistik-register-medicinskafodelseregistret-metadata.xlsx; sheet Metadata - Variabelnivå, extracted row 160, column MFLOP; staged:57d66f36601120d701f8ec543f26e6330f09530910da6df7b8cc5846fa9f7027:page:12:chars:39206-39475\n\nMaintainer audit follow-up 2026-11-02: Verified in supplied provider workbook quote: Drops KVÅ (source names it; no classification attached).\nrel070-base/reg_meta.db:occurrence:522455"
+fields = { "description" = "Den förlöstas åtgärdskoder 1–12 i en sträng, under och efter förlossningen. Koderna är operationskoder till och med 1996, därefter koder enligt Klassifikation av kirurgiska åtgärder (KKÅ) och från 2007 Klassifikation av vårdåtgärder (KVÅ)." }
+evidence = "Health code columns (COS brief 2026-12-29): a column that no one classification covers states its code systems in the description.\ncatalog/source/Socialstyrelsen/Metadata_Medicinska födelseregistret (MFR)_webb.xlsx: 'Metadata - Variabelnivå' row 137; PAR 'Metadata - Variabelnivå' row 129; 'Kodlista_förlossningssätt' ('Åtgärdskoder 1963-1996', 'Åtgärdskoder 1997-')."
 
 [[statement]]
 kind = "set"
@@ -3136,8 +3136,8 @@ evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one c
 [[statement]]
 kind = "set"
 subject = "set:atgardskod-forlosta"
-fields = { "description" = "Den förlöstas åtgärdskoder under och efter förlossningen, enligt Socialstyrelsens klassifikation av vårdåtgärder (KVÅ). Varje variabel innehåller en kod (nr 1–12); en variabel samlar koderna 1–12 i en sträng." }
-evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nLagrad medlemstext anger KVÅ och strängvarianten; numrerade följer ordning.\ncatalog:variable_text:64182:1096:2932897\ncatalog:variable_text:64183:1096:2932897"
+fields = { "description" = "Den förlöstas åtgärdskoder under och efter förlossningen. Koderna följer från 2007 Klassifikation av vårdåtgärder (KVÅ) och dessförinnan äldre klassifikationer. Varje variabel innehåller en kod (nr 1–12); en variabel samlar koderna 1–12 i en sträng." }
+evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nLagrad medlemstext anger KVÅ och strängvarianten; numrerade följer ordning.\nHealth code columns (COS brief 2026-12-29): KVÅ is from 2007.\ncatalog/source/Socialstyrelsen/Metadata_Medicinska födelseregistret (MFR)_webb.xlsx: 'Metadata - Variabelnivå' rows 76-88, 137; 'Kodlista_förlossningssätt'.\ncatalog:variable_text:64182:1096:2932897\ncatalog:variable_text:64183:1096:2932897"
 
 [[statement]]
 kind = "set"
@@ -4507,3 +4507,15 @@ kind = "set"
 subject = "var:utskrivningsatt-fran-forlossning-den-forlosta"
 fields = { "sensitive" = true }
 evidence = "COS answers 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The value states how the patient was admitted to or discharged from care, death and special housing included. Column label: \"Utskrivningsätt från förlossning, den förlösta\". Socialstyrelsen states no sensitivity."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-mor"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer, den gravida/förlösta personen'. Definition: 'Den gravida och förlösta personens personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:unikt-lopnummer"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Unikt löpnummer'. Definition: 'Unikt löpnummer för varje född barn'"

@@ -5,7 +5,7 @@ use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 
 use reg_core::SpecialValue;
-use reg_core::manifest::{CodeSpelling, Encoding};
+use reg_core::manifest::{CodeSpelling, Encoding, Identifies};
 use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
 use serde_json::Value;
@@ -625,18 +625,39 @@ pub(super) fn code_spelling<'a>(
     origins: impl IntoIterator<Item = &'a Connection>,
     variable: &str,
 ) -> Result<Option<CodeSpelling>, Error> {
+    let value = curated(
+        origins,
+        "SELECT code_spelling FROM variable WHERE pid = ?",
+        variable,
+    )?;
+    Ok(value.map(|v| CodeSpelling::parse(&v).expect("an admitted code spelling")))
+}
+
+/// What the variable identifies, from the first origin that states it.
+pub(super) fn identifies<'a>(
+    origins: impl IntoIterator<Item = &'a Connection>,
+    variable: &str,
+) -> Result<Option<Identifies>, Error> {
+    let value = curated(
+        origins,
+        "SELECT identifies FROM variable WHERE pid = ?",
+        variable,
+    )?;
+    Ok(value.map(|v| Identifies::parse(&v).expect("an admitted identifies value")))
+}
+
+/// A curated `variable` column `sql` selects by pid.
+fn curated<'a>(
+    origins: impl IntoIterator<Item = &'a Connection>,
+    sql: &str,
+    variable: &str,
+) -> Result<Option<String>, Error> {
     for conn in origins {
         let stated = conn
-            .query_row(
-                "SELECT code_spelling FROM variable WHERE pid = ?",
-                [variable],
-                |row| row.get::<_, Option<String>>(0),
-            )
+            .query_row(sql, [variable], |row| row.get::<_, Option<String>>(0))
             .optional()?;
         if let Some(value) = stated.flatten() {
-            return Ok(Some(
-                CodeSpelling::parse(&value).expect("an admitted code spelling"),
-            ));
+            return Ok(Some(value));
         }
     }
     Ok(None)

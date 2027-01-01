@@ -220,6 +220,12 @@ function Search(props: { onChoose: () => void }) {
       }),
     ].filter((group) => group.rows.length > 0),
   );
+  /** Some kind has hits past the ones listed. */
+  const more = () =>
+    !pending() &&
+    !!results().data?.some(
+      (page) => page.next_cursor || page.steward?.next_cursor,
+    );
   const pending = () =>
     typed().length >= SEARCH_MIN_QUERY_LENGTH &&
     (typed() !== query() || results().loading);
@@ -322,6 +328,12 @@ function Search(props: { onChoose: () => void }) {
               )}
             </For>
           </AutocompleteList>
+          <Show when={more()}>
+            <p class={paletteStyles.more}>
+              Only the first few registers and variables are shown. Type more,
+              or open a register and filter its variables.
+            </p>
+          </Show>
         </div>
       </AutocompleteContent>
     </Autocomplete>

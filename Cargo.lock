@@ -1552,7 +1552,7 @@ dependencies = [
 
 [[package]]
 name = "reg-export-gate"
-version = "0.16.0"
+version = "0.17.0"
 dependencies = [
  "arrow-array",
  "arrow-schema",
@@ -1646,7 +1646,6 @@ dependencies = [
  "tokio",
  "toml",
  "ureq",
- "utoipa",
  "yamux",
 ]
 
@@ -2691,7 +2690,6 @@ version = "0.0.0"
 dependencies = [
  "csv",
  "reg-core",
- "rusqlite",
  "serde",
  "serde_json",
  "toml",

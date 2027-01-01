@@ -1,7 +1,7 @@
 ---
 name: dogfood
 description: >-
-  Register Research Toolkit dogfooding session: the maintainer posts problems while using
+  Dogfooding session: the maintainer posts problems while using
   the tools; log and confirm each, fix nothing, and draft GitHub issues for review at the
   end. Use when a session is briefed as dogfooding or asked to collect findings and draft
   issues.
@@ -46,7 +46,7 @@ For each post:
 1. **Confirm it.** Reproduce it the way the maintainer hit it:
    - MCP / catalog: call the same catalog MCP tool with the same arguments.
    - Builder or runner: read the code path and the artifact; do not start heavy runs
-     (real-seed builds are scheduled with the maintainer).
+     (real-seed builds are scheduled with OPS).
 2. **Locate the cause** as `path:line`, and note the commit. Say whether it is a bug,
    intended behavior that reads wrong, or a missing feature.
 3. **Classify**: type (`bug`, `enhancement`, `documentation`) and one area (`reg_meta`

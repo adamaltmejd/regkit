@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "link"
 subject = "var:skolans-namn"
@@ -1400,13 +1399,11 @@ subject = "var:antal-delprov-no"
 fields = { "description" = "Antal delprov som eleven genomfört i naturorienterande ämnen." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar stavningen och anger ämnesområdet enligt källan.\ncatalog:variable_text:22221:15706:15887"
 
-
 [[statement]]
 kind = "set"
 subject = "var:deltagande-i-prov-i-no"
 fields = { "description" = "Deltagande i prov i naturorienterande ämnen." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar stavningen utan att ändra betydelsen.\ncatalog:variable_text:22227:15340:15522"
-
 
 [[statement]]
 kind = "set"
@@ -1414,13 +1411,11 @@ subject = "var:ej-deltagit-i-engelska"
 fields = { "description" = "Deltagande i delprov i engelska." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nDefinitionen anger undervisning men den operativa definitionen och värdena gäller provdeltagande under alla perioder.\ncatalog:valueset:8776\ncatalog:variable_text:22233:12053:12234\ncatalog:variable_text:22233:15340:15522"
 
-
 [[statement]]
 kind = "set"
 subject = "var:engelska-delprov-a"
 fields = { "description" = "Resultat på delprov A i engelska" }
 evidence = "private:ev-2087"
-
 
 [[statement]]
 kind = "set"
@@ -1428,13 +1423,11 @@ subject = "var:har-betyg-i-sva-ak9-elevregistret"
 fields = { "description" = "Anger om eleven har fått betyg i ämnet svenska som andraspråk. Uppgiften hämtas från registret över betyg i årskurs 9." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nVärdena och den operationella definitionen avser förekomst av betyg, inte själva betyget.\ncatalog:occurrence:205583\ncatalog:valueset:10571\ncatalog:valueset:7837\n\nDescription measurement review 2026-11-02: rel070-base/reg_meta.db:occurrence:204389:opdef_text. One variable, one description."
 
-
 [[statement]]
 kind = "set"
 subject = "var:kursplan-i-svenska"
 fields = { "description" = "Anger vilken kursplan i svenska eleven följer" }
 evidence = "private:ev-2088"
-
 
 [[statement]]
 kind = "set"
@@ -1442,13 +1435,11 @@ subject = "var:laser-sva-enligt-amnesprovsinsamlingen"
 fields = { "description" = "Elever deltar i SVA (Svenska som andrasspråk)" }
 evidence = "private:ev-2089"
 
-
 [[statement]]
 kind = "set"
 subject = "var:personnr"
 fields = { "description" = "Löpnummer i populationen" }
 evidence = "private:ev-2090"
-
 
 [[statement]]
 kind = "set"
@@ -1456,13 +1447,11 @@ subject = "var:provbetyg-fysik"
 fields = { "description" = "Provbetyg i fysik" }
 evidence = "private:ev-2091"
 
-
 [[statement]]
 kind = "set"
 subject = "var:provbetyg-geografi"
 fields = { "description" = "Provbetyg i geografi" }
 evidence = "private:ev-2092"
-
 
 [[statement]]
 kind = "set"
@@ -1470,13 +1459,11 @@ subject = "var:provbetyg-historia"
 fields = { "description" = "Provbetyg i historia" }
 evidence = "private:ev-2093"
 
-
 [[statement]]
 kind = "set"
 subject = "var:provbetyg-i-biologi"
 fields = { "description" = "Provbetyg i biologi" }
 evidence = "private:ev-2094"
-
 
 [[statement]]
 kind = "set"
@@ -1484,13 +1471,11 @@ subject = "var:provbetyg-i-engelska"
 fields = { "description" = "Provbetyg i engelska" }
 evidence = "private:ev-2095"
 
-
 [[statement]]
 kind = "set"
 subject = "var:provbetyg-kemi"
 fields = { "description" = "Provbetyg i kemi" }
 evidence = "private:ev-2096"
-
 
 [[statement]]
 kind = "set"
@@ -1498,13 +1483,11 @@ subject = "var:provbetyg-matematik"
 fields = { "description" = "Provbetyg i matematik" }
 evidence = "private:ev-2097"
 
-
 [[statement]]
 kind = "set"
 subject = "var:provbetyg-religion"
 fields = { "description" = "Provbetyg i religion" }
 evidence = "private:ev-2098"
-
 
 [[statement]]
 kind = "set"
@@ -1512,13 +1495,11 @@ subject = "var:provbetyg-samhallskunskap"
 fields = { "description" = "Provbetyg i samhällskunskap" }
 evidence = "private:ev-2099"
 
-
 [[statement]]
 kind = "set"
 subject = "var:provbetyg-svenska"
 fields = { "description" = "Provbetyg i svenska / svenska som andra språk" }
 evidence = "private:ev-2100"
-
 
 [[statement]]
 kind = "set"
@@ -1526,13 +1507,11 @@ subject = "var:resultat-pa-delprov-b-i-engelska"
 fields = { "description" = "Resultat på delprov B i engelska" }
 evidence = "private:ev-2101"
 
-
 [[statement]]
 kind = "set"
 subject = "var:resultat-pa-delprov-b-i-svenska"
 fields = { "description" = "Resultat på delprov B i svenska" }
 evidence = "private:ev-2102"
-
 
 [[statement]]
 kind = "set"
@@ -1540,20 +1519,17 @@ subject = "var:resultat-pa-delprov-c-i-engelska"
 fields = { "description" = "Resultat på delprov C i engelska" }
 evidence = "private:ev-2103"
 
-
 [[statement]]
 kind = "set"
 subject = "var:resultat-pa-delprov-c-i-svenska"
 fields = { "description" = "Resultat på delprov C i svenska" }
 evidence = "private:ev-2104"
 
-
 [[statement]]
 kind = "set"
 subject = "var:so-prov"
 fields = { "description" = "Ange vilket so-prov eleven har deltagit i" }
 evidence = "private:ev-2105"
-
 
 [[statement]]
 kind = "set"
@@ -2120,3 +2096,9 @@ kind = "set"
 subject = "var:sunniva-old-far"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

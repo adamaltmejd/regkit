@@ -4,8 +4,10 @@ The runner moves results from a data server to agents, so its guards are the roo
 `REVIEW.md`'s release blockers in concrete form. For a change under `crates/reg-run/`,
 also check, and mark a failure "release blocker":
 
-- **The agent socket serves only what the agent API lists**: git, and the routes and
-  fields of `openapi.json` with the goldens in `tests/runner/agent_api.json`. Of a job's
+- **The agent socket serves only what the agent API lists**: git, the routes in
+  DESIGN.md "Agents", and the fields of the answer types in `src/api.rs` and of the types
+  they hold, with the goldens in `tests/runner/agent_api.json`, which do not show every
+  optional field: a new field in any of those types is a new thing served. Of a job's
   exit code it serves the server config's slug, never the number or words from the job; of
   a cache its name and the branch and id of the run that had it last, never its path.
   Never a log, error text, timing, step name, unapproved file or review content, and no

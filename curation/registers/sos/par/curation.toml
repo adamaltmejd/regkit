@@ -1166,14 +1166,32 @@ evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\npyth
 [[statement]]
 kind = "set"
 subject = "var:diagnos"
-fields = { "description" = "Diagnoser som haft klinisk relevans för vårdkontakten, flera i en sträng. Max antal diagnoser som fått anges har varierat över tid. Sedan 2008 finns inget max vid insamling men endast 30 diagnoskoder läggs i strängen." }
-evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\npython-builder-pre-cutover:curation/registers/sos/par.toml:426\n\nWord order only for the no-intake-maximum statement; preserve each original historical ICD representation. Original rows row:17 and row:90 provide the positive peer wording; preserve originals, periods, coding and all other fields."
+fields = { "description" = "Diagnoser som haft klinisk relevans för vårdkontakten. I sluten och öppen vård flera i en sträng: i sluten vård enligt ICD-7 1964–1968, ICD-8 1969–1986, ICD-9 1987–1996 och ICD-10-SE från 1997 (i Skåne från 1998), i öppen vård enligt ICD-10-SE. Strängen kan även innehålla ATC-koder. Max antal diagnoser som fått anges har varierat över tid. Sedan 2008 finns inget max vid insamling men endast 30 diagnoskoder läggs i strängen. I tvångsvården 2010–2014 en kod per rad: en diagnoskod enligt ICD-10-SE eller, om tillståndet är orsakat av eller relaterat till läkemedel, en ATC-kod." }
+evidence = "Health code columns (COS brief 2026-12-29): a column that no one classification covers states its code systems in the description.\ncatalog/source/Socialstyrelsen/Metadata_Patientregistret (PAR)_webb.xlsx: 'Metadata - Variabelnivå' rows 90, 17, 189. Row 90's value set names chapter XX of ICD-10-SE from 1997, the external-cause chapter, for a diagnosis column; the description states ICD-10-SE."
+
+[[statement]]
+kind = "set"
+subject = "var:atgardskoder"
+fields = { "description" = "Åtgärder som utförts under vårdkontakten, flera i en sträng. Innan 2009 främst operationer. Koderna följer Klassifikation av operationer 1964–1996 (sluten vård), Klassifikation av kirurgiska åtgärder (KKÅ) och Temporär kodlista över icke-operativa åtgärder (TÅL) 1997–2006 och Klassifikation av vårdåtgärder (KVÅ) från 2007. Strängen kan även innehålla ATC-koder. Max antal åtgärder som fått anges har varierat över tid. Sedan 2008 finns inget max vid insamling men endast 30 åtgärdskoder läggs i strängen." }
+evidence = "Health code columns (COS brief 2026-12-29): a column that no one classification covers states its code systems in the description.\ncatalog/source/Socialstyrelsen/Metadata_Patientregistret (PAR)_webb.xlsx: 'Metadata - Variabelnivå' rows 129, 56."
+
+[[statement]]
+kind = "set"
+subject = "var:atgardskod-eller-atc-kod"
+fields = { "description" = "Åtgärd som utförts under vårdkontakten, en kod per rad enligt Klassifikation av vårdåtgärder (KVÅ). Vid läkemedelstillförsel kan värdet i stället vara en ATC-kod som anger läkemedlet. Kolumnen ATCO anger om koden är en ATC-kod, men markeringen är inte korrekt för alla ATC-koder." }
+evidence = "Health code columns (COS brief 2026-12-29): a column that no one classification covers states its code systems in the description.\ncatalog/source/Socialstyrelsen/Metadata_Patientregistret (PAR)_webb.xlsx: 'Metadata - Variabelnivå' rows 11, 10, 84, 83."
+
+[[statement]]
+kind = "set"
+subject = "var:atgardskod-eller-atc-kod-2"
+fields = { "description" = "Åtgärd som utförts under vårdkontakten, en kod per rad enligt Klassifikation av vårdåtgärder (KVÅ). Vid läkemedelstillförsel kan värdet i stället vara en ATC-kod som anger läkemedlet." }
+evidence = "Health code columns (COS brief 2026-12-29): a column that no one classification covers states its code systems in the description.\ncatalog/source/Socialstyrelsen/Metadata_Patientregistret (PAR)_webb.xlsx: 'Metadata - Variabelnivå' row 185."
 
 [[statement]]
 kind = "set"
 subject = "var:diagnoskod-atc-skada-forgiftning"
-fields = { "description" = "Diagnoskod som haft klinisk relevans för vårdkontakten. Om tillståndet är orsakat av eller relaterat till läkemedel kan värdet vara en ATC-kod för läkemedlet i fråga" }
-evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\npython-builder-pre-cutover:curation/registers/sos/par.toml:288\n\nHard line breaks only. Original rows row:15 and row:88 provide the positive peer wording; preserve originals, periods, coding and all other fields."
+fields = { "description" = "Diagnoskod som haft klinisk relevans för vårdkontakten, en kod per rad enligt den ICD-10-SE-version som gällde vid vårdkontakten. Koden kan vara en huvuddiagnos eller en bidiagnos, vilket kolumnen HDIA anger. Om tillståndet är orsakat av eller relaterat till läkemedel kan värdet vara en ATC-kod för läkemedlet i fråga. Kolumnen ATC anger om koden är en ATC-kod, men markeringen är inte korrekt för alla ATC-koder." }
+evidence = "Health code columns (COS brief 2026-12-29): a column that no one classification covers states its code systems in the description.\ncatalog/source/Socialstyrelsen/Metadata_Patientregistret (PAR)_webb.xlsx: 'Metadata - Variabelnivå' rows 15, 8, 88."
 
 [[statement]]
 kind = "set"
@@ -1250,8 +1268,8 @@ evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\npyth
 [[statement]]
 kind = "set"
 subject = "var:yttre-orsakskoder"
-fields = { "description" = "Samtliga rapporterade yttre orsakskoder för vårdkontakten, flera koder i en sträng" }
-evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\npython-builder-pre-cutover:curation/registers/sos/par.toml:438\n\nExplicitly state multiple external-cause codes already supplied by both originals; retain the distinct TV single-code/ATC construct. Original rows row:21 and row:94 provide the positive peer wording; preserve originals, periods, coding and all other fields."
+fields = { "description" = "Rapporterade yttre orsakskoder för vårdkontakten, enligt kapitel XX i ICD-10-SE. I sluten och öppen vård samtliga koder i en sträng. I tvångsvården 2010–2014 en kod per rad, som vid läkemedelsrelaterade tillstånd kan vara en ATC-kod." }
+evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\npython-builder-pre-cutover:curation/registers/sos/par.toml:438\n\nExplicitly state multiple external-cause codes already supplied by both originals; retain the distinct TV single-code/ATC construct. Original rows row:21 and row:94 provide the positive peer wording; preserve originals, periods, coding and all other fields.\n\nHealth code columns (COS brief 2026-12-29): the tvångsvård column (PAR_TV EKOD) is one code per row and may be ATC.\ncatalog/source/Socialstyrelsen/Metadata_Patientregistret (PAR)_webb.xlsx: 'Metadata - Variabelnivå' rows 21, 94, 192, 193."
 
 [[statement]]
 kind = "set"
@@ -1573,8 +1591,8 @@ evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one c
 [[statement]]
 kind = "set"
 subject = "var:yttre-orsakskod-eller-atc"
-fields = { "description" = "Om tillståndet är orsakat av eller relaterat till läkemedel kan värdet vara en ATC-kod för läkemedlet i fråga." }
-evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nKortat till det som skiljer medlemmen från mängdens beskrivning.\ncatalog:variable_text:64523:16436:2932897"
+fields = { "description" = "Koden följer kapitel XX i den ICD-10-SE-version som gällde vid vårdkontakten. Om tillståndet är orsakat av eller relaterat till läkemedel kan värdet vara en ATC-kod för läkemedlet i fråga. Kolumnen ATC anger om koden är en ATC-kod, men markeringen är inte korrekt för alla ATC-koder." }
+evidence = "Health code columns (COS brief 2026-12-29): a column that no one classification covers states its code systems in the description.\nMaintainer ruling 2026-11-17 (#2513): a set member gets a short addition only where it really differs.\ncatalog/source/Socialstyrelsen/Metadata_Patientregistret (PAR)_webb.xlsx: 'Metadata - Variabelnivå' rows 73, 181."
 
 # Flerfil tables: the multi-row files of PAR_SV and PAR_OV are their own tables (COS 2026-11-17).
 
@@ -2557,3 +2575,15 @@ kind = "set"
 subject = "var:planerad-vardkontakt"
 fields = { "sensitive" = true }
 evidence = "COS answers and review round 1, 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The value states a contact with health care or a counsellor, or its form. Column label: \"Planerad vårdkontakt\". Socialstyrelsen states no sensitivity."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Personnummer eller samordningsnummer på patient. Om reservnummer är variabeln tom och värdet finns i RNR.'"
+
+[[statement]]
+kind = "set"
+subject = "var:pseudo"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Pseudonummer'. Definition: 'Pseudonymiserat personummer innebär att personummer på patient har omvandlats till ett annat ID för att förhindra identifiering av personer.'"

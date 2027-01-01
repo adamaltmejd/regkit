@@ -8,15 +8,22 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use reg_core::issue::Period;
 use reg_core::manifest::Manifest;
+use reg_core::project::ProjectData;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 use ureq::http::Uri;
 
 use crate::Refusal;
-use crate::compile::{FETCHED_PROJECT, load_answers};
-use crate::input::{ClassificationCodes, Envelope, LogicalOrder, SegmentPage, ValuesPage};
+use crate::compile::{
+    Answers, FETCHED_PROJECT, Order, check_periods, load_answers, one_year_delivery, years,
+};
+use crate::input::{
+    ClassificationCodes, Envelope, LogicalOrder, Resolved, SegmentPage, ValuesPage, check_api,
+};
+use crate::order_table::{self, Previous, Row};
 
 /// Which order answer to save: the logical order (any catalog) as `order.json`, or a
 /// steward's order file, with the delivery's own names, as `manifest.json`.
@@ -277,7 +284,9 @@ fn is_loopback(host: &str) -> bool {
 /// A catalog's MCP endpoint.
 pub struct Catalog {
     agent: ureq::Agent,
+    /// The MCP endpoint, `<origin>/mcp`.
     url: String,
+    origin: String,
     credential: Option<Credential>,
     calls: Cell<u32>,
     waited: Cell<Duration>,
@@ -289,8 +298,16 @@ impl Catalog {
     ///
     /// # Errors
     ///
-    /// `access_credentials`, as `Credential::from_env`.
+    /// `catalog_unreadable` for a URL that does not end in `/mcp`; `access_credentials`, as
+    /// `Credential::from_env`.
     pub fn from_env(url: &str) -> Result<Self, Refusal> {
+        let Some(origin) = url.trim_end_matches('/').strip_suffix("/mcp") else {
+            return Err(Refusal::new(
+                "catalog_unreadable",
+                url,
+                "the catalog URL must end in /mcp, e.g. https://regkit.se/mcp",
+            ));
+        };
         // Resolved from the same `url` the calls go to, so it cannot be paired with another.
         let credential = Credential::from_env(url)?;
         // No redirects: Access answers a call without a valid token by redirecting to its
@@ -313,6 +330,7 @@ impl Catalog {
         Ok(Self {
             agent,
             url: url.to_owned(),
+            origin: origin.to_owned(),
             credential,
             calls: Cell::new(0),
             waited: Cell::new(Duration::ZERO),
@@ -407,21 +425,13 @@ impl Catalog {
     ///
     /// # Errors
     ///
-    /// As [`Catalog::call`]; also `catalog_unreadable` for a URL that does not end in
-    /// `/mcp`.
+    /// As [`Catalog::call`].
     pub fn codes(&self, version: &str) -> Result<Value, Vec<Refusal>> {
         self.codes_unredacted(version).map_err(|r| self.redacted(r))
     }
 
     fn codes_unredacted(&self, version: &str) -> Result<Value, Vec<Refusal>> {
-        let Some(origin) = self.url.trim_end_matches('/').strip_suffix("/mcp") else {
-            return Err(vec![Refusal::new(
-                "catalog_unreadable",
-                &self.url,
-                "the catalog URL must end in /mcp: the code lists are read beside it",
-            )]);
-        };
-        let url = format!("{origin}/api/codes/{version}");
+        let url = format!("{}/api/codes/{version}", self.origin);
         let (status, text, evidence) = self.exchange(&url, || {
             let mut request = self.agent.get(&url);
             for (name, value) in self.credential.iter().flat_map(Credential::headers) {
@@ -450,7 +460,13 @@ impl Catalog {
         url: &str,
         send: impl Fn() -> Result<ureq::http::Response<ureq::Body>, ureq::Error>,
     ) -> Result<(u16, String, Option<SignIn>), Vec<Refusal>> {
-        let network = |e: ureq::Error| vec![Refusal::new("network", url, e.to_string())];
+        let network = |e: ureq::Error| {
+            vec![Refusal::new(
+                "network",
+                url,
+                format!("could not reach the catalog at {url}: {e}"),
+            )]
+        };
         let mut attempt = 1;
         self.calls.set(self.calls.get() + 1);
         loop {
@@ -497,7 +513,11 @@ impl Catalog {
         Refusal::new(
             "catalog_unreadable",
             at,
-            format!("HTTP {status}, not {expected}: {start}"),
+            if start.is_empty() {
+                format!("HTTP {status}, an empty reply and not {expected}")
+            } else {
+                format!("HTTP {status}, not {expected}: {start}")
+            },
         )
     }
 
@@ -611,28 +631,33 @@ fn catalog_refusals(at: &str, document: &Value) -> Vec<Refusal> {
 pub struct Fetched {
     pub answers: usize,
     pub kept: usize,
+    /// The changes written to `order_changes.txt`; `None` when there was no earlier order
+    /// to compare with.
+    pub changes: Option<usize>,
 }
 
 /// Save every answer `compile` reads into `out`: the order answer, every page of
 /// `segments` per table (its variables in batches) and per variable without a binding
-/// (a row key may be another register's), every page of each value set those
-/// segments use, the whole code list of each classification a segment links without a
-/// code for a value (#2675), and the project they were asked for. Pages are named
-/// `<answer>-0001.json`, ... A value set or code list saved by a fetch from the same
-/// catalog is not asked again. Replaces the answers saved before only once all are fetched, then checks
+/// (a row key may be another register's), each over the years `compile` reads there, every
+/// page of each value set those segments use, the whole code list of each classification a
+/// segment links without a code for a value (#2675), and the project they were asked for.
+/// Pages are named `<answer>-0001.json`, ... A value set or code list saved by a fetch
+/// from the same catalog is not asked again. Replaces the answers saved before only once all are fetched, then checks
 /// them as `compile` will.
+/// Then writes the order table, and what a new catalog release changed in it. A refused
+/// order writes no table, and names the columns behind the refused bindings.
 ///
 /// # Errors
 ///
 /// `order_on_steward` before any call for mode `order` on a steward's project, the
-/// first call's refusals, `answer_invalid` for an answer of the wrong shape, `io`, or
-/// `load_answers`'s refusal for the saved set (`mixed_generations` when the catalog was
-/// redeployed during the fetch).
+/// first call's refusals, `api_version` for a catalog of another API major,
+/// `answer_invalid` for an answer of the wrong shape, `io`, or `load_answers`'s refusal for
+/// the saved set (`mixed_generations` when the catalog was redeployed during the fetch).
 ///
 /// With `order_file` (mode `materialize` only), the order file itself, the answer's
-/// `data`, is also written there once the answers are saved and checked: the file the
-/// steward's extract runner reads, which the saved answer, wrapped with its `meta`, is
-/// not (#2679). `order_file_in_answers` when it would land inside `out`.
+/// `data`, is also written there once the answers are checked, before they are saved: the
+/// file the steward's extract runner reads, which the saved answer, wrapped with its
+/// `meta`, is not (#2679). `order_file_in_answers` when it would land inside `out`.
 pub fn fetch(
     catalog: &Catalog,
     project: &Value,
@@ -660,6 +685,47 @@ pub fn fetch(
     fetch_answers(catalog, project, mode, out, order_file).map_err(|r| catalog.redacted(r))
 }
 
+/// The order answer to save, what it reads, and the logical order for the order table.
+fn ask_order(
+    catalog: &Catalog,
+    project: &Value,
+    mode: Mode,
+) -> Result<(Value, Refs, LogicalOrder), Vec<Refusal>> {
+    let call = |operation| {
+        catalog.call(
+            "order",
+            &json!({ "operation": operation, "project": project }),
+        )
+    };
+    let order = call(mode.operation())?;
+    let (refs, logical) = match mode {
+        Mode::Order => {
+            let logical = parse::<LogicalOrder>(catalog, &order, mode.file())?;
+            (logical_refs(&logical), logical)
+        }
+        Mode::Materialize => {
+            let refs = delivery_refs(&parse::<Manifest>(catalog, &order, mode.file())?);
+            // The order table's names, which the order file does not give. Not saved:
+            // `compile` reads one order answer.
+            let answer = call("order")?;
+            if answer["meta"] != order["meta"] {
+                return Err(vec![Refusal::new(
+                    "mixed_generations",
+                    format!("{}: order", catalog.url),
+                    "the catalog was redeployed during the fetch: run `reg-mock fetch` again",
+                )]);
+            }
+            let logical = parse::<LogicalOrder>(catalog, &answer, "order")?;
+            // Never saved, so `load_answers` does not check them.
+            let periods = (logical.entries.iter().map(|e| &e.period))
+                .chain(logical.row_keys.iter().map(|k| &k.period));
+            check_periods(periods, Path::new("order")).map_err(|r| vec![r])?;
+            (refs, logical)
+        }
+    };
+    Ok((order, refs, logical))
+}
+
 fn fetch_answers(
     catalog: &Catalog,
     project: &Value,
@@ -667,40 +733,44 @@ fn fetch_answers(
     out: &Path,
     order_file: Option<&Path>,
 ) -> Result<Fetched, Vec<Refusal>> {
+    let previous = Previous::load(out).map_err(|r| vec![r])?;
     let mut saved: Vec<(PathBuf, Value)> = Vec::new();
-    let order = catalog.call(
-        "order",
-        &json!({ "operation": mode.operation(), "project": project }),
-    )?;
-    let Refs { tables, unbound } = match mode {
-        Mode::Order => logical_refs(&parse::<LogicalOrder>(&order, mode.file())?),
-        Mode::Materialize => delivery_refs(&parse::<Manifest>(&order, mode.file())?),
+    let (order, refs, logical) = match ask_order(catalog, project, mode) {
+        Ok(answered) => answered,
+        Err(refusals) => return Err(blocked(catalog, project, out, &previous, refusals)),
     };
+    // The catalog took it, so a refusal here is this build's own: it reads another project
+    // schema.
+    let checked = reg_core::project::check(project).map_err(|result| {
+        (result.issues.into_iter())
+            .map(|i| {
+                Refusal::new(
+                    "project_invalid",
+                    i.path,
+                    format!("{}: {}", i.code, i.message),
+                )
+            })
+            .collect::<Vec<_>>()
+    })?;
     // The order file the runner reads is the answer's `data`, unwrapped.
     let bare = order_file.map(|path| (path, format!("{:#}\n", order["data"])));
     let meta = order["meta"].clone();
     saved.push((PathBuf::from(mode.file()), order));
 
-    let mut calls: Vec<(&str, Map<String, Value>)> = Vec::new();
-    for (table, variables) in &tables {
-        for batch in variables.chunks(BATCH) {
-            calls.push((
-                "table",
-                args([("ref", json!(table)), ("variable", json!(batch))]),
-            ));
-        }
-    }
-    for variable in &unbound {
-        calls.push(("variable", args([("ref", json!(variable))])));
-    }
     let mut hashes = BTreeSet::new();
     // (classification version, the value set beside it) of the coded segments.
     let mut linked = BTreeSet::new();
-    for (i, (kind, arguments)) in calls.into_iter().enumerate() {
+    for (i, (kind, arguments)) in segment_calls(&refs).into_iter().enumerate() {
         let name = format!("segments/{:04}-{kind}", i + 1);
         for (path, page) in pages(catalog, "segments", &arguments, &name, &mut saved)? {
-            let page: SegmentPage = parse(&page, &path)?;
+            let page: SegmentPage = parse(catalog, &page, &path)?;
             for segment in page.items {
+                // A call spans first to last year, of a table's variables together: no
+                // list is read that this variable has only in other years.
+                let years = refs.years.get(&segment.variable);
+                if years.is_some_and(|years| !read_in(years, &segment.period)) {
+                    continue;
+                }
                 let set = segment.value_set.map(|s| s.hash);
                 hashes.extend(set.clone());
                 if let Some(classification) = segment.classification
@@ -726,7 +796,7 @@ fn fetch_answers(
             pages(catalog, "values", &arguments, &name, &mut saved)?;
         }
         for (path, page) in &saved[start..] {
-            let page: ValuesPage = parse(page, &path.display().to_string())?;
+            let page: ValuesPage = parse(catalog, page, &path.display().to_string())?;
             if page.items.iter().any(|item| !item.sentinel) {
                 listed.insert(hash.clone());
             }
@@ -762,12 +832,155 @@ fn fetch_answers(
     }
     let answers = saved.len();
     saved.push((PathBuf::from(FETCHED_PROJECT), project.clone()));
-    replace_answers(out, saved)?;
-    load_answers(out).map_err(|r| vec![r])?;
+    // Read the new set as `compile` will, and report what it changed, before anything saved
+    // is replaced: a refused or interrupted fetch keeps what to compare with.
+    let staged = load_staged(out, &saved)?;
+    let (rows, changes) = report_changes(out, &previous, &checked, &meta, &logical, &staged)?;
+    previous.keep(out).map_err(|r| vec![r])?;
+    // Before the saved answers and table move: after a failed write, the next fetch still
+    // compares, and reports.
     if let Some((path, text)) = bare {
         std::fs::write(path, text).map_err(|e| io(path, &e))?;
     }
-    Ok(Fetched { answers, kept })
+    replace_answers(out, &saved)?;
+    order_table::write(out, &meta, &rows).map_err(|r| vec![r])?;
+    Ok(Fetched {
+        answers,
+        kept,
+        changes,
+    })
+}
+
+/// `saved` as `load_answers` reads it, from a temporary folder of this process: `out` is
+/// committed, so nothing an interrupted fetch leaves belongs there.
+fn load_staged(out: &Path, saved: &[(PathBuf, Value)]) -> Result<Answers, Vec<Refusal>> {
+    let staging = std::env::temp_dir().join(format!("reg-mock-staging-{}", std::process::id()));
+    let loaded = replace_answers(&staging, saved).and_then(|()| {
+        load_answers(&staging).map_err(|mut r| {
+            let (from, to) = (staging.display().to_string(), out.display().to_string());
+            r.at = r.at.replace(&from, &to);
+            vec![r]
+        })
+    });
+    let removed = std::fs::remove_dir_all(&staging);
+    let loaded = loaded?;
+    removed.map_err(|e| io(&staging, &e))?;
+    Ok(loaded)
+}
+
+/// The order table of `answers`, and the report of what changed in it, written here.
+fn report_changes(
+    out: &Path,
+    previous: &Previous,
+    project: &ProjectData,
+    meta: &Value,
+    logical: &LogicalOrder,
+    answers: &Answers,
+) -> Result<(Vec<Row>, Option<usize>), Vec<Refusal>> {
+    let manifest = match &answers.order {
+        Order::Delivery(manifest) => Some(&**manifest),
+        Order::Logical(_) => None,
+    };
+    let rows = order_table::build(logical, &answers.segments, manifest);
+    let changes = previous.changes(meta, project, &rows, &answers.values);
+    if let Some(lines) = &changes {
+        let header = format!(
+            "Order changes, catalog {} -> {}.\nEach line: source.column (years): what \
+             changed, in the years the project asked for both times.",
+            previous.release(),
+            order_table::release(meta),
+        );
+        order_table::write_changes(out, &header, lines).map_err(|r| vec![r])?;
+    }
+    let changes = changes.map(|lines| lines.len());
+    Ok((rows, changes))
+}
+
+/// The order's refusals, plus the report of the columns behind them where there is one.
+fn blocked(
+    catalog: &Catalog,
+    project: &Value,
+    out: &Path,
+    previous: &Previous,
+    mut refusals: Vec<Refusal>,
+) -> Vec<Refusal> {
+    match blocked_report(catalog, project, out, previous, &refusals) {
+        Ok(true) => refusals.push(Refusal::new(
+            "order_changes",
+            out.join(order_table::CHANGES).display().to_string(),
+            "what the columns of the refused bindings were, and which variables have their \
+             names now",
+        )),
+        Ok(false) => {}
+        Err(more) => refusals.extend(more),
+    }
+    refusals
+}
+
+/// Ask `resolve` which variables of its register have each blocked column's name now, and
+/// write the report; `false` when the last answers hold no such column, or came from
+/// this same catalog, so the refusal is of the project's own edit.
+fn blocked_report(
+    catalog: &Catalog,
+    project: &Value,
+    out: &Path,
+    previous: &Previous,
+    refusals: &[Refusal],
+) -> Result<bool, Vec<Refusal>> {
+    let Ok(project) = reg_core::project::check(project) else {
+        return Ok(false);
+    };
+    let errors = refusals
+        .iter()
+        .filter(|r| r.code == "catalog_refused" && r.message.starts_with("error "));
+    let mut lines = Vec::new();
+    let mut release = None;
+    for (register, columns) in previous.blocked(&project, errors.map(|r| r.at.as_str())) {
+        let names: BTreeSet<&str> = columns.iter().map(|c| c.column.as_str()).collect();
+        let mut now = BTreeMap::new();
+        for batch in names.into_iter().collect::<Vec<_>>().chunks(BATCH) {
+            let answer = catalog.call(
+                "resolve",
+                &json!({ "columns": batch, "register": register }),
+            )?;
+            let resolved: Resolved = parse(catalog, &answer, "resolve")?;
+            if previous.same_catalog(&answer["meta"]) {
+                return Ok(false);
+            }
+            release = Some(order_table::release(&answer["meta"]).to_owned());
+            now.extend(resolved.columns.into_iter().map(|c| (c.column, c.matches)));
+        }
+        lines.extend(columns.iter().map(|c| {
+            let has: Vec<String> = (now.get(&c.column).into_iter().flatten())
+                .map(|m| {
+                    let tables: Vec<String> = m
+                        .tables
+                        .iter()
+                        .map(|t| format!("{} {}", t.fqid, t.period))
+                        .collect();
+                    format!("{} {:?} ({})", m.fqid, m.name, tables.join(", "))
+                })
+                .collect();
+            let has = if has.is_empty() {
+                format!("no variable of {register} has this column name now")
+            } else {
+                format!("this column name is now under {}", has.join(", "))
+            };
+            format!("{}: was {} {:?}; {has}", c.at, c.variable, c.name)
+        }));
+    }
+    let Some(release) = release else {
+        return Ok(false);
+    };
+    let header = format!(
+        "The order is blocked at catalog {release}: there is no new order table, and the \
+         table and saved answers are still those of catalog {}.\nEach line: source.column \
+         (years) behind a refused binding, what it was, and which variables have the \
+         column name now.",
+        previous.release(),
+    );
+    order_table::write_changes(out, &header, &lines).map_err(|r| vec![r])?;
+    Ok(true)
 }
 
 /// Add each classification version's code list to `saved`, the one `out` holds where it is
@@ -791,7 +1004,7 @@ fn save_codes(
         } else {
             let document = catalog.codes(&version)?;
             let at = name.display().to_string();
-            let list: ClassificationCodes = parse(&document, &at)?;
+            let list: ClassificationCodes = parse(catalog, &document, &at)?;
             if list.classification != version {
                 return Err(vec![Refusal::new(
                     "answer_invalid",
@@ -813,7 +1026,7 @@ fn io(path: &Path, e: &std::io::Error) -> Vec<Refusal> {
 }
 
 /// Write `saved` into `out` in place of the answers and project saved there before.
-fn replace_answers(out: &Path, saved: Vec<(PathBuf, Value)>) -> Result<(), Vec<Refusal>> {
+fn replace_answers(out: &Path, saved: &[(PathBuf, Value)]) -> Result<(), Vec<Refusal>> {
     let stale = [
         "order.json",
         "manifest.json",
@@ -894,16 +1107,77 @@ struct Refs {
     tables: BTreeMap<String, Vec<String>>,
     /// The variables of its row keys, which may have no segment in their table.
     unbound: BTreeSet<String>,
+    /// By table and by variable (one namespace of ids), the years `compile` reads it over.
+    years: BTreeMap<String, Years>,
+}
+
+/// The `segments` calls, each with what it asks about: every table with its variables
+/// in batches, then each unbound variable.
+fn segment_calls(refs: &Refs) -> Vec<(&'static str, Map<String, Value>)> {
+    let mut calls = Vec::new();
+    for (table, variables) in &refs.tables {
+        for batch in variables.chunks(BATCH) {
+            let mut arguments = args([("ref", json!(table)), ("variable", json!(batch))]);
+            arguments.extend(period(&refs.years[table]));
+            calls.push(("table", arguments));
+        }
+    }
+    for variable in &refs.unbound {
+        let mut arguments = args([("ref", json!(variable))]);
+        arguments.extend(period(&refs.years[variable]));
+        calls.push(("variable", arguments));
+    }
+    calls
+}
+
+/// Calendar years, `None` among them for a reference without a period.
+type Years = BTreeSet<Option<i32>>;
+
+fn calendar_years(period: &Period) -> Vec<Option<i32>> {
+    match years(period, false) {
+        Ok(Some(years)) => years.into_iter().map(Some).collect(),
+        // A period open at one end, which `compile` refuses, asks for every year too.
+        Ok(None) | Err(()) => vec![None],
+    }
+}
+
+/// Whether a row over `period` holds any of `years`.
+fn read_in(years: &Years, period: &Period) -> bool {
+    years.contains(&None)
+        || calendar_years(period)
+            .iter()
+            .any(|year| year.is_none() || years.contains(year))
+}
+
+/// The `period` argument of a `segments` call: from the first year to the last, or none
+/// (every year) where a reference has no period.
+// simplify: one range per call, so rows of a gap's years or of another variable's are
+// read too (no code list of theirs is); split the call if their pages show up.
+fn period(years: &Years) -> Option<(String, Value)> {
+    let (first, last) = ((*years.first()?)?, (*years.last()?)?);
+    let range = if first == last {
+        first.to_string()
+    } else {
+        format!("{first}..{last}")
+    };
+    Some(("period".to_owned(), json!(range)))
 }
 
 fn logical_refs(order: &LogicalOrder) -> Refs {
     let mut tables: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut unbound = BTreeSet::new();
+    let mut years: BTreeMap<String, Years> = BTreeMap::new();
     for entry in &order.entries {
         tables
             .entry(entry.table.clone())
             .or_default()
             .insert(entry.variable.clone());
+        for id in [&entry.table, &entry.variable] {
+            years
+                .entry(id.clone())
+                .or_default()
+                .extend(calendar_years(&entry.period));
+        }
     }
     for keys in &order.row_keys {
         for column in &keys.columns {
@@ -912,36 +1186,55 @@ fn logical_refs(order: &LogicalOrder) -> Refs {
                 .or_default()
                 .insert(column.variable.clone());
             unbound.insert(column.variable.clone());
+            for id in [&keys.table, &column.variable] {
+                years
+                    .entry(id.clone())
+                    .or_default()
+                    .extend(calendar_years(&keys.period));
+            }
         }
     }
     Refs {
         tables: into_lists(tables),
         unbound,
+        years,
     }
 }
 
 fn delivery_refs(manifest: &Manifest) -> Refs {
     let mut tables: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut unbound = BTreeSet::new();
-    // A manual column's references place no variable: the project states its facts.
-    for (r, variable) in manifest
-        .files
-        .iter()
-        .flat_map(|f| &f.columns)
-        .flat_map(|c| &c.refs)
-        .filter_map(|r| Some((r, r.variable.as_ref()?)))
-    {
-        tables
-            .entry(r.table.clone())
-            .or_default()
-            .insert(variable.clone());
-        if r.binding.is_none() {
-            unbound.insert(variable.clone());
+    let mut years: BTreeMap<String, Years> = BTreeMap::new();
+    for file in &manifest.files {
+        let refs = || file.columns.iter().flat_map(|c| &c.refs);
+        // `compile` reads every column of a file over all the file's years: those of
+        // its references, or of the one year its delivery holds (`delivery_files`).
+        let mut read: Years = refs().flat_map(|r| calendar_years(&r.period)).collect();
+        if read.iter().any(Option::is_some) {
+            read.remove(&None);
+        }
+        // A spelling outside the grammar is `compile`'s to refuse.
+        if let Some(Ok(Some((_, days)))) = file.delivery.as_deref().map(one_year_delivery) {
+            read.extend(days.iter().flat_map(calendar_years));
+        }
+        // A manual column's references place no variable: the project states its facts.
+        for (r, variable) in refs().filter_map(|r| Some((r, r.variable.as_ref()?))) {
+            tables
+                .entry(r.table.clone())
+                .or_default()
+                .insert(variable.clone());
+            for id in [&r.table, variable] {
+                years.entry(id.clone()).or_default().extend(&read);
+            }
+            if r.binding.is_none() {
+                unbound.insert(variable.clone());
+            }
         }
     }
     Refs {
         tables: into_lists(tables),
         unbound,
+        years,
     }
 }
 
@@ -981,7 +1274,24 @@ fn pages(
     Ok(out)
 }
 
-fn parse<T: DeserializeOwned>(document: &Value, at: &str) -> Result<T, Vec<Refusal>> {
+/// The `data` of a live answer, `at` the file it is saved as. Another API major is refused
+/// at the catalog's URL.
+fn parse<T: DeserializeOwned>(
+    catalog: &Catalog,
+    document: &Value,
+    at: &str,
+) -> Result<T, Vec<Refusal>> {
+    // Before a field is read: another API major's are not these. A missing version fails
+    // the decode.
+    if let Some(api) = document["meta"]["api_version"].as_str() {
+        check_api(
+            api,
+            &catalog.url,
+            "ask whoever runs the server (for a data holder's catalog, the data holder) to \
+             update it to the latest regkit release, then fetch again",
+        )
+        .map_err(|r| vec![r])?;
+    }
     serde_json::from_value::<Envelope<T>>(document.clone())
         .map(|e| e.data)
         .map_err(|e| {

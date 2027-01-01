@@ -1,26 +1,17 @@
 #!/usr/bin/env bash
-# Release steps 8a-8e: carry the previous release's catalog forward or build it at this
-# checkout (8a), then compare its ids with the previous release's (8b; 8a's build or
-# restamp has already verified the file), diff it (8c) and run release conformance (8d)
-# in parallel, and compress and checksum the asset (8e) only when all three pass. Run
-# from the repository root of a clean checkout at the release commit, by
-# `.github/workflows/release.yml`'s `catalog` job. The script sets <version> in the tree
-# itself (`scripts/set-version.sh`) after the carry check.
+# Release steps 8a-8e: build the catalog at this checkout (8a), then compare its ids with
+# the previous release's (8b; 8a's build has already verified the file), diff it (8c) and
+# run release conformance (8d) in parallel, and compress and checksum the asset (8e)
+# only when all three pass. Run from the repository root of a clean checkout at the
+# release commit, by `.github/workflows/release.yml`'s `catalog` job. The script sets
+# <version> in the tree itself (`scripts/set-version.sh`) once `reg-build` is compiled.
 #
-#     bash scripts/release-build.sh <version> <previous tag> <previous reg_meta.db> <evidence> [<inputs> <assets>]
+#     bash scripts/release-build.sh <version> <previous reg_meta.db> <evidence> <inputs> <assets>
 #
-# <previous tag> is the previous published release, vX.Y.Z, present in this clone,
-# and <previous reg_meta.db> its catalog, decompressed. <evidence> must not exist: every
-# 8a gets a new evidence directory. 8a carries the previous catalog forward
-# (`reg-build restamp`) when `cargo xtask release-base-reuse --previous` finds the builder's
-# inputs unchanged since that release; else it carries a catalog candidate forward when
-# RELEASE_BUILD_CANDIDATE=<commit> and RELEASE_BUILD_CANDIDATE_DB=<its reg_meta.db> name
-# one and `release-base-reuse --candidate` finds them unchanged since that commit; else it
-# builds. Candidates come from candidate.yml, which runs this script at the version
-# 0.0.0-dev (crates/DESIGN.md, "Catalog candidates"). A build needs <inputs>, a
-# clean checkout of the inputs repository at the commit `curation/inputs.toml` pins, and
-# <assets>, its pinned release assets as <release>/<path>; a carry reads neither. The
-# script uploads nothing.
+# <previous reg_meta.db> is the previous published release's catalog, decompressed.
+# <evidence> must not exist: every run gets a new evidence directory. <inputs> is a clean
+# checkout of the inputs repository at the commit `curation/inputs.toml` pins, and
+# <assets> its pinned release assets as <release>/<path>. The script uploads nothing.
 #
 # With RELEASE_BUILD_PRIVATE=<dir> (GitHub Actions), the output of `reg-build build` and
 # `compare` and the build report, which can quote the private inputs, and the JSON diff,
@@ -30,20 +21,18 @@
 # gets fixed lines only (steps, exit codes, counts). reg-build has no stable error codes,
 # so a failure names the step and its exit code.
 #
-# The evidence records 8a's choice in `8a` (`carried <tag> <commit>`, `carried candidate
-# <commit>` or `built`), 8c's in `8c` (`unchanged` or `changed`) and the reuse checks'
-# output in `reuse.txt` and `reuse-candidate.txt`. A carry records `carried-from` (the
-# previous tag or `candidate`, its commit, its catalog's sha256). Exit status:
+# The evidence records the commit in `source-revision`, the catalog's digest in
+# `base.sha256` and 8c's verdict in `8c` (`unchanged` or `changed`). Exit status:
 # 0 when every check passed and 8e wrote the asset, 1 when a check failed, 2 on a setup or
 # build error.
 set -euo pipefail
 trap 'exit 2' ERR
 
-if [ "$#" -ne 4 ] && [ "$#" -ne 6 ]; then
-	echo "usage: bash scripts/release-build.sh <version> <previous tag> <previous reg_meta.db> <evidence> [<inputs> <assets>]" >&2
+if [ "$#" -ne 5 ]; then
+	echo "usage: bash scripts/release-build.sh <version> <previous reg_meta.db> <evidence> <inputs> <assets>" >&2
 	exit 2
 fi
-version=$1 prev_tag=$2 prev=$3 evidence=$4 inputs=${5:-} assets=${6:-}
+version=$1 prev=$2 evidence=$3 inputs=$4 assets=$5
 
 fail() {
 	echo "release-build: $*" >&2
@@ -62,78 +51,33 @@ evidence=$(cd "$evidence" && pwd)
 mkdir "$evidence/catalog"
 db=$evidence/catalog/reg_meta.db
 git rev-parse HEAD > "$evidence/source-revision"
-# One invocation, as `release-base-reuse` assumes (its BUILT_TOGETHER): cargo unifies
-# features across the packages it builds together.
-cargo build --release --locked -p xtask -p reg-build
-
-# Exit 0: carry; 1: rebuild; 2: the records refuse a carry, rebuild. Its output names
-# commits and repository paths only. It runs before the version edit below: it refuses a
-# dirty checkout, and it diffs commits, never the working tree.
-reuse=0
-target/release/xtask release-base-reuse --previous "$prev_tag" "$prev" \
-	> "$evidence/reuse.txt" 2>&1 || reuse=$?
-grep -v '^builder closure:' "$evidence/reuse.txt" || true
-
-# A catalog candidate (crates/DESIGN.md, "Catalog candidates"), when the previous
-# release's catalog cannot be carried: the same check against the candidate's commit.
-candidate=${RELEASE_BUILD_CANDIDATE:-} candidate_db=${RELEASE_BUILD_CANDIDATE_DB:-}
-if [ -n "$candidate" ] && [ -z "$candidate_db" ]; then
-	fail "RELEASE_BUILD_CANDIDATE needs RELEASE_BUILD_CANDIDATE_DB"
-	exit 2
-fi
-from=previous
-if [ "$reuse" != 0 ] && [ -n "$candidate" ]; then
-	status=0
-	target/release/xtask release-base-reuse --candidate "$candidate" "$candidate_db" \
-		> "$evidence/reuse-candidate.txt" 2>&1 || status=$?
-	grep -v '^builder closure:' "$evidence/reuse-candidate.txt" || true
-	if [ "$status" = 0 ]; then from=candidate; fi
-fi
+cargo build --release --locked -p reg-build
 
 # The release version in the runner's tree only (main says 0.0.0-dev), for `reg-meta`,
 # which 8d runs. The builder does not read it: the catalog takes --catalog-version.
 bash scripts/set-version.sh "$version" > /dev/null
 cargo build --release --locked -p reg-meta
 
-if [ "$reuse" = 0 ] || [ "$from" = candidate ]; then
-	if [ "$from" = candidate ]; then
-		src=$candidate_db src_commit=$(git rev-parse "$candidate^{commit}") label=candidate
-	else
-		src=$prev src_commit=$(git rev-parse "$prev_tag^{commit}") label=$prev_tag
-	fi
-	echo "== 8a carry ($(git rev-parse HEAD), from $label at $src_commit)"
-	echo "$label $src_commit $(shasum -a 256 "$src" | cut -d' ' -f1)" > "$evidence/carried-from"
-	status=0
-	target/release/reg-build restamp "$src" --catalog-version "$version" --out "$db" || status=$?
-	[ "$status" = 0 ] || { fail "8a restamp failed (exit $status)"; exit 2; }
-	echo "carried $label $src_commit" > "$evidence/8a"
+pin=$(sed -n 's/^commit = "\([0-9a-f]*\)"$/\1/p' curation/inputs.toml)
+[ -n "$pin" ] || { fail "curation/inputs.toml has no inputs commit"; exit 2; }
+[ "$(git -C "$inputs" rev-parse HEAD)" = "$pin" ] ||
+	{ fail "$inputs is not at the pinned inputs commit $pin"; exit 2; }
+[ -z "$(git -C "$inputs" status --porcelain --untracked-files=all)" ] ||
+	{ fail "$inputs is not clean"; exit 2; }
+echo "== 8a build ($(git rev-parse HEAD), inputs $pin)"
+args=(build --inputs "$inputs" --assets "$assets"
+	--curation curation --out "$db"
+	--catalog-version "$version" --report "${private:-$evidence}/build-report.json" --release)
+status=0
+if [ -n "$private" ]; then
+	target/release/reg-build "${args[@]}" > "$private/build.log" 2>&1 || status=$?
 else
-	if [ -z "$inputs" ] || [ -z "$assets" ]; then
-		fail "8a must build (reuse check exit $reuse): pass <inputs> <assets>"
-		exit 2
-	fi
-	pin=$(sed -n 's/^commit = "\([0-9a-f]*\)"$/\1/p' curation/inputs.toml)
-	[ -n "$pin" ] || { fail "curation/inputs.toml has no inputs commit"; exit 2; }
-	[ "$(git -C "$inputs" rev-parse HEAD)" = "$pin" ] ||
-		{ fail "$inputs is not at the pinned inputs commit $pin"; exit 2; }
-	[ -z "$(git -C "$inputs" status --porcelain --untracked-files=all)" ] ||
-		{ fail "$inputs is not clean"; exit 2; }
-	echo "== 8a build ($(git rev-parse HEAD), inputs $pin)"
-	args=(build --inputs "$inputs" --assets "$assets"
-		--curation curation --out "$db"
-		--catalog-version "$version" --report "${private:-$evidence}/build-report.json" --release)
-	status=0
-	if [ -n "$private" ]; then
-		target/release/reg-build "${args[@]}" > "$private/build.log" 2>&1 || status=$?
-	else
-		target/release/reg-build "${args[@]}" || status=$?
-	fi
-	[ "$status" = 0 ] || { fail "8a build failed (exit $status)"; exit 2; }
-	# Counts and the generation id only: the warnings quote the private inputs.
-	jq -r '"build report: \(.warnings | length) warnings, \(.refusals | length) refusals, generation \(.generation_id)"' \
-		"${private:-$evidence}/build-report.json"
-	echo built > "$evidence/8a"
+	target/release/reg-build "${args[@]}" || status=$?
 fi
+[ "$status" = 0 ] || { fail "8a build failed (exit $status)"; exit 2; }
+# Counts and the generation id only: the warnings quote the private inputs.
+jq -r '"build report: \(.warnings | length) warnings, \(.refusals | length) refusals, generation \(.generation_id)"' \
+	"${private:-$evidence}/build-report.json"
 shasum -a 256 "$db" > "$evidence/base.sha256"
 base_sha=$(cut -d' ' -f1 "$evidence/base.sha256")
 echo "base $base_sha"
@@ -198,11 +142,7 @@ echo "== 8e compress"
 # zstd's multithreaded mode (-T1, its default, and up) writes the same bytes for any
 # thread count, so -T0 keeps the asset byte-identical across machines. --single-thread
 # would not.
-# A candidate's (0.0.0-dev) compressed file is never published: a release restamps the
-# catalog and compresses it again at its own version. So only a release pays for -19.
-level=19
-if [ "$version" = 0.0.0-dev ]; then level=3; fi
-zstd -q "-$level" -T0 "$db" -o "$evidence/reg_meta.db.zst"
+zstd -q -19 -T0 "$db" -o "$evidence/reg_meta.db.zst"
 shasum -a 256 "$evidence/reg_meta.db.zst" > "$evidence/assets.sha256"
 echo "asset $(cut -d' ' -f1 "$evidence/assets.sha256")"
 echo "8c: catalog-diff.txt is reviewed after publish (release skill)"

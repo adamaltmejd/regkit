@@ -1,7 +1,7 @@
 ---
 name: release
 description: >-
-  Register Research Toolkit release workflow. Use when the user explicitly asks to
+  Release workflow. Use when the user explicitly asks to
   release the toolkit: dispatch `release.yml`, read a red release run, review the
   catalog diff after publish, deploy an older release by hand, or recover a release.
   Usage: /release
@@ -22,10 +22,9 @@ a reader. The workflow header has the job graph; `scripts/release-build.sh` has 
 
 ## Upgrade notes
 
-`plugins/regkit/UPGRADING.md` says what an existing project must change, per release. A
-breaking change to a project's files needs its entry in the same PR, at the end, headed
-"After X.Y.Z" (the newest release tag when it is written, so nothing is renamed at
-release). Link the gate's "What changed" in `research/references/export-gate.md` rather
+`plugins/regkit/UPGRADING.md` says what an existing project must change, per release. The
+PR that makes a breaking change adds the entry (AGENTS.md, "Maturity and compatibility").
+Link the gate's "What changed" in `research/references/export-gate.md` rather
 than repeating it. Before dispatch, check the merged PRs since the previous release for a
 breaking change without an entry.
 
@@ -42,32 +41,20 @@ gh workflow run release.yml --ref main
 ```
 
 That commit must be strictly ahead of the previous release and its `ci.yml` green (the
-`wait-ci` job). Its catalog must be one the stewards have checked: carried from the
-previous release (no builder input changed since it), or the catalog candidate
-(crates/DESIGN.md, "Catalog candidates") nearest on its history, whose commit status
-`steward-checks` is green for that very artifact (the status links the candidate's run
-and names its artifact id). `candidate.yml` runs after a merge that changes the
-catalog, or only the code the stewards' check runs (`reg-meta`, `reg-catalog`,
-`reg-conformance`): wait for that run and its steward checks
-(`gh api repos/adamaltmejd/regkit/commits/<sha>/status`) before
-dispatching. A candidate artifact lives 30 days. `-f steward_override=true` releases
-anyway (server code no check passed; a candidate with a red check; or a build) and needs
-the maintainer's go. Watch the run in the background (`gh run watch <id> --exit-status`)
-and report its URL. Main keeps moving during the run; a later merge goes into the next
+`wait-ci` job). Watch the run in the background (`gh run watch <id> --exit-status`) and
+report its URL. Main keeps moving during the run; a later merge goes into the next
 release.
 
-**Server code.** A release that carries the previous release's catalog reads no steward
-status, so the run also refuses server code no steward check passed: when
-`cargo xtask release-base-reuse --since <previous tag>` finds a change (in what the
-builder or the stewards' check runs), the candidate nearest on the head's history
-(`scripts/find-candidate.sh`) must have a green `steward-checks` and `--since` it must
-find none. A candidate older than 30 days counts as none; the next push to main builds a
-new one. When no run is coming for the head (its run skipped or was cancelled, or its
-candidate expired), re-run the commit's Candidate run (`gh run rerun <run>`): a full
-re-run decides again against the newest release.
+Curation that needs a re-lock is built on the build VM before it merges (the build-db
+skill, `lock <register…> build`): nothing else builds it before the release does.
 
-`-f stop_at_draft=true` stops after the draft holds every asset: a rehearsal. Read the
-draft, then delete it (`gh release delete vX.Y.Z --yes`; a draft has no tag).
+No steward checks a release before it publishes: each steward's bump is the check, and a
+red one publishes nothing there.
+
+`-f stop_at_draft=true` stops after the draft holds every asset: a rehearsal, and the way
+to see a fault in the full build before publishing, as before a large release. It skips
+`image`, `deploy`, `plugin`, `stewards` and `homebrew`. Read the draft, then delete it
+(`gh release delete vX.Y.Z --yes`; a draft has no tag).
 
 ## A red run
 
@@ -76,29 +63,25 @@ draft, then delete it (`gh release delete vX.Y.Z --yes`; a draft has no tag).
 - `wait-ci`: `ci.yml` is red or missing on the commit. Fix main and dispatch again.
 - `binaries`: a leg failed. A runner fault: `gh run rerun <run> --failed`. A binary
   added to the matrix needs its own smoke case and its name in `publish`'s set.
-- `catalog`: the summary names the step. It refuses first when the server code or the
-  catalog has no green steward check and there is no `steward_override` (above). 8a
-  carries the previous catalog when `cargo xtask release-base-reuse --previous` finds the
-  builder's inputs unchanged, else a checked candidate (`--candidate`), else builds from
-  the pinned inputs (output in the runner's private folder only). 8b `reg-build compare`
-  (8a's build or restamp has verified the file), 8c `reg-build diff` (exit 2 is an error),
-  8d release conformance, 8e `zstd -19 -T0` (a candidate, never published, `-3`). A
-  compare refusal across a schema bump (`schema N is not comparable`) needs a reviewed
-  procedure change. If server admission times out in 8d, raise `SERVER_READY_SECONDS` in
-  a reviewed PR. The job first re-runs the version lints (`release_versions`) against the
-  previous release: a red one means a gate or schema change merged without its version
-  bump; fix it on main.
+- `catalog`: the summary names the step. The job first runs the version lints
+  (`release_versions`) against the previous release: a red one means a gate or schema
+  change merged without its version bump; fix it on main. 8a builds from the pinned
+  inputs (output in the runner's private folder only), 8b `reg-build compare` (8a's build
+  has verified the file), 8c `reg-build diff` (exit 2 is an error), 8d release
+  conformance, 8e `zstd -19 -T0`. A compare refusal across a schema bump
+  (`schema N is not comparable`) needs a reviewed procedure change. If server admission
+  times out in 8d, raise `SERVER_READY_SECONDS` in a reviewed PR.
 - `publish`: a draft for the version exists at another commit, an upload found a
   different digest, or the draft changed before publication. See Recovery.
 - `image` (beside `publish`: builds, smoke-tests and pushes the server image from the
-  run's catalog; `deploy` ships it later): a red one holds back only `deploy`. Re-run
-  it with `gh run rerun <run> --failed`; `deploy` follows.
+  run's catalog; `deploy` ships it later): a red one holds back `deploy` and `plugin`.
+  Re-run it with `gh run rerun <run> --failed`; both follow.
 - `deploy`, `plugin`, `stewards` or `homebrew`: the release is out. Re-run the failed
   job (`gh run rerun <run> --failed`), or deploy by hand (Recovery). `deploy` waits for
   green CI on the tag's commit and ships the image `image` smoke-tested. `homebrew`
   rewrites `Formula/regkit.rb` in the tap `adamaltmejd/homebrew-tap` (secret
   `HOMEBREW_TAP_TOKEN`) and only for the newest release. A red steward
-  Bump or Main run is a steward task and never holds up the toolkit.
+  Bump or Main run is a steward task and never holds up the toolkit (below).
   Treat a red `deploy` or `plugin` as visible to users: they keep the previous plugin,
   and `install.sh` tells them at each session start that it is behind, with nothing to
   update to. If `plugin`'s tag push is refused, run `bash scripts/publish-plugin.sh X.Y.Z`
@@ -109,7 +92,10 @@ the census; publish a draft by hand (the deploy and steward jobs would not run).
 
 8d prints `release order: N tables sampled, M blocked` in the summary. A sample where
 most tables are blocked covers little: tell the maintainer. A census/server
-disagreement fails 8d and needs the maintainer's call.
+disagreement fails 8d and needs the maintainer's call. By hand on a real artifact:
+`REG_ARTIFACT_DIR=<dir> [REG_CATALOG=<steward>] cargo test -p reg-conformance --test release`
+(`conformance/README.md`; `scripts/release-build.sh` runs it, `steward-build.yml` for a
+steward pair).
 
 ## After publish: the catalog diff review
 
@@ -123,44 +109,29 @@ notes.md`, append, then `gh release edit vX.Y.Z --notes-file notes.md`. A `fix`
 verdict becomes an OPS task whose PR ships in the next release. An empty diff needs no
 review; the notes already say the catalog is unchanged.
 
-The notes are the merged PR titles since the previous release plus the 8a, verify and
-diff lines. Add a line by hand when the release changes a reusable steward workflow's
-inputs (`steward-build.yml`, `steward-deploy.yml`, `steward-bump.yml`) or
-`HOLDINGS_SCHEMA_VERSION`. Notes stay editable; assets do not.
+The notes are the merged PR titles since the previous release plus the build report,
+verify, diff and conformance lines. Add a line by hand when the release changes a
+reusable steward workflow's inputs (`steward-build.yml`, `steward-deploy.yml`,
+`steward-bump.yml`) or `HOLDINGS_SCHEMA_VERSION`. Notes stay editable; assets do not.
 
-## A red steward check
+## A stuck steward bump
 
-`candidate.yml` records the stewards' `check.yml` results as one commit status,
-`steward-checks` (`steward-checks/pr` on a PR labelled `check-stewards`, which is
-advice: no release carries a PR's catalog); each steward's own run (private) has the
-result, and its runner kept the details. A failure that the toolkit caused is fixed on
-main, which makes a new candidate (a failed candidate never blocks one). A change the
-steward must make to work with the next toolkit (a re-lock conflict, a holdings
-refusal, a renamed asset or workflow input) goes on the steward's `next-toolkit` branch,
-by a PR into that branch. Then re-run the candidate's failed steward job
-(`gh run rerun <run> --failed`): the check tests the same artifact against
-`next-toolkit`, merged with `main`. After the release that carries that candidate (or a
-later one that carries its catalog forward), the steward's bump applies the pin and
-re-lock onto `next-toolkit` merged with `main` and opens its PR into `main`: the pair
-lands as one PR, and `next-toolkit` is deleted. A release that carries another catalog,
-or this one under `steward_override`, bumps the steward without it. Every release bumps
-every steward.
+Every release dispatches each steward's `bump.yml`, which runs the `steward-bump.yml` of
+the release the steward pins: it re-locks, merges on its pin check and dispatches the
+release build (reg_webapp/DESIGN.md, "Steward repositories"). A red Bump or Main run
+leaves the steward on its last good release. A fault in the toolkit is fixed forward and
+ships with the next release. A change the steward must make that also works with the
+pinned toolkit goes on its `main`; then dispatch `main.yml` there if the bump had
+merged, else `bump.yml`.
 
-A candidate for a server change alone, with the builder's inputs unchanged since the
-previous release, is not what a release carries (it carries that release's catalog), so
-the bump does not land `next-toolkit`. Make the steward change work with both the pinned
-toolkit and the next one, and merge it to the steward's `main` before the release.
-
-### A stuck steward bump
-
-A steward's `bump.yml` runs the `steward-bump.yml` of the release it pins. When a caller
-cannot take its successor at all (its bump fails to download or read the new release's
-assets, or a renamed workflow input breaks it), update it by hand: one PR in the steward
-that moves `toolkit.toml` and every
-`steward-*.yml@v…` ref together (the pin check refuses a partial move), re-locked
-against the new base with that release's `reg-build`
+A steward that cannot take the new release without its own change (a re-lock conflict, a
+holdings refusal, a renamed asset or workflow input, a bump that fails to download or
+read the new release's assets) is paired by hand: one PR in the steward with the change,
+`toolkit.toml` and every `steward-*.yml@v…` ref moved together (the pin check refuses a
+partial move), re-locked against the new base with that release's `reg-build`
 (`reg-build lock` then `reg-build pin`, as the bump does); merge it, then
-`gh workflow run main.yml --ref main` in the steward.
+`gh workflow run main.yml --ref main` in the steward. A bump that stopped after pushing
+`bump/vX.Y.Z` leaves that branch, maybe with its PR: close it and delete the branch.
 
 ## Recovery
 

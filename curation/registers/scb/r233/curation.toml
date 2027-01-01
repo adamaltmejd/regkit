@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "elever-per-15-oktober: utlbakgr2"
@@ -1172,13 +1171,11 @@ subject = "var:varldsdelsgruppering-mor"
 fields = { "tags" = ["demographics"] }
 evidence = "Grupperingen avser moderns födelseland.\ncatalog:occurrence-locators:variable:23069"
 
-
 [[statement]]
 kind = "set"
 subject = "var:arskurs"
 fields = { "description" = "Årskurs" }
 evidence = "private:ev-2305"
-
 
 [[statement]]
 kind = "set"
@@ -1186,13 +1183,11 @@ subject = "var:ej-inr"
 fields = { "description" = "Anger om eleven inte har påbörjat inriktningen. Uppgiften fastställs genom återkontakter." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nDefinitionen anger påbörjande men koderna och den operativa definitionen anger att inriktningen inte påbörjats.\ncatalog:occurrence-locators:variable:22975\ncatalog:valueset:4481\n\nDescription measurement review 2026-11-02: rel070-base/reg_meta.db:occurrence:213935:opdef_text; rel070-base/reg_meta.db:occurrence:214176:opdef_text. One variable, one description."
 
-
 [[statement]]
 kind = "set"
 subject = "var:hkom"
 fields = { "description" = "Hemkommun. Uppgiften avser kommunen där eleven är folkbokförd." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\npython-builder-pre-cutover:curation/registers/scb/gymnasieskola-elever.toml:12\n\nBilaga 2 - Variabellista.xlsx\n\nDescription measurement review 2026-11-02: rel070-base/reg_meta.db:occurrence:213417:opdef_text. One variable, one description."
-
 
 [[statement]]
 kind = "set"
@@ -1200,13 +1195,11 @@ subject = "var:inriktninggy"
 fields = { "description" = "Typ av fristående gymnasieskola. Typen avser skolenheten där eleven studerar." }
 evidence = "private:ev-2306"
 
-
 [[statement]]
 kind = "set"
 subject = "var:klassbeteckning"
 fields = { "description" = "Klassbeteckning. Ogranskad variabel som saknar egentlig defintionn. Denna brukar vi inte lämna ut." }
 evidence = "private:ev-2307"
-
 
 [[statement]]
 kind = "set"
@@ -1214,15 +1207,11 @@ subject = "var:kommun"
 fields = { "description" = "Skolkommun. Kommunen där studierna bedrivs härleds från skolkodens fyra första positioner." }
 evidence = "private:ev-2308"
 
-
-
-
 [[statement]]
 kind = "set"
 subject = "var:personnr"
 fields = { "description" = "Löpnummer i populationen" }
 evidence = "private:ev-2309"
-
 
 [[statement]]
 kind = "set"
@@ -1921,3 +1910,9 @@ kind = "set"
 subject = "var:sun2020niva-for"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

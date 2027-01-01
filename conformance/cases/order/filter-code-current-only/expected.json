@@ -1,0 +1,157 @@
+{
+  "findings": [
+    {
+      "level": "error",
+      "code": "filter_code_unknown",
+      "source": "complete",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/0/bindings/0/filter/codes/1",
+      "message": "\"N18.0\" is not a code of demo/pins/dia3 in the requested period. Check the codes with the values tool."
+    },
+    {
+      "level": "error",
+      "code": "filter_code_unknown",
+      "source": "complete",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/0/bindings/0/filter/codes/2",
+      "message": "\"N18.8\" is not a code of demo/pins/dia3 in the requested period. Check the codes with the values tool."
+    },
+    {
+      "level": "error",
+      "code": "filter_code_unknown",
+      "source": "complete",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/0/bindings/0/filter/codes/3",
+      "message": "\"N188\" is not a code of demo/pins/dia3 in the requested period. Check the codes with the values tool."
+    },
+    {
+      "level": "error",
+      "code": "filter_code_unknown",
+      "source": "complete",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/0/bindings/0/filter/codes/4",
+      "message": "\"K640\" is not a code of demo/pins/dia3 in the requested period. Check the codes with the values tool."
+    },
+    {
+      "level": "error",
+      "code": "filter_prefix_unknown",
+      "source": "complete",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/0/bindings/0/filter/prefixes/0",
+      "message": "No code of demo/pins/dia3 in the requested period starts with \"K64\". Check the codes with the values tool."
+    },
+    {
+      "level": "warning",
+      "code": "filter_code_unlisted",
+      "source": "current",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/1/bindings/0/filter/codes/1",
+      "message": "\"N18.0\" is in no code list of demo/pins/dia3 in the requested period, but class/current/v1 holds only current codes, so it may be a retired code. It is passed on unchecked."
+    },
+    {
+      "level": "warning",
+      "code": "filter_code_unlisted",
+      "source": "current",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/1/bindings/0/filter/codes/2",
+      "message": "\"N18.8\" is in no code list of demo/pins/dia3 in the requested period, but class/current/v1 holds only current codes, so it may be a retired code. It is passed on unchecked."
+    },
+    {
+      "level": "warning",
+      "code": "filter_code_unlisted",
+      "source": "current",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/1/bindings/0/filter/codes/3",
+      "message": "\"N188\" is in no code list of demo/pins/dia3 in the requested period, but class/current/v1 holds only current codes, so it may be a retired code. It is passed on unchecked."
+    },
+    {
+      "level": "warning",
+      "code": "filter_code_unlisted",
+      "source": "current",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/1/bindings/0/filter/codes/4",
+      "message": "\"K640\" is in no code list of demo/pins/dia3 in the requested period, but class/current/v1 holds only current codes, so it may be a retired code. It is passed on unchecked. If it is also written with a dot or comma, list that spelling too."
+    },
+    {
+      "level": "warning",
+      "code": "filter_code_unlisted",
+      "source": "current",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/1/bindings/0/filter/prefixes/0",
+      "message": "No code list of demo/pins/dia3 in the requested period has a code starting with \"K64\", but class/current/v1 holds only current codes, so there may be retired codes under it. The prefix is passed on unchecked."
+    },
+    {
+      "level": "warning",
+      "code": "filter_spelling_unstated",
+      "source": "current",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/1/bindings/0/filter/codes/1",
+      "message": "Whether the delivery writes the codes of demo/pins/dia3 with punctuation is not stated, and the filter matches exactly. \"N18.0\" does not select \"N180\". List both."
+    },
+    {
+      "level": "warning",
+      "code": "filter_code_unlisted",
+      "source": "split",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/2/bindings/0/filter/codes/1",
+      "message": "\"N18.0\" is in no code list of demo/pins/dia3 in the requested period, but class/current/v1 holds only current codes, so it may be a retired code. It is passed on unchecked."
+    },
+    {
+      "level": "warning",
+      "code": "filter_code_unlisted",
+      "source": "split",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/2/bindings/0/filter/codes/2",
+      "message": "\"N18.8\" is in no code list of demo/pins/dia3 in the requested period, but class/current/v1 holds only current codes, so it may be a retired code. It is passed on unchecked."
+    },
+    {
+      "level": "warning",
+      "code": "filter_code_unlisted",
+      "source": "split",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/2/bindings/0/filter/codes/3",
+      "message": "\"N188\" is in no code list of demo/pins/dia3 in the requested period, but class/current/v1 holds only current codes, so it may be a retired code. It is passed on unchecked."
+    },
+    {
+      "level": "warning",
+      "code": "filter_code_unlisted",
+      "source": "split",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/2/bindings/0/filter/codes/4",
+      "message": "\"K640\" is in no code list of demo/pins/dia3 in the requested period, but class/current/v1 holds only current codes, so it may be a retired code. It is passed on unchecked. If it is also written with a dot or comma, list that spelling too."
+    },
+    {
+      "level": "warning",
+      "code": "filter_code_unlisted",
+      "source": "split",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/2/bindings/0/filter/prefixes/0",
+      "message": "No code list of demo/pins/dia3 in the requested period has a code starting with \"K64\", but class/current/v1 holds only current codes, so there may be retired codes under it. The prefix is passed on unchecked."
+    },
+    {
+      "level": "warning",
+      "code": "filter_spelling_unstated",
+      "source": "split",
+      "variable": "demo/pins/dia3",
+      "variable_name": "Diagnosis on two lists",
+      "path": "/sources/2/bindings/0/filter/codes/1",
+      "message": "Whether the delivery writes the codes of demo/pins/dia3 with punctuation is not stated, and the filter matches exactly. \"N18.0\" does not select \"N180\". List both."
+    }
+  ]
+}

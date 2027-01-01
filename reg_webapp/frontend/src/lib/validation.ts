@@ -1,6 +1,7 @@
 /** Presentation only. WASM and the catalog own validation and issue levels. */
 import type { components } from "./api-types-rust";
 import { catalogPeriodLabel } from "./catalog_period";
+import { REGKIT_SITE } from "./site";
 
 /** A finding, with the server's names for what it is about when the order check
  * gave them (`NamedIssue`); a structural issue from WASM has none. */
@@ -55,27 +56,28 @@ const TITLES: Readonly<Record<string, string>> = {
   table_is_register: "Choose a table within the register",
   variable_not_in_table: "Variable is not available in this table",
   outside_availability: "Variable is not available for the study years",
-  edition_disagreement: "Editions disagree about this variable",
+  edition_disagreement:
+    "The preliminary and final data differ for this variable",
   classification_incompatible: "Classification does not match the study years",
   classification_version_ambiguous:
     "More than one classification version at the same time",
   ambiguous_window: "Another variable shares this column in these years",
-  coverage_end_unstated: "The end of coverage has not been confirmed",
+  coverage_end_unstated: "The data holder states no last year",
   form_change: "The delivered column changes during the study years",
   series_break: "Series break during the study years",
-  quality_note: "Quality note from the provider",
+  quality_note: "Quality note from the data holder",
   binding_type_differs: "The type in the project differs from the catalog",
   period_clipped: "Years not available",
   variable_absent_from_files: "Variable unavailable in some files",
   preliminary_data: "The requested data are preliminary",
-  variable_replaced: "Variable has a successor",
+  variable_replaced: "Variable has been replaced",
   sensitive_variables: "Sensitive personal data",
   row_key_undeclared: "This table has no stated row identifier",
   source_outside_window: "Table is outside the study years",
   table_succession_undated: "The table succession has no stated date",
   release_ambiguous: "The table was delivered more than once for these years",
-  release_unresolved: "The table has no release by this name",
-  release_outside_period: "This release has none of the requested years",
+  release_unresolved: "The table has no delivery by this name",
+  release_outside_period: "This delivery has none of the requested years",
   period_default_on_dated_table: "Choose years for this dated table",
   period_on_timeless_table: "This table has no years",
   project_empty: "Project has no variables",
@@ -101,12 +103,13 @@ const TITLES: Readonly<Record<string, string>> = {
   filter_code_unknown: "Code is not in this variable's code list",
   filter_prefix_unknown: "No code starts with this prefix",
   filter_codes_unchecked: "Codes could not be checked",
+  filter_code_unlisted: "Code is not in this variable's current code list",
   filter_code_spelling: "Write this code without dots",
   filter_spelling_unstated: "Codes may be written with or without dots",
   filter_column_missing: "A file of this table lacks the filtered column",
   filter_column_split: "The filtered column changes within a file",
   filter_column_mixed: "The filtered column holds another variable",
-  filter_storage: "The held column cannot be filtered by these codes",
+  filter_storage: "This column cannot be filtered by these codes",
   filter_too_large: "Too many codes for one file",
   code_filter_union: "Tables sharing a file keep each other's codes",
   code_filter_dropped: "Rows of a shared file are not filtered by code",
@@ -125,20 +128,58 @@ const TITLES: Readonly<Record<string, string>> = {
 };
 
 export function issueTitle(issue: ValidationIssue): string {
+  // One issue code for a code and a prefix, which only the path tells apart.
+  if (
+    issue.code === "filter_code_unlisted" &&
+    issue.path.includes("/filter/prefixes/")
+  )
+    return "No current code starts with this prefix";
   return TITLES[issue.code] ?? issue.message;
 }
+
+/** Page wordings of server messages that tell an agent what to write in the
+ * file (reg-catalog `ops/order`, reg-core `structural.rs`). A message that no
+ * longer matches is shown as sent. */
+const PAGE_WORDS: Readonly<Record<string, readonly [RegExp, string]>> = {
+  source_outside_window: [
+    /^.*'s period lies wholly outside the study window (\d{4}\.\.\d{4});.*$/s,
+    "The study years are $1, and the table's years are all outside them. Change either.",
+  ],
+  period_on_timeless_table: [
+    /^.* is timeless; its period is "_default"\.$/s,
+    "The project states years for it. Remove the table and add it again.",
+  ],
+  fqid_table_mismatch: [
+    /^binding FQID prefix \['(.+)', '(.+)'\] must equal the source table prefix \['(.+)', '(.+)'\]$/s,
+    "The variable is in the register $1/$2, the table in $3/$4.",
+  ],
+  duplicate_source_name: [
+    /^source name (.+) duplicates \/sources\/\d+$/s,
+    "Two tables in the file are named $1.",
+  ],
+  // regkit.se makes no order file.
+  ...(REGKIT_SITE && {
+    manual_item: [
+      /^Not described by the catalog, so not checked; a steward's order file takes each from its data by name: /,
+      "Not in the catalog, so not checked: ",
+    ] as const,
+  }),
+};
 
 /** A finding's message as the page shows it, closed as a sentence. The
  * server's `release_ambiguous` tells an agent which field of the file to write
  * (reg-catalog `ops/order/releases.rs`); a table's card has a control for it
  * below. */
 export function pageMessage(issue: ValidationIssue, onCard: boolean): string {
-  const message = onCard
-    ? issue.message.replace(
-        'Name the releases to use in the source\'s "releases"',
-        "Choose deliveries below",
-      )
-    : issue.message;
+  const words = PAGE_WORDS[issue.code];
+  const message = words
+    ? issue.message.replace(...words)
+    : onCard
+      ? issue.message.replace(
+          'Name the releases to use in the source\'s "releases"',
+          "Choose deliveries below",
+        )
+      : issue.message;
   return /[.!?]$/.test(message) ? message : `${message}.`;
 }
 
@@ -204,19 +245,25 @@ export function issuePlace(
   }
   const path = parseJsonPointer(issue.path);
   const sources = objectOf(root)?.sources;
+  // A structural issue names no source or variable: a search for none would take
+  // the first entry that lacks the field.
   const source = Array.isArray(sources)
     ? path[0] === "sources"
       ? sources[Number(path[1])]
-      : sources.find((source) => objectOf(source)?.name === issue.source)
+      : typeof issue.source === "string"
+        ? sources.find((source) => objectOf(source)?.name === issue.source)
+        : null
     : null;
   const object = objectOf(source);
   const bindings = object?.bindings;
   const binding = Array.isArray(bindings)
     ? path[2] === "bindings"
       ? bindings[Number(path[3])]
-      : bindings.find(
-          (binding) => objectOf(binding)?.variable === issue.variable,
-        )
+      : typeof issue.variable === "string"
+        ? bindings.find(
+            (binding) => objectOf(binding)?.variable === issue.variable,
+          )
+        : null
     : null;
   const bindingObject = objectOf(binding);
   return {
@@ -250,6 +297,8 @@ export function issueRefs(
         place.variable,
         place.table,
         place.classification,
+        // A version no column pins, which the message names by id.
+        ...(issue.message.match(/class\/[a-z0-9-]+\/[a-z0-9-]+/g) ?? []),
         issue.variable,
         issue.table,
         issue.successor_fqid,
@@ -305,7 +354,6 @@ export function findingRows(issues: readonly ValidationIssue[]): FindingRow[] {
 
 export function plainIssueText(
   text: string,
-  refs: readonly (string | null)[],
   names: ReadonlyMap<string, string>,
   raw: string | null = null,
 ): string {
@@ -330,11 +378,9 @@ export function plainIssueText(
   // Only a complete id is replaced: each maximal run of id characters is looked up
   // whole, so a known id inside a longer one (a replacement the server names in
   // prose, say) keeps its catalog id until its own name loads.
-  const known = new Set(refs.filter((ref): ref is string => Boolean(ref)));
-  const message = text.replace(/[\p{L}\p{N}_/-]+/gu, (token) =>
-    known.has(token) || names.has(token)
-      ? (names.get(token) ?? "this catalog item")
-      : token,
+  const message = text.replace(
+    /[\p{L}\p{N}_/-]+/gu,
+    (token) => names.get(token) ?? token,
   );
   // The server writes a period as `[start, end)` with `open` for a missing bound
   // (`span` in reg-catalog's order ops) and a study window as `2019..2020`.

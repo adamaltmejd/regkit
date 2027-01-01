@@ -1,7 +1,7 @@
 {
   "data": {
     "project": {
-      "project_hash": "749a239e08d4cc15ff4cb911507096a9a777366c8d6d689f18f8c52e764216dd"
+      "project_hash": "@project_hash:../project_refused.json"
     },
     "entries": [
       {
@@ -41,10 +41,11 @@
         "spelling": "Start"
       }
     ],
+    "findings": [],
     "school_year_tables": [],
     "row_keys": []
   },
   "meta": {
-    "generation": "g1"
+    "api_version": "@api_version", "generation": "g1"
   }
 }

@@ -21,6 +21,7 @@ import {
 import {
   ancestorNameRead,
   CLASSIFICATIONS,
+  catalogTitle,
   isTablePathRead,
 } from "./lib/catalog_names";
 import { Home } from "./lib/Home";
@@ -42,6 +43,9 @@ import { VariableList } from "./lib/VariableList";
 /** The provider column's id: the narrow register browser's button controls it. */
 const REGISTER_BROWSER = "register-browser";
 
+/** index.html's title: on regkit.se the one its build writes, the start page's. */
+const SHELL_TITLE = document.title;
+
 export function App() {
   const context = createResource(
     () => "context",
@@ -49,11 +53,6 @@ export function App() {
   );
   const config = () => stewardConfig(context().data);
   const brand = () => brandName(context().data);
-  createEffect(brand, (name) => {
-    // No name while the context is missing: never the toolkit's on a steward
-    // site. regkit.se's title is in its index.html.
-    if (!REGKIT_SITE) document.title = name ?? "Data browser";
-  });
   createEffect(
     () => config()?.logo,
     (logo) => {
@@ -82,6 +81,30 @@ export function App() {
     const at = path();
     return at === null ? null : registerOfPath(at);
   };
+  // Every page has its own title: what it shows, what holds that, then the site.
+  const catalogPage = createCatalogRead(() => {
+    const at = path();
+    return at === null ? [] : catalogTitle(at);
+  });
+  createEffect(
+    () => {
+      // No name while the context is missing: never the toolkit's on a steward
+      // site.
+      const site = REGKIT_SITE ? "regkit" : (brand() ?? SHELL_TITLE);
+      const { name } = route();
+      if (name === "home") return REGKIT_SITE ? SHELL_TITLE : site;
+      const page =
+        name === "project"
+          ? ["Project"]
+          : name === "not-found"
+            ? ["Not found"]
+            : catalogPage();
+      return [...page, site].join(" · ");
+    },
+    (title) => {
+      document.title = title;
+    },
+  );
   // A file that did not open is /project's to report: leaving the page drops it.
   createEffect(
     () => route().name,
@@ -184,7 +207,7 @@ export function App() {
       </Boundary>
       <Show when={context().error}>
         <StatusRow tone="error" live="alert" class={styles.contextError}>
-          {`The deployment details did not load (${context().error}). Reload the page to try again.`}
+          {`The site's settings did not load (${context().error}). Reload the page to try again.`}
         </StatusRow>
       </Show>
       {/* The home page has no register to list, so no variables column;
@@ -194,7 +217,7 @@ export function App() {
         data-browser-open={browserOpen() ? "" : undefined}
         data-page={onHome() ? (REGKIT_SITE ? "start" : "home") : undefined}
       >
-        <Boundary what="The provider list" class={styles.browse}>
+        <Boundary what="The list of data holders" class={styles.browse}>
           <BrowseTree
             id={REGISTER_BROWSER}
             class={styles.browse}

@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "labour-cost-survey: Urvkod where key = 'v14720' and type = 'decimal' and release = 'r3486'"
@@ -906,3 +905,9 @@ kind = "set"
 subject = "var:snibokst"
 fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2002, sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"

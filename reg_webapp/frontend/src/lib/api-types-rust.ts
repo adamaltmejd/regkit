@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
+        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A table's `unit` (also on a register's `tables` rows) is what a project source of it is about, `person` or `firm`; absent where its row key does not settle it. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
         get: operations["show_without_ref"];
         put?: never;
         post?: never;
@@ -28,7 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
+        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A table's `unit` (also on a register's `tables` rows) is what a project source of it is about, `person` or `firm`; absent where its row key does not settle it. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
         get: operations["show"];
         put?: never;
         post?: never;
@@ -333,7 +333,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Search registers, tables, variables, codes and documents by text. A hit matches every word of `q`; when nothing does, hits matching the most words come first. The order is rough: a variable with exactly that name can be far down, so narrow with `register` and `type`. For exact column names use `resolve`. */
+        /** @description Search registers, tables, variables, codes and documents by text. A hit matches every word of `q`; when nothing does, hits matching the most words come first. Registers, tables and variables named exactly `q` (case and diacritics aside) come before all other hits; the rest of the order is rough, so narrow with `register` and `type`. For exact column names use `resolve`. */
         get: operations["search"];
         put?: never;
         post?: never;
@@ -367,7 +367,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Codes and labels. For a variable's codes give `ref` (the variable), with `period` and `table` to narrow: the (code, label) rows of every list it uses there, as one table per family of lists that are versions of one another, newest first, each with its years. A row applies through its family's `period`, or through its own where it has one. `used` says which table and column use a list where there are several, and `unlisted` the years with no code list (where it names a `classification`, read that one). A family pages on its own: repeat the request with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one list's items: `parent` steps through a hierarchy one level at a time. `q` searches codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without years. Or give `code` and `label` to find the value sets that hold that pair: `label` is the exact label, and is left out only when the item has none. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version. */
+        /** @description Codes and labels. For a variable's codes give `ref` (the variable), with `period` and `table` to narrow: the (code, label) rows of every list it uses there, as one table per family of lists that are versions of one another, newest first, each with its `period`: when the variable is delivered with those lists, written as the `period` parameter is, in years, months (`2000-05,2000-11`), terms or dates. A row applies through its family's `period`, or through its own where it has one. `used` says which table and column use a list where there are several, and `unlisted` the periods with no code list (where it names a `classification`, read that one). A family pages on its own: repeat the request with its `next_cursor`. Or give `value_set` (a hash) or `classification` for one list's items: `parent` steps through a hierarchy one level at a time. `q` searches codes and labels. `value_sets` (up to 200 hashes) merges lists by hash, without periods. Or give `code` and `label` to find the value sets that hold that pair: `label` is the exact label, and is left out only when the item has none. The blank code is a code like any other. `compare` with `classification` lists the codes added, removed and relabelled from the `compare` version to the `classification` version. */
         get: operations["values"];
         put?: never;
         post?: never;
@@ -701,6 +701,12 @@ export interface components {
             generation: string;
             owner: string;
         };
+        /**
+         * @description What an identifier variable identifies, where curation states it (crates/DESIGN.md,
+         *     "What an identifier identifies"). Absent means unstated.
+         * @enum {string}
+         */
+        Identifies: "person" | "firm" | "person-or-organisation" | "workplace" | "activity-unit" | "household-or-family" | "school" | "property" | "dwelling" | "assessment-unit";
         /** @description A project issue or an order finding, located in the project. */
         Issue: {
             code: string;
@@ -932,7 +938,8 @@ export interface components {
             /**
              * @description The requested days less the years with no delivery and the days a classification
              *     pin removes: otherwise a requested year delivered on some day reads as ordered
-             *     whole.
+             *     whole. The years a table not delivered year after year skips between its
+             *     releases stay in; `entries` has the delivered days.
              */
             ordered: components["schemas"]["Period"][];
             requested: components["schemas"]["Period"][];
@@ -1746,6 +1753,12 @@ export interface components {
             shared_release_days?: components["schemas"]["ShowSharedDays"][];
             spans: components["schemas"]["DayPeriod"][];
             timeless: boolean;
+            /**
+             * @description What a source of the table is about, `person` or `firm`, where every identifier in
+             *     `row_keys` identifies that one; absent otherwise, and the user says which. It is
+             *     the source's `unit` in `project_data.json`.
+             */
+            unit?: components["schemas"]["ProjectUnit"];
             /** @description How many variables the table has, over every page. */
             variable_count: number;
             /**
@@ -1781,6 +1794,8 @@ export interface components {
             fqid: string;
             /** @description Names a unit, as its `segments` rows have it. */
             identifier?: boolean;
+            /** @description What the identifier identifies, where curated. */
+            identifies?: components["schemas"]["Identifies"];
             /** @enum {string} */
             kind: "variable";
             name: string;
@@ -2076,6 +2091,11 @@ export interface components {
              */
             shared_release_days?: components["schemas"]["ShowSharedDays"][];
             timeless: boolean;
+            /**
+             * @description As the table's `show` has it; absent when the user says which. An implicit
+             *     table's only route, as `shared_release_days`.
+             */
+            unit?: components["schemas"]["ProjectUnit"];
         };
         /** @description A variable's periods in a table, in one of the data holder's databases. */
         ShowTableDatabase: {
@@ -2548,9 +2568,9 @@ export interface operations {
     diff: {
         parameters: {
             query: {
-                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30, HT2019 or VT2019 (autumn or spring term) or LA2019 (the school year 2019/20) */
                 from: string;
-                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30, HT2019 or VT2019 (autumn or spring term) or LA2019 (the school year 2019/20) */
                 to: string;
                 /** @description Keep only this table: its id, or its name */
                 table?: string;
@@ -2938,7 +2958,7 @@ export interface operations {
     schema: {
         parameters: {
             query?: {
-                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30, HT2019 or VT2019 (autumn or spring term) or LA2019 (the school year 2019/20) */
                 period?: string;
                 /** @description Keep only this table: its id, or its name */
                 table?: string;
@@ -2985,7 +3005,7 @@ export interface operations {
                 q: string;
                 type?: "register" | "table" | "variable" | "code" | "document";
                 register?: string;
-                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30, HT2019 or VT2019 (autumn or spring term) or LA2019 (the school year 2019/20) */
                 period?: string;
                 /** @description Keep only this tag's variables: its id as `show` of a variable gives it, such as tag/income */
                 tag?: string;
@@ -3030,7 +3050,7 @@ export interface operations {
         parameters: {
             query?: {
                 variable?: string[];
-                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30, HT2019 or VT2019 (autumn or spring term) or LA2019 (the school year 2019/20) */
                 period?: string;
                 /** @description Keep only this table: its id, or its name */
                 table?: string;
@@ -3078,7 +3098,7 @@ export interface operations {
         parameters: {
             query?: {
                 ref?: string;
-                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30 or LA2019 (a school year) */
+                /** @description 2019, 2015..2019, 2019-03, 2019-01-01..2019-06-30, HT2019 or VT2019 (autumn or spring term) or LA2019 (the school year 2019/20) */
                 period?: string;
                 /** @description Keep only this table: its id, or its name */
                 table?: string;

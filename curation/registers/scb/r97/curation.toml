@@ -33626,3 +33626,9 @@ kind = "set"
 subject = "individregister: WNGR1 @1996-01-01..1999-12-31"
 fields = { sentinels = ["96"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"

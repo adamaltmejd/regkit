@@ -6,6 +6,7 @@
 },"statements":{
 "0045a50795461a495480c9ffcd0f519db28a37bc8204679934407bb41a62d7c3":{"objects":[],"subjects":{"count":1,"identities_sha256":"11e62be1f5c6dc1df02b7c58fbffa74d1944301747b3b092bf643972588a648c","variable":"sjuklonekostnad"}},
 "31c0d2a1a51daa74e87dc58259bc32e346971880b00b577701b19102714c8e9b":{"objects":[],"subjects":{"count":1,"identities_sha256":"8022d14f586143fd761a14e584cec976e5cf702293a4e45a8c2f03c3efef5618","variable":"lonekostnad"}},
+"392fe9ccf016d1dfcd26f36559db94faa31267d16b59b7d76f858edf9aaaef11":{"objects":[],"subjects":{"count":1,"identities_sha256":"5fdc833d79f95d94da7e2be5d1dd6e3ef65d4adced3b95b0df45fe57f88f37ee","variable":"lopnr-orgnr"}},
 "3db7a64d6d10d573f658bd737ea084ce9c1efd49776607840afedf89ffd1a9f2":{"objects":[],"subjects":{"count":1,"identities_sha256":"11e62be1f5c6dc1df02b7c58fbffa74d1944301747b3b092bf643972588a648c","variable":"sjuklonekostnad"}},
 "448099f771470ae757095d7f3e2328b0b9f2ac14c4749abae3b68b65ea83d470":{"objects":[],"subjects":{"count":1,"identities_sha256":"f88143d32067240d1aa5aa87eee08efbf36a115a819d989c6299db41304c6150","variable":"belopp"}},
 "6260de27c5cbbc70224606f6bdf67c83e70d3888d85d8df08d2a039042123ef7":{"objects":[],"subjects":{"count":1,"identities_sha256":"8022d14f586143fd761a14e584cec976e5cf702293a4e45a8c2f03c3efef5618","variable":"lonekostnad"}},

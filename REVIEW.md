@@ -38,6 +38,20 @@ A review checks the PR's stated goal: report what the PR breaks or states wrongl
 guard failure in the code it changes; extensions, hardening, extra tests and older
 unrelated bugs stay out, except an older bug that can release personal data.
 
+**Threat model: accidents and steering, not a hostile agent or user.** Name the honest path
+to the fault: normal use, a slip in a file people write by hand, a link or folder layout
+people really have, a crash, a full disk, two of our own commands at once. If you find only
+a deliberate path, look once for the honest one. If there is none, give it one line under
+"Deliberate only", without a severity; it blocks nothing. "Deliberate only" is about how a
+fault is reached: a change that removes or loosens a guard keeps its normal severity,
+whoever could use it.
+
+This does not limit disclosure findings. A reader who computes with published figures is
+normal use.
+
+A second finding on the same mechanism: say whether a simpler mechanism removes both. An
+open leak is closed first.
+
 ## Cap the nits
 
 Report at most five Nits per review.

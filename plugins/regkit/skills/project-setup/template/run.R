@@ -20,12 +20,12 @@ SCHEMA <- "aggregates.schema.json" # in src/
 POLICY <- "aggregates-min10.policy.json" # in src/
 # The pinned files in src/: SHA-256 of each, line endings normalized to LF.
 PINS <- c(
-  "export_gate.R" = "79f26373649c6d56bc910b2aafdb1f42c02a798ffb474ebad9cca89c7cb5dbdb",
+  "export_gate.R" = "fefe5435e5b5b92e98dd632443a65262b861e90108ec176ac5d38438a3b5a290",
   "aggregates.schema.json" = "d5db5b13dc0b76f91a22c10e477c21acb348c5766d7482651a6c76c67855ac3a",
   "aggregates-min10.policy.json" = "a206f43141f91c4297ac7312496daf00992fecc5c88522a35fcb75b82019f299",
   "cell_key.R" = "fd376f6610a3722489b76e8c0f8cf746de763ed4e72058b2ac0c2ca9ff957d54"
 )
-# Every package the run loads. Locally the same names are in rproject.toml (rv).
+# Every package the run loads. A project with an rproject.toml (rv) names the same there.
 PACKAGES <- c(
   "targets",
   "arrow",
@@ -68,7 +68,10 @@ if (delivered || !dir.exists(mock_data)) {
   real_output <- file.path("output", c("export", "review", "run_manifest.json"))
   unlink(real_output, recursive = TRUE)
   if (any(file.exists(real_output))) {
-    stop("could not remove the previous run's output")
+    stop(
+      "could not remove the previous run's output: close any window or program that has ",
+      "a file in output/ open, then run again"
+    )
   }
 }
 if (delivered == dir.exists(mock_data)) {
@@ -127,7 +130,10 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 # this comes before every other check.
 unlink(c(export, review, manifest), recursive = TRUE)
 if (any(file.exists(c(export, review, manifest)))) {
-  stop("could not remove the previous run's output")
+  stop(
+    "could not remove the previous run's output: close any window or program that has ",
+    "a file in output/ open, then run again"
+  )
 }
 
 # src/ holds exactly the files a run uses: SRC_FILES in src/pipeline.R (the files the
@@ -259,12 +265,15 @@ if (file.exists("rproject.toml")) {
     sub("^[^\"]*\"([^\"]+)\".*", "\\1", deps)
   )
   if (!setequal(named, PACKAGES)) {
+    lacks <- function(list, names) {
+      if (length(names)) {
+        paste0(". ", list, " lacks ", paste(names, collapse = ", "))
+      }
+    }
     stop(
-      "PACKAGES in run.R and dependencies in rproject.toml differ: ",
-      paste(
-        union(setdiff(named, PACKAGES), setdiff(PACKAGES, named)),
-        collapse = ", "
-      )
+      "PACKAGES in run.R and dependencies in rproject.toml must name the same packages",
+      lacks("PACKAGES", setdiff(named, PACKAGES)),
+      lacks("rproject.toml", setdiff(PACKAGES, named))
     )
   }
   if (length(missing)) {
@@ -296,7 +305,12 @@ file_hash <- function(path) {
 }
 for (name in names(PINS)) {
   if (file_hash(file.path("src", name)) != PINS[[name]]) {
-    stop("src/", name, " is not the pinned file")
+    stop(
+      "src/",
+      name,
+      " differs from the version this project is pinned to: upload the project's own ",
+      "copy again, unedited. After a plugin upgrade, upload run.R too"
+    )
   }
 }
 say("pinned files: ok")
@@ -410,7 +424,8 @@ if (mock && length(warned)) {
 }
 if (!length(list.files(staging))) {
   stop(
-    "the pipeline wrote nothing to staging: its last target is `staged` (src/staging.R)"
+    "the pipeline wrote nothing to staging: check that `staged` is the last target in ",
+    "src/pipeline.R and writes the release tables (src/staging.R)"
   )
 }
 # This run's results and what each was made with. A pattern is only its branches.

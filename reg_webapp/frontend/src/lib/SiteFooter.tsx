@@ -25,7 +25,7 @@ export function SiteFooter(props: {
         </p>
         <p>
           Maintained by Adam Altmejd. An independent project, not affiliated
-          with SCB or any other data provider.
+          with SCB or any other data holder.
         </p>
         <p>
           Register Research Toolkit. MIT license.{" "}

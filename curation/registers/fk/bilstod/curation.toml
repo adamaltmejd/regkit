@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:alder-barn"
@@ -313,7 +312,6 @@ subject = "utbetalningar: var:lopnr-sokande"
 fields.row_key = true
 evidence = "Row key: lopnr-sokande, the payment recipient, identifies a row; no payment id, so rows are not unique; the child id is an attribute, empty for adults paid for themselves (maintainer ruling 2026-11-14; ambiguous-table review)."
 
-
 [[statement]]
 kind = "set"
 subject = "var:anpassningskategori"
@@ -397,3 +395,9 @@ kind = "set"
 subject = "var:diagnos-2"
 fields.classification = "class/icd/icd-10-se"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: icd/icd-10-se)."
+
+[[statement]]
+kind = "set"
+subject = "var:lopnr-sokande"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Lopnr_sokande'. Definition: 'Individspecifikt löpnummer för betalningsmottagare.'"

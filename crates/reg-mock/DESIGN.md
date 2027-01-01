@@ -44,7 +44,12 @@ Both are closed and versioned (`deny_unknown_fields`). They live here, not in
 `reg-core`, because this crate is their only reader and writer, and `reg-core` is also
 the SPA's WebAssembly build, which has no use for them. The saved answers are
 another contract's documents (conformance/api/operations.toml): `input.rs` reads only
-the fields it uses and ignores the rest.
+the fields it uses and ignores the rest. So it reads answers of one API major only, the
+one it is built with (`reg_core::API_VERSION`): another's `meta.api_version` is refused
+as `api_version`, saying which side to update, before any field of `data` is read:
+`fetch` on every answer, before `--out` is touched, and `compile` (with `describe` and
+`calibrate`) on every saved one. This is `api_version`'s first reader. `order` reads
+nothing of the answer it prints and checks no version.
 
 ## Invariants
 
@@ -149,12 +154,16 @@ the fetch with the server's `catalog_mismatch`; fetch has no check of its own.
 
 - **Calls** (`fetch.rs`): the order answer; `segments` once per table with up to 200 of
   the variables the order reads there, and once per row-key (materialize: unbound)
-  variable, whose table may hold no segment of it; then `values` for each value set
-  those segments name; then each classification version whole, once, for the segments
-  that link one and name no value set holding a code for a value (none, or missing-value
-  codes alone), saved as `classifications/<version, / written _>.json`. A segment the
-  catalog marks not coded or an identifier asks for none. Every listing is followed to
-  its last page, 200 items a page.
+  variable, whose table may hold no segment of it, each with the `period` `compile`
+  reads there: the first to the last calendar year of the order's periods, or with a
+  manifest of the years of the files that read it (every reference's, and a one-year
+  delivery's), and none where a reference has no period; then `values` for each value set
+  a segment names in one of its variable's own years, which that range can exceed; then
+  each classification version whole, once, for the segments that link one and name no
+  value set holding a code for a value (none, or missing-value codes alone), saved as
+  `classifications/<version, / written _>.json`. A segment the catalog marks not coded or
+  an identifier asks for none. Every listing is followed to its last page, 200 items a
+  page.
   The hosted rate limit (200 calls, then one a second) answers 429 with `Retry-After`,
   which fetch waits out, up to 30 times a call. A successful fetch ends by stating its
   calls, the time it waited on the limit and its total time.
@@ -196,22 +205,49 @@ the fetch with the server's `catalog_mismatch`; fetch has no check of its own.
   `catalog_unreadable`.
 - **Order file** (#2679): with `--order-file FILE` (mode `materialize` only, a usage
   error otherwise), fetch also writes the order answer's `data` to `FILE`, the order file
-  a steward's extract runner reads, once the answers are saved and checked. The saved
+  a steward's extract runner reads, once the answers are checked and before the saved
+  ones are replaced, so a failed write loses no change. The saved
   `manifest.json` stays the answer as the catalog sent it, wrapped with its `meta` (the
   catalog generation `compile` checks), which the runner refuses; the order file is the
   one a project hands over. An order file inside `DIR` is refused before any write
   (`order_file_in_answers`): it could replace `manifest.json`. A steward's site makes the same file ("Generate order",
   `reg_webapp/DESIGN.md`).
 - **All or nothing**: the earlier answers (`order.json`, `manifest.json`, `segments/`,
-  `values/`, `classifications/`, `fetched_project.json`) are replaced only once every answer has arrived, and the saved set is then
-  read as compile reads it, so a catalog redeployed during the fetch is refused there
-  (`mixed_generations`), not at compile.
+  `values/`, `classifications/`, `fetched_project.json`) are replaced only once every answer
+  has arrived and the new set, written to a temporary folder outside `DIR` (which is
+  committed), reads as compile reads it, so a catalog redeployed during the fetch is
+  refused there (`mixed_generations`) with the earlier answers kept, not at compile. The
+  change report is written before they are replaced and the order table after, so a
+  refused or interrupted fetch loses no change.
+- **Order table** (`order_table.rs`): `order_table.csv` in `DIR`, one row for each ordered
+  column, row keys included, and stretch of days with one set of facts: source, table,
+  release, column, variable and its name, type, value set, classification (the order
+  answer's), identifier and sensitive marks, date form and code spelling (the segments').
+  A row key's type, value set and classification are its segments', another table's when
+  its own has none, as at compile. A steward's order file names no variable, so mode
+  `materialize` also asks `order`, unsaved (an answer with other `meta` than the order
+  file is `mixed_generations`), and takes the stored type from the order file. The first
+  line is `# ` and the order answer's `meta`, the catalog the rows came from; the file is
+  replaced whole, and one not as written is refused (`answer_invalid`), never skipped, as
+  it can be a project's only record of what to compare with. The next fetch compares by
+  source, column, release and day,
+  only on days both the last and this project ask for, and is silent about a column the
+  project itself stopped binding and about a source it added. A mark counts only as `yes`.
+  It compares only across catalog releases (the table's `meta`): within one, a
+  difference is the project's own edit. Where `DIR` has no table, one is built from a saved
+  `order.json`, so the first fetch of a tool that writes it already compares; a steward's
+  first fetch cannot. `order_changes.txt` is written only
+  when there is something to say, and a difference does not fail the fetch. A refused order
+  keeps the table and the answers; `resolve` then says which variables of the register have
+  each column name of a refused binding (refusal item `order_changes`). Not seen: a new
+  meaning with the same facts, and a classification's code list changing under one id.
 - **Refusals**: `order_on_steward` (above); the catalog's error as `catalog_refused`, its code and message first,
   then one per item of its `issues` (`project_invalid`) or `findings`
   (`order_blocked`), errors first, each with its level and code, at its project path; `network` for a failed request;
   `catalog_unreadable` for a reply that is not a tool result (a wrong URL, a proxy's
   page); `access_required` for a sign-in refusal (above); `access_credentials` for a half-set,
-  doubled, malformed or unsendable credential.
+  doubled, malformed or unsendable credential. A project the catalog took and this build
+  cannot read (another project schema) is `project_invalid` too.
 
 ## Compile
 
@@ -630,7 +666,11 @@ each prefix they are the most specific codes (one above another by the classific
 parents, or that another extends, is a level or a block), written as the delivery does and no longer than the
 column's length, since analysis code must meet the subcodes it will meet in the extract
 (COS 2026-12-24). A prefix with none is drawn as written and warned
-(`prefix_codes_unavailable`): no code is made up. The filtered column
+(`prefix_codes_unavailable`): no code is made up. `compile` also repeats the order
+answer's `filter_code_unlisted` warnings (an entry no code list has, passed on unchecked
+because a list holds current codes only). Where a column's own list has no code the filter
+keeps, those entries are added to it and drawn, so the file has rows; any other list with no
+kept code stays as it is, and the file has none. The filtered column
 draws only the codes the filter admits and is never missing, so few rows are dropped. A
 packed column (the order file's `packed`) draws one to three codes joined by its
 separator, as many as its held width holds, from its code list or, without one, as

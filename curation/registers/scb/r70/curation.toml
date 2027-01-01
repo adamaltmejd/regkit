@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:adressomrade"
@@ -575,7 +574,6 @@ subject = "var:ostlig-koordinat-sweref-fastighet"
 fields = { "tags" = ["geography"] }
 evidence = "Källmnemoniken och fastighetssuffixet är inte läsbara som etikettens ord; koordinaten hör till gruppen för geografiska koordinater.\ncatalog:occurrence-locators:variable:21580\ncatalog:occurrence:198239\ncatalog:variable_text:21580:19358:19359"
 
-
 [[statement]]
 kind = "set"
 subject = "var:antpers"
@@ -803,7 +801,6 @@ subject = "individer: var:personnr"
 fields.row_key = true
 evidence = "Row key: personnr is the table's only identifier and names its unit (K1 exact-name list; maintainer ruling 2026-11-14)."
 
-
 [[statement]]
 kind = "assert"
 subject = "table:arbetsstallen-deso"
@@ -947,3 +944,21 @@ kind = "set"
 subject = "var:lan"
 fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023)."
+
+[[statement]]
+kind = "set"
+subject = "var:fastighetsnyckel"
+fields.identifies = "property"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Fastighetsnyckel'. Definition: 'En unik identitet för fastighet (registerenhet)'"
+
+[[statement]]
+kind = "set"
+subject = "var:lopnummer-for-arbetsstalle"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. The provider's export does not document this column; the delivered name is 'CfarLopNr', a serial number for the CFAR workplace number."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. The provider's export documents no person table in this database; the delivered column name is 'PersonNr', SCB's name for the personal number."

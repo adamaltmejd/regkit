@@ -318,6 +318,65 @@ impl CodeSpelling {
     }
 }
 
+/// What an identifier variable identifies, where curation states it (crates/DESIGN.md,
+/// "What an identifier identifies"). Absent means unstated.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "kebab-case")]
+pub enum Identifies {
+    Person,
+    Firm,
+    /// A person or an organisation, as the number's holder is (`PeOrgNr`).
+    PersonOrOrganisation,
+    /// A local unit of employment (CFAR, a FAD workplace).
+    Workplace,
+    /// A kind-of-activity unit (verksamhetsenhet), local ones included.
+    ActivityUnit,
+    HouseholdOrFamily,
+    School,
+    Property,
+    Dwelling,
+    /// A tax assessment unit (taxeringsenhet).
+    AssessmentUnit,
+}
+
+impl Identifies {
+    const ALL: [Self; 10] = [
+        Self::Person,
+        Self::Firm,
+        Self::PersonOrOrganisation,
+        Self::Workplace,
+        Self::ActivityUnit,
+        Self::HouseholdOrFamily,
+        Self::School,
+        Self::Property,
+        Self::Dwelling,
+        Self::AssessmentUnit,
+    ];
+
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Person => "person",
+            Self::Firm => "firm",
+            Self::PersonOrOrganisation => "person-or-organisation",
+            Self::Workplace => "workplace",
+            Self::ActivityUnit => "activity-unit",
+            Self::HouseholdOrFamily => "household-or-family",
+            Self::School => "school",
+            Self::Property => "property",
+            Self::Dwelling => "dwelling",
+            Self::AssessmentUnit => "assessment-unit",
+        }
+    }
+
+    /// The value the artifact's `identifies` column holds.
+    #[must_use]
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|value| value.as_str() == s)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "lowercase")]
@@ -657,7 +716,7 @@ pub struct Clip {
 ///
 /// # Errors
 ///
-/// The reason, when `name` is outside the runner's slug spelling, longer than 128
+/// The reason, when `name` is outside the runner's spelling (ASCII letters, digits and `_ - . ,`), longer than 128
 /// UTF-16 units, the stem of a Windows device name or of the runner's own logs (case
 /// ignored).
 pub fn safe_file_name(name: &str) -> Result<(), &'static str> {
@@ -668,7 +727,10 @@ pub fn safe_file_name(name: &str) -> Result<(), &'static str> {
         .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
         && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | ',' | '-'));
     if !slug {
-        return Err("not slug spelling");
+        return Err(
+            "a file or folder name may hold only a-z, A-Z, 0-9 and `_ - . ,`, and must start \
+             with a letter, a digit or `_`",
+        );
     }
     if name.encode_utf16().count() > 128 {
         return Err("longer than 128 UTF-16 units");
@@ -697,7 +759,7 @@ pub fn safe_file_name(name: &str) -> Result<(), &'static str> {
 ///
 /// The reason, when `path` is empty, starts or ends with `/`, contains `\` or an empty
 /// segment, or any `/`-separated segment fails [`safe_file_name`] (which also rejects
-/// `.`, `..`, Windows device names, and non-slug spellings).
+/// `.`, `..`, Windows device names, and other spellings).
 pub fn safe_relative_path(path: &str) -> Result<(), &'static str> {
     if path.is_empty() {
         return Err("empty path");

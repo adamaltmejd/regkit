@@ -1,5 +1,8 @@
 # Extract runner
 
+**Data manager on MONA:** read from here to the end of "Safety". **Coordinator:** read that
+and "Census", which is yours alone.
+
 `extract.R` extracts a steward's orders inside MONA. Each order is an order file
 (version 9) that the steward's catalog wrote for one sub-project; the script writes the
 ordered columns into that sub-project's export folder, in the format the researcher
@@ -8,6 +11,7 @@ MONA. Use the copy at the release tag the steward pins:
 `https://raw.githubusercontent.com/adamaltmejd/regkit/vX.Y.Z/reg_mona_runner/extract.R`.
 `census.R` ("Census" below) collects the database facts the steward's holdings build
 reads, once per delivery.
+Before uploading a changed script, run the [rehearsal](rehearsal/README.md) off MONA.
 
 ## Steward configuration
 
@@ -22,7 +26,7 @@ working directory or from the path in `REG_EXTRACT_CONFIG`:
   "odbc": {
     "Driver": "ODBC Driver 18 for SQL Server",
     "Server": "MONASQL",
-    "Database": "P1105",
+    "Database": "P1234",
     "Trusted_Connection": "Yes"
   },
   "fetch_rows": 1000000
@@ -52,7 +56,7 @@ it.
 
 ## Folders
 
-All under the export root:
+All under the export root. Create `orders\` yourself; the script makes the rest:
 
 ```text
 <base>\
@@ -69,7 +73,8 @@ name the steward site gives the file (`commuting-and-earnings`), or a name such 
 
 1. The coordinator makes the order file from the reviewed `project_data.json` with
    "Generate order" on the steward site's project page, the steward server's
-   `POST /api/project/materialize` or the MCP `materialize_order` tool. The runner
+   `POST /api/project/materialize` or the catalog's MCP tool `order` with the operation
+   `materialize_order`. The runner
    trusts the file fully: no allowlist, no hash check. The steward repository documents its own order workflow (SWECOV: `mona/ORDERS.md`).
 
 2. Upload the order file to MONA together with `extract.R` and `extract-config.json`,
@@ -154,7 +159,7 @@ Run one `extract.R` at a time per order: two runs of the same order would share 
   | Code    | What to do                                                                                                                                                                                                                                                                                                                                  |
   | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | 2       | Check the steward configuration, the export root, the R packages (DBI, odbc, jsonlite, haven, arrow) and the database                                                                                                                                                                                                                       |
-  | 3, 4, 6 | The file is not a usable order: write it again with `materialize`                                                                                                                                                                                                                                                                           |
+  | 3, 4, 6 | The file is not a usable order: make it again (step 1)                                                                                                                                                                                                                                                                           |
   | 5       | Not an order from this steward's holdings: rebuild the project in its view                                                                                                                                                                                                                                                                  |
   | 7       | A table or column is not in the database, or is stored otherwise than the order expects: report it to the catalog team. A view reported as stale no longer returns what it declares: its holder runs `sp_refreshview`, the coordinator runs the census and pins the storage export again, and the order is made anew. Or the format cannot hold a column (its type, or a `.dta` name that is not a Stata name even as an alias, or a full name over 80 characters, which a label cannot hold): the researcher orders it as Parquet or CSV |
   | 8       | The query or the write failed: check disk space, then report it. Or a value does not fit `.dta` exactly (the log names the column): the researcher orders it as Parquet or CSV. Or an SCB löpnummer column holds a value that is not a whole number (the log names the column and the count): report it to the catalog team                                                                                                                                                             |
@@ -213,10 +218,11 @@ A `census` object in the steward's `extract-config.json` (`extract.R` ignores it
   case). This is the steward's whole published selection: every selected object is
   held.
 - `stable_schemas`, optional: the selected schemas whose objects the holder never
-  redefines in place (new data comes as a new object under a new name), such as SCB's
-  `dbo` in P1105. An object there that an earlier run finished is reused while its
-  columns, their types and its row count are unchanged, without checking a view's
-  definition. Leave out a schema whose views can be redefined in place.
+  changes in place (new data comes as a new object under a new name), such as SCB's
+  `dbo` in `P1234`. An object there that an earlier run finished is reused while its
+  columns and their types are unchanged, without counting its rows or checking a
+  view's definition. Leave out a schema whose objects can be redefined or rewritten
+  in place.
 - `keys`, optional: the declared row keys to check for duplicates, copied from the
   holdings build report's `census_keys`. `lopnr: true`
   marks an SCB löpnummer, grouped as `extract.R` writes it (`001` and `1` are one key).
@@ -248,10 +254,10 @@ A `census` object in the steward's `extract-config.json` (`extract.R` ignores it
 3. Read the console. One line per object: `scanned` with the reason (`new`, `delivery`,
    `database`, `failed before`, `columns changed`, `rows changed`, `definition
    changed`, `runtime types`, `measure version`, `period changed`, `key changed`) and the time, or `reused`; then any `dropped` object (no
-   longer selected; its state is deleted); then `finished … exit N`. An object that an
-   earlier run finished is counted (`COUNT_BIG(*)`) to decide whether it changed, which
-   reads a view's query once. A scanned object is read once
-   per 4,000 measures (once, for every SWECOV object), once more for the years of its
+   longer selected; its state is deleted); then `finished … exit N`. An object outside
+   `stable_schemas` that an earlier run finished is counted (`COUNT_BIG(*)`) to decide
+   whether it changed, which reads a view's query once. A scanned object is read once
+   per 4,000 measures, once more for the years of its
    declared period columns and once more per declared key. A view whose declared
    columns no longer match what it returns fails with `view metadata stale: <column>
    declared <type>, returns <type>; the holder runs sp_refreshview`, without a scan:

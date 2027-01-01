@@ -3,7 +3,7 @@
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
-use reg_core::manifest::{CodeSpelling, Encoding};
+use reg_core::manifest::{CodeSpelling, Encoding, Identifies};
 use reg_core::{Interval, SpecialValue};
 use reg_frame::address::{Address, GuardField, PeriodSet};
 use reg_frame::statement::{AssertFact, Statement, frame_field};
@@ -59,6 +59,9 @@ pub struct Classification {
     pub list_names: Vec<String>,
     /// Delivered codes accepted as this version's. Not a catalog fact.
     pub delivered_codes: BTreeSet<String>,
+    /// Not among [`Classification::facts`]: it changes what an order check says, never
+    /// what a statement citing the version means, so it must not move their premises.
+    pub current_codes_only: bool,
 }
 
 impl Classification {
@@ -142,6 +145,7 @@ pub fn classification(statement: &Statement, at: &Locator) -> Result<Classificat
         sentinel_codes: None,
         list_names: Vec::new(),
         delivered_codes: BTreeSet::new(),
+        current_codes_only: false,
     })
 }
 
@@ -168,6 +172,10 @@ pub enum MetadataValue {
         at: Locator,
     },
     CodeSpelling(CodeSpelling),
+    Identifies {
+        identifies: Identifies,
+        at: Locator,
+    },
     Notice(String),
 }
 
@@ -1419,6 +1427,7 @@ fn apply_fields(
                         | "date_encoding"
                         | "special_values"
                         | "code_spelling"
+                        | "identifies"
                         | "type"
                         | "period"
                         | "sets"
@@ -1544,7 +1553,7 @@ fn apply_fields(
                         out.sentinels.insert(hash.clone(), codes.clone());
                     }
                 }
-                "facets" | "notice" | "special_values" | "code_spelling" => {}
+                "facets" | "notice" | "special_values" | "code_spelling" | "identifies" => {}
                 "description" if kind == "occurrence" => {}
                 "period" | "coverage" => {
                     let period = winning
@@ -1735,6 +1744,15 @@ fn apply_fields(
                 out.metadata.push(Metadata {
                     key: key.clone(),
                     value: MetadataValue::CodeSpelling(spelling),
+                });
+            }
+            if let Some(identifies) = metadata_fields.identifies {
+                out.metadata.push(Metadata {
+                    key: key.clone(),
+                    value: MetadataValue::Identifies {
+                        identifies,
+                        at: at.clone(),
+                    },
                 });
             }
             if let Some(notice) = &metadata_fields.notice {

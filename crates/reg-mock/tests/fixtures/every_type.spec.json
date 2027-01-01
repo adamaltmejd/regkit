@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": "@mock_spec_version",
   "format": "dta",
   "layout": "delivery",
   "project": { "name": "Every type", "hash": "fixture" },

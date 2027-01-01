@@ -53,7 +53,10 @@ pub struct Finalized {
 
 /// Whether a field set on an occurrence is a fact of its variable.
 fn of_variable(field: &str) -> bool {
-    matches!(field, "description" | "special_values" | "code_spelling")
+    matches!(
+        field,
+        "description" | "special_values" | "code_spelling" | "identifies"
+    )
 }
 
 fn override_bit(field: &str) -> i64 {
@@ -279,6 +282,7 @@ pub fn finalize(
                     "description": target.description,
                     "special_values": target.special_values,
                     "code_spelling": target.code_spelling,
+                    "identifies": target.identifies,
                 });
                 for mut value in field_values(
                     candidates

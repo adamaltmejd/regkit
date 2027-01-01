@@ -159,7 +159,7 @@
   "provenance": {
     "catalog": {
       "release": "dev",
-      "schema": "24"
+      "schema": "@catalog_schema"
     },
     "holdings": {
       "owner": "fixture"
@@ -167,9 +167,9 @@
     "mode": "steward_holdings",
     "project": {
       "name": "Pinned halves",
-      "schema_version": "11.0.0"
+      "schema_version": "@project_schema"
     },
     "steward": "fixture"
   },
-  "version": 9
+  "version": "@manifest_version"
 }

@@ -21,6 +21,17 @@ attempted, and its structural issues are listed in full under the verdict. Openi
 replacement or discarding the working copy asks first. Download remains available if
 browser persistence fails.
 
+A project file's values can be any text, an opened file's included (the structure check
+takes capitals and underscores in an id), and the catalog records what it is asked. So
+every catalog read that names a ref passes one check (`checkedRef` in `lib/api.ts`): text
+with a `/` that reg-core's FQID grammar does not read is not sent, and the read fails as
+the server's `invalid_ref` would, so the page shows the value as written beside its
+findings. Text without a `/` is sent, since `show` also resolves a name typed in the
+address. A rejected file's values need not hold a `/`, so the name reads
+(`catalog_names.ts`) also require a register, table or variable id. An address leaves the
+browser when a link is opened or reloaded, past that check, so a table card links its
+table and its columns only where the catalog names them.
+
 Every tab of a site works on that one copy and every edit writes it whole, so a tab takes
 the stored copy whenever another tab writes it (the `storage` event), without writing it
 back. It then drops what was asked or staged about its old copy: an open removal or
@@ -71,9 +82,9 @@ ruling 2026-12-25: "columns the order would refuse in the study years are shown 
 the reason and cannot be added. One rule with the server's refusal, not a second copy").
 It holds no rule of its own: for each add a press can make it builds the sources that
 press would write, with the added variable alone, and asks `validate` about all of them in
-one project (`lib/refusals.ts`); `validate` answers 200, so the question is not counted as
-a blocked order. A column the press takes nothing of is asked over the study years, and a
-parallel file with nothing there over its own. Every error on a table or column of that
+one project (`lib/refusals.ts`), without the project's name; `validate` answers 200, so the
+question is not counted as a blocked order. A column the press takes nothing of is asked
+over the study years, and a parallel file with nothing there over its own. Every error on a table or column of that
 project refuses its add, except `release_ambiguous`, which the table's card resolves after
 the add. A column the chosen database lacks, or of a table whose deliveries did not load,
 is not asked about: it takes no press and says so already. Nothing is greyed that the
@@ -255,10 +266,10 @@ renders its group. The picked version's codes are its whole list through `values
 classification name on screen is the name the server serves (`show`, or
 `classification_name` on a segment row); the SPA never makes a name up from a slug, and
 a null value-set classification is never inferred from its names. The project editor and
-its findings name versions only from the segment rows already read, never with a `show`
-per version (one binding can have dozens of candidates); where no loaded row carries a
-version (a pin not delivered on the project's tables), it shows the version's own id,
-the ref's last part, as an id. A cross-register version list names each variable's
+its findings name versions from the classifications read the browse column makes, which
+carries every version's name, never with a `show` per version (one binding can have
+dozens of candidates); where that read settles without a version, it shows the version's
+own id, the ref's last part, as an id. A cross-register version list names each variable's
 register from the root read the browse column makes.
 
 ## Why no auth — cost protection instead
@@ -545,7 +556,7 @@ downloads a draft `project_data.json`, with no Generate order (frontend/DESIGN.m
 - **Edge worker** (`reg_webapp/edge/`): `wrangler.jsonc` deploys
   `reg-webapp-global-edge` on `regkit.se/*` with the SPA bundle built at the same
   commit with `VITE_SITE=regkit` (`frontend/dist`) as its assets. The worker runs
-  first on the origin paths, `/assets/*` and the SPA's paths; `APP_SHELL=/` gives an
+  first on the origin paths, `/assets/*`, `/sitemap.xml` and the SPA's paths; `APP_SHELL=/` gives an
   SPA path the shell with a 200, `/` is the shell as an asset, and any other path gets
   the same page as `404.html` with a 404 (`not_found_handling: "404-page"`), which the
   SPA renders as not found. `/api` is stamped with the deploy's `DEPLOY_VERSION` as on
@@ -573,7 +584,7 @@ language. The static pages that stood beside the SPA under `/` are gone. One bui
 flag, `VITE_SITE=regkit` (`frontend/vite.config.ts`, read in `src/lib/site.ts`),
 makes the regkit build; a steward build leaves it unset and shares everything else.
 
-The flag does four things, all on regkit.se only:
+The flag does six things, all on regkit.se only:
 
 - **The start page** (`src/lib/Landing.tsx`) at `/`: the toolkit's name and lead, the
   catalog's data holders, "How it works" (the catalog, the researcher's computer and
@@ -584,7 +595,7 @@ The flag does four things, all on regkit.se only:
   and Codex in their terminal form (`claude plugin …`; the marketplace is added with
   `--sparse`, so it fetches the plugin's folders and not the repository), and the MCP
   server URL for any other agent (the catalog only, no skills). "Tools" gives the
-  Homebrew command, the plugin's installer for Linux without Homebrew, and where Windows
+  Homebrew command, the plugin's installer without Homebrew, and where Windows
   users go; the plugin README's "Local tools" holds the rest. The gate's default rules,
   in the popover on "export gate" in the third pane, follow the stock policy
   (`reg_export_gate/schemas/aggregates-min10.policy.json`). The page says nothing about
@@ -595,12 +606,30 @@ The flag does four things, all on regkit.se only:
   "Report a problem" is in one place per page (maintainer rulings 2026-12-17): the row
   at the page's foot on the catalog pages and /project, and the footer's button on a
   page without that row (the start page).
+- **The project page's words:** a line under the buttons says that nothing is ordered
+  there and what `project_data.json` is for, and the delivery summary is headed "Data in
+  this project".
 - **The head** (`regkitSite()` in `vite.config.ts`): the page title and description,
   the Open Graph and Twitter card tags (absolute `regkit.se` URLs), and a `<noscript>`
   lead. A steward build's `index.html` carries the icons but no card tags, so its links
   do not show regkit's card.
 - **`404.html`**, a copy of `index.html`, which the global edge serves for an unknown
   path with a 404 status (Deployment, above); the SPA then renders its not-found page.
+- **`robots.txt`**, which names `https://regkit.se/sitemap.xml` and keeps crawlers off
+  `/project` and off what is below a register page (variables, tables and sets), whose
+  ids can still move. `/api/` stays open: the allowed pages read it to draw. **Open the
+  variable pages, and list them in the sitemap, when the ids are frozen.**
+
+**Sitemap.** The edge worker builds `/sitemap.xml` where `APP_SHELL` is set, from
+`/api/catalog` and `/api/catalog/class`: the start page, the data holders, their
+registers, and the classification list and pages. A classification's version is its page
+with that version picked, so it is not listed. A steward site has none.
+
+**What bounds a crawler.** One that follows `robots.txt` stays on the pages above. The
+shell is a static asset, so it costs the origin nothing; the API reads a rendered page
+makes are cached at the zone for a day per deploy. One that ignores it can follow a
+register page's links to every variable, and is held by the `/api/` rate-limiting rule
+and by the server running at most five operations at once (`lanes.rs`).
 
 ### Logo
 
@@ -628,10 +657,7 @@ lists its inputs and an example call.
 - `steward-build.yml`: `reg-build holdings` on the caller's clean checkout (the pin is
   that checkout: `origin`, `HEAD` and `--config`), which also runs the pair verifier and
   its content check, then `reg-build diff --holdings` against a previous holdings asset
-  (a release in the caller repository or a URL). When the previous asset is a release
-  (digest-checked) compiled from what this build would compile, it rebases that asset
-  onto the new base instead (`reg-build holdings --rebase`, crates/DESIGN.md "Holdings
-  rebase"); any refusal builds. With no previous asset, the diff is
+  (a release in the caller repository or a URL). With no previous asset, the diff is
   skipped and the summary says so. A second job runs the release's pair conformance with
   the released `reg-meta`. The diff goes to the job summary. The pair leaves as a
   workflow artifact.
@@ -648,35 +674,18 @@ lists its inputs and an example call.
   through the sign-in page.
   `dry_run` builds and runs the image and stops there.
 - `steward-bump.yml`: when a newer `v*` release exists (every release bumps every
-  steward), re-locks the curation (on `next-toolkit` merged with the caller's ref, only
-  when the steward's check passed that branch's tip for the candidate artifact this
-  release carries, followed back through releases that carried their predecessor's
-  catalog to the steward's pin; the branch is then deleted after the merge, with a lease on that tip)
-  against its base, refreshes the config's `[pins]` digests (`reg-build pin`, which adds
-  and drops no pin), moves `toolkit.toml` and every mention of the old tag in the
-  caller's workflows (the `uses:` refs and `reg_meta_tag` inputs), opens a PR with a
-  token the caller supplies (`GITHUB_TOKEN` cannot change workflow files), merges it on
-  its green pin check and, on the default branch or a `rehearse/*` branch, dispatches
-  the caller's release workflow. It merges only if the base has not moved since it
-  branched; a base push in the seconds before the merge is not caught, and then the release
-  run's `resolve` pin check fails closed before anything publishes. It waits for a
-  release's `SHA256SUMS`. A bump branch for a release the pin has not reached is a bump
-  that did not finish: the run fails and links the open PR, or says there is none. The
-  toolkit's `release.yml` dispatches each steward's bump
-  after a release (`stewards` job, the repositories in the variable `STEWARD_REPOS`); the
-  steward's daily schedule is the backstop.
-- `steward-check.yml`: called at `@main` by the steward's `check.yml`, which the
-  toolkit's `candidate.yml` dispatches with its run id and candidate artifact id
-  (crates/DESIGN.md, "Catalog candidates"). It downloads exactly that artifact and
-  checks its digest, `SHA256SUMS` and `identity` against the run, re-locks
-  `next-toolkit` merged with the default branch (else the default branch) against the
-  candidate's catalog, builds the holdings and runs pair conformance with the
-  candidate's binaries, and pushes, publishes and deploys nothing. Their output stays in
-  files on the runner; the log shows only fixed results and counts. A pass with
-  `next-toolkit` uploads the marker artifact `toolkit-check-<artifact id>-<tip>`, which
-  the bump reads. The steward's `resolve.yml` exempts exactly this one reference from
-  the pin check. Its secret `TOOLKIT_ARTIFACTS_TOKEN` (Actions read on the toolkit
-  repository) reads the candidate's artifact.
+  steward), re-locks the curation against its base, refreshes the config's `[pins]`
+  digests (`reg-build pin`, which adds and drops no pin), moves `toolkit.toml` and every
+  mention of the old tag in the caller's workflows (the `uses:` refs and `reg_meta_tag`
+  inputs), opens a PR with a token the caller supplies (`GITHUB_TOKEN` cannot change
+  workflow files), merges it on its green pin check and, on the default branch or a
+  `rehearse/*` branch, dispatches the caller's release workflow. It merges only if the
+  base has not moved since it branched; a base push in the seconds before the merge is
+  not caught, and then the release run's `resolve` pin check fails closed before anything
+  publishes. It waits for a release's `SHA256SUMS`. A bump branch for a release the pin
+  has not reached is a bump that did not finish: the run fails and links the open PR, or
+  says there is none. The toolkit's `release.yml` dispatches each steward's bump after a
+  release (`stewards` job, the repositories in the variable `STEWARD_REPOS`).
 
 Steward repositories are private, so their CI spends a metered Actions quota; the
 toolkit's own CI does not. A steward therefore builds where it releases, not on every PR
@@ -785,6 +794,24 @@ conformance suite).
 - **Not auth.** It proves a request came through the worker, nothing about the person.
   Who may use a private steward site is decided at the edge: Cloudflare Access, or the
   site password (below).
+
+## Outage check (`.github/workflows/outage-check.yml`)
+
+One hourly workflow says whether regkit.se or data.swecov.se is down, with no secret:
+
+- regkit.se's `/` and `/api/context` answer 200. `/` is the SPA from the edge;
+  `/api/context` is `no-cache`, so the edge asks the origin before it answers.
+- data.swecov.se's `/` answers 401: the password lock holds. Without the password nothing
+  behind it can be read from outside.
+- `/healthz` answers 200 on both Fly origins (`<app>.fly.dev`), the one path the origin
+  lock leaves open; the edge worker does not forward it. It is the only check of
+  SWECOV's origin.
+
+A failed pass is tried again 5 minutes later, and a second failure turns the run red.
+The only notification is GitHub's mail for a red scheduled run, which goes to whoever
+last changed the cron line or last enabled the workflow. GitHub can delay or drop a
+scheduled run, and disables the schedule of a public repository after 60 days without
+activity.
 
 ## Site password (`edge/src/index.ts`, `edge/src/site_password.ts`)
 

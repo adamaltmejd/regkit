@@ -106,15 +106,9 @@ imitates it (maintainer, 2026-10-25). Issue #1803.
   is not comparable.
 - **Setup loading is stricter than R** on toolkit files: `1.0` is not the integer 1 and
   a non-string `description` is invalid (both gates reject duplicate JSON keys in any
-  schema or policy object as `schema_invalid` or `policy_invalid`).
-- **One column, one role** (`schema::dedicated`, `dedicated` in R): a truth a rule
-  reads as one thing only (`rank`'s and `wald_chi2`'s parameters, `n_obs`'s and the
-  cluster count's `units`) is named by no other field of its file, a statistic's
-  non-zero contributors only by `nonzero` fields, a support resolved
-  through any column with `units`, whatever role the columns declare; the
-  `exact_units_without_persons` test likewise reads which fields name the `n_units`
-  truth, never a `person_count` label, and requires its `persons` to be the truth of a
-  gate-written `n_persons` in the same file (`reg_export_gate/DESIGN.md`, "Bindings").
+  policy object as `policy_invalid`).
+- **The table file** is compiled in and compared by its bytes (`schema::load_schema`),
+  so the crate holds no validator of one; `tests/stock` checks the shipped file.
 
 ## Applying the disclosure control
 
@@ -163,19 +157,17 @@ control"):
   reason, and suppresses the row's supplied inference with a suppressed cluster
   count; on a row with a non-null `clusters_true`, a supplied `p_value` is suppressed
   whatever G and its label, and an interval unless labelled `normal`
-  (`clustered_inference`; setup refuses a non-`double` statistic of those names). Next,
+  (`clustered_inference`; the shipped table file has each as a `double`). Next,
   a row whose `params_true`, or `fit_params_true` (the fewest parameters of any fit a
-  test spans, named by `wald_chi2` and by nothing else; setup refuses `wald_chi2` naming
-  any other column), is 1 or less (an intercept-only fit) loses the inference
-  class, `model::INFERENCE_CLASS`, every model statistic but the estimate
-  (`intercept_only`; setup refuses a statistic of the class that is not a `double` or
-  sits in a file without `rank` naming its parameters beside `n_obs`), and last, a row
+  test spans, named by `wald_chi2` and by nothing else), is 1 or less (an intercept-only
+  fit) loses the inference class, `model::INFERENCE_CLASS`, every model statistic but the
+  estimate (`intercept_only`; in the shipped table file each of them is a `double` in a
+  file whose `rank` names its parameters beside `n_obs`, and `tests/stock` checks these
+  properties), and last, a row
   whose published `rank` is below the policy's required `r_squared_min_rank` (3 in the
   shipped policy) or null loses `r_squared` (`few_parameters`). An
   `n_units` on a row whose `unit` the policy lists in `exact_units` is written as its
-  truth, floored on its persons only; setup refuses a list that could reach an
-  `n_units` without persons, or whose truth is a person truth of its file
-  (`exact_units_without_persons`). Each suppression is a (file, column, rule, cell,
+  truth, floored on its persons only. Each suppression is a (file, column, rule, cell,
   row) record, `cell` the first support cell under the floor for `cell_too_small`
   where that names it unambiguously (the support count names no persons and is not
   `clusters`, so its own floor is the only suppression it can take) and null
@@ -244,8 +236,8 @@ control"):
 
 `check` prints one line on stdout, `pass` or `refused: <code>`, and nothing else, so its
 caller learns only the category; findings go to the report. On a `setup` refusal it also
-prints one line on stderr when the project pins another version of the stock schema than
-the gate reads (both versions, no value). `review` prints the render
+prints one line on stderr when the project pins another table file than the one the gate
+ships, or its policy another version of it (the version the gate reads, no value). `review` prints the render
 on a pass and `check-config` prints `pass`; on a refusal, each prints `refused: <code>`
 on stdout and the findings on stderr, one per line (rule, then file, column, position:
 never a value). `check-config` refuses only `setup`. Arguments are parsed by hand,
@@ -362,7 +354,7 @@ binary takes the same one.
 this one, naming the gate version it matches in `EXPORT_GATE_VERSION`. Where it cannot
 match is in `reg_export_gate/DESIGN.md`, "The R file". A corpus change lands with the
 Rust change, and R follows in the same change wherever a MONA project needs the
-behavior; both are at 0.16.0. R reads a rounded rendering back through jsonlite (C
+behavior; both are at 0.17.0. R reads a rounded rendering back through jsonlite (C
 `strtod`), since `as.numeric` is not correctly rounded at extreme exponents, and reads
 p-table bounds through the same parser, so both gates compare the same doubles. Integer
 truth rules compare in `i128` here; R has no `i128`, so it widens to Arrow's

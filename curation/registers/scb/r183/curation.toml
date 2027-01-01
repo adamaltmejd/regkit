@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "investeringsenkaten-2019: referensar"
@@ -2500,6 +2499,7 @@ kind = "set"
 subject = "investeringsenkaten-fullstandigt: Komm @2016..2018 where key = 'v1653'"
 fields = { "variable" = "none" }
 evidence = "SCB Registerinformation, Fullständigt innehåll, versions 2016, 2017, 2018 (RegVerID 7518, 12024, 13323), documents column Komm under VarId 1937 \"Kommentar\" and VarId 1653 \"Kommentar från uppgiftslämnare\". The source does not settle which: Komm abbreviates the first word of both names and both rows are in every version; VarId 1937 is the more plausible owner because the column name equals its name and its definition (\"Kommentar av intervjuare, uppgiftslämnare etc.\") includes the respondent's comments (maintainer 2026-11-14: place under the more plausible owner); the VarId 1653 row is withheld."
+
 [[statement]]
 kind = "set"
 subject = "var:bkelinst"
@@ -2651,3 +2651,9 @@ kind = "set"
 subject = "var:naringsgren-for-statistiken"
 fields.classification = "class/sni"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:venr"
+fields.identifies = "activity-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Verksamhetsenhetens identitetsnummer'. Definition: 'Identitetsbegrepp för verksamhetsenhet. Verksamhetsenhet är en uppdelning av företagsenheten baserad på näringsgren.'"

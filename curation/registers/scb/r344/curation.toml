@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "link"
 subject = "var:huvudman-namn"
@@ -1358,20 +1357,17 @@ subject = "var:moderna-sprak-elevens-val-betyg"
 fields = { "description" = "Betyg i moderna språk inom ramen för elevens val." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nKällan anger betyg i ämnet.\ncatalog:variable_text:43193:12965:20270"
 
-
 [[statement]]
 kind = "set"
 subject = "var:moderna-sprak-elevens-val-sprak"
 fields = { "description" = "Språk som läses i moderna språk inom ramen för elevens val." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nKällan anger vilket språk som läses.\ncatalog:variable_text:43194:12965:20270"
 
-
 [[statement]]
 kind = "set"
 subject = "var:moderna-sprak-sprakval"
 fields = { "description" = "Språk som läses i moderna språk inom ramen för språkval." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nKällan anger vilket språk som läses.\ncatalog:variable_text:43195:12965:20270"
-
 
 [[statement]]
 kind = "set"
@@ -2112,3 +2108,9 @@ kind = "set"
 subject = "var:sun2020niva-for"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

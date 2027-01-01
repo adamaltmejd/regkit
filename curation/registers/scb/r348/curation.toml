@@ -294,3 +294,9 @@ kind = "set"
 subject = "historiska-befolkningsregistret: var:personnr"
 fields.row_key = true
 evidence = "Row key: personnr identify a row: person table; property designations are attributes (maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

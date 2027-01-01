@@ -140,7 +140,7 @@ const MAX_POSITION: u64 = 10_000;
 /// One located finding of a refusal (DESIGN.md, "The gate"): the gate's rule, and
 /// the file and column where the pinned schema declares them; a file or column it
 /// does not declare is located only by its 1-based `position`. Never a value.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Finding {
     pub rule: String,
@@ -169,7 +169,7 @@ pub struct Relayed {
 /// the agent sees how far over the policy's caps it is: the staged file's bytes, its
 /// rows, and the rewrite's bytes, each absent where the gate did not reach it.
 /// Never a value.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FileSize {
     pub file: String,
@@ -313,6 +313,23 @@ pub fn relay(report: &[u8], schema: &[u8], version: &str, category: Refusal) -> 
         findings,
         files,
     })
+}
+
+/// Every finding of a report as it gives them, none when it cannot be read: what a
+/// mock run shows. A server run's findings reach the agent only through [`relay`].
+#[must_use]
+pub(crate) fn mock_findings(report: &[u8]) -> Vec<Finding> {
+    let findings = serde_json::from_slice::<Report>(report).map(|r| r.findings);
+    findings
+        .unwrap_or_default()
+        .into_iter()
+        .map(|f| Finding {
+            rule: f.rule,
+            file: f.file,
+            column: f.column,
+            position: f.position,
+        })
+        .collect()
 }
 
 /// Whether stored findings are ones [`relay`] could have given for a run with

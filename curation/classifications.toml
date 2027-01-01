@@ -33,7 +33,17 @@ value_set = "catalog/source/classifications/sos/atc.csv"
 evidence = "python-builder-pre-cutover:curation/classifications/ATC.toml:1; reviewed D-9 family/version mapping"
 name = "Anatomisk Terapeutisk Kemisk klassifikation (ATC)"
 family_name = "Anatomisk Terapeutisk Kemisk klassifikation (ATC)"
-family_description = "Klassifikation som delar in läkemedel efter vilket organ eller organsystem de verkar på och efter deras terapeutiska, farmakologiska och kemiska egenskaper."
+family_description = "Klassifikation som delar in läkemedel för människor efter vilket organ eller organsystem de verkar på och efter deras terapeutiska, farmakologiska och kemiska egenskaper."
+publisher = "Läkemedelsverket"
+
+[[classification]]
+family = "atcvet"
+version = "atcvet"
+value_set = "catalog/source/classifications/sos/atcvet.csv"
+evidence = "Läkemedelsverket's NSL code system `lv-atccode` (sensl-v2.0.zip) lists ATC and, under its top code Q, labelled 'Veterinära preparat', the veterinary classification ATCvet. COS brief 2026-12-29: two classifications in one are separated."
+name = "Anatomisk Terapeutisk Kemisk klassifikation för veterinärläkemedel (ATCvet)"
+family_name = "Anatomisk Terapeutisk Kemisk klassifikation för veterinärläkemedel (ATCvet)"
+family_description = "Klassifikation av veterinärmedicinska läkemedel, uppbyggd som ATC. Alla koder börjar med Q."
 publisher = "Läkemedelsverket"
 
 [[classification]]
@@ -61,6 +71,7 @@ publisher = "Socialstyrelsen / Nordic Casemix Centre"
 [[classification]]
 family = "icd"
 version = "icd-10-se"
+current_codes_only = true
 value_set = "catalog/source/classifications/sos/icd-10-se.csv"
 evidence = "python-builder-pre-cutover:curation/classifications/ICD-10-SE.toml:1; reviewed D-9 family/version mapping; edition publisher: Socialstyrelsen"
 name = "Internationell statistisk klassifikation av sjukdomar och relaterade hälsoproblem, svensk version (ICD-10-SE)"
@@ -73,6 +84,7 @@ succeeds = ["class/icd/icd-9-ks87"]
 [[classification]]
 family = "icd"
 version = "icd-11-se"
+current_codes_only = true
 value_set = "catalog/source/classifications/sos/icd-11-se.csv"
 evidence = "python-builder-pre-cutover:curation/classifications/ICD-11-SE.toml:1; reviewed D-9 family/version mapping; edition publisher: WHO"
 name = "ICD-11 för statistik över dödlighet och sjuklighet, svensk version"
@@ -189,6 +201,7 @@ publisher = "Socialstyrelsen"
 [[classification]]
 family = "kva"
 version = "kva"
+current_codes_only = true
 value_set = "catalog/source/classifications/sos/kva.csv"
 evidence = "python-builder-pre-cutover:curation/classifications/KVA.toml:12; reviewed D-9 family/version mapping"
 name = "Klassifikation av vårdåtgärder (KVÅ)"
@@ -971,6 +984,7 @@ succeeds = ["class/lkf/lkf2025"]
 [[classification]]
 family = "drg"
 version = "mdc"
+current_codes_only = true
 value_set = "catalog/source/classifications/sos/mdc.csv"
 evidence = "python-builder-pre-cutover:curation/classifications/MDC.toml:1; reviewed D-9 family/version mapping"
 name = "Större diagnosgrupper (MDC, NordDRG)"

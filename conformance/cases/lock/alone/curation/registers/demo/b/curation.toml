@@ -1,0 +1,5 @@
+[[statement]]
+kind = "set"
+subject = "t: Inc"
+fields.label = "Income"
+evidence = "The source abbreviates the label."

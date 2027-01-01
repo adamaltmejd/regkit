@@ -159,6 +159,7 @@ CREATE TABLE variable (
   definition_text INTEGER REFERENCES text(id),
   description_text INTEGER REFERENCES text(id),       -- one curated variable description
   code_spelling   TEXT CHECK (code_spelling = 'undotted'), -- curated; NULL: unknown
+  identifies      TEXT CHECK (identifies IN ('person','firm','person-or-organisation','workplace','activity-unit','household-or-family','school','property','dwelling','assessment-unit')), -- curated; NULL: unstated
   -- Facts of the variable, over all its occurrences; NULL: nothing states them.
   -- What each source said is on occurrence (and its override's source_value).
   sensitive       INTEGER CHECK (sensitive IN (0,1)),
@@ -242,6 +243,7 @@ CREATE TABLE class_version (
   end         INTEGER NOT NULL,
   valueset_id INTEGER NOT NULL REFERENCES valueset(id),
   part_text   INTEGER REFERENCES text(id),  -- the line inside a family with several (SUN's 'Utbildningsnivå')
+  current_codes_only INTEGER NOT NULL CHECK (current_codes_only IN (0,1)),  -- curated: retired codes are missing
   CHECK (start < end)
 ) STRICT;
 CREATE INDEX class_version_family ON class_version(family_id, start);

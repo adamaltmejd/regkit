@@ -1,7 +1,7 @@
 ---
 name: build-db
 description: >-
-  Register Research Toolkit real-seed build workflow with `reg-build`. Use for full
+  Real-seed build workflow with `reg-build`. Use for full
   real-corpus builds, curation locks, catalog and holdings diffs, verification and build
   reports. Routine TOML curation and focused tests do not require a full rebuild.
 ---
@@ -32,7 +32,8 @@ bash /work/regkit/.local/regkit-buildvm/buildvm.sh run <out-dir> <worktree> \
   may be unpushed) at the inputs pin in `curation/inputs.toml`. Commit before the run.
 - `<out-dir>` must not exist: `/work/regkit/.local/<task>/buildvm-<UTC>`, new each run.
 - `build` is a `--release` build at the crate's version, then `reg-build compare` and
-  `diff` against the newest published release. A `lock` in the same run comes first.
+  `diff` against the newest published release. With `lock` in the same run the build is
+  one `build --lock … --strict` instead, which writes the locks and the catalog.
 - `holdings` needs `build` in the same run and runs `scripts/holdings-check.sh` against
   its base. The steward clone defaults to `/work/stewards/<steward>` and must be clean;
   `=<clone>` names another checkout of it.
@@ -43,7 +44,8 @@ review), 1 a check failed, 2 a setup or build error or a lost spot VM (rerun), 3
 run holds the lock) or no capacity.
 
 The out-dir holds `summary.txt` (read it first), `job.log`, one log per step
-(`cargo.log`, `lock.log`, `build.log`, `compare.log`, `holdings-<steward>.log`),
+(`cargo.log`, `build.log` (or `lock.log` for `lock` without `build`), `compare.log`,
+`holdings-<steward>.log`),
 `timings.tsv`, `build-report.json`, `findings.jsonl`, `base.sha256`,
 `catalog-diff.{txt,json}` and `holdings-<steward>/`. All of it is private evidence: keep it
 in `.local`, never in a PR.
@@ -75,9 +77,20 @@ error), report to OPS; do not run the build in the box.
   Read the report's warnings and confirm all expected providers and inputs are present.
   `reg-build read` dumps the source frames as JSONL without resolving, to inspect what a
   reader produced.
-- **Locks.** Builds check `curation.lock` premises and never accept a changed premise
-  automatically. After an intended curation or input change, `lock` the affected registers
-  and review the lock diff. It refuses invalid statements before writing any lock.
+- **Locks.** A build checks `curation.lock` premises and accepts a changed one only for a
+  register named by `--lock`. After an intended curation or input change, renew the
+  affected registers' locks and review the lock diff: `lock <registers…>` alone, or
+  `build --lock <registers…>` to write them and the catalog in one run. Both refuse an
+  invalid statement in those registers before writing any lock; `build --lock` checks
+  every other register and skips and reports a stale one; with `--strict` it refuses what
+  `--release` refuses. `--release` itself refuses `--lock`, so a VM run with `lock` and
+  `build` is one `build --lock --strict`.
+- **One register alone.** `lock --alone <provider/register…>` and `build --alone …` (with
+  `--lock` to write the locks too, `--strict` for a release's refusals) read only those
+  registers' provider inputs, the registers their statements name and the classification
+  lists. They print what they read and the cross-register checks they leave out, which
+  only a full run makes, so a full build stays the check before a merge. A provider
+  whose inputs are an SCB-sized export gains nothing.
 - **Verify and compare.** `reg-build verify` is the single structural validation
   authority, and `build` runs it on every file it writes. `compare --previous` reports id
   changes without verifying (`verify --previous` does both). `diff` exits 0 for no changes,

@@ -1,3 +1,8 @@
+[[statement]]
+kind = "set"
+subject = "barn-ulf: {sun2000_ip,sun2000_maka,sun2000_niva_ip,sun2000_niva_maka} @..2014"
+fields = { sentinels = ["0"] }
+evidence = "COS brief 2026-12-29: an unknown-value marker does not unbind a list, and code 0 is treated alike in ulf/sun2000niva and the three ULF links that stayed.\nThe columns' list labels 0 'Ej gått i skolan', which is not a SUN 2000 level."
 
 [[statement]]
 kind = "set"
@@ -7697,3 +7702,15 @@ kind = "set"
 subject = "var:sun2020niva-grov-bomor"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-grovv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:barnid"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Bakgrund: identitet'. Definition: 'Avidentifierat löpnummer för respektive barn.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-bakgrund"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Bakgrund: personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

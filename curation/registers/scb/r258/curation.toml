@@ -20268,7 +20268,6 @@ subject = "it-anvandning-i-foretag: ENV_DSRD where key = 'v45781'"
 fields = { "variable" = "foretaget-saljer-vidare-forbrukad-it-utrustning" }
 evidence = "SCB's December 2026 export documents the 2026 release of this column under the source key (VarID) and label of a neighbouring question (ENV_DKPT under ENVCEI's v45780, ENV_DSRD under ENV_DREC's v45781), while 2022–2025 keep their own; the column keeps its variable, as in the March 2026 export."
 
-
 [[statement]]
 kind = "set"
 subject = "it-anvandning-i-foretag: ENV_DREC where key = 'v45779'"
@@ -20544,3 +20543,15 @@ kind = "set"
 subject = "var:utbniva"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:uppgiftslamnarens-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Uppgiftslämnarens personnummer'. Definition: 'Uppgiftslämnarens personnummer'"

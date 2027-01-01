@@ -10,6 +10,7 @@ import type {
   components as RustComponents,
   operations as RustOperations,
 } from "./api-types-rust";
+import { isFqid } from "./reg_core";
 
 type RustSchemas = RustComponents["schemas"];
 
@@ -143,7 +144,27 @@ export function triggerDownload(blob: Blob, filename: string): void {
 
 // ── Catalog surface (the Rust server) ──────────────────────────────────────────
 // Every catalog read answers `{data, meta}`; the helpers below return `data`.
-// `show` summarizes any ref (no ref is the catalog root).
+// `show` summarizes any ref (no ref is the catalog root). Every read that names a
+// ref passes it through `checkedRef`.
+
+/** `ref`, or the server's own `invalid_ref` refusal of it, made here so that the
+ * text is not sent: a ref can come from a project file, and the catalog records
+ * what it is asked (plugins/regkit/PRIVACY.md). The server refuses every ref
+ * with a `/` that is not an FQID; one without a `/` it may also resolve as a
+ * name (`/catalog/LISA`), so that is sent. A project's table and variable ids
+ * have a `/` or the file does not open; a rejected file's values reach a read
+ * only through the name reads (`catalog_names.ts`), which check them whole. */
+function checkedRef(ref: string): string {
+  if (ref.includes("/") && !isFqid(ref)) {
+    const message = `${JSON.stringify(ref)} is not a public id.`;
+    throw new ApiError(
+      422,
+      { error: { code: "invalid_ref", message, fields: { ref } } },
+      message,
+    );
+  }
+  return ref;
+}
 
 /** The Rust server's `context`: the period span, server version and steward
  * presentation the shell shows, with the answer's `meta.catalog_version`, which
@@ -194,7 +215,7 @@ export function getRows(
   ref: string,
   options?: { signal?: AbortSignal },
 ): Promise<RustSchemas["Rows"]> {
-  return rustGet(`/rows/${encodeFqid(ref)}`, undefined, options);
+  return refGet("/rows", ref, undefined, options);
 }
 
 export type RegisterShow = Extract<ShowNode, { kind: "register" }>;
@@ -220,6 +241,17 @@ async function rustGet<T>(
 ): Promise<T> {
   const suffix = query && query.size > 0 ? `?${query}` : "";
   return (await apiGet<{ data: T }>(`${path}${suffix}`, options)).data;
+}
+
+/** `rustGet` of `route` for `ref`. Async, so a refused ref rejects. */
+async function refGet<T>(
+  route: string,
+  ref: string,
+  query?: URLSearchParams,
+  options?: { signal?: AbortSignal },
+): Promise<T> {
+  const path = `${route}/${encodeFqid(checkedRef(ref))}`;
+  return rustGet<T>(path, query, options);
 }
 
 /** The Rust server answers with `{data, meta}`; the SPA reads `data`, and here
@@ -248,11 +280,9 @@ export function getShow(
   ref?: string,
   options?: { signal?: AbortSignal },
 ): Promise<ShowNode> {
-  return rustGet<ShowNode>(
-    ref ? `/catalog/${encodeFqid(ref)}` : "/catalog",
-    undefined,
-    options,
-  );
+  return ref
+    ? refGet("/catalog", ref, undefined, options)
+    : rustGet("/catalog", undefined, options);
 }
 
 /** `coverage` for a register: each table's years, once per database on a
@@ -263,7 +293,7 @@ export function getCoverage(
   ref: string,
   options?: { signal?: AbortSignal },
 ): Promise<Coverage> {
-  return rustGet<Coverage>(`/coverage/${encodeFqid(ref)}`, undefined, options);
+  return refGet("/coverage", ref, undefined, options);
 }
 
 // ── Project surface (the Rust server) ──────────────────────────────────────────
@@ -455,8 +485,9 @@ export function getGraph(
   ref: string,
   options: { kind: "continues"; signal?: AbortSignal },
 ): Promise<Graph> {
-  return rustGet<Graph>(
-    `/graph/${encodeFqid(ref)}`,
+  return refGet(
+    "/graph",
+    ref,
     new URLSearchParams({ kind: options.kind }),
     options,
   );
@@ -468,6 +499,9 @@ export async function getSegments(
   ref: string,
   options?: { signal?: AbortSignal; variables?: readonly string[] },
 ): Promise<CatalogSegment[]> {
+  // The table first, as the server would blame it; `fields.ref` then names the
+  // one variable a table read drops.
+  for (const value of [ref, ...(options?.variables ?? [])]) checkedRef(value);
   const items: CatalogSegment[] = [];
   let cursor: string | null = null;
   do {
@@ -475,8 +509,9 @@ export async function getSegments(
     for (const variable of options?.variables ?? [])
       query.append("variable", variable);
     if (cursor !== null) query.set("cursor", cursor);
-    const page = await rustGet<RustSchemas["SegmentPage"]>(
-      `/segments/${encodeFqid(ref)}`,
+    const page = await refGet<RustSchemas["SegmentPage"]>(
+      "/segments",
+      ref,
       query,
       options,
     );
@@ -514,7 +549,7 @@ export async function getValueFamilies(
 export type ValuesSubject = { value_set: string } | { classification: string };
 
 /** One page of a set or classification version; lookup by code is a separate surface. */
-export function getValues(
+export async function getValues(
   subject: ValuesSubject,
   filters: {
     parent?: string;
@@ -525,6 +560,7 @@ export function getValues(
   } = {},
   options?: { signal?: AbortSignal },
 ): Promise<ValueItemsPage> {
+  if ("classification" in subject) checkedRef(subject.classification);
   const query = new URLSearchParams(subject);
   for (const [key, value] of Object.entries(filters)) {
     if (value !== undefined) query.set(key, String(value));
@@ -541,8 +577,9 @@ export async function getRelatedDocuments(
   options?: { signal?: AbortSignal },
 ): Promise<RelatedDocument[]> {
   try {
-    return await rustGet<RelatedDocument[]>(
-      `/docs/related/${encodeFqid(ref)}`,
+    return await refGet<RelatedDocument[]>(
+      "/docs/related",
+      ref,
       undefined,
       options,
     );

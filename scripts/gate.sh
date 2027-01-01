@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # gate — the full verification gate and the regenerate command.
 #
-#     bash scripts/gate.sh all            # before opening a PR
+#     bash scripts/gate.sh all            # everything CI runs; heavy (AGENTS.md, "Working")
 #     bash scripts/gate.sh g0 rust
 #     bash scripts/gate.sh regen          # then commit the diff
 #
@@ -37,7 +37,7 @@ ALL="g0 rust flows frontend r"
 R_VERSION=4.6.2
 RV_VERSION=0.24.0
 R_ENV=$ROOT/scripts/r
-# The builder's CI fixture (crates/reg-build/fixture), built twice and restamped by `rust`.
+# The builder's CI fixture (crates/reg-build/fixture), built twice by `rust`.
 FIXTURE=$ROOT/crates/reg-build/fixture
 # The SPA's reg-core .wasm, gzipped (crates/DESIGN.md, "Crates and run modes"). Over
 # it, the frontend step fails: raising the budget is a maintainer call. About 68 KB gz
@@ -161,16 +161,6 @@ rust() {
 		}
 	done
 	[ "$rc" -ne 0 ] || run cmp "$out/1.db" "$out/2.db" || rc=1
-	# Release 8a's carry: the first build restamped to another version is the bytes a
-	# fresh build at that version writes (crates/DESIGN.md, "Storage and determinism").
-	if [ "$rc" -eq 0 ]; then
-		run "$BIN/reg-build" build --inputs "$FIXTURE/inputs" \
-			--curation "$FIXTURE/curation" --assets "$FIXTURE/assets" \
-			--out "$out/v.db" --catalog-version 0.100.0 &&
-			run "$BIN/reg-build" restamp "$out/1.db" --catalog-version 0.100.0 \
-				--out "$out/r.db" &&
-			run cmp "$out/v.db" "$out/r.db" || rc=1
-	fi
 	rm -rf "$out"
 	[ "$rc" -eq 0 ] || return 1
 	# The conformance suite (crates/reg-conformance), then the release checks with the
@@ -245,11 +235,26 @@ r() {
 		"R_LIBS_USER=$r_lib"
 		"R_LIBS_SITE=$r_lib"
 	)
-	run "${r_env[@]}" Rscript -e 'testthat::test_dir("reg_export_gate/tests/testthat", stop_on_failure = TRUE)' &&
-		run "${r_env[@]}" Rscript -e 'testthat::test_dir("reg_mona_runner/tests/testthat", stop_on_failure = TRUE)' &&
+	# The export gate's corpus is the longest of these and needs no build, so it runs
+	# beside the others, to keep CI's `r` job inside its limit; its output follows theirs.
+	local corpus_log corpus corpus_rc=0 rest_rc=0
+	corpus_log=$(mktemp "${TMPDIR:-/tmp}/gate-corpus.XXXXXX") || return 1
+	run "${r_env[@]}" Rscript -e 'testthat::test_dir("reg_export_gate/tests/testthat", stop_on_failure = TRUE)' \
+		>"$corpus_log" 2>&1 &
+	corpus=$!
+	run "${r_env[@]}" Rscript -e 'testthat::test_dir("reg_mona_runner/tests/testthat", stop_on_failure = TRUE)' &&
 		run "${r_env[@]}" cargo test -p reg-mock --test describe --locked -- --ignored &&
 		run cargo build -p reg-export-gate --locked &&
-		run "${r_env[@]}" Rscript "$ROOT/reg_export_gate/tests/parity.R" "$BIN/reg-export-gate"
+		run "${r_env[@]}" Rscript "$ROOT/reg_export_gate/tests/parity.R" "$BIN/reg-export-gate" ||
+		rest_rc=1
+	wait "$corpus" || corpus_rc=$?
+	cat "$corpus_log"
+	rm -f "$corpus_log"
+	if [ "$corpus_rc" -ne 0 ]; then
+		fail "the export gate's R suite failed (exit $corpus_rc)"
+		return 1
+	fi
+	return "$rest_rc"
 }
 
 regen() {
@@ -259,7 +264,6 @@ regen() {
 		# The SPA's types, from the openapi.json just blessed.
 		run_in "$FRONTEND" bun install --frozen-lockfile &&
 		run_in "$FRONTEND" bun run gen:types &&
-		run env REG_META_BLESS=1 cargo test -p reg-run --test openapi_snapshot &&
 		# Cut from the committed openapi.json, so it runs after that file is blessed.
 		run env REG_META_BLESS=1 cargo test -p xtask --test project_schema_snapshot &&
 		# The MONA runner scripts' copies of reg_mona_runner/shared.R and facts.R.

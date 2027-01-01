@@ -3,10 +3,13 @@
 //! page, and replace the answers saved before with exactly the layout `compile` reads
 //! (DESIGN.md, "Compile"), with the whole code list of each classification linked without
 //! a code for a value and no other, then not ask again for a value set or a code list it
-//! holds from the same catalog. A regression that gives up on a 429, saves only a first
+//! holds from the same catalog. It asks `segments` for the ordered years and no value set a
+//! variable has only outside them. A regression that gives up on a 429, saves only a first
 //! page, names pages otherwise, leaves a stale page behind, asks for held answers again,
-//! or keeps a held one of another generation or one that is not its whole answer fails
-//! here.
+//! keeps a held one of another generation or one that is not its whole answer, or asks for
+//! years nobody ordered fails here.
+
+mod common;
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -62,7 +65,8 @@ fn serve(answers: Vec<(Value, Value)>) -> String {
                 let reply = if get.is_some() {
                     document
                 } else {
-                    let result = json!({"isError": false, "structuredContent": document});
+                    let refused = document.get("error").is_some();
+                    let result = json!({"isError": refused, "structuredContent": document});
                     json!({"jsonrpc": "2.0", "id": 1, "result": result})
                 };
                 ("200 OK", reply.to_string())
@@ -84,7 +88,7 @@ fn serve(answers: Vec<(Value, Value)>) -> String {
 
 #[test]
 fn fetch_saves_every_page_after_a_rate_limit() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fetch_catalog.json");
+    let fixture = common::fixtures().join("fetch_catalog.json");
     let fixture: Value =
         serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("JSON");
     let mut expected = BTreeMap::new();
@@ -132,7 +136,7 @@ fn fetch_saves_every_page_after_a_rate_limit() {
             let dir = out.join(sub);
             for entry in std::fs::read_dir(&dir).expect("written") {
                 let path = entry.expect("an entry").path();
-                if path.is_file() {
+                if path.is_file() && path.extension().is_some_and(|e| e == "json") {
                     let name = path.strip_prefix(&out).expect("inside").to_string_lossy();
                     let document: Value =
                         serde_json::from_slice(&std::fs::read(&path).expect("readable"))
@@ -169,6 +173,195 @@ fn fetch_saves_every_page_after_a_rate_limit() {
         std::fs::write(&held, text.replace(from, to)).expect("a list changed");
         assert_eq!(fetch(answers.clone()), expected, "{from}");
     }
+}
+
+/// One `fetch` against a stub of `catalog`: its `order` answer (and `manifest`, a
+/// steward's) and its other calls. Returns the exit code and stderr.
+fn fetch_order(out: &Path, mode: &str, project: &Value, catalog: &Value) -> (Option<i32>, String) {
+    let mut answers = Vec::new();
+    for (operation, document) in [("order", "order"), ("materialize_order", "manifest")] {
+        if let Some(document) = catalog.get(document) {
+            let order = json!(["order", {"operation": operation, "project": project}]);
+            answers.push((order, document.clone()));
+        }
+    }
+    for call in catalog["calls"].as_array().expect("calls") {
+        let called = json!([call["tool"], call["arguments"]]);
+        answers.push((called, call["document"].clone()));
+    }
+    let file = out.with_extension("project.json");
+    std::fs::write(&file, project.to_string()).expect("the project");
+    let url = serve(answers);
+    let run = Command::new(env!("CARGO_BIN_EXE_reg-mock"))
+        .env("HOME", out)
+        .env_remove("XDG_CONFIG_HOME")
+        .args(["fetch", "--catalog", &url, "--mode", mode, "--project"])
+        .arg(&file)
+        .arg("--out")
+        .arg(out)
+        .output()
+        .expect("runs");
+    let stderr = String::from_utf8_lossy(&run.stderr).into_owned();
+    (run.status.code(), stderr)
+}
+
+/// The lines of `out`'s report, under a header naming `releases`.
+fn assert_report(out: &Path, expected: &Value, releases: &str) {
+    let text = std::fs::read_to_string(out.join("order_changes.txt")).expect("a report");
+    let (header, lines) = text.split_once("\n\n").expect("a header");
+    assert!(header.contains(releases), "{header}");
+    assert_eq!(&json!(lines.lines().collect::<Vec<_>>()), expected);
+}
+
+/// What a later catalog changed in the project's order is reported, by column and year:
+/// first against the saved answers, where there is no table yet. A column the project
+/// itself unbound and a year only it added are not; a row key carried from another table
+/// is. A fetch refused half way loses nothing: the next one still reports. A refused order
+/// keeps the table and names what is behind the refused binding. A regression that pairs
+/// the wrong rows, reports the project's own edits, compares a refused fetch's answers
+/// with themselves, or rewrites the report when nothing changed fails here.
+#[test]
+fn fetch_reports_what_a_new_catalog_changed_in_the_order() {
+    let fixture = common::fixtures().join("order_changes.json");
+    let fixture: Value =
+        serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("JSON");
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-order-changes");
+    let _ = std::fs::remove_dir_all(&out);
+    std::fs::create_dir_all(&out).expect("a directory");
+    let fetch = |catalog: &Value, project: &str| {
+        fetch_order(&out, "order", &fixture["projects"][project], catalog)
+    };
+    let report = out.join("order_changes.txt");
+    let lines = |expected: &str, releases: &str| {
+        assert_report(&out, &fixture[expected], releases);
+    };
+
+    let (code, stderr) = fetch(&fixture["before"], "before");
+    assert_eq!(code, Some(0), "{stderr}");
+    assert!(!report.exists());
+    std::fs::remove_file(out.join("order_table.csv")).expect("a table");
+
+    // Redeployed during the fetch: the value pages are of another generation.
+    let mut redeployed = fixture["after"].clone();
+    redeployed["calls"][2]["document"]["meta"]["generation"] = json!("g9");
+    let (code, stderr) = fetch(&redeployed, "after");
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("\"code\":\"mixed_generations\""),
+        "{stderr}"
+    );
+
+    let (code, stderr) = fetch(&fixture["after"], "after");
+    assert_eq!(code, Some(0), "{stderr}");
+    lines("report", "0.1.0 -> 0.2.0");
+
+    std::fs::remove_file(&report).expect("a report");
+    let (code, stderr) = fetch(&fixture["after"], "after");
+    assert_eq!(code, Some(0), "{stderr}");
+    assert!(!report.exists());
+
+    let table = std::fs::read(out.join("order_table.csv")).expect("a table");
+    let (code, stderr) = fetch(&fixture["blocked"], "after");
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(stderr.contains("\"code\":\"order_changes\""), "{stderr}");
+    lines("blocked_report", "catalog 0.3.0");
+    assert_eq!(
+        std::fs::read(out.join("order_table.csv")).expect("kept"),
+        table
+    );
+}
+
+/// A steward's files name a column as the steward holds it, and its stored type is the one
+/// reported. An `order` answer from another catalog than the manifest is refused, as the
+/// table would mix the two. A regression that matches the catalog's spelling alone, and so
+/// misses the stored type, or takes the second answer as it comes, fails here.
+#[test]
+fn fetch_reports_a_stewards_stored_type_and_refuses_two_catalogs() {
+    let fixture = common::fixtures().join("order_changes.json");
+    let fixture: Value =
+        serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("JSON");
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-steward-changes");
+    let _ = std::fs::remove_dir_all(&out);
+    std::fs::create_dir_all(&out).expect("a directory");
+    let project = &fixture["steward_project"];
+    let fetch = |catalog: &Value| fetch_order(&out, "materialize", project, catalog);
+
+    let (code, stderr) = fetch(&fixture["steward_before"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    let (code, stderr) = fetch(&fixture["steward_after"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    assert_report(&out, &fixture["steward_report"], "g1 -> g2");
+
+    let mut redeployed = fixture["steward_after"].clone();
+    redeployed["order"]["meta"]["generation"] = json!("g9");
+    let (code, stderr) = fetch(&redeployed);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("\"code\":\"mixed_generations\""),
+        "{stderr}"
+    );
+}
+
+/// A catalog one API major behind is refused before its fields are read: by `fetch` on
+/// its first answer, leaving the saved answers as they were, and by `compile` on an answer
+/// saved from it. The `data` here is one neither could decode. A regression that drops
+/// either check, and so reads what another major names differently, or that replaces the
+/// answers before the check, fails here.
+#[test]
+fn an_answer_of_another_api_major_is_refused() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-api-major");
+    std::fs::create_dir_all(&dir).expect("a directory");
+    let older = json!({"data": {}, "meta": {"api_version": "11.0.0", "generation": "g1"}});
+    let project = dir.join("project.json");
+    std::fs::write(&project, "{}").expect("the project");
+    let rules = dir.join("rules.json");
+    std::fs::write(
+        &rules,
+        common::versions::stamp(r#"{"version": "@mock_rules_version", "sources": {}}"#),
+    )
+    .expect("the rules");
+    let saved = dir.join("order.json");
+    std::fs::write(&saved, older.to_string()).expect("a saved answer");
+    let url = serve(vec![(
+        json!(["order", {"operation": "order", "project": {}}]),
+        older.clone(),
+    )]);
+    let run = |args: &[&str]| {
+        let run = Command::new(env!("CARGO_BIN_EXE_reg-mock"))
+            .env("HOME", &dir)
+            .env_remove("XDG_CONFIG_HOME")
+            .args(args)
+            .arg("--project")
+            .arg(&project)
+            .output()
+            .expect("runs");
+        assert_eq!(run.status.code(), Some(2), "{args:?}");
+        let stderr = String::from_utf8_lossy(&run.stderr);
+        assert!(stderr.contains("\"code\":\"api_version\""), "{stderr}");
+    };
+    let path = |p: &Path| p.to_str().expect("a UTF-8 path").to_owned();
+    run(&[
+        "fetch",
+        "--catalog",
+        &url,
+        "--mode",
+        "order",
+        "--out",
+        &path(&dir),
+    ]);
+    assert_eq!(
+        std::fs::read_to_string(&saved).expect("kept"),
+        older.to_string()
+    );
+    run(&[
+        "compile",
+        "--rules",
+        &path(&rules),
+        "--answers",
+        &path(&dir),
+        "--out",
+        &path(&dir.join("spec.json")),
+    ]);
 }
 
 /// Answers `calls` calls: the login redirect, or an echo of the credential headers for a

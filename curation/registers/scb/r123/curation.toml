@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "arbetsmiljoundersokningen-2015: Andra6 where key = 'v3846' and type = 'decimal' and release = 'r11228'"
@@ -15049,8 +15048,6 @@ subject = "arbetsmiljoundersokningen: vriderof where key = 'v3991' and release =
 fields = { "variable" = "vriderof" }
 evidence = "Same as r15050: vriderof carries #9747, the scale of v16137 VriderOf (r648, 2005).\ncurrent-scb-inputs.zip/Registerinformation.csv:row=382936 (r606)\ncurrent-scb-inputs.zip/Registerinformation.csv:row=77801 (r648)"
 
-
-
 [[statement]]
 kind = "set"
 subject = "var:kvallsarbete-frekvens"
@@ -16432,3 +16429,9 @@ kind = "set"
 subject = "var:yrke-1-sifferniva-i-huvudsysslan"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996, ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

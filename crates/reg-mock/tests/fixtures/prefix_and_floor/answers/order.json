@@ -1,6 +1,6 @@
 {
   "data": {
-    "project": { "project_hash": "261725fc56e076edc2ff41ed21c49d72b141da85e269d62102d39b694272025f" },
+    "project": { "project_hash": "@project_hash:../project_data.json" },
     "entries": [
       {
         "source": "par",
@@ -31,7 +31,15 @@
       }
     ],
     "school_year_tables": [],
-    "row_keys": []
+    "row_keys": [],
+    "findings": [
+      {
+        "level": "warning",
+        "code": "filter_code_unlisted",
+        "path": "/sources/0/bindings/0/filter/codes/0",
+        "message": "passed on unchecked"
+      }
+    ]
   },
-  "meta": { "generation": "g1" }
+  "meta": { "api_version": "@api_version", "generation": "g1" }
 }

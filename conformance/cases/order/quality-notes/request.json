@@ -2,7 +2,7 @@
   "note": "Quality notes (crates/DESIGN.md, \"Quality notes\") over `kval/t` 2017-2019 and `kval/u` 2018-2019. One warning per table and text: on `t`, the shared text names `Alfa` over its noted 2017-2018 and `Beta` over 2018-2019 (its 2020 row is outside the request); on `u`, the same text is a finding of its own for `Alfa` 2019. None for the note on `Gamma`'s 2016 row, which the request does not meet. Fails if the notes are reported per column, merged across tables, met outside the ordered days, lose their line break or block. Oracle: the fixture's JSONL.",
   "fixture": "orders",
   "project": {
-    "schema_version": "11.0.0",
+    "schema_version": "@project_schema",
     "regkit_version": "0.64.0",
     "catalog": "global",
     "name": "Order case",

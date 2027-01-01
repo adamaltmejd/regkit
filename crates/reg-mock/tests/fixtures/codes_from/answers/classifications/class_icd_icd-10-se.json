@@ -3,5 +3,5 @@
     "classification": "class/icd/icd-10-se",
     "groups": [{ "codes": ["I219", "J450"] }]
   },
-  "meta": { "generation": "g1" }
+  "meta": { "api_version": "@api_version", "generation": "g1" }
 }

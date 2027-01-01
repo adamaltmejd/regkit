@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "assert"
 subject = "grundutbildning-examina: tmgrp @1990..2024"
@@ -4447,3 +4446,15 @@ kind = "set"
 subject = "var:utbildningsniva-tva-positioner"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2020-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-motsvarande-2"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer/motsvarande'. Definition: 'Personnummer/motsvarande med 12 tecken. Personnummer enligt folkbokföringen. I de fall personnumret är ofullständigt skapas en motsvarande identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-samord"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer/samordningsnummer'. Definition: 'Personer som är folkbokförda registreras inom folkbokföringen med personnummer som identitetsbeteckning. Samordningsnummer tilldelas av högskola eller SCB.'"

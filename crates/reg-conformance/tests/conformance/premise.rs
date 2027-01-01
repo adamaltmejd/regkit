@@ -367,3 +367,145 @@ fn losing_scb_row_values_reach_the_premise_cleaned() {
         "{warnings}"
     );
 }
+
+/// Register `r`'s lock in `curation`, if it has one.
+fn register_lock(curation: &Path, r: &str) -> Option<Vec<u8>> {
+    fs::read(curation.join(format!("registers/demo/{r}/curation.lock"))).ok()
+}
+
+#[test]
+// One scenario, read top to bottom: its steps share the curation they rewrite.
+#[allow(clippy::too_many_lines)]
+fn build_lock_writes_only_the_named_registers() {
+    // Regression: `build --lock` records by one switch for the whole run, so a register it
+    // does not name is no longer checked and its stale premise enters the catalog; or it
+    // writes a lock although a named register has a refused statement; or its locks or
+    // catalog drift from `lock` then `build`; or `--strict` lets through what `--release`
+    // refuses. The expected bytes and refusals are the two steps'.
+    let fixture = cases().join("build-report");
+    let dir = scratch("build-lock");
+    let inputs = dir.path().join("inputs");
+    copy_tree(&fixture.join("inputs"), &inputs).unwrap();
+    let two_steps = curation_copy(&fixture, &dir.path().join("two"));
+    let one_pass = curation_copy(&fixture, &dir.path().join("one"));
+    let catalog = dir.path().join("catalog.db");
+    let build = |curation: &Path, extra: &[&str]| {
+        let _ = fs::remove_file(&catalog);
+        let mut args = vec![OsStr::new("--out"), catalog.as_os_str()];
+        args.extend(extra.iter().map(OsStr::new));
+        curated("build", &inputs, curation, &args)
+    };
+
+    curated("lock", &inputs, &two_steps, &[]).ok();
+    build(&two_steps, &[]).ok();
+    let expected = fs::read(&catalog).unwrap();
+    build(&one_pass, &["--lock"]).ok();
+    for r in ["a", "b"] {
+        assert_eq!(register_lock(&one_pass, r), register_lock(&two_steps, r));
+    }
+    assert!(
+        fs::read(&catalog).unwrap() == expected,
+        "catalog bytes differ"
+    );
+
+    // `b`'s reviewed premise goes stale: the source rewords the label its statement replaces.
+    let reviewed = register_lock(&one_pass, "b");
+    let source = inputs.join("frame/registers.jsonl");
+    let row = r#""register":"b","table":"t","column":"Fresh","source_key":"fresh","label":"#;
+    edit(
+        &source,
+        &format!(r#"{row}"Fresh""#),
+        &format!(r#"{row}"Reworded""#),
+        false,
+    )
+    .unwrap();
+    let ran = build(&one_pass, &["--lock", "demo/a"]).ok();
+    for needle in [
+        "demo/b/curation.toml:1: premise-changed",
+        "(statement skipped)",
+    ] {
+        assert!(ran.stderr.contains(needle), "{}", ran.stderr);
+    }
+    assert_eq!(register_lock(&one_pass, "b"), reviewed);
+
+    // `--strict` refuses here what `--release` refuses after `lock`: `b`'s skipped
+    // statement and both ledgers' faults.
+    let report = dir.path().join("report.json");
+    let refusals = |curation: &Path, flags: &[&str]| {
+        let mut args = flags.to_vec();
+        args.extend(["--report", report.to_str().unwrap()]);
+        build(curation, &args).refused(&[]);
+        assert!(!catalog.exists(), "a refused run wrote a catalog");
+        let found = read_json(&report).unwrap()["refusals"].to_string();
+        found.replace(curation.to_str().unwrap(), "")
+    };
+    curated("lock", &inputs, &two_steps, &["a".as_ref()]).ok();
+    assert_eq!(
+        refusals(&one_pass, &["--lock", "a", "--strict"]),
+        refusals(&two_steps, &["--release"])
+    );
+
+    // A named register with a refused statement: nothing is written, for it or another.
+    let refused = one_pass.join("registers/demo/a/curation.toml");
+    let valid = read(&refused).unwrap();
+    edit(&refused, "t: Fresh", "t: Nowhere", false).unwrap();
+    let locks = ["a", "b"].map(|r| register_lock(&one_pass, r));
+    build(&one_pass, &["--lock", "a", "b"]).refused(&["demo/a/curation.toml:1: empty match"]);
+    assert_eq!(["a", "b"].map(|r| register_lock(&one_pass, r)), locks);
+    assert!(!catalog.exists(), "a refused run wrote a catalog");
+
+    // The same refusal in a register the run does not name is skipped, and `b` is written.
+    build(&one_pass, &["--lock", "b"]).ok();
+    assert_eq!(register_lock(&one_pass, "a"), locks[0]);
+    assert_ne!(register_lock(&one_pass, "b"), reviewed);
+
+    write(&refused, &valid).unwrap();
+    build(&one_pass, &["--release", "--lock"]).refused(&["--release takes no --lock"]);
+}
+
+#[test]
+fn a_register_alone_locks_as_the_full_run_does() {
+    // Regression: `--alone` leaves out a register that a link names (here by its public
+    // name), or that register's curation, so the named register's lock differs from the
+    // full run's; or it reads another provider's input, curates an unrelated register, or
+    // refuses the list entries that only an unread input uses. The expected bytes are the
+    // full run's.
+    let fixture = cases().join("lock/alone");
+    let dir = scratch("alone");
+    let curation = curation_copy(&fixture, dir.path());
+    let inputs = dir.path().join("inputs");
+    copy_tree(&fixture.join("inputs"), &inputs).unwrap();
+    let catalog = dir.path().join("catalog.db");
+    let report = dir.path().join("report.json");
+    let build = |flags: &[&str]| {
+        let mut args = vec![OsStr::new("--out"), catalog.as_os_str()];
+        args.extend([OsStr::new("--report"), report.as_os_str()]);
+        args.extend(flags.iter().map(OsStr::new));
+        curated("build", &inputs, &curation, &args)
+    };
+    curated("lock", &inputs, &curation, &[]).ok();
+    build(&["--release"]).ok();
+    let reviewed = ["a", "b", "u"].map(|r| register_lock(&curation, r));
+
+    // The other provider's input is gone, and `u`, which nothing names, is stale.
+    fs::remove_dir_all(inputs.join("other")).unwrap();
+    let source = inputs.join("demo/registers.jsonl");
+    edit(&source, r#""label":"Note""#, r#""label":"Notes""#, false).unwrap();
+    fs::remove_file(curation.join("registers/demo/a/curation.lock")).unwrap();
+    let alone = ["--alone".as_ref(), "demo/a".as_ref()];
+    curated("lock", &inputs, &curation, &alone).ok();
+    assert_eq!(
+        ["a", "b", "u"].map(|r| register_lock(&curation, r)),
+        reviewed
+    );
+
+    build(&["--alone", "demo/a", "--strict"]).ok();
+    let curated_registers = read_json(&report).unwrap()["registers"].clone();
+    let keys = curated_registers
+        .as_object()
+        .unwrap()
+        .keys()
+        .collect::<Vec<_>>();
+    assert_eq!(keys, ["demo/a", "demo/b"]);
+    build(&["--alone", "demo/a", "--release"]).refused(&["--release takes no --alone"]);
+}

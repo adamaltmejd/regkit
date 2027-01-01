@@ -433,7 +433,7 @@ export function variableSpans({
           accessibleName: [
             ...spellings,
             variable.name,
-            names.get(table) ?? "Table name unavailable",
+            names.get(table) ?? table,
             file,
             years,
             ...types.map((type) => typeWords(type, years ?? "")),

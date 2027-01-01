@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:elleverantorsbyten-ej-hushall-antal"
@@ -845,3 +844,9 @@ kind = "set"
 subject = "register-over-manatlig-elstatistik: Kommun @2007-01-01..2007-12-31"
 fields = { sentinels = ["1917"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "var:identitet-for-uppgiftslamnare"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Identitet för uppgiftslämnare'. Definition: 'Kontrollnummer för uppgiftslämnande företag.'"

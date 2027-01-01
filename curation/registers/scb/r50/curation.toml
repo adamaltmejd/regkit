@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "var:alder"
@@ -565,7 +564,6 @@ subject = "var:kollavt-proc"
 fields = { "description" = "Uppgiften visar andelen anställda på företaget som omfattas av kollektivavtal. Andelen avrundas till närmaste tiondel." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nKorrigerar den avklippta formuleringen utan att ändra betydelsen.\ncatalog:variable_text:42902:18993:20089\n\nDescription measurement review 2026-11-02: rel070-base/reg_meta.db:occurrence:445986:opdef_text. One variable, one description."
 
-
 [[statement]]
 kind = "set"
 subject = "var:personalkategori"
@@ -796,3 +794,9 @@ kind = "set"
 subject = "lonestrukturstatistik-privat-sektor-slp: Yrke @1996-01-01..2002-12-31"
 fields = { sentinels = ["124"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

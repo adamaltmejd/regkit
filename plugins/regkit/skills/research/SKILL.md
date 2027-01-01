@@ -19,8 +19,9 @@ before writing the analysis.
 
 - No agent runs where the row-level data is. On MONA the researcher uploads, runs and
   exports; on a runner server the agent submits and a human approves each start and
-  each release. Never ask for a login to such a server, and never use ssh or a remote
-  desktop to it.
+  each release. Never ask for a login to such a server, a server alias or a private path
+  (the MONA folders `project-setup` asks for aside), and never use ssh or a remote desktop
+  to it.
 - A server that is neither MONA nor one with the toolkit's runner is not supported: ask the
   researcher how its runs, reviews and releases are done before writing anything for it.
 - The agent reads code, catalog metadata, mock data and results a human has approved
@@ -48,6 +49,11 @@ before writing the analysis.
   and the check, never a value.
 - A mock run shows that the code runs. It is never a result, and never stands in for a real
   one that is missing.
+- An unreadable directory, invalid input or failed assertion stops the run. Never retry in
+  the other mode.
+- Before reading mock inputs, check that they are invented: `mock_manifest.json` lists what
+  `reg-mock` wrote, and its Parquet and `.dta` files carry its mark. A mode flag, folder or
+  file name is not enough.
 - reg-run's folder (`reg-run config-dir` prints it; `~/.config/reg-run/` by default)
   is the human's alone: while `reg-run connect` runs it holds the session's tokens.
   Never read, list or use anything in it, even to get past a 401: `submit`, `wait` and
@@ -71,13 +77,18 @@ disposable income by sex and year. Read it as a pattern: `src/q001.R`, `src/pipe
 1. **Inputs** (`src/inputs.R`). Add each source to `SOURCES`: its files by year (a file
    that pools years has no year name and maps its own `year` column), as paths inside
    the input folder, and its stored column names by the project's names, from the order
-   answer or the approved `describe_data.R` package (`project-data` skill). A column whose
-   stored name changes between years, in letter case too, needs one `SOURCES` entry per
-   span of years with the same names (`lisa_2015`, `lisa_2016_2018`), each with its own
-   file target and read target, and one target that binds them with `rbind()`. The order
-   answer's `entries` give each spelling's years. A file's year is never parsed from
-   its name. `check_inputs()` reads Parquet metadata: a project with other formats
-   (`.fst`) adapts it with its own mock marker, checked against `REG_MODE`.
+   answer or the approved `describe_data.R` package (`project-data` skill).
+   `read_source()` matches a name in each file ignoring case. A column the delivery
+   renames between years lists every name it has had, in `columns = list(...)`:
+   `sick_days = c("<name>", "<other name>")`; the order answer's `entries` give them. A
+   file holding none of a column's names, or more than one, stops the run. Where a file
+   holds two of them (both in an overlap year), give each span of years its own `SOURCES`
+   entry (`lisa_2015`, `lisa_2016_2018`) with the one name that is right there, its own
+   file and read targets, and one target that binds them with `rbind()`. An older
+   `src/inputs.R` takes one exact name per column: replace what follows `SOURCES` with
+   the template's. A file's year is never parsed from its name. `check_inputs()` reads
+   Parquet metadata: a project with other formats (`.fst`) adapts it with its own mock
+   marker, checked against `REG_MODE`.
 2. **Analysis** (the question's file, `src/q<NNN>.R`, named by the ticket's id). A
    function from input rows to person-level rows, never counts or statistics. Put the
    data assertions in it (`stopifnot` on keys, ranges, uniqueness): they run on mock
@@ -89,7 +100,8 @@ disposable income by sex and year. Read it as a pattern: `src/q001.R`, `src/pipe
    the keys `read_keys(cell_keys)` reads once per step), every statistic as computed with
    its `nonzero_true` (`dominance_shares()`; the gate suppresses a mean on 1 or 2 persons
    with a non-zero value),
-   the minimal set only, and an optional `review_flag`. The gate perturbs, suppresses
+   the minimal set only, and an optional `review_flag`. A figure no table holds is left
+   out: tell the researcher and ask. The gate perturbs, suppresses
    and rounds; nothing in the project does ([export-gate.md](references/export-gate.md),
    "The disclosure policy"). For a regression, `term_counts()` gives every staged
    term's truths and keys and its support cells from the cells the pipeline declares
@@ -154,12 +166,14 @@ figures are made locally from them.
 
 ## Packages and data.table
 
-A new package goes in `rproject.toml` (`rv add <package>`), and on MONA also in
-`PACKAGES` in `run.R`; a mock run stops if the lists differ. MONA installs it from its
-own mirror, in whatever version that holds; the run manifest records the versions that
-ran. A runner server builds the lockfile's packages when a human runs `reg-run
-packages`; until then a run of the new commit ends `env_missing`, so tell the researcher
-when a batch changes `rv.lock`.
+On MONA a new package goes in `PACKAGES` in `run.R`, and into the personal R library
+here (the `project-setup` skill, "R tooling"). MONA installs it from its own mirror, in
+whatever version that holds; the run manifest records the versions that ran. A MONA
+project with an `rproject.toml` names it there too (`rv add <package>`), or a mock run
+stops. On a runner server it goes in `rproject.toml` (`rv add <package>`), and the
+server builds the lockfile's packages when a human runs `reg-run packages`; until then a
+run of the new commit ends `env_missing`, so tell the researcher when a batch changes
+`rv.lock`.
 
 With data.table:
 
@@ -191,9 +205,8 @@ A run is a mock run unless the server says otherwise, so every local run is one.
   Both tools run at the latest release (`project-setup` skill, `references/local-tools.md`).
   Its last line is the status the server would give: `awaiting_review` is a pass. On
   stderr are the gate folder's path and, on a pass, the export folder (`export/` in it) and
-  the number of cells the gate suppressed. On a refusal the terminal shows only the
-  category: the rule, file and column are in `.diagnostics/export_gate_report.json` in that
-  gate folder.
+  the number of cells the gate suppressed. On a refusal, one `finding:` line each names
+  the rule, file and column, or a `position`.
   While iterating, add `--keep-cache`: the run reuses the last such run's cache and skips
   unchanged steps ([runner.md](references/runner.md)). Before a submit, run once without
   it: a skipped step is not run again, so what would now fail in it does not show.
@@ -201,9 +214,8 @@ A run is a mock run unless the server says otherwise, so every local run is one.
 A step that warns stops a mock run, which shows the warnings: fix the cause. Fix a
 refusal in the analysis or the disclosure stage: [export-gate.md](references/export-gate.md),
 "Refused", says what each rule means and what to change. Never change the policy to make a run
-pass. The project's first mock run is also its first check of the tooling: a failure
-before the pipeline starts (packages, pins, the mock folder) is a setup fault, fixed
-there.
+pass. A failure before the pipeline starts (packages, pins, the mock folder) is a setup
+fault, not the analysis's.
 
 **A mock table.** To see a question's tables before a real run, make them from the mock
 run's export folder (MONA: `output/mock/export/`). Write the table script as
@@ -317,7 +329,8 @@ rebuilt from margins. Degrees of freedom, adjusted R², the model F, standard p-
 and intervals come from [scripts/derived.R](scripts/derived.R) on the installed export
 (`absorbing =` every model that absorbs fixed effects: it gets no degrees of freedom),
 labelled as derived from the perturbed `n_obs` ([export-gate.md](references/export-gate.md),
-"Importing an export").
+"Importing an export"). Where a real release overlaps an earlier one (the same counts, or
+nearly the same persons), record that in the ticket for the human to review.
 
 Make tables, figures and text locally from `results/`, with the question's script in
 `reports/`. A new sample, grouping or statistic needs a new real run; a change of
@@ -346,7 +359,7 @@ says.
 - [export-gate.md](references/export-gate.md): the gate, its pins, the disclosure
   policy, every rule that refuses or suppresses, cell keys, importing, the derived figures,
   what changed per version.
-- [own-schema.md](references/own-schema.md): a schema or policy of the project's own.
+- [own-policy.md](references/own-policy.md): a policy of the project's own.
 - [mona.md](references/mona.md): a project on MONA.
 - [mona-review.md](references/mona-review.md): the researcher's review of an export on MONA,
   to hand over as it is.

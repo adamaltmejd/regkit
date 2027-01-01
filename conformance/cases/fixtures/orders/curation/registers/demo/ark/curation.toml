@@ -15,3 +15,9 @@ kind = "set"
 subject = "ark: var:nyckel"
 fields.row_key = true
 evidence = "Synthetic fixture: the column identifies the table's row."
+
+[[statement]]
+kind = "set"
+subject = "var:id"
+fields.identifies = "person"
+evidence = "Synthetic fixture: what the identifier column numbers."

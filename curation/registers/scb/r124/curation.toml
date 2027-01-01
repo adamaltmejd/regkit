@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "arbetsorsakade-besvar: AllergiB where key = 'v8021' and type = 'decimal' and release = 'r11262'"
@@ -5593,7 +5592,6 @@ subject = "var:nattarbete-minst-halften"
 fields = { "description" = "Arbetar natt minst hälften av arbetsdagarna." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nBeskrivningen anger kväll trots att källan och värdena anger natt.\ncatalog:valueset:9952\ncatalog:variable_text:4123:18993:19358"
 
-
 [[statement]]
 kind = "set"
 subject = "var:olantal"
@@ -8079,3 +8077,15 @@ kind = "set"
 subject = "var:yrke-pa-3-sifferniva-i-huvudsysslan"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996, ssyk/ssyk2012)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "var:uenr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'UENR'. Definition: 'UENR - individuella id-nr'"

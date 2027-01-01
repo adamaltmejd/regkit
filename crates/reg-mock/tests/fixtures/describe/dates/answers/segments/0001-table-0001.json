@@ -20,5 +20,5 @@
       }
     ]
   },
-  "meta": { "generation": "g1" }
+  "meta": { "api_version": "@api_version", "generation": "g1" }
 }

@@ -3,12 +3,14 @@
 //! each as its own entry. A shared day none of them covers blocks the source with
 //! `release_ambiguous`, listing the releases that share it.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use reg_core::days::Span;
 use reg_core::project::CatalogSource;
 use reg_core::{Interval, IssueLevel, fold_identity};
 use rusqlite::Connection;
 
-use super::{Issue, Serving, Table, interval, span};
+use super::{Issue, Serving, Table, Unit, interval, span, window};
 use crate::ops::{Server, iso_day};
 use crate::{Error, rows};
 
@@ -168,11 +170,9 @@ pub(super) fn named(
     Ok((named, found))
 }
 
-/// Whether table `table` is a school-year one: every primary release placed on the
-/// timeline (on a composed server, the holdings' own too) runs from a 1 July to a 1 July.
-/// A table with no such release is judged by its own bounds instead. Every other table,
-/// one that mixes the two or has an open bound included, is a calendar one.
-pub(super) fn school_year(conn: &Connection, table: i64, composed: bool) -> Result<bool, Error> {
+/// The days of table `table`'s placed primary releases (half-open day numbers), on a
+/// composed server the holdings' own too.
+fn delivered(conn: &Connection, table: i64, composed: bool) -> Result<Vec<Span>, Error> {
     let base = "SELECT r.start, r.end FROM main.release r
                 WHERE r.table_id = ?1 AND r.is_primary = 1";
     let sql = if composed {
@@ -185,24 +185,112 @@ pub(super) fn school_year(conn: &Connection, table: i64, composed: bool) -> Resu
     } else {
         base.to_owned()
     };
-    let span = |row: &rusqlite::Row| -> rusqlite::Result<(Option<i64>, Option<i64>)> {
-        Ok((row.get(0)?, row.get(1)?))
-    };
-    let mut bounds: Vec<i64> = rows(conn, &sql, [table], span)?
+    Ok(rows(conn, &sql, [table], start_end)?
         .into_iter()
         .filter_map(|(start, end)| start.zip(end))
+        .collect())
+}
+
+/// A row's `start` and `end` day numbers.
+fn start_end(row: &rusqlite::Row) -> rusqlite::Result<(Option<i64>, Option<i64>)> {
+    Ok((row.get(0)?, row.get(1)?))
+}
+
+/// Whether table `table` is a school-year one: every primary release placed on the
+/// timeline runs from a 1 July to a 1 July ([`delivered`]). A table with no such release
+/// is judged by its own bounds instead. Every other table, one that mixes the two or has
+/// an open bound included, is a calendar one.
+pub(super) fn school_year(conn: &Connection, table: i64, composed: bool) -> Result<bool, Error> {
+    let mut bounds: Vec<i64> = delivered(conn, table, composed)?
+        .into_iter()
         .flat_map(|(start, end)| [start, end])
         .collect();
     if bounds.is_empty() {
         let (start, end) = conn.query_row(
             "SELECT start, end FROM main.tbl WHERE id = ?1",
             [table],
-            span,
+            start_end,
         )?;
         // An open bound is kept: its sentinel day is no 1 July.
         bounds.extend(start.into_iter().chain(end));
     }
     Ok(!bounds.is_empty() && bounds.into_iter().all(|d| iso_day(d).ends_with("-07-01")))
+}
+
+/// Whether some year of `unit` holds two of `releases` within it that share no day: parts
+/// of it, such as halves or quarters.
+fn in_parts(releases: &[Span], unit: &Unit) -> bool {
+    // Two of a year's releases are disjoint exactly when the latest start is at or past
+    // the earliest end: per year, that start and that end.
+    let mut years: BTreeMap<i32, Span> = BTreeMap::new();
+    releases
+        .iter()
+        .filter(|&&(start, end)| unit.year(start) == unit.year(end - 1))
+        .any(|&(start, end)| {
+            let (latest, earliest) = years.entry(unit.year(start)).or_insert((start, end));
+            *latest = (*latest).max(start);
+            *earliest = (*earliest).min(end);
+            latest >= earliest
+        })
+}
+
+/// The whole years, in the source's `unit`, that its serving tables skip (half-open day
+/// numbers): those between two releases of a table that is not delivered year after year
+/// (most of its releases start after a year without one, and no year comes in parts), in
+/// which no serving table has a release or a column. An order has nothing to report there.
+pub(super) fn skipped(
+    conn: &Connection,
+    serving: &[Serving],
+    composed: bool,
+    unit: &Unit,
+) -> Result<Vec<Span>, Error> {
+    let mut skipped = Vec::new();
+    let mut had = Vec::new();
+    for s in serving {
+        let releases = delivered(conn, s.table.id, composed)?;
+        // Each release's first and last year; several of the same years count once.
+        let years: BTreeSet<(i32, i32)> = releases
+            .iter()
+            .map(|&(start, end)| (unit.year(start), unit.year(end - 1)))
+            .collect();
+        let parts = in_parts(&releases, unit);
+        had.extend(releases);
+        if parts {
+            continue;
+        }
+        let mut years = years.into_iter();
+        let Some((_, mut last)) = years.next() else {
+            continue;
+        };
+        let (mut following, mut apart) = (0, Vec::new());
+        for (first, to) in years {
+            if first > last + 1 {
+                let from = unit.days(last + 1).zip(unit.days(first));
+                apart.extend(from.map(|((start, _), (end, _))| (start, end)));
+            } else {
+                following += 1;
+            }
+            last = last.max(to);
+        }
+        if apart.len() > following {
+            skipped.append(&mut apart);
+        }
+    }
+    if !skipped.is_empty() {
+        // A delivery of no one release can hold columns between the releases.
+        let sql = format!(
+            "SELECT start, end FROM ({}) WHERE table_id = ?1",
+            window::segments(composed)
+        );
+        for s in serving {
+            let columns = rows(conn, &sql, [s.table.id], start_end)?;
+            had.extend(columns.into_iter().filter_map(|(a, z)| a.zip(z)));
+        }
+    }
+    Ok(reg_core::days::minus(
+        &reg_core::days::merge(skipped),
+        &reg_core::days::merge(had),
+    ))
 }
 
 /// `release_ambiguous`: per serving table, each run of requested days two or more primary

@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "link"
 subject = "var:fodelselandvdnamn"
@@ -1022,3 +1021,9 @@ kind = "set"
 subject = "var:yrke-pa-2-sifferniva-i-huvudsysslan"
 fields.classification = "class/ssyk"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

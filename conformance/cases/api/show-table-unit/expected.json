@@ -1,0 +1,20 @@
+[
+  {
+    "status": 200,
+    "json": { "/data/tables/*/unit": ["person"] }
+  },
+  {
+    "status": 200,
+    "json": { "/data/kind": "table", "/data/unit": "firm" }
+  },
+  {
+    "status": 200,
+    "keys": {
+      "/data/tables/0": ["cadence", "fqid", "implicit", "name", "period", "role", "timeless"]
+    }
+  },
+  {
+    "status": 200,
+    "json": { "/data/kind": "variable", "/data/identifies": "person" }
+  }
+]

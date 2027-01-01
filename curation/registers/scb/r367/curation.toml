@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "tidsanvandningsundersokningen: _26 @1990-07-01..1991-06-30,2000-07-01..2001-06-30"
@@ -9704,3 +9703,9 @@ kind = "set"
 subject = "var:utbildningsniva-sun-1996"
 fields.classification = "class/sun"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun1996)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

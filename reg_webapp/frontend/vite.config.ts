@@ -20,7 +20,8 @@ function isRegkit(mode: string): boolean {
 }
 
 const SITE_TITLE = "Register Research Toolkit · regkit";
-const SITE_LEAD = "Tools for agent-assisted work on Swedish microdata.";
+const SITE_LEAD =
+  "Find variables in Swedish registers, and let an AI agent such as Claude Code or Codex write your analysis code without seeing the real data.";
 
 /** regkit.se's page head: what a link card or a crawler that runs no script
  * reads (the description, Open Graph and Twitter card tags naming
@@ -28,7 +29,7 @@ const SITE_LEAD = "Tools for agent-assisted work on Swedish microdata.";
  * builds share index.html and get none of it: their links must not show
  * regkit's card. The build also writes the shell as 404.html, which the edge
  * serves with status 404 for a path that is not the app's
- * (reg_webapp/DESIGN.md → "Deployment"). */
+ * (reg_webapp/DESIGN.md → "Deployment"), and robots.txt. */
 function regkitSite(): Plugin {
   const meta = (attrs: Record<string, string>): HtmlTagDescriptor => ({
     tag: "meta",
@@ -77,6 +78,22 @@ function regkitSite(): Plugin {
           type: "asset",
           fileName: "404.html",
           source: shell.source,
+        });
+        // Crawlers stay off what is below a register page (variables, tables, sets),
+        // whose ids can still move; a classification's versions are not below one.
+        // /api/ stays open: the allowed pages read it to draw.
+        this.emitFile({
+          type: "asset",
+          fileName: "robots.txt",
+          source: [
+            "User-agent: *",
+            "Disallow: /catalog/*/*/",
+            "Allow: /catalog/class/",
+            "Disallow: /project",
+            "",
+            "Sitemap: https://regkit.se/sitemap.xml",
+            "",
+          ].join("\n"),
         });
       },
     },

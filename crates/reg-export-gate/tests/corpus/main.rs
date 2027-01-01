@@ -6,6 +6,7 @@
 //! asserts what the R runner does. Each case runs through the binary too, and
 //! each distinct schema and policy pair through `check-config`.
 
+mod baseline;
 mod config;
 mod export;
 mod materialize;
@@ -247,7 +248,7 @@ fn prepare(name: &str, case_dir: &Path, case: &Value, attempt: u32) -> Run {
     let (schema, policy) = (path("schema"), path("policy"));
     let baseline = case
         .get("baseline")
-        .map(|b| make_baseline(&root, case_dir, b, schema.as_deref(), policy.as_deref()));
+        .map(|b| baseline::make_baseline(&root, case_dir, b, schema.as_deref(), policy.as_deref()));
     let source = Source::Commit(source_of(case));
     let staged = snapshot(&staging);
     Run {
@@ -261,48 +262,6 @@ fn prepare(name: &str, case_dir: &Path, case: &Value, attempt: u32) -> Run {
         result: Ok(0),
         staged,
     }
-}
-
-/// The case's approved export: its `candidate` passed through this gate (under
-/// its own `schema` and `policy`, else the case's) into `baseline/`, beside the
-/// case's output, so the two runs share one diagnostics folder and a refused
-/// case shows that no earlier review is left there. `tamper` names a file that
-/// then gets one byte more. Hashes differ between the gates, so the receipt
-/// named is the one this gate wrote.
-fn make_baseline(
-    root: &Path,
-    case_dir: &Path,
-    spec: &Value,
-    schema: Option<&Path>,
-    policy: Option<&Path>,
-) -> Baseline {
-    let path = |key: &str| spec[key].as_str().map(|p| case_dir.join(p));
-    let (own_schema, own_policy) = (path("schema"), path("policy"));
-    let staging = root.join("baseline-staging");
-    let folder = root.join("baseline");
-    materialize::materialize(
-        &staging,
-        spec["candidate"].as_object().expect("a baseline candidate"),
-    );
-    let passed = export_gate(
-        &staging,
-        &folder,
-        own_schema.as_deref().or(schema),
-        own_policy.as_deref().or(policy),
-        &Source::Commit(SOURCE.to_owned()),
-        None,
-    );
-    assert!(
-        passed.is_ok(),
-        "the baseline candidate is refused: {passed:?}"
-    );
-    let receipt = sha256(&std::fs::read(folder.join(RECEIPT)).expect("a receipt"));
-    if let Some(file) = spec["tamper"].as_str() {
-        let mut bytes = std::fs::read(folder.join(file)).expect("a baseline file");
-        bytes.push(0);
-        std::fs::write(folder.join(file), bytes).expect("tampered");
-    }
-    Baseline { folder, receipt }
 }
 
 fn run_case(name: &str, case_dir: &Path, case: &Value, attempt: u32) -> Run {
@@ -382,7 +341,10 @@ fn expect_binary(f: &mut Failures, name: &str, case_dir: &Path, case: &Value, li
     f.check(out.status.code() == Some(status), || {
         format!("binary exit {:?} not {status}", out.status.code())
     });
-    f.check(out.stderr.is_empty(), || "binary wrote to stderr".into());
+    let findings = config::findings_of(name, &out.stderr);
+    f.check(findings.as_deref() == Some(""), || {
+        "binary wrote to stderr".into()
+    });
     let report =
         |root: &Path| std::fs::read(root.join(".diagnostics/export_gate_report.json")).ok();
     f.check(report(&run.root) == report(&library.root), || {

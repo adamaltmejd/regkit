@@ -5,10 +5,13 @@
 //! linked column without a code list to made-up values, draws a chapter, a block, a level
 //! or a code longer than the column instead of the most specific ones, keeps the dots of a
 //! column written without them, refuses or ignores `weights` on a drawn column, says
-//! nothing about a drawn column or a prefix without codes, extends a quantile tail below
+//! nothing about a drawn column, a prefix without codes or a filter entry the catalog passed
+//! on unchecked, extends a quantile tail below
 //! 0, or ignores `min` (in a draw, or one above `p10` in compile) fails here. Oracle: the
 //! fixture's codes and rules and
 //! `plugins/regkit/skills/mock-data/references/mock-rules.md`.
+
+mod common;
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -31,7 +34,7 @@ fn run(args: &[&std::ffi::OsStr]) -> Value {
 
 #[test]
 fn draws_classification_codes_and_no_negative_amounts() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/prefix_and_floor");
+    let fixture = common::fixtures().join("prefix_and_floor");
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-prefix-and-floor");
     let _ = std::fs::remove_dir_all(&out);
     std::fs::create_dir_all(&out).expect("a directory");
@@ -58,6 +61,10 @@ fn draws_classification_codes_and_no_negative_amounts() {
     assert_eq!(warned.len(), 1);
     assert_eq!(warned[0].0, "/sources/par/columns/HDIA");
     assert!(warned[0].1.contains("Z99") && !warned[0].1.contains("F32"));
+    // The catalog passed a filter entry on unchecked; compile says so again.
+    assert!(report["warnings"].as_array().unwrap().iter().any(|w| {
+        w["code"] == "filter_code_unlisted" && w["at"] == "/sources/0/bindings/0/filter/codes/0"
+    }));
     let named: Vec<&str> = report["warnings"]
         .as_array()
         .expect("warnings")

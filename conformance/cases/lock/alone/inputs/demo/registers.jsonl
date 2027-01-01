@@ -1,0 +1,9 @@
+{"kind":"register","provider":"demo","register":"a","name":"Register a"}
+{"kind":"table","provider":"demo","register":"a","table":"t","name":"Table"}
+{"kind":"occurrence","provider":"demo","register":"a","table":"t","column":"Paid","source_key":"paid","label":"Paid","from":"2018-01-01","to":"2019-12-31"}
+{"kind":"register","provider":"demo","register":"b","name":"Register b"}
+{"kind":"table","provider":"demo","register":"b","table":"t","name":"Table"}
+{"kind":"occurrence","provider":"demo","register":"b","table":"t","column":"Inc","source_key":"inc","label":"Inc","from":"2018-01-01","to":"2019-12-31"}
+{"kind":"register","provider":"demo","register":"u","name":"Register u"}
+{"kind":"table","provider":"demo","register":"u","table":"t","name":"Table"}
+{"kind":"occurrence","provider":"demo","register":"u","table":"t","column":"Note","source_key":"note","label":"Note","from":"2018-01-01","to":"2019-12-31"}
