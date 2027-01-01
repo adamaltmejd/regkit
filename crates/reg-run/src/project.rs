@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use reg_core::{is_sha256_hex, is_slug, sha256_hex};
+use reg_core::{is_sha256_hex, is_slug, sha256_lf_hex};
 use serde::{Deserialize, Serialize};
 
 use crate::config::Source;
@@ -403,8 +403,8 @@ pub fn identify(bytes: &[u8]) -> Option<Identity> {
 }
 
 /// `bytes`, the server's gate file from `source` (`None` when it cannot be read), if
-/// it is the one `pin` names: the SHA-256 of its bytes, and its own `name` and
-/// `version`. The caller hands the gate a copy of these bytes, never the path again,
+/// it is the one `pin` names: the SHA-256 of its bytes with CRLF read as LF, and its
+/// own `name` and `version`. The caller hands the gate a copy of these bytes, never the path again,
 /// so a later edit cannot reach the check. `file` is its role, `schema` or `policy`.
 ///
 /// # Errors
@@ -432,7 +432,7 @@ pub fn pinned(
     let Some(bytes) = bytes else {
         return Err(Box::new(mismatch("unreadable", None)));
     };
-    let digest = sha256_hex(&bytes);
+    let digest = sha256_lf_hex(&bytes);
     if digest != pin.sha256 {
         let Some(id) = identify(&bytes).filter(|id| id.file == file) else {
             return Err(Box::new(mismatch("sha256", Some(digest))));

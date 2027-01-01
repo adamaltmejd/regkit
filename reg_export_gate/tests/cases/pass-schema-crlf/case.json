@@ -1,8 +1,8 @@
 {
-  "gate_min": "0.17.0",
-  "description": "The shipped table file with CRLF line endings, as an upload to MONA may leave it, is the shipped file: it passes, and the receipt names the bytes read. schema.json is a CRLF copy of the shipped file: copy it again when that file changes.",
+  "gate_min": "0.18.0",
+  "description": "The shipped table file and policy with CRLF line endings, as an upload to MONA may leave them, are the shipped files: they pass, and the receipt names each by its hash with CRLF read as LF, as the pins do. schema.json and policy.json are CRLF copies of the shipped files: copy them again when those change.",
   "schema": "schema.json",
-  "policy": "../../../schemas/aggregates-min10.policy.json",
+  "policy": "policy.json",
   "candidate": {
     "counts.parquet": {
       "columns": [

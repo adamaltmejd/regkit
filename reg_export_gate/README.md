@@ -26,7 +26,7 @@ schemas/aggregates-min10.policy.json  the disclosure policy: cell key, floor of 
 
 Upload all three unchanged; MONA's upload accepts `.json`. Do not paste their contents
 into a new file: the receipt records each file's SHA-256, and pasting can change the
-bytes (line endings).
+bytes (a trailing newline, the encoding).
 
 ## 2. Folders on MONA
 

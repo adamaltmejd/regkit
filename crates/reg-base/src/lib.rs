@@ -10,5 +10,7 @@ mod digest;
 mod identifier;
 
 pub use civil::{civil_from_days, days_from_civil, iso_day};
-pub use digest::{hex, is_lower_hex, is_sha256_hex, sha256_hex, sha256_reader, unhex};
+pub use digest::{
+    crlf_as_lf, hex, is_lower_hex, is_sha256_hex, sha256_hex, sha256_lf_hex, sha256_reader, unhex,
+};
 pub use identifier::identifier_shape;

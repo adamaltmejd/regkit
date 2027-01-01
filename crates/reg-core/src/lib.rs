@@ -50,7 +50,7 @@ pub use interval::{Interval, days, gaps, hull, intersect, merge, overlap, render
 pub use natural::natural_cmp;
 pub use reg_base::{
     civil_from_days, days_from_civil, hex, identifier_shape, is_lower_hex, is_sha256_hex,
-    sha256_hex, sha256_reader, unhex,
+    sha256_hex, sha256_lf_hex, sha256_reader, unhex,
 };
 pub use special::SpecialValue;
 pub use structural::{q as quote, validate_structural};

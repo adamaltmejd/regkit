@@ -629,14 +629,14 @@ expect_case <- function(name, gate_bin = "R") {
   # Each gate records its own version (the R gate's EXPORT_GATE_VERSION, or the
   # Rust binary's --version, which can advance on a Rust-only dependency bump).
   expect_identical(receipt$gate$version, gate_version(gate_bin))
-  expect_identical(
-    receipt$schema$sha256,
-    unname(tools::sha256sum(run$schema))
-  )
-  expect_identical(
-    receipt$policy$sha256,
-    unname(tools::sha256sum(run$policy))
-  )
+  # Both gates hash the schema and policy with CRLF read as LF, as the pins name them.
+  input_hash <- function(path) {
+    text <- rawToChar(read_raw(path))
+    bytes <- charToRaw(gsub("\r\n", "\n", text, fixed = TRUE, useBytes = TRUE))
+    unname(tools::sha256sum(bytes = bytes))
+  }
+  expect_identical(receipt$schema$sha256, input_hash(run$schema))
+  expect_identical(receipt$policy$sha256, input_hash(run$policy))
   expect_identical(vapply(receipt$files, function(f) f$name, ""), declared)
   expect_identical(
     vapply(receipt$files, function(f) f$sha256, ""),

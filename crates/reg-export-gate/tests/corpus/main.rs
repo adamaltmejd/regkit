@@ -598,6 +598,12 @@ fn expect_pass(
     // value can ride in it, its hashes those of the files as they landed and
     // its suppressions the case's `expect.suppressed` (none where absent).
     let file_hash = |p: &Path| sha256(&std::fs::read(p).expect("bytes"));
+    // The schema and policy by their hash with CRLF read as LF, spelled out here so the
+    // gate's own helper is not its oracle.
+    let input_hash = |p: &Path| {
+        let text = std::fs::read_to_string(p).expect("JSON text");
+        sha256(text.replace("\r\n", "\n").as_bytes())
+    };
     let policy_path = run.policy.as_deref().expect("a pass has a policy");
     let policy: Value =
         serde_json::from_slice(&std::fs::read(policy_path).expect("policy")).expect("policy JSON");
@@ -607,11 +613,11 @@ fn expect_pass(
         "gate": { "implementation": "rust", "version": VERSION },
         "schema": {
             "name": schema["name"], "version": schema["version"],
-            "sha256": file_hash(schema_path),
+            "sha256": input_hash(schema_path),
         },
         "policy": {
             "name": policy["name"], "version": policy["version"],
-            "sha256": file_hash(policy_path),
+            "sha256": input_hash(policy_path),
         },
         "source": { "commit": source_of(case) },
         "files": declared.iter().map(|name| serde_json::json!({

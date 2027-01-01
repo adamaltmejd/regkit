@@ -66,6 +66,7 @@ have their old meaning: leave the entry until that catalog moves.
 | a binding of a SUN level column named there                             | After 0.125.0: SUN levels typed as text  |
 | a binding `filter`                                                      | After 0.125.0: more filters are checked  |
 | `scb/oljeleveranser-kommunvis/bolag` in `project_data.json`             | After 0.125.0: oil company names are identifiers |
+| `run.R` (MONA), or a `[gate]` hash of a file with CRLF line endings | After 0.126.0: export gate 0.18.0 |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1016,6 +1017,24 @@ A mock of such a column with no codes of its own now draws the classification's 
 source orders it over 2004–2023, remove `codes_from` (`identifier_codes`) and `weights`
 (`weights_not_coded`) from the column in `mock_rules.json`, then run `reg-mock fetch`, `compile` and
 `generate` again: the mock draws ids there.
+
+## After 0.126.0: export gate 0.18.0
+
+Gate 0.18.0 reads the schema and the policy with CRLF line endings as LF where it hashes
+them for `receipt.json`, and `reg-run` does where it checks them against `[gate]` in
+`runner.toml`, as `run.R` does for `PINS`. The shipped schema and policy and their hashes
+are unchanged, and a file with LF line endings has the same hash as before.
+
+- On MONA: copy `export_gate.R` from the `project-setup` skill's `pinned/` and `run.R` from
+  its `template/` ("Re-pin the gate files"), and upload both. With 0.17.0, an upload that
+  rewrote line endings gave a receipt whose schema and policy hashes differ from `PINS`.
+- On a runner server: a human runs `reg-run update <server>`. A run awaiting review under
+  the old gate is submitted again.
+- A `sha256` in `[gate]` that is of a file **with CRLF line endings**, such as an own
+  policy saved on Windows, no longer matches. Set it to the file's hash with CRLF read as
+  LF, `perl -pe 's/\r\n/\n/' src/<name>.policy.json | shasum -a 256`, and generate a
+  `describe_data.R` again (`reg-mock describe`) if the project still uses one. A server's
+  own file needs no change.
 
 ## Smaller plugin install (optional)
 

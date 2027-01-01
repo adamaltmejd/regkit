@@ -11,7 +11,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
-use reg_core::sha256_hex;
+use reg_core::{sha256_hex, sha256_lf_hex};
 
 use crate::backend::{self, BaseEnv, End, State, Step};
 use crate::config::{Config, GateBinary, GateFile, Source};
@@ -2454,8 +2454,8 @@ fn gate_record(config: &Config, gate: &GateSpec, files: &GateFiles) -> GateRecor
     GateRecord {
         version: config.gate.version.clone(),
         binary_sha256: config.gate.sha256.clone(),
-        schema_sha256: sha256_hex(schema),
-        policy_sha256: sha256_hex(policy),
+        schema_sha256: sha256_lf_hex(schema),
+        policy_sha256: sha256_lf_hex(policy),
         schema: Some(FileUsed::of(*schema_source, &gate.schema)),
         policy: Some(FileUsed::of(*policy_source, &gate.policy)),
     }
@@ -2888,5 +2888,5 @@ fn running_list(runs: &BTreeMap<u64, Run>) -> Vec<RunningRun> {
 /// The run's pinned schema, if its bytes are still the ones its gate record names.
 fn pinned_schema(store: &Store, run: &Run) -> Option<Vec<u8>> {
     let schema = fs::read(store.run_dir(run.id).join("pins/schema.json")).ok()?;
-    (sha256_hex(&schema) == run.gate.as_ref()?.schema_sha256).then_some(schema)
+    (sha256_lf_hex(&schema) == run.gate.as_ref()?.schema_sha256).then_some(schema)
 }

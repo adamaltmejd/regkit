@@ -765,7 +765,9 @@ cell key, and a small cell never refuses a run.
   several projects that cannot re-pin together.
 - **The check.** Before the job starts the runner checks each file against
   `runner.toml`'s `[gate]`: the file's own `name` and `version`, and the SHA-256 of its
-  bytes; a stock file is read from its installed copy, checked the same way. Any
+  bytes with CRLF read as LF, the hash the gate's receipt and MONA's `PINS` name it by
+  (`reg_export_gate/DESIGN.md`, "Table file"), so a run's pin, record and receipt hold
+  one value; a stock file is read from its installed copy, checked the same way. Any
   difference is `gate_config_mismatch`. The gate pin (below) names the gate binary by
   SHA-256, checked before each gate run. The gate version, the two file hashes and each
   file's source, name and version are recorded with the run; the run page says "schema

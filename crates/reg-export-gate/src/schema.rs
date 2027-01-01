@@ -10,7 +10,6 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use crate::source::crlf_as_lf;
 use crate::{Caps, Finding, Refusal};
 
 const POLICY_FORMAT: &str = "reg-export-gate/policy";
@@ -190,7 +189,7 @@ pub struct Schema {
     #[serde(default)]
     pub description: Option<String>,
     pub files: Vec<File>,
-    /// SHA-256 of the file as read, for the receipt.
+    /// SHA-256 of the file with CRLF read as LF, for the receipt.
     #[serde(skip)]
     pub sha256: String,
 }
@@ -359,7 +358,7 @@ pub struct Policy {
     /// Minimum published `rank` required to publish `r_squared` (required,
     /// positive integer; stock policy sets 3).
     pub r_squared_min_rank: i32,
-    /// SHA-256 of the file as read, for the receipt.
+    /// SHA-256 of the file with CRLF read as LF, for the receipt.
     #[serde(skip)]
     pub sha256: String,
 }
@@ -487,7 +486,7 @@ fn is_shipped_schema(bytes: &[u8]) -> bool {
         .iter()
         .find(|(file, _)| file.ends_with(".schema.json"))
         .expect("a stock table file");
-    crlf_as_lf(bytes) == crlf_as_lf(shipped)
+    reg_base::crlf_as_lf(bytes) == reg_base::crlf_as_lf(shipped)
 }
 
 pub(crate) fn load_schema(path: Option<&Path>) -> Result<Schema, Refusal> {
@@ -498,7 +497,7 @@ pub(crate) fn load_schema(path: Option<&Path>) -> Result<Schema, Refusal> {
         return Err(setup("schema_invalid", file));
     }
     let mut schema: Schema = typed(&bytes).expect("the shipped table file parses");
-    schema.sha256 = reg_base::sha256_hex(&bytes);
+    schema.sha256 = reg_base::sha256_lf_hex(&bytes);
     Ok(schema)
 }
 
@@ -527,7 +526,7 @@ pub(crate) fn edited_shipped_policy(policy: &Policy) -> Option<String> {
             let stock: Policy = typed(bytes).expect("a stock policy parses");
             policy.name == stock.name
                 && policy.version == stock.version
-                && policy.sha256 != reg_base::sha256_hex(bytes)
+                && policy.sha256 != reg_base::sha256_lf_hex(bytes)
         });
     edited.then(|| {
         format!(
@@ -584,7 +583,7 @@ pub(crate) fn load_policy(path: Option<&Path>, schema: &Schema) -> Result<Policy
     check_format(&doc, file)?;
     let invalid = || setup("policy_invalid", file);
     let mut policy: Policy = typed(&bytes).ok_or_else(invalid)?;
-    policy.sha256 = reg_base::sha256_hex(&bytes);
+    policy.sha256 = reg_base::sha256_lf_hex(&bytes);
     let ok = is_slug(&policy.name)
         && policy.version >= 1
         && policy.schema.version >= 1

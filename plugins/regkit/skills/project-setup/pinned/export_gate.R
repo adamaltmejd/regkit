@@ -43,7 +43,7 @@
 #
 # Fixed toolkit code: copy it unchanged. Its version is in every receipt.
 
-EXPORT_GATE_VERSION <- "0.17.0"
+EXPORT_GATE_VERSION <- "0.18.0"
 
 export_gate <- local({
   RECEIPT <- "receipt.json"
@@ -200,7 +200,8 @@ export_gate <- local({
     sha256(bytes)
   }
 
-  # A JSON file's bytes, parsed content and SHA-256, or NULL if it is unreadable.
+  # A JSON file's bytes, parsed content and SHA-256 (CRLF read as LF, so a receipt
+  # names the schema and policy as run.R's pins do), or NULL if it is unreadable.
   read_json_file <- function(path) {
     if (!is_string(path) || !file.exists(path) || dir.exists(path)) {
       return(NULL)
@@ -213,7 +214,7 @@ export_gate <- local({
         text <- rawToChar(bytes)
         Encoding(text) <- "UTF-8"
         doc <- jsonlite::parse_json(text, simplifyVector = FALSE)
-        list(doc = doc, sha256 = sha256(bytes), bytes = bytes)
+        list(doc = doc, sha256 = lf_sha256(bytes), bytes = bytes)
       },
       error = function(e) NULL,
       warning = function(w) NULL

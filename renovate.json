@@ -104,16 +104,6 @@
       "groupName": "Rust toolchain"
     },
     {
-      "description": "Hold: the `rust` toolchain (rust-toolchain.toml and any `rust:` image) stays at 1.100.1, since a toolchain move needs a new export gate version. The PR that next raises the export gate's version removes this rule.",
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "rust"
-      ],
-      "allowedVersions": "<=1.100.1"
-    },
-    {
       "description": "Hold: the SPA's `typescript` is only openapi-typescript's peer (gen:types), which needs the JS compiler API that TypeScript 7 dropped. Type checking uses `@typescript/native` (TS 7), which this rule does not match. Drop when openapi-typescript supports TS 7.",
       "matchDepNames": [
         "typescript"
