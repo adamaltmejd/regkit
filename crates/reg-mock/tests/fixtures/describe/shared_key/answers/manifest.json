@@ -10,7 +10,7 @@
       "base_generation": "g1",
       "project": {
         "schema_version": "@project_schema",
-        "project_hash": "a2f9bbf10f576230f40abcd3eccb0335a6ea25adefe2d2d3dc3b557fe2487bfb",
+        "project_hash": "@project_hash:../project.json",
         "name": "Shared key fixture"
       }
     },

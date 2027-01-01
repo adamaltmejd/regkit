@@ -74,7 +74,9 @@ holds the literal (`api/meta-keys`, `api/admission-*`,
 journeys load as they stand (`fixtures/webapp-dev/project_data.json`,
 `holdings/order-key-requirements.json`). `reg-mock`'s fixtures (which add
 `@api_version`, `"@mock_rules_version"` and `"@mock_spec_version"`), `reg-core`'s
-structural corpus and the MONA runner's tests use the same table.
+structural corpus and the MONA runner's tests use the same table. A saved `reg-mock`
+answer also carries its project's hash, which a bump changes, as
+`"@project_hash:<project file, from the answer's folder>"`.
 
 ## Out-of-process runner
 
