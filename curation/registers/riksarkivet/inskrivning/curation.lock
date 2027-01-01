@@ -38,6 +38,7 @@
 "1fdff4f9e26e94b7ddf425221e8944401f86da31779681f876cc58cda8eab998":{"objects":[],"subjects":{"count":1,"identities_sha256":"f0725adb88b40029dfd4162ace9440fb80743c155f14402f93cdc2a5241965cb","variable":"rapoang-inskrivningsprov-delprov-4"}},
 "22bc1a4d355468e362a6b31597295e50a9606e07543d8cf587cf2a738fb5a1a1":{"objects":[],"subjects":{"count":1,"identities_sha256":"83be150fb3982851b5f418e4d13779df6b3014c3754239bfbf8aa80fb819e34c","variable":"fargsinne-anomaloskop"}},
 "22fa7b2b131a266312f57c58a544016cc9c31b4683a236235b1341c8c3179fe1":{"objects":[],"subjects":{"count":1,"identities_sha256":"bff2a73dfd2357e2e086c0b8e04feb675feb515ba0ea921b6cdb754a406127f5","variable":"bosattningskod"}},
+"259c0317de50568733fd01eb7109f1f24735cd7b6673b27f10f2a1ab15be95c1":{"objects":[],"subjects":{"count":1,"identities_sha256":"b1e83d12eaec261570ad2cbb3cc57111a1f6d33fe3bf12fae33dfdb976049fae","variable":"personnr"}},
 "267dd59622a589b4a613766f8b0c7f176b4b8efb9cb984d640ebb3d1ba7c1560":{"objects":[],"subjects":{"count":1,"identities_sha256":"1f81eec02d455b328e1ce362b645751a529b62cd12661281bf49dc182bca513c","variable":"provgrupp"}},
 "2719619d153a098f87a2cccc4c4b133d1efe6cc5aca2ebdbddd02c6b4c6808b1":{"objects":[],"subjects":{"count":1,"identities_sha256":"fd5ddbaffa151607bb85c9146491ad88add792cd5206cfd9bfaf93a26d6692aa","variable":"cylinder-vanster-oga"}},
 "275d6bc83bcbef024fcce0b5e9812038230003b5011b251c2da9bc9438b1409c":{"objects":[],"subjects":{"count":1,"identities_sha256":"52cda0a9f7e4b3bac18da169978793b957544eca973b8a8b84d0585e36cd861e","variable":"yrkesutbildning-1"}},
