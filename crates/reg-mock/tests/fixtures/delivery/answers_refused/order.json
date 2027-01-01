@@ -46,6 +46,6 @@
     "row_keys": []
   },
   "meta": {
-    "api_version": "12.0.0", "generation": "g1"
+    "api_version": "@api_version", "generation": "g1"
   }
 }

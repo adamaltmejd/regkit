@@ -11,6 +11,8 @@
 //! fixture's codes and rules and
 //! `plugins/regkit/skills/mock-data/references/mock-rules.md`.
 
+mod common;
+
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Command;
@@ -32,7 +34,7 @@ fn run(args: &[&std::ffi::OsStr]) -> Value {
 
 #[test]
 fn draws_classification_codes_and_no_negative_amounts() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/prefix_and_floor");
+    let fixture = common::fixtures().join("prefix_and_floor");
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-prefix-and-floor");
     let _ = std::fs::remove_dir_all(&out);
     std::fs::create_dir_all(&out).expect("a directory");

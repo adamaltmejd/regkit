@@ -4,6 +4,8 @@
 //! random stream between files fails here; so does drawing the missing rate before
 //! `zero_rate`.
 
+mod common;
+
 use std::path::Path;
 
 use reg_core::project::ExtractFormat;
@@ -32,7 +34,7 @@ fn run(spec: &Spec, dir: &Path) -> Vec<(String, Vec<u8>)> {
 
 #[test]
 fn same_spec_and_seed_give_identical_bytes() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/every_type.spec.json");
+    let fixture = common::fixtures().join("every_type.spec.json");
     let mut spec: Spec =
         serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("a spec");
     let tmp = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-determinism");

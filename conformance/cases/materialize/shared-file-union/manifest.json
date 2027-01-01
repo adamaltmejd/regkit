@@ -1,18 +1,18 @@
 {
-  "version": 9,
+  "version": "@manifest_version",
   "extract_format": "dta",
   "provenance": {
     "mode": "steward_holdings",
     "steward": "fixture",
     "catalog": {
       "release": "dev",
-      "schema": "26"
+      "schema": "@catalog_schema"
     },
     "holdings": {
       "owner": "fixture"
     },
     "project": {
-      "schema_version": "11.0.0",
+      "schema_version": "@project_schema",
       "name": "Shared file"
     }
   },

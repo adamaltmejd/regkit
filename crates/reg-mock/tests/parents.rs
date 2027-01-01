@@ -5,6 +5,8 @@
 //! the sexes, draws parents of any age, drops links for births in the window or changes a
 //! key on writing fails here.
 
+mod common;
+
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -13,7 +15,7 @@ use reg_mock::{generate, write};
 
 #[test]
 fn parents_are_persons_of_their_sex_15_to_45_at_the_birth() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/family.spec.json");
+    let dir = common::fixtures().join("family.spec.json");
     let spec: Spec = serde_json::from_slice(&std::fs::read(dir).expect("fixture")).expect("a spec");
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-parents");
     let _ = std::fs::remove_dir_all(&out);

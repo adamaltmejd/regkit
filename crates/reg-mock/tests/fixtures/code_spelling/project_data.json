@@ -1,5 +1,5 @@
 {
-  "schema_version": "11.0.0",
+  "schema_version": "@project_schema",
   "regkit_version": "0.70.0",
   "catalog": "global",
   "name": "Undotted codes fixture",

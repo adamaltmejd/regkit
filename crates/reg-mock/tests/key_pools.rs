@@ -6,6 +6,8 @@
 //! emits child keys missing from the parent, omits parent-only keys, or breaks `after`
 //! date ordering fails here.
 
+mod common;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -22,7 +24,7 @@ fn read_csv(path: &Path) -> Vec<Vec<String>> {
 
 #[test]
 fn key_pools_join_parent_child_and_share_attributes_across_sources() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/key_pools.spec.json");
+    let fixture = common::fixtures().join("key_pools.spec.json");
     let spec: Spec =
         serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("a spec");
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-key-pools");

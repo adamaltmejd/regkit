@@ -11,12 +11,32 @@ materialize_dir <- file.path(repo_dir, "conformance", "cases", "materialize")
 # The test deployment's steward id.
 STEWARD <- "test-steward"
 
+# `text` with the version tokens of the goldens filled in, as the Rust tests fill
+# them (crates/reg-core/tests/common/versions.rs).
+stamp_versions <- function(text) {
+  versions <- jsonlite::read_json(
+    file.path(repo_dir, "crates", "reg-core", "tests", "versions.json")
+  )
+  for (name in names(versions)) {
+    version <- versions[[name]]
+    token <- paste0("@", name)
+    if (!is.character(version)) {
+      token <- paste0('"', token, '"')
+    }
+    text <- gsub(token, version, text, fixed = TRUE)
+  }
+  text
+}
+
 # A materialize golden as the order file the server writes: the golden omits the
 # provenance ids that vary per artifact (the conformance `materialize` runner strips
 # them), so they are filled with placeholders of their shape, and the steward is
 # `steward` (the goldens' own is the fixture's).
 golden_order <- function(case, steward = STEWARD) {
-  doc <- jsonlite::read_json(file.path(materialize_dir, case, "manifest.json"))
+  path <- file.path(materialize_dir, case, "manifest.json")
+  text <- readChar(path, file.size(path), useBytes = TRUE)
+  Encoding(text) <- "UTF-8"
+  doc <- jsonlite::parse_json(stamp_versions(text))
   id <- strrep("0", 64L)
   p <- doc$provenance
   p$steward <- steward

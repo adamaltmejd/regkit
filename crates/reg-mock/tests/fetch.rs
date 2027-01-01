@@ -9,6 +9,8 @@
 //! keeps a held one of another generation or one that is not its whole answer, or asks for
 //! years nobody ordered fails here.
 
+mod common;
+
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
@@ -86,7 +88,7 @@ fn serve(answers: Vec<(Value, Value)>) -> String {
 
 #[test]
 fn fetch_saves_every_page_after_a_rate_limit() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fetch_catalog.json");
+    let fixture = common::fixtures().join("fetch_catalog.json");
     let fixture: Value =
         serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("JSON");
     let mut expected = BTreeMap::new();
@@ -220,7 +222,7 @@ fn assert_report(out: &Path, expected: &Value, releases: &str) {
 /// with themselves, or rewrites the report when nothing changed fails here.
 #[test]
 fn fetch_reports_what_a_new_catalog_changed_in_the_order() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/order_changes.json");
+    let fixture = common::fixtures().join("order_changes.json");
     let fixture: Value =
         serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("JSON");
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-order-changes");
@@ -275,7 +277,7 @@ fn fetch_reports_what_a_new_catalog_changed_in_the_order() {
 /// misses the stored type, or takes the second answer as it comes, fails here.
 #[test]
 fn fetch_reports_a_stewards_stored_type_and_refuses_two_catalogs() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/order_changes.json");
+    let fixture = common::fixtures().join("order_changes.json");
     let fixture: Value =
         serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("JSON");
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-steward-changes");
@@ -313,7 +315,11 @@ fn an_answer_of_another_api_major_is_refused() {
     let project = dir.join("project.json");
     std::fs::write(&project, "{}").expect("the project");
     let rules = dir.join("rules.json");
-    std::fs::write(&rules, r#"{"version": 3, "sources": {}}"#).expect("the rules");
+    std::fs::write(
+        &rules,
+        common::versions::stamp(r#"{"version": "@mock_rules_version", "sources": {}}"#),
+    )
+    .expect("the rules");
     let saved = dir.join("order.json");
     std::fs::write(&saved, older.to_string()).expect("a saved answer");
     let url = serve(vec![(

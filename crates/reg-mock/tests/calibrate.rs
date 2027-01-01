@@ -10,6 +10,8 @@
 //! no gated `describe` export is read, or if the draft can be written over the rules or
 //! away from them.
 
+mod common;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -20,9 +22,7 @@ use parquet::arrow::ArrowWriter;
 use serde_json::{Value, json};
 
 fn fixture(rel: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/calibrate")
-        .join(rel)
+    common::fixtures().join("calibrate").join(rel)
 }
 
 fn read(path: &Path) -> Value {

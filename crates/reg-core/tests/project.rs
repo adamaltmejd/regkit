@@ -131,7 +131,10 @@ fn project_hashes() {
         let project = projects
             .get(key)
             .unwrap_or_else(|| panic!("{key}: not an accepted project"));
-        let typed = ProjectData::from_value(project).unwrap_or_else(|e| panic!("{key}: {e:?}"));
+        let mut typed = ProjectData::from_value(project).unwrap_or_else(|e| panic!("{key}: {e:?}"));
+        // The inputs name the version by token, which the validator does not read;
+        // the hashes were computed at this one.
+        typed.schema_version = "11.0.0".to_owned();
         assert_eq!(project_hash(&typed), *hash, "{key}");
     }
 }

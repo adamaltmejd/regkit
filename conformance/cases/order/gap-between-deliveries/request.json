@@ -2,7 +2,7 @@
   "note": "`val` is delivered every third year, 1973 to 1985, with `Beta` in the files from 1979 only. Ordering 1970..1985 reports 1970 to 1972, before the first delivery, and for `Beta` also 1973 and 1976, files without it; 1974, 1975, 1977 and the other years the table skips are in no finding and in no gap of the clips, while the entries stay one per delivered year. Fails if a `period_clipped` or a clip names a skipped year again, or drops a year before the first delivery or a delivered file without the column. `termin` comes in two halves of 2015 and of 2017, so its missing 2016 is reported: fails if a table delivered in parts of a year skips years. `clip-internal-gap` holds the other side for a yearly table. Oracle: the fixture's JSONL and crates/DESIGN.md (the clip rule).",
   "fixture": "orders",
   "project": {
-    "schema_version": "11.0.0",
+    "schema_version": "@project_schema",
     "regkit_version": "0.125.0",
     "catalog": "global",
     "name": "Order case",

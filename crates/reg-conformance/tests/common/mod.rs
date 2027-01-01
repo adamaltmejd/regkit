@@ -6,6 +6,8 @@ pub mod client;
 pub mod http_case;
 pub mod server;
 pub mod steward;
+#[path = "../../../reg-core/tests/common/versions.rs"]
+mod versions;
 
 use std::fs;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -15,10 +17,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::Value;
 
-/// A JSON file.
+/// A JSON file, its version tokens filled in (`versions::stamp`).
 pub fn read_json(path: &Path) -> Result<Value, String> {
     let text = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
+    serde_json::from_str(&versions::stamp(&text)).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 /// A TOML file.

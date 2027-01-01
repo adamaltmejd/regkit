@@ -1,11 +1,11 @@
 {
   "projects": {
-    "before": { "schema_version": "11.0.0", "regkit_version": "0.125.0", "catalog": "global", "name": "p",
+    "before": { "schema_version": "@project_schema", "regkit_version": "0.125.0", "catalog": "global", "name": "p",
       "extract_format": "parquet", "sources": [ { "name": "lisa", "table": "scb/lisa/individer",
       "period": { "from": 2015, "to": 2018 }, "bindings": [
         { "variable": "scb/lisa/kod" }, { "variable": "scb/lisa/kon" },
         { "variable": "scb/lisa/disp" }, { "variable": "scb/lisa/alder" } ] } ] },
-    "after": { "schema_version": "11.0.0", "regkit_version": "0.125.0", "catalog": "global", "name": "p",
+    "after": { "schema_version": "@project_schema", "regkit_version": "0.125.0", "catalog": "global", "name": "p",
       "extract_format": "parquet", "sources": [ { "name": "lisa", "table": "scb/lisa/individer",
       "period": { "from": 2014, "to": 2018 }, "bindings": [
         { "variable": "scb/lisa/kod" }, { "variable": "scb/lisa/kon" },
@@ -37,7 +37,7 @@
           "period": { "start": "2015-01-01", "end": "2019-01-01" },
           "columns": [ { "variable": "scb/lisa/personnr", "variable_name": "Personnummer", "spelling": "PersonNr" } ] } ]
       },
-      "meta": { "api_version": "12.0.0", "generation": "g1", "catalog_version": "0.1.0" }
+      "meta": { "api_version": "@api_version", "generation": "g1", "catalog_version": "0.1.0" }
     },
     "calls": [
       { "tool": "segments",
@@ -47,19 +47,19 @@
           { "variable": "scb/lisa/kod", "table": "scb/lisa/individer",
             "period": { "start": "2015-01-01", "end": "2019-01-01" }, "type": "text",
             "value_set": { "hash": "v1" } } ] },
-          "meta": { "api_version": "12.0.0", "generation": "g1", "catalog_version": "0.1.0" } } },
+          "meta": { "api_version": "@api_version", "generation": "g1", "catalog_version": "0.1.0" } } },
       { "tool": "segments",
         "arguments": { "ref": "scb/lisa/personnr", "period": "2015..2018", "limit": 200 },
         "document": { "data": { "next_cursor": null, "items": [
           { "variable": "scb/lisa/personnr", "table": "scb/bas/personer",
             "period": { "start": "2015-01-01", "end": "2019-01-01" }, "type": "text", "identifier": true } ] },
-          "meta": { "api_version": "12.0.0", "generation": "g1", "catalog_version": "0.1.0" } } },
+          "meta": { "api_version": "@api_version", "generation": "g1", "catalog_version": "0.1.0" } } },
       { "tool": "values",
         "arguments": { "value_set": "v1", "limit": 200 },
         "document": { "data": { "next_cursor": null, "value_set": { "hash": "v1", "n_items": 2 }, "items": [
           { "code": "1", "label": "Förvärvsarbete", "sentinel": false },
           { "code": "8", "label": "Annat", "sentinel": false } ] },
-          "meta": { "api_version": "12.0.0", "generation": "g1", "catalog_version": "0.1.0" } } }
+          "meta": { "api_version": "@api_version", "generation": "g1", "catalog_version": "0.1.0" } } }
     ]
   },
   "after": {
@@ -88,7 +88,7 @@
           "period": { "start": "2014-01-01", "end": "2019-01-01" },
           "columns": [ { "variable": "scb/lisa/personnr", "variable_name": "Personnummer", "spelling": "PersonNr" } ] } ]
       },
-      "meta": { "api_version": "12.0.0", "generation": "g2", "catalog_version": "0.2.0" }
+      "meta": { "api_version": "@api_version", "generation": "g2", "catalog_version": "0.2.0" }
     },
     "calls": [
       { "tool": "segments",
@@ -98,20 +98,20 @@
           { "variable": "scb/lisa/kod", "table": "scb/lisa/individer",
             "period": { "start": "2014-01-01", "end": "2019-01-01" }, "type": "text",
             "value_set": { "hash": "v2" } } ] },
-          "meta": { "api_version": "12.0.0", "generation": "g2", "catalog_version": "0.2.0" } } },
+          "meta": { "api_version": "@api_version", "generation": "g2", "catalog_version": "0.2.0" } } },
       { "tool": "segments",
         "arguments": { "ref": "scb/lisa/personnr", "period": "2014..2018", "limit": 200 },
         "document": { "data": { "next_cursor": null, "items": [
           { "variable": "scb/lisa/personnr", "table": "scb/bas/personer",
             "period": { "start": "2014-01-01", "end": "2019-01-01" }, "type": "integer", "identifier": true } ] },
-          "meta": { "api_version": "12.0.0", "generation": "g2", "catalog_version": "0.2.0" } } },
+          "meta": { "api_version": "@api_version", "generation": "g2", "catalog_version": "0.2.0" } } },
       { "tool": "values",
         "arguments": { "value_set": "v2", "limit": 200 },
         "document": { "data": { "next_cursor": null, "value_set": { "hash": "v2", "n_items": 3 }, "items": [
           { "code": "1", "label": "Förvärvsarbete", "sentinel": false },
           { "code": "8", "label": "Vet inte", "sentinel": false },
           { "code": "9", "label": "Inte svarat", "sentinel": false } ] },
-          "meta": { "api_version": "12.0.0", "generation": "g2", "catalog_version": "0.2.0" } } }
+          "meta": { "api_version": "@api_version", "generation": "g2", "catalog_version": "0.2.0" } } }
     ]
   },
   "blocked": {
@@ -126,10 +126,10 @@
         "document": { "data": { "columns": [ { "column": "Kod", "status": "matched", "matches": [
           { "fqid": "scb/lisa/syss", "name": "Sysselsättning", "register": "scb/lisa", "alias": "delivered",
             "tables": [ { "fqid": "scb/lisa/individer", "period": "2019.." } ] } ] } ] },
-          "meta": { "api_version": "12.0.0", "generation": "g3", "catalog_version": "0.3.0" } } }
+          "meta": { "api_version": "@api_version", "generation": "g3", "catalog_version": "0.3.0" } } }
     ]
   },
-  "steward_project": { "schema_version": "11.0.0", "regkit_version": "0.125.0", "catalog": "fixture", "name": "s",
+  "steward_project": { "schema_version": "@project_schema", "regkit_version": "0.125.0", "catalog": "fixture", "name": "s",
     "extract_format": "parquet", "sources": [ { "name": "lisa", "table": "scb/lisa/individer", "period": 2018,
     "bindings": [ { "variable": "scb/lisa/kod" } ] } ] },
   "steward_report": [ "lisa.LopNr_Kod (2018): type: int -> bigint" ],
@@ -146,12 +146,12 @@
   "steward_before": {
     "manifest": {
       "meta": {
-        "api_version": "12.0.0",
+        "api_version": "@api_version",
         "generation": "g1",
         "catalog_version": "g1"
       },
       "data": {
-        "version": 9,
+        "version": "@manifest_version",
         "extract_format": "parquet",
         "clips": [],
         "findings": [],
@@ -171,7 +171,7 @@
           "project": {
             "name": "s",
             "project_hash": "p",
-            "schema_version": "11.0.0"
+            "schema_version": "@project_schema"
           }
         },
         "files": [
@@ -211,7 +211,7 @@
     },
     "order": {
       "meta": {
-        "api_version": "12.0.0",
+        "api_version": "@api_version",
         "generation": "g1",
         "catalog_version": "g1"
       },
@@ -255,7 +255,7 @@
         },
         "document": {
           "meta": {
-            "api_version": "12.0.0",
+            "api_version": "@api_version",
             "generation": "g1",
             "catalog_version": "g1"
           },
@@ -270,12 +270,12 @@
   "steward_after": {
     "manifest": {
       "meta": {
-        "api_version": "12.0.0",
+        "api_version": "@api_version",
         "generation": "g2",
         "catalog_version": "g2"
       },
       "data": {
-        "version": 9,
+        "version": "@manifest_version",
         "extract_format": "parquet",
         "clips": [],
         "findings": [],
@@ -295,7 +295,7 @@
           "project": {
             "name": "s",
             "project_hash": "p",
-            "schema_version": "11.0.0"
+            "schema_version": "@project_schema"
           }
         },
         "files": [
@@ -335,7 +335,7 @@
     },
     "order": {
       "meta": {
-        "api_version": "12.0.0",
+        "api_version": "@api_version",
         "generation": "g2",
         "catalog_version": "g2"
       },
@@ -379,7 +379,7 @@
         },
         "document": {
           "meta": {
-            "api_version": "12.0.0",
+            "api_version": "@api_version",
             "generation": "g2",
             "catalog_version": "g2"
           },
