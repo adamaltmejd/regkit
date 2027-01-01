@@ -338,7 +338,8 @@ place of its own, in another form (`01250` for `0125`) or coarser (`KL` for `K` 
 `L`), each with the version's code or codes it stands for; they count as its codes. There
 is no padding rule, so no code is accepted that no entry names. An entry changes no code
 or label, and a value set holding one takes no classification link of its own, as a list
-written without dots takes none. A period statement wins; what its window leaves of a column-year
+written without dots takes none. A period statement wins and is not held to the codes check:
+it is for a real exception, and its evidence says which. What its window leaves of a column-year
 stays unlinked. Nothing is linked by name for an undeclared variable, for which V1
 proposes a declaration where a list name is recorded. A declared column-year left
 unlinked, a list name no version of the family records and a version no name chose are
@@ -4145,7 +4146,9 @@ items, so segments that deliver the same codes share one set, and a segment with
 value set has `value_set: null`. `values` reads a set by its hash, or lists the sets
 holding a code and label. The blank code `""` is an item like any other. Classifications
 (versions, codes) use curated identities. `curation/classifications.toml` holds
-family/version metadata, served names, publisher, existence periods, sentinel codes,
+family/version metadata, served names, publisher, existence periods, sentinel codes, the
+names the source gives a version's code lists and its delivered codes ("Classifications by
+variable"; neither is a catalog fact),
 `current_codes_only` ("Row filters by code") and explicit succession edges. A family is one classification as a researcher knows it (SUN,
 with its level, field, group and aggregate codes; ICD with KS87-P), so its versions can
 run side by side. Each version of a family with several lines states its `part` (SUN's
@@ -4159,18 +4162,19 @@ construction and emission path. Inline `items` remain available for genuinely
 hand-authored assertions.
 
 Book periods describe existence only. They are neither inferred nor truncated, and
-versions of one family may overlap. Applicability comes exclusively from occurrence
-`set classification` statements naming exact versions. An order classification pin
+versions of one family may overlap. Applicability comes only from curation: a variable's
+declared classification with the names of its code lists ("Classifications by variable"), or a
+`set classification` statement naming an exact version for its occurrences. An order classification pin
 selects only compatible curated version windows, preserving coverage clipping and
 refusing an unrelated version at the binding's classification field. A pin never
 substitutes a version or reinterprets codes.
 
-A `set classification` statement says the column's codes are the version's codes at one of
+A link to a version says the column's codes are the version's codes at one of
 its published levels, dots aside and setting aside the codes that stand outside the
 classification: an unknown value, or a state it has no code for (never attended school).
 Such a code does not unbind a list: it is marked a sentinel, by the version's
-`sentinel_codes` or, where the version uses the same digits for something else, by
-`set sentinels` on the list. A column that holds another list (a reporting grouping, a
+`sentinel_codes` or, where the version or another of its lists uses the same code for
+something else, by `set sentinels` on the list. A column that holds another list (a reporting grouping, a
 survey's own numbering, a list whose other codes mean something else) is not bound, however
 close its label. A column may be linked to a list marked as current-only
 (`current_codes_only`), also over earlier years, and its filters then warn of a code the list

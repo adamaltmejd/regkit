@@ -66,6 +66,7 @@ have their old meaning: leave the entry until that catalog moves.
 | a binding of a SUN level column named there                             | After 0.125.0: SUN levels typed as text  |
 | a binding `filter`                                                      | After 0.125.0: more filters are checked  |
 | `scb/oljeleveranser-kommunvis/bolag` in `project_data.json`             | After 0.125.0: oil company names are identifiers |
+| bindings listed there, in `project_data.json`                           | After 0.126.0: classification by variable |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1016,6 +1017,127 @@ A mock of such a column with no codes of its own now draws the classification's 
 source orders it over 2004–2023, remove `codes_from` (`identifier_codes`) and `weights`
 (`weights_not_coded`) from the column in `mock_rules.json`, then run `reg-mock fetch`, `compile` and
 `generate` again: the mock draws ids there.
+
+## After 0.126.0: classification by variable
+
+The catalog now takes a variable's classification from the variable and the names of its code lists,
+and links it only where every code of the lists is in that version. Links came, went and moved to
+another edition. A column that lost its link keeps its own code list.
+
+| `binding.variable` under `scb/`                                 | Years                             | No longer linked to                                            |
+| --------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------------- |
+| `aes/fedfield`                                                  | 2011–2012                         | `class/sun/sun2000-inriktning`                                 |
+| `aes/inffield`                                                  | 2011–2012                         | `class/sun/sun2000-inriktning`                                 |
+| `aes/inffield2`                                                 | 2011–2012                         | `class/sun/sun2000-inriktning`                                 |
+| `aku/hogsta-utb-ej-utbreg`                                      | 2013–2019, 2021–2026              | `class/sun/sun2000-niva`, `class/sun/sun2020-niva`             |
+| `aku/husni`                                                     | 1987–1988                         | `class/sni/sni1969`                                            |
+| `aku/utb41524k`                                                 | 2013–2019                         | `class/sun/sun2000-inriktning`                                 |
+| `aku/utb71524k`                                                 | 2013–2020                         | `class/sun/sun2000-inriktning`, `class/sun/sun2020-inriktning` |
+| `cfl/folkbokforingskommun`                                      | 2006                              | `class/lkf/lkf2007`                                            |
+| `fasit/blk`                                                     | 2009                              | `class/lkf/lkf1999`                                            |
+| `fasit/naringsgren-individ-kontrolluppgiftsregistret`           | 2008                              | `class/sni/sni2007`                                            |
+| `fek/bransch`                                                   | 2003–2006                         | `class/sni/sni2002`                                            |
+| `fek/naringsgren`                                               | 2003–2006                         | `class/sni/sni2002`                                            |
+| `fek/naringsgren-statistiken`                                   | 2007                              | `class/sni/sni2007`                                            |
+| `fek/ng-ej-aktuell`                                             | 2007                              | `class/sni/sni2007`                                            |
+| `folkhogskolan/kursort-folkhogskolan`                           | 2013                              | `class/lkf/lkf2013`                                            |
+| `fordonsreg/kommun`                                             | 1980                              | `class/lkf/lkf1981`                                            |
+| `foretagsreg/sateskommun`                                       | 1999                              | `class/lkf/lkf1999`                                            |
+| `foretagsreg/sektortillhorighet`                                | 1999                              | `class/sektor/sektor2000`                                      |
+| `foretagsstatistik/naringsgren-sni5`                            | 1997                              | `class/sni/sni1992`                                            |
+| `frida/fodelselan`                                              | 2000                              | `class/lkf/lkf2000`                                            |
+| `frida/sateskommun-blk`                                         | 2006                              | `class/lkf/lkf2006`                                            |
+| `frida/sateskommun-blkftg`                                      | 2006                              | `class/lkf/lkf2006`                                            |
+| `grundskola-ak9/folkbokforingskommun`                           | 1997–1998                         | `class/lkf/lkf1998`                                            |
+| `grundskola-ak9/kommun`                                         | 1997–1998                         | `class/lkf/lkf1998`                                            |
+| `grundskola-prov-ak9/kommun`                                    | 2005                              | `class/lkf/lkf2005`                                            |
+| `gymnasieskola-betyg/kommun`                                    | 1990–1991, 1993–1994, 1996–1998   | `class/lkf` (3 editions)                                       |
+| `hek/fors`                                                      | 2005                              | `class/lkf/lkf2005`                                            |
+| `hek/naringsgren-bngr2`                                         | 1996–1998, 2007–2013              | `class/sni/sni1992`, `class/sni/sni2007`                       |
+| `hek/naringsgren-tvasifferniva-kosthushallsforestandare`        | 2007–2010, 2012–2013              | `class/sni/sni2007`                                            |
+| `hogutbildade-utrikes-fodda/yrke-matveckan`                     | 2004                              | `class/ssyk/ssyk2012`                                          |
+| `hreg/hemortskommun`                                            | 2007                              | `class/lkf/lkf2006`                                            |
+| `intradet-pa-arbetsmarknaden/yrke-matveckan`                    | 2014                              | `class/ssyk/ssyk2012`                                          |
+| `investeringsenkaten/bkbyggm`                                   | 2007–2010                         | `class/lkf/lkf2007`, `class/lkf/lkf2008`, `class/sni/sni2007`  |
+| `investeringsenkaten/bkelinst`                                  | 2007–2010                         | `class/lkf/lkf2007`, `class/lkf/lkf2008`, `class/sni/sni2007`  |
+| `iot/utbildningens-niva-och-inriktning`                         | 1991–1995, 1997                   | `class/sun/sun1996`                                            |
+| `isen/kommun-for-arbetsstalle`                                  | 2006                              | `class/lkf/lkf2006`                                            |
+| `ivp/asni`                                                      | 2013–2024                         | `class/sni/sni2007`                                            |
+| `ivp/naringsgren-verksamhetsenhet`                              | 2013–2017                         | `class/sni/sni2007`                                            |
+| `ivp/vsni-4027`                                                 | 2013–2017, 2021–2024              | `class/sni/sni2007`                                            |
+| `klk/naringsgren`                                               | 2009–2025                         | `class/sni/sni2007`                                            |
+| `klp/naringsgren-sni-92`                                        | 2003                              | `class/sni/sni1992`                                            |
+| `klr/landsting`                                                 | 2019                              | `class/lkf/lkf2019`                                            |
+| `klr/landstingskod`                                             | 1999–2013, 2016–2017              | `class/lkf` (17 editions)                                      |
+| `klr/region`                                                    | 2022, 2024–2025                   | `class/lkf` (3 editions)                                       |
+| `kompletterande-utbildning/kommun`                              | 2011                              | `class/lkf/lkf2011`                                            |
+| `komvux-anpassad/hemkommun`                                     | 2002, 2006                        | `class/lkf/lkf2002`, `class/lkf/lkf2006`                       |
+| `komvux-sfi/hemkommun`                                          | 1996–1997, 2001–2003, 2005–2007   | `class/lkf` (4 editions)                                       |
+| `komvux-sfi/skolenhet-kommun`                                   | 2005–2007                         | `class/lkf/lkf2006`, `class/lkf/lkf2007`                       |
+| `komvux/folkbokforingskommun`                                   | 1997–1998, 2006                   | `class/lkf/lkf1998`, `class/lkf/lkf2007`                       |
+| `komvux/skolkommun`                                             | 2002                              | `class/lkf/lkf2002`                                            |
+| `ks/kommun`                                                     | 2007                              | `class/lkf/lkf2007`                                            |
+| `kv/kommun`                                                     | 2007                              | `class/lkf/lkf2007`                                            |
+| `kv/lan-arbetsstalle`                                           | 2007                              | `class/lkf/lkf2007`                                            |
+| `linda/bkungr-4027`                                             | 2003                              | `class/sni/sni2002`                                            |
+| `linda/naringsgren-bngr-sni2002`                                | 2003                              | `class/sni/sni2002`                                            |
+| `linda/ssyk3-storsta`                                           | 1999                              | `class/ssyk/ssyk1996`                                          |
+| `linda/utbildningens-niva-och-inriktning`                       | 1991–1995                         | `class/sun/sun1996`                                            |
+| `lisa/naringsgren-for-statistiken-huvudsaklig-ast-sni2007`      | 2007                              | `class/sni/sni2007`                                            |
+| `lisa/naringsgren-for-statistiken-huvudsaklig-astsni69`         | 1990                              | `class/sni/sni1969`                                            |
+| `lisa/naringsgren-for-statistiken-nast-storsta-ku2astsni2007`   | 2007                              | `class/sni/sni2007`                                            |
+| `lisa/naringsgren-for-statistiken-tredje-storsta-ku3astsni2007` | 2007                              | `class/sni/sni2007`                                            |
+| `lisa/naringsgren-storsta-forvarvskalla-ku1astsni2007`          | 2007                              | `class/sni/sni2007`                                            |
+| `manel/kommun`                                                  | 2006                              | `class/lkf/lkf2006`                                            |
+| `miljorakenskaper/naringsgren`                                  | 2003–2019                         | `class/sni/sni2007`                                            |
+| `moms/sateskommun`                                              | 2005–2006                         | `class/lkf/lkf2005`, `class/lkf/lkf2006`                       |
+| `offentligt-agda-foretag/kommun`                                | 2020–2021                         | `class/lkf/lkf2021`                                            |
+| `pin/blankettnummer`                                            | 2011–2015                         | `class/sni/sni2007`                                            |
+| `rams/naringsgren-huvud`                                        | 1985–1993                         | `class/sni/sni1969`                                            |
+| `rpu/folkbokforingskommun`                                      | 1995–1996                         | `class/lkf/lkf1996`                                            |
+| `rpu/skolkommun-gymnasieskola-hosttermin`                       | 1997                              | `class/lkf/lkf1998`                                            |
+| `rpu/skolkommun-komvux-hosttermin`                              | 1997                              | `class/lkf/lkf1998`                                            |
+| `rpu/skommun`                                                   | 1999–2000                         | `class/lkf/lkf2000`, `class/lkf/lkf2001`                       |
+| `ssv/folkbokforingskommun`                                      | 1997–1998                         | `class/lkf/lkf1998`                                            |
+| `stativ/afyrke`                                                 | 2014–2023                         | `class/ssyk/ssyk2012`                                          |
+| `stativ/yrke-vid-arbetstillstand`                               | 2014–2023                         | `class/ssyk/ssyk2012`                                          |
+| `taxeringsutfallet/kommun`                                      | 2018–2020                         | `class/lkf` (3 editions)                                       |
+| `ulf/folkbokforingsforsamling`                                  | 1983, 2002, 2006, 2009, 2011–2014 | `class/lkf` (7 editions)                                       |
+| `ulf/mantalsskrivningslan-kommun-fors`                          | 1983                              | `class/lkf/lkf1983`                                            |
+| `ureg/utbildningens-niva-och-inriktning-hutcsun`                | 1990 on                           | `class/sun/sun1996`                                            |
+| `ureg/utbildningens-niva-och-inriktning-hutxsun`                | 1990 on                           | `class/sun/sun1996`                                            |
+
+These moved to the edition their code list is named for:
+
+| `binding.variable` under `scb/`                         | Years | Was                 | Now                 |
+| ------------------------------------------------------- | ----- | ------------------- | ------------------- |
+| `fek/sateskommun`                                       | 2023  | `class/lkf/lkf2022` | `class/lkf/lkf2023` |
+| `frida/lan-kommun-och-forsamling`                       | 2022  | `class/lkf/lkf2025` | `class/lkf/lkf2022` |
+| `kommunalekonomisk-utjamning/kommun`                    | 2019  | `class/lkf/lkf2018` | `class/lkf/lkf2019` |
+| `kommunalekonomisk-utjamning/landstingsnamn-i-kortform` | 2019  | `class/lkf/lkf2018` | `class/lkf/lkf2019` |
+| `komvux-sfi/skolenhet-kommun`                           | 2024  | `class/lkf/lkf2025` | `class/lkf/lkf2024` |
+| `lor/kommun-for-arbetsstalle`                           | 2025  | `class/lkf/lkf2024` | `class/lkf/lkf2025` |
+| `lor/kommun-for-arbetsstalle`                           | 2026  | `class/lkf/lkf2024` | `class/lkf/lkf2026` |
+| `lsum/lan`                                              | 2022  | `class/lkf/lkf2022` | `class/lkf/lkf2023` |
+| `rpu/folkbokforingskommun`                              | 2024  | `class/lkf/lkf2024` | `class/lkf/lkf2025` |
+| `rpu/skommunht`                                         | 2024  | `class/lkf/lkf2024` | `class/lkf/lkf2025` |
+| `yrkeshogskolan/folkbokforingskommun-kommun`            | 2024  | `class/lkf/lkf2025` | `class/lkf/lkf2024` |
+
+1. A binding pinned to a classification or edition the column is no longer linked to no longer covers
+   those years: a wider source is clipped (`period_clipped`), and one that holds only those years is
+   refused. Remove the pin, or split the source.
+2. A `filter` on a newly linked column passed with the warning `filter_codes_unchecked`; a code or
+   prefix the classification does not hold is now refused (`filter_code_unknown`,
+   `filter_prefix_unknown`). Correct or remove it. If the delivery does write that code, remove the
+   `filter` and select the rows in the analysis.
+3. Many more codes are marked as missing values (`values` says which). Where `compile` refuses
+   `weights` that name one (`weights_code_sentinel`), remove it there and use `null_rate`. Change
+   analysis code in `src/` that counts such a code as a category.
+4. If `validate` reports `binding_type_differs` on a column named here, remove `"type"` unless it
+   records how your file stores the column.
+5. If a source holds one of the columns named here, run `reg-mock fetch`, `compile` and `generate`
+   again. An analysis that read lost codes as the classification's (a grouping by section or level, a
+   label join) may have read them wrong: tell the researcher.
 
 ## Smaller plugin install (optional)
 
