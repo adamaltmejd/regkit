@@ -3,7 +3,7 @@
 # this version, and a change to this file makes the release build the catalog anew
 # (`cargo xtask release-base-reuse`).
 [toolchain]
-channel = "1.100.1"
+channel = "1.101.0"
 profile = "minimal"
 components = ["clippy", "rustfmt"]
 targets = ["wasm32-unknown-unknown"]
