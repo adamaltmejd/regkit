@@ -22,9 +22,6 @@ use rusqlite::{Connection, params};
 
 pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<()> {
     let flags = flags(args)?;
-    if flags.contains_key("--rebase") {
-        return rebase(&flags);
-    }
     let need = |name: &str| {
         flags
             .get(name)
@@ -145,90 +142,6 @@ pub(crate) fn verify_args(mut args: impl Iterator<Item = String>) -> Result<()> 
     verify::pair(&file, &base, Path::new(root))
 }
 
-/// `reg-build holdings --rebase HOLDINGS --base FILE --steward NAME --steward-repo DIR
-/// --config FILE --out FILE`: write `HOLDINGS` to `--out` paired with `--base`, a
-/// restamp of the catalog they were compiled against, when nothing they were compiled
-/// from changed (crates/DESIGN.md, "Holdings rebase"). It refuses unless the base's
-/// `generation_id` and its digest restamped to a fixed version
-/// (`catalog_normalized_sha256`) and this binary's `compiler_digest` equal those
-/// recorded, and the steward checkout, admitted as a build admits it, has the recorded
-/// repository, config path and input manifest, and no change to the config or any
-/// consumed path since the recorded commit, an ancestor of `HEAD`. The output differs
-/// from `HOLDINGS` only in `catalog_sha256`, so the exact pair admission accepts it; it
-/// is checked as a pair against the checkout before it is written. Any refusal means:
-/// build the holdings.
-fn rebase(flags: &BTreeMap<String, String>) -> Result<()> {
-    let usage = "usage: reg-build holdings --rebase HOLDINGS --base FILE --steward NAME \
-                 --steward-repo DIR --config FILE --out FILE";
-    let keys = [
-        "--rebase",
-        "--base",
-        "--steward",
-        "--steward-repo",
-        "--config",
-        "--out",
-    ];
-    if flags.len() != keys.len() || keys.iter().any(|key| !flags.contains_key(*key)) {
-        return Err(usage.into());
-    }
-    let holdings = Path::new(&flags["--rebase"]);
-    let base = Path::new(&flags["--base"]);
-    let root = Path::new(&flags["--steward-repo"]);
-    let out = Path::new(&flags["--out"]);
-    let owner = &flags["--steward"];
-    if crate::emit::same_file(holdings, out) || crate::emit::same_file(base, out) {
-        return Err("holdings_output_invalid: output must differ from its inputs".into());
-    }
-    let pin = input::checkout(root, &flags["--config"])?;
-    let config = input::admit(root, &pin, owner)?;
-    let verified = crate::verify::catalog(base)?;
-    let refused = |what: &str| -> crate::error::Error {
-        format!("holdings_rebase_refused: {what} differs from the holdings").into()
-    };
-    let (built, normalized) = {
-        let db = open(holdings)?;
-        if meta(&db, "catalog_generation")? != meta(&open(base)?, "generation_id")? {
-            return Err(refused("catalog generation"));
-        }
-        if meta(&db, "compiler_digest")? != compiler_digest() {
-            return Err(refused("compiler digest"));
-        }
-        if meta(&db, "owner_id")? != *owner
-            || meta(&db, "steward_repo")? != pin.repo
-            || meta(&db, "steward_config")? != pin.config
-        {
-            return Err(refused("steward"));
-        }
-        if meta(&db, "input_manifest_sha256")? != input::manifest_digest(&config.pins) {
-            return Err(refused("steward input manifest"));
-        }
-        (
-            meta(&db, "steward_commit")?,
-            meta(&db, "catalog_normalized_sha256")?,
-        )
-    };
-    input::unchanged_since(root, &pin, &config, &built)?;
-    // Generation hashes the build's inputs, not the rows; the normalized digest proves
-    // the base is the compiled one up to its version stamp. One read gives the pin too.
-    let digests = crate::emit::catalog_digests(base)?;
-    if digests.normalized.as_ref() != Some(&normalized) {
-        return Err(refused("catalog content"));
-    }
-    let mut summary = String::new();
-    crate::emit::rewrite_meta(
-        holdings,
-        &[("catalog_sha256", &digests.sha256)],
-        out,
-        |staged| {
-            verify::pair_at(staged, &verified, root, Some(&pin.commit))?;
-            summary = counts(&open(staged)?)?;
-            Ok(())
-        },
-    )?;
-    eprintln!("holdings: rebased, {summary}");
-    Ok(())
-}
-
 /// The build summary's counts, `tables=N columns=N mapped=N unmatched=N`, each a
 /// non-negative integer or a refusal: steward workflows print this line.
 fn counts(db: &Connection) -> Result<String> {
@@ -327,9 +240,7 @@ fn write(
     references::write(&semantic, &declarations)?;
     verify::distinct(&semantic, &base_db, &declarations)?;
     let base_generation = meta(&base_db, "generation_id")?;
-    // One read: the pair pin and, where the layout allows, the rebase's content digest.
-    let base_digests = crate::emit::catalog_digests(base)?;
-    let base_sha = base_digests.sha256;
+    let base_sha = crate::emit::catalog_sha256(base)?;
     drop(semantic);
     let topology: input::Topology =
         reg_readers::config(&input::path(root, &config.inputs.holdings)?)
@@ -399,7 +310,7 @@ fn write(
         };
         Ok(serde_json::to_string(&value)?)
     };
-    let mut metadata = BTreeMap::from([
+    let metadata = BTreeMap::from([
         (
             "schema_version",
             reg_core::HOLDINGS_SCHEMA_VERSION.to_string(),
@@ -438,10 +349,6 @@ fn write(
             config.inputs.extract_config.is_some().to_string(),
         ),
     ]);
-    // Absent where the base's layout is not covered: a rebase then refuses.
-    if let Some(normalized) = base_digests.normalized {
-        metadata.insert("catalog_normalized_sha256", normalized);
-    }
     let tx = db.transaction()?;
     for (key, value) in metadata {
         tx.execute(

@@ -129,7 +129,6 @@ reg-meta serve: HTTP API + /mcp (hosted)
 - `xtask`: repository tooling, not shipped. `cargo xtask gh-issue` is the
   trust gate for issue reads (maintainer or the agent account only); its tests hold the
   repo-policy lints.
-  `scripts/release-build.sh` (step 8a) and `candidate.yml` run `release-base-reuse`.
   The holdings asset's content gate is part of the pair verifier
   (`reg-build/src/holdings/scope.rs`), not here: a steward repository verifies its pair
   with the released `reg-build` alone.
@@ -199,96 +198,18 @@ plugin declares one hosted MCP server at a fixed address, the global catalog
 (`https://regkit.se/mcp`); a project adds its steward's catalog
 (such as `https://data.swecov.se/mcp`) as a second server, `steward-catalog`.
 
-**Catalog candidates.** The catalog is built after the merge that changes it, not at
-release. A main push runs `candidate.yml` when, since the newest release and since the
-nearest candidate on its history, either the builder's inputs changed or the code the
-steward check runs did: the workspace closures of `reg-meta` and `reg-conformance`
-(`cargo xtask release-base-reuse --since`, 8a's diff plus those closures). When only
-the latter changed, 8a carries the existing catalog, so the candidate takes minutes and
-holds that catalog with this commit's binaries. It runs `scripts/release-build.sh` at
-main's own `0.0.0-dev` (`catalog-build.yml`, which release.yml's catalog job also
-runs), with the id compare, diff and release conformance against the newest release. A
-rerun of an older run never cancels a newer one, and a push never cancels a running one:
-the whole run queues behind it, so it decides on a finished steward status; one is pending
-at most, the newest push replacing an older pending one.
-Its artifact `catalog-candidate` (kept 30 days) holds
-the catalog, the Linux `reg-build` and `reg-meta`, the conformance test binary and an
-`identity` file (commit, catalog sha256, generation) under `SHA256SUMS`. A candidate's
-catalog is compressed at `zstd -3`, not a release's `-19`: the file is never published,
-since a release restamps and recompresses it. Each steward
-then checks exactly that artifact, by its id, before any release can carry it: the
-candidate dispatches the steward's `check.yml` (the toolkit's reusable
-`steward-check.yml`, called at `@main`), which re-locks the steward's `next-toolkit`
-branch merged with `main` (else `main`) against the candidate's catalog, builds its
-holdings and runs pair conformance, keeps their output on the runner and publishes
-nothing. The results come back to the public repository only as the commit status
-`steward-checks`, whose target is the candidate's run and whose text names the
-artifact id, catalog sha256 and generation. A main push is skipped when nothing
-`--since` compares changed since the newest release, even if that release's server code
-never passed, or since a candidate that passed. A failed candidate never stands, so a
-toolkit fix can replace it. A release carries the candidate nearest on its commit's
-history (`scripts/find-candidate.sh`, `scripts/fetch-candidate.sh`; `release-base-reuse
---candidate`, then `reg-build restamp` to the release version) when no builder input
-changed since it and its status is green for that very artifact, and refuses a catalog
-that is neither carried from the previous release nor from such a candidate, unless
-dispatched with `steward_override`. It refuses server code too, with the same override,
-since a catalog carried from the previous release reads no status and the nearest
-candidate with an artifact may be older than the code: unless `--since` finds no change
-since the previous release, the candidate nearest on the commit's history must have a
-green status and `--since` must find none since it. A same-repository PR labelled
-`check-stewards` runs the same pipeline on its head, as advice (status
-`steward-checks/pr`): only main's candidates count for a release. A steward change the
-next toolkit needs goes on the steward's `next-toolkit` branch, which the check tests.
-The bump to the release that carries the checked candidate artifact (named in its notes;
-a release that carried that catalog forward counts too, back to the steward's pin; a
-candidate carried under `steward_override` does not) lands it with the new pin, in one
-PR, and any other release's bump leaves it. A candidate for a server change alone, with
-the builder's inputs unchanged since the previous release, is not carried, so a steward
-change its check needs must work with both toolkits and be on the steward's `main` before
-the release. Every release bumps every steward.
-
-**Holdings rebase.** A steward release whose holdings would compile to the same content
-reuses its previous release's holdings instead of rebuilding them (maintainer
-2026-12-18). `reg-build holdings --rebase HOLDINGS --base FILE` (with the build's
-`--steward`, `--steward-repo`, `--config` and `--out`) writes the holdings with only
-`catalog_sha256` rewritten to the new base's, so the exact pair admission (`reg-catalog`
-at boot; `reg-build verify --steward-repo` at the recorded commit) accepts the pair
-unchanged.
-It refuses unless everything the holdings were compiled from is unchanged:
-
-- the base: its `generation_id` (a restamp keeps it), and its normalized digest, which
-  the compile records as `catalog_normalized_sha256`. Generation hashes the build's
-  inputs, not the rows, so only the second proves the new base is the compiled one up
-  to its version stamp. A restamp rewrites only `meta`'s page (`VACUUM INTO` lays out
-  every other page alike), so the digest is SHA-256 over the file's pages with that
-  page replaced by `meta`'s rows, sorted and length-framed, `catalog_version` fixed.
-  One read-only pass (`emit::catalog_digests`) gives it and the exact pin. It is
-  defined only where `meta` is that page: the file is exactly its pages, none free, and
-  `meta` is one index-leaf page whose rows cannot overflow. Otherwise the compile
-  records none and a rebase refuses;
-- the compiler: this `reg-build`'s `compiler_digest` (a hash of everything it compiles
-  from, without the version stamp);
-- the steward: the checkout, admitted as a build admits it (every pin names a present
-  input with its digest), has the recorded repository, config path and input manifest;
-  the recorded commit is an ancestor of `HEAD`, and `git diff` finds no change between
-  the two in the config or any consumed path (contents, names, deletions, modes), none
-  of them reached through a symlink (git compares a link, not what it reaches). A
-  steward build refuses a reader that reads outside its input's declared path (a docs
-  `sources = "../x"`), so those paths are all the build reads.
-
-A directory pin hashes a single file's bytes without its name; the `git diff` covers a
-rename there, and the digest stays as it is, since changing it would move every pin.
-The rebase then runs the pair verifier on its output, reading
-the steward sources at `HEAD`. The recorded `steward_commit` and `generation_id` stay:
-the holdings name the commit they were compiled from, and their content did not move.
-A rebase there and back gives back the input bytes. `steward-build.yml` rebases the
-previous release (digest-checked) when it can and builds on any refusal; pair
-conformance runs on the result either way. Admitting a pair by generation alone, or
-deploying reused holdings beside their old catalog bytes, were the rejected
-alternatives. For a rebase to apply, a restamp must move no steward lock: a lineage
-premise on a base id records its kind and the catalog generation, not the file digest
-(below).
-
+**Release catalog.** The release builds its catalog from the pinned inputs at the
+released commit (`catalog-build.yml`, `scripts/release-build.sh`), with the id compare,
+diff and release conformance against the newest release. Nothing builds the real catalog
+before that run, and no steward checks a toolkit release before it publishes (maintainer
+2026-12-30): a release that a steward cannot take is published, its bump there goes red,
+nothing is published or deployed for that steward, and its site stays on the last good
+release until one side is fixed. Every release dispatches every steward's bump
+(reg_webapp/DESIGN.md, "Steward repositories"), and that release build is the steward
+check. `release.yml -f stop_at_draft=true` shows a fault in the full build without
+publishing. A steward change the next toolkit needs that also works with the pinned one
+goes on the steward's `main` first; one that does not is paired by hand (release skill,
+"A stuck steward bump").
 
 ## The catalog builder
 
@@ -1117,13 +1038,7 @@ release assets are left unchanged.
   builds from the same pins would otherwise differ in bytes.
 - CI builds twice and compares bytes.
 - `catalog_version` is the one value a build takes from its version (`generation_id`
-  does not hash it), so `reg-build restamp FILE --catalog-version V --out FILE` writes
-  the bytes a fresh build at `V` would: it updates that meta row and `VACUUM INTO`s
-  from a copy whose schema cookie is one lower, so the written cookie matches a fresh
-  build's, and checks it. Release step 8a carries the previous release's catalog, or a
-  catalog candidate, forward with it when `cargo xtask release-base-reuse` finds the
-  builder's inputs unchanged since it; published pairs (0.104.1 → 0.104.2, 0.104.2 →
-  0.105.0) restamp to the fresh build's bytes.
+  does not hash it).
 - The period grammar, interval algebra and text folds come from `reg-core`, as
   everything else does ("One implementation per contract").
 
@@ -1475,7 +1390,7 @@ anything derived from all of them lives no longer than its phase.**
   hashing to its address, and with `--previous` the id rules against the previous
   release. `emit` runs it on the staged file before replacing the output, so conformance
   and the release skill call the same authority. `reg-build compare FILE --previous FILE`
-  is the id rules alone, for release step 8b, whose file `build` or `restamp` has just
+  is the id rules alone, for release step 8b, whose file `build` has just
   verified in the same job: it verifies nothing, and says so. Within one process a
   catalog is verified once: `holdings` passes its base on as a value only `verify` can
   make. The schema version is
@@ -2410,7 +2325,9 @@ Do not use programme id ranges or `UNION ALL` of unqualified row ids.
 `reg-build verify <holdings-db> --catalog <catalog-db> --steward-repo <dir>` validates
 the pair, including cross-file references that SQLite cannot enforce as foreign keys. It
 admits the clean steward checkout against the repository, commit, config and input pins
-recorded in the holdings file, then independently re-reads the storage export. Every
+recorded in the holdings file, then independently re-reads the storage export. A steward
+build refuses a reader that reads outside its input's declared path (a docs
+`sources = "../x"`), so the pins cover all the build reads. Every
 exported table and exact physical column must be present at its `ordinal_position`, with
 no extra coordinates; every table must match its source schema and table type, every
 column its storage type, length, precision and scale. Compiler-recorded counts are
@@ -2886,8 +2803,8 @@ Ordinary supplemental curation records its locks with
 digests that the re-lock changed; it adds and drops no pin. The same premise path runs
 during holdings compilation. A referenced base public id records its kind and the
 catalog generation in the ordinary premise; changing the base's content requires
-explicit lock review, and a restamp (another `catalog_version`, the same generation)
-moves no lock. `holding_relation` stores these ordinary `derived_from` links with
+explicit lock review, and a new release with no curation change (another
+`catalog_version`, the same generation) moves no lock. `holding_relation` stores these ordinary `derived_from` links with
 qualified public-id endpoints and local statement provenance. The supplemental subject
 and reference object retain their own database origins, including reverse graph queries.
 Only derivation crosses this boundary; identity/succession relations are not imported as

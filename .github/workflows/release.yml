@@ -3,7 +3,7 @@ name: Release
 # One dispatch makes a release of main's head (release skill; crates/DESIGN.md,
 # "Distribution"):
 #
-#     gh workflow run release.yml --ref main [-f stop_at_draft=true] [-f steward_override=true]
+#     gh workflow run release.yml --ref main [-f stop_at_draft=true]
 #
 # Main is versionless (`crates/reg-meta/Cargo.toml` says 0.0.0-dev). `resolve` takes the
 # dispatched commit, which must be strictly ahead of the newest published release, and
@@ -12,11 +12,12 @@ name: Release
 # `wait-ci` (ci.yml green on the commit), `binaries` (every platform's binaries, the SPA
 # bundle and the release conformance tests, smoke-tested and attested where they are
 # built) and `catalog` (catalog-build.yml: the version lints against the previous release,
-# then steps 8a-8e, scripts/release-build.sh: carry the previous release's catalog or a
-# steward-checked catalog candidate, verify, diff and release conformance against the
-# previous release, compress). `publish` creates the draft at the commit (the tag appears only on
-# publish), uploads every asset with `SHA256SUMS` last, writes the notes, checks the
-# draft's target and full asset set, and publishes. Always: there is no approval step,
+# then steps 8a-8e, scripts/release-build.sh: build the catalog from the pinned inputs,
+# verify, diff and release conformance against the previous release, compress). Nothing
+# builds the catalog before this run, and no steward checks it first. `publish` creates
+# the draft at the commit (the tag appears only on publish), uploads every asset with
+# `SHA256SUMS` last, writes the notes, checks the draft's target and full asset set, and
+# publishes. Always: there is no approval step,
 # the catalog diff is reviewed after publish (release skill). Beside `publish`, `image`
 # builds the server image from the catalog artifact, smoke-tests it and pushes it to the
 # registry (container-build.yml, reusable); nothing deploys it before publication. After
@@ -57,13 +58,6 @@ on:
     inputs:
       stop_at_draft:
         description: Stop once the draft holds every asset; publish nothing.
-        default: false
-        type: boolean
-      steward_override:
-        description: >-
-          Release what no steward check passed: changed server code, or a catalog (built
-          when no candidate fits, or carried with a red check). Needs the maintainer's go
-          (release skill).
         default: false
         type: boolean
 
@@ -341,26 +335,19 @@ jobs:
           # A rerun of a failed leg replaces its own earlier upload.
           overwrite: true
 
-  # Steps 8a-8e at the SHA against the previous release (catalog-build.yml): carry the
-  # previous catalog forward when the builder's inputs are unchanged since it, else the
-  # newest catalog candidate when they are unchanged since that and its steward checks
-  # passed, else refuse, unless `steward_override`, which builds from the pinned inputs.
-  # Server code no steward check passed refuses too, with the same override. Then verify,
-  # diff and release conformance, and compress only when all three pass. The catalog goes
-  # to `publish` and `image` as the workflow artifact `catalog`.
+  # Steps 8a-8e at the SHA against the previous release (catalog-build.yml): build from the
+  # pinned inputs, then verify, diff and release conformance, and compress only when all
+  # three pass. The catalog goes to `publish` and `image` as the workflow artifact
+  # `catalog`.
   catalog:
     needs: resolve
     permissions:
       contents: read
-      actions: read
-      statuses: read
     uses: ./.github/workflows/catalog-build.yml
     with:
-      mode: release
       sha: ${{ needs.resolve.outputs.sha }}
       version: ${{ needs.resolve.outputs.version }}
       prev_tag: ${{ needs.resolve.outputs.prev_tag }}
-      steward_override: ${{ inputs.steward_override }}
     secrets:
       INPUTS_TOKEN: ${{ secrets.INPUTS_TOKEN }}
 
@@ -587,10 +574,10 @@ jobs:
   # Each steward repository named by the variable STEWARD_REPOS (space-separated
   # `owner/repo`) bumps itself: its bump.yml (steward-bump.yml) re-locks, merges on a
   # green pin check and dispatches its release (reg_webapp/DESIGN.md, "Steward
-  # repositories"). Every repository is tried; a failed dispatch turns this job red and
-  # the steward's daily schedule retries it. Nothing needs this job, so a steward never
-  # holds up the toolkit release. The token is a fine-grained PAT on the steward
-  # repositories with Actions write; GITHUB_TOKEN cannot reach another repository.
+  # repositories"). Every repository is tried; a failed dispatch turns this job red (re-run
+  # it). Nothing needs this job, so a steward never holds up the toolkit release. The token
+  # is a fine-grained PAT on the steward repositories with Actions write; GITHUB_TOKEN cannot
+  # reach another repository.
   stewards:
     needs: publish
     if: ${{ !inputs.stop_at_draft }}

@@ -14,9 +14,8 @@
 # `cargo update --offline`, which needs a warm registry cache that not every job has;
 # the jobs' `--locked` builds check the result.
 #
-# A tree already at the version is left as it is (a re-run, a release tag from before
-# main was versionless, or candidate.yml's build at main's own 0.0.0-dev). Exit status:
-# 0 on success, 2 on a refusal.
+# A tree already at the version is left as it is (a re-run, or a release tag from before
+# main was versionless). Exit status: 0 on success, 2 on a refusal.
 # shellcheck disable=SC2016 # the single-quoted strings are awk programs
 set -euo pipefail
 

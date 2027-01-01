@@ -305,7 +305,7 @@ gate's own receipt for the run.
    logical orders and validation against an artifact census (repeated orders
    byte-identical, MCP and HTTP orders the same document) and, on the pair, that every
    id the browse root, search and segments show is held. Release step 8d runs them on
-   every candidate and release catalog, and each steward repository's `steward-build.yml`
+   every release catalog, and each steward repository's `steward-build.yml`
    against its pair; there is no separate docs asset. Pinned historical baseline
    acceptance, exhaustive representative resolution, performance and rendered checks
    remain separate maintainer work.
