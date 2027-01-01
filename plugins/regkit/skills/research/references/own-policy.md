@@ -22,7 +22,8 @@ format"). It must name the shipped schema and its version, or the gate refuses i
 - on a runner server, name it in `[gate]` in `runner.toml`; the server's admin puts the same
   file on the server and names its path in the server config.
 
-The receipt records the policy's name, version and SHA-256, so whoever imports an export sees
+The SHA-256 is of the file with CRLF read as LF, which `sha256sum` gives for a file with LF
+line endings. The receipt records the policy's name, version and SHA-256, so whoever imports an export sees
 which one ran. Before changing one of these, know what it does:
 
 - **`statistic_significant_digits`** applies to every statistic. Raising it for a large

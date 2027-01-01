@@ -21,6 +21,26 @@ pub fn sha256_hex(bytes: impl AsRef<[u8]>) -> String {
     hex(&Sha256::digest(bytes))
 }
 
+/// `bytes` with each CRLF pair read as LF; a lone CR stays.
+#[must_use]
+pub fn crlf_as_lf(bytes: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(bytes.len());
+    for (i, &b) in bytes.iter().enumerate() {
+        if !(b == b'\r' && bytes.get(i + 1) == Some(&b'\n')) {
+            out.push(b);
+        }
+    }
+    out
+}
+
+/// [`sha256_hex`] of [`crlf_as_lf`]: the hash of a text file that a pin or a receipt
+/// names whatever line endings an upload or an editor left it with. MONA's `run.R`
+/// hashes its pins the same way.
+#[must_use]
+pub fn sha256_lf_hex(bytes: &[u8]) -> String {
+    sha256_hex(crlf_as_lf(bytes))
+}
+
 /// [`sha256_hex`] of everything `reader` yields, and its length in bytes, read in 1 MiB
 /// blocks.
 ///

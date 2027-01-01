@@ -2788,10 +2788,10 @@ run_describe <- function() {
     gate_cfg <- read_runner_gate("runner.toml")
     schema_path <- file.path("src", paste0(gate_cfg$schema$name, ".schema.json"))
     policy_path <- file.path("src", paste0(gate_cfg$policy$name, ".policy.json"))
-    if (!file.exists(schema_path) || file_hash_raw(schema_path) != gate_cfg$schema$sha256) {
+    if (!file.exists(schema_path) || file_hash_lf(schema_path) != gate_cfg$schema$sha256) {
       stop(schema_path, " does not match runner.toml [gate] schema sha256")
     }
-    if (!file.exists(policy_path) || file_hash_raw(policy_path) != gate_cfg$policy$sha256) {
+    if (!file.exists(policy_path) || file_hash_lf(policy_path) != gate_cfg$policy$sha256) {
       stop(policy_path, " does not match runner.toml [gate] policy sha256")
     }
     source(file.path("src", "cell_key.R"))

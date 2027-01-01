@@ -447,3 +447,31 @@ fn the_review_page_pages_a_long_table_flagged_rows_first() {
     assert!(second.contains("Rows 201–250 of 250"), "{second}");
     assert_eq!(years(&second), (1999..2049).collect::<Vec<_>>());
 }
+
+/// Server gate files with CRLF line endings, as an editor or a copy may leave them,
+/// are the files the project's LF pins name: the run is gated, sealed and reviewable.
+/// Fails if the pin check, the run's gate record, the seal or the review hashes the
+/// bytes as read.
+#[test]
+fn crlf_server_files_are_the_pinned_ones() {
+    let server = Server::start();
+    // Project q's paths, read at each run.
+    for (file, bytes) in [
+        ("other-schema.json", &gate().schema.bytes),
+        ("policy.json", &gate().policy.bytes),
+    ] {
+        let text = String::from_utf8(bytes.clone()).unwrap();
+        fs::write(
+            server.root.join("files").join(file),
+            text.replace('\n', "\r\n"),
+        )
+        .unwrap();
+    }
+    let dir = pushed(&server, &Job::default());
+    server.push_to(&dir, "q", "main");
+    let id = server.submit("q", "main").1["id"].as_u64().unwrap();
+    assert_eq!(server.settle(id).last().unwrap(), "awaiting_review");
+    let auth = format!("Authorization: Bearer {}", server.token);
+    let (code, page) = server.request("GET", &format!("/runs/{id}/review"), &[&auth], "");
+    assert_eq!(code, 200, "{page}");
+}

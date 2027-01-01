@@ -8,7 +8,7 @@ never edit it, wrap it or paste it into project code. The R file imitates the Ru
 `reg-export-gate` binary a runner server and `reg-run local` run), which is the reference
 and can be ahead of it.
 
-**Pinned versions: export gate 0.17.0 (`export_gate.R`, which MONA runs), cell key
+**Pinned versions: export gate 0.18.0 (`export_gate.R`, which MONA runs), cell key
 0.8.0.** The files ship with this plugin, in the `project-setup` skill's `pinned/` folder,
 and a project copies them from there, byte for byte: never from the network. Their versions
 are the plugin's, independent of the catalog release a project orders from
@@ -18,9 +18,13 @@ arrives with a plugin update and is a deliberate re-pin ("What changed"), never 
 silently. A runner server and `reg-run local` run the `reg-export-gate` binary at the latest
 release instead, whose version can be newer than the R file's.
 
+Each SHA-256 here, in `PINS`, in `[gate]` and of the schema and policy in `receipt.json`
+is of the file with CRLF line endings read as LF (`sha256sum` gives it for a file with LF
+line endings), so an upload or an editor that rewrites line endings changes none of them.
+
 | File                           | SHA-256                                                            |
 | ------------------------------ | ------------------------------------------------------------------ |
-| `export_gate.R` (0.17.0)       | `b9f4bf3e9cd809d8640efcc8044c23c164e48b75f8aad1c63c42ccc4845430e6` |
+| `export_gate.R` (0.18.0)       | `ea831fc7ed012913b56f261b2b7047099c3b3ef96903ab198a4a68ab75fd9fc7` |
 | `aggregates.schema.json` (6)   | `d5db5b13dc0b76f91a22c10e477c21acb348c5766d7482651a6c76c67855ac3a` |
 | `aggregates-min10.policy.json` (8) | `a206f43141f91c4297ac7312496daf00992fecc5c88522a35fcb75b82019f299` |
 | `cell_key.R` (0.8.0)           | `fd376f6610a3722489b76e8c0f8cf746de763ed4e72058b2ac0c2ca9ff957d54` |
@@ -325,6 +329,17 @@ Each version of the gate or the template that a project on toolkit 0.119.0 or la
 re-pins to, newest first: which files to replace unchanged, what changes in the project's
 own code, and what the first review after it shows. Copy replaced files from the
 `project-setup` skill's `pinned/` and `template/`, never by hand.
+
+### After 0.126.0: export gate 0.18.0
+
+- **Replace unchanged:** on MONA `export_gate.R` and `run.R` for its `PINS`; on a runner
+  server `reg-run update <server>`. The schema, the policy and `[gate]` in `runner.toml`
+  do not change.
+- **In the project's code:** nothing, unless a pin holds the hash of a file with CRLF line
+  endings: pin its hash with CRLF read as LF ([UPGRADING.md](../../../UPGRADING.md),
+  "After 0.126.0: export gate 0.18.0").
+- **What changed:** the receipt names the schema and policy by their hash with CRLF read
+  as LF, so after an upload to MONA that rewrote line endings it still matches `PINS`.
 
 ### After 0.125.0: export gate 0.17.0
 

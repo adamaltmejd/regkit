@@ -52,17 +52,6 @@ fn walk(root: &Path, rel: &str, out: &mut Vec<(String, Vec<u8>)>) -> std::io::Re
     Ok(())
 }
 
-/// `bytes` with each CRLF pair read as LF; a lone CR stays.
-pub(crate) fn crlf_as_lf(bytes: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(bytes.len());
-    for (i, &b) in bytes.iter().enumerate() {
-        if !(b == b'\r' && bytes.get(i + 1) == Some(&b'\n')) {
-            out.push(b);
-        }
-    }
-    out
-}
-
 /// The tree hash of `paths` (files or folders, relative to `root`): the
 /// SHA-256 of a manifest with one line `<SHA-256 of the file>  <path>\n` per
 /// regular file under them, by its relative path with `/` separators, sorted
@@ -115,7 +104,7 @@ pub fn source_hash(root: &Path, paths: &[&str]) -> std::io::Result<String> {
         if rel.contains('\n') {
             return Err(invalid("a path holding a newline"));
         }
-        manifest.push_str(&reg_base::sha256_hex(crlf_as_lf(bytes)));
+        manifest.push_str(&reg_base::sha256_lf_hex(bytes));
         manifest.push_str("  ");
         manifest.push_str(rel);
         manifest.push('\n');
