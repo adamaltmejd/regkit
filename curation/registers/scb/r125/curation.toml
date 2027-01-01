@@ -1,12 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "situationen-pa-arbetsmarknaden-for-personer-med-funktionsnedsattning: Aux_Fodland where key = 'v6442' and type = 'decimal' and release = 'r19751'"
-fields = { type = "integer" }
-evidence = "value set: 4 integer codes"
-
-[[statement]]
-kind = "set"
 subject = "situationen-pa-arbetsmarknaden-for-personer-med-funktionsnedsattning: hsarblan"
 fields = { "classification" = "class/lkf/lkf2024" }
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2024.toml:27\n\nLegacy exact value-set label: 2024-01-01 /Län, kommuner och församlingar"

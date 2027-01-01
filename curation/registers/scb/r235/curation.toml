@@ -35,30 +35,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/vaxtskyddsmedel.to
 
 [[statement]]
 kind = "set"
-subject = "vaxtskyddsmedelsundersokningen: Fanggroda where key = 'v42778' and type = 'decimal' and release = 'r18479'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "vaxtskyddsmedelsundersokningen: Trada where key = 'v42778' and type = 'decimal' and release = 'r18479'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "vaxtskyddsmedelsundersokningen: Vallbrott where key = 'v42778' and type = 'decimal' and release = 'r18479'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "vaxtskyddsmedelsundersokningen: HarAnvantGlyfosat where key = 'v5256' and type = 'decimal' and release = 'r18479'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
 subject = "vaxtskyddsmedelsundersokningen: lan @2021"
 fields = { "classification" = "class/lkf/lkf2021" }
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
