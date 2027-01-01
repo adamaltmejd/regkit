@@ -1,17 +1,5 @@
 [[statement]]
 kind = "set"
-subject = "labour-cost-survey: Urvkod where key = 'v14720' and type = 'decimal' and release = 'r3486'"
-fields = { type = "integer" }
-evidence = "value set: 5 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "labour-cost-survey: Urvkod where key = 'v14720' and type = 'decimal' and release = 'r550'"
-fields = { type = "integer" }
-evidence = "value set: 5 integer codes"
-
-[[statement]]
-kind = "set"
 subject = "var:heltidsanstallda"
 fields = { "sets" = ["antal-anstallda"] }
 evidence = "Koden är opak; etiketten och definitionen avser heltidsanställda.\ncatalog:occurrence:334602\ncatalog:variable_text:36063:13879:14245"

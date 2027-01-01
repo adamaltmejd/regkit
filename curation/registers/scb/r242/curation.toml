@@ -42,36 +42,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/allmanna-val-valde
 
 [[statement]]
 kind = "set"
-subject = "valdeltagande: arbstatus where key = 'v15298' and type = 'decimal' and release = 'r3440'"
-fields = { type = "integer" }
-evidence = "value set: 5 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: fgang where key = 'v7911' and type = 'decimal' and release = 'r13414'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: fgangeu where key = 'v21876' and type = 'decimal' and release = 'r13414'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: CSFVI_kvintil where key = 'v7916' and type = 'decimal' and release = 'r13414'"
-fields = { type = "integer" }
-evidence = "value set: 6 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: CSFVI_kvintil where key = 'v7916' and type = 'decimal' and release = 'r18912'"
-fields = { type = "integer" }
-evidence = "value set: 6 integer codes"
-
-[[statement]]
-kind = "set"
 subject = "var:svarande-i-aku"
 fields = { "sets" = ["svarande-i-aku"] }
 evidence = "Källförkortningen är opak; variabeln avser svarandestatus i AKU.\ncatalog:variable_text:2809:16071:16436"

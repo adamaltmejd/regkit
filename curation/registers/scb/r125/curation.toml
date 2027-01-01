@@ -1,11 +1,5 @@
 [[statement]]
 kind = "set"
-subject = "situationen-pa-arbetsmarknaden-for-personer-med-funktionsnedsattning: Aux_Fodland where key = 'v6442' and type = 'decimal' and release = 'r19751'"
-fields = { type = "integer" }
-evidence = "value set: 4 integer codes"
-
-[[statement]]
-kind = "set"
 subject = "var:alder"
 fields = { "sets" = [] }
 evidence = "Ålder är en demografisk uppgift.\ncatalog:variable_text:21466:19358:20089"

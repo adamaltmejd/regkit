@@ -35,42 +35,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/ep-val-deltagande.
 
 [[statement]]
 kind = "set"
-subject = "valdeltagande: fgangrkl where key = 'v7911' and type = 'decimal' and release = 'r14844'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: fgangrkl where key = 'v7911' and type = 'decimal' and release = 'r19911'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: fgangeu where key = 'v21876' and type = 'decimal' and release = 'r14844'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: fgangeu where key = 'v21876' and type = 'decimal' and release = 'r19911'"
-fields = { type = "integer" }
-evidence = "value set: 2 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: CSFVI_kvintil where key = 'v7916' and type = 'decimal' and release = 'r14844'"
-fields = { type = "integer" }
-evidence = "value set: 6 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "valdeltagande: CSFVI_kvintil where key = 'v7916' and type = 'decimal' and release = 'r19911'"
-fields = { type = "integer" }
-evidence = "value set: 6 integer codes"
-
-[[statement]]
-kind = "set"
 subject = "var:akumed"
 fields = { "sets" = [] }
 evidence = "Svarande och bortfall i AKU är undersökningsmetodik.\ncatalog:valueset:888\ncatalog:variable_text:7717:16071:16436"
