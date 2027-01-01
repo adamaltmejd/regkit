@@ -130,5 +130,6 @@ checks the approval covers it. A source entered by hand is added by hand. The pr
 
 The template is verified locally, under `Rscript` and `R CMD BATCH`. A first real batch
 is a trial of: how the batch runner starts `run.R` and from which folder; whether the
-web upload changes line endings (file hashes ignore carriage returns); creating and
-locking the key file on the network share; installing packages from MONA's mirror.
+web upload changes line endings (the pins, the source id and the receipt's schema and
+policy hashes read CRLF as LF); creating and locking the key file on the network share;
+installing packages from MONA's mirror.
