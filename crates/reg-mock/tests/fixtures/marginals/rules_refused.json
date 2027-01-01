@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": "@mock_rules_version",
   "sources": {
     "keys": {
       "rows_per_unit": { "mean": 1, "reason": "yearly snapshot" },

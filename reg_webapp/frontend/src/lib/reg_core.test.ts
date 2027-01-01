@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import intervalGolden from "../../../../crates/reg-core/tests/interval/golden.json";
 // Source-period wire shaping is owned by reg-core's project corpus.
 import sourcePeriodCorpus from "../../../../crates/reg-core/tests/project/source_period.jsonl?raw";
+// The corpus names the current version by token (`tests/common/versions.rs`).
+import versions from "../../../../crates/reg-core/tests/versions.json";
 import {
   checkProject,
   type Interval,
@@ -61,7 +63,9 @@ describe("checkProject (reg-core-wasm)", () => {
     for (const input of cases) {
       const dir = input.slice(0, -"/input.json".length);
       const expected = EXPECTED[`${dir}/expected_ValidationResult.json`];
-      const result = checkProject(INPUTS[input]);
+      const result = checkProject(
+        INPUTS[input].replaceAll("@project_schema", versions.project_schema),
+      );
       const name = dir.slice(CORPUS.length + 1);
       expect([name, keys(result.issues)]).toEqual([
         name,

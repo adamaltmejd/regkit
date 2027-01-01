@@ -1,7 +1,7 @@
 {
   "data": {
     "project": {
-      "project_hash": "c156d9db2289ff34aa8f6f057610c0a488ee80012c764366e7d0077f758f07b4"
+      "project_hash": "@project_hash:fetched_project.json"
     },
     "entries": [
       {
@@ -62,7 +62,7 @@
     ]
   },
   "meta": {
-    "api_version": "12.0.0",
+    "api_version": "@api_version",
     "generation": "f8d2f8e6b7ac51882b119157d6a21d21296c674284a86811654a2cb9429d9a5c"
   }
 }

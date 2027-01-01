@@ -3,14 +3,14 @@
 //! person across its years pass 50. A regression that drops the estimate lets a
 //! 10 000-person run write hundreds of MB unannounced.
 
-use std::path::Path;
+mod common;
 
 use reg_mock::generate;
 use reg_mock::size::row_warnings;
 use reg_mock::spec::Spec;
 
 fn spec(rows_per_unit: f64) -> Spec {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/every_type.spec.json");
+    let fixture = common::fixtures().join("every_type.spec.json");
     let mut spec: Spec =
         serde_json::from_slice(&std::fs::read(fixture).expect("fixture")).expect("a spec");
     // Thirty years of the persons file, as a table with no year column delivers.

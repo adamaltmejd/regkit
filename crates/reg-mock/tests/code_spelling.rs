@@ -6,6 +6,8 @@
 //! for each year file fails here. Oracle: the fixture's `code_spelling` answers and
 //! `DESIGN.md`.
 
+mod common;
+
 use std::path::Path;
 use std::process::{Command, Output};
 
@@ -13,7 +15,7 @@ use reg_mock::spec::Spec;
 use serde_json::{Value, json};
 
 fn compile(rules: &str, out: &Path) -> Output {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/code_spelling");
+    let fixture = common::fixtures().join("code_spelling");
     Command::new(env!("CARGO_BIN_EXE_reg-mock"))
         .arg("compile")
         .arg("--project")
@@ -72,7 +74,7 @@ fn an_undotted_column_takes_only_undotted_codes() {
 /// own code list lacks it: the file is drawn with the entry, not left without rows.
 #[test]
 fn a_code_passed_on_unchecked_is_drawn_on_a_column_with_a_list() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/code_spelling");
+    let fixture = common::fixtures().join("code_spelling");
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-passed-on");
     let _ = std::fs::remove_dir_all(&dir);
     let read = |path: &str| -> Value {

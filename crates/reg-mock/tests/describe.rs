@@ -9,6 +9,8 @@
 //! gated export or review copies, or drops discrete quantiles / `discrete_outcome` flags.
 //! Also fails if a column named like a löpnummer but flagged nowhere gets statistics.
 
+mod common;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
@@ -32,9 +34,7 @@ fn repo_root() -> PathBuf {
 }
 
 fn fixture(rel: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/describe")
-        .join(rel)
+    common::fixtures().join("describe").join(rel)
 }
 
 fn run_describe(project: &Path, answers: &Path, out: &Path, figures: &[&str]) -> Output {

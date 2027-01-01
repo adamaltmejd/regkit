@@ -1,9 +1,9 @@
 {
-  "project": { "schema_version": "11.0.0", "regkit_version": "0.125.0", "catalog": "global", "extract_format": "parquet", "name": "stub", "sources": [ { "name": "lisa", "table": "scb/lisa/individer", "period": 2018, "bindings": [ { "variable": "scb/lisa/sun2000inr" }, { "variable": "scb/lisa/kod", "filter": { "prefixes": ["F321"] } } ] } ] },
+  "project": { "schema_version": "@project_schema", "regkit_version": "0.125.0", "catalog": "global", "extract_format": "parquet", "name": "stub", "sources": [ { "name": "lisa", "table": "scb/lisa/individer", "period": 2018, "bindings": [ { "variable": "scb/lisa/sun2000inr" }, { "variable": "scb/lisa/kod", "filter": { "prefixes": ["F321"] } } ] } ] },
   "calls": [
     {
       "tool": "order",
-      "arguments": { "operation": "order", "project": { "schema_version": "11.0.0", "regkit_version": "0.125.0", "catalog": "global", "extract_format": "parquet", "name": "stub", "sources": [ { "name": "lisa", "table": "scb/lisa/individer", "period": 2018, "bindings": [ { "variable": "scb/lisa/sun2000inr" }, { "variable": "scb/lisa/kod", "filter": { "prefixes": ["F321"] } } ] } ] } },
+      "arguments": { "operation": "order", "project": { "schema_version": "@project_schema", "regkit_version": "0.125.0", "catalog": "global", "extract_format": "parquet", "name": "stub", "sources": [ { "name": "lisa", "table": "scb/lisa/individer", "period": 2018, "bindings": [ { "variable": "scb/lisa/sun2000inr" }, { "variable": "scb/lisa/kod", "filter": { "prefixes": ["F321"] } } ] } ] } },
       "saved_as": "order.json",
       "document": {
         "data": {
@@ -24,7 +24,7 @@
               "columns": [ { "variable": "scb/lisa/personnr", "spelling": "PersonNr" } ] }
           ]
         },
-        "meta": { "api_version": "12.0.0", "generation": "g1" }
+        "meta": { "api_version": "@api_version", "generation": "g1" }
       }
     },
     {
@@ -48,7 +48,7 @@
           ],
           "next_cursor": null
         },
-        "meta": { "api_version": "12.0.0", "generation": "g1" }
+        "meta": { "api_version": "@api_version", "generation": "g1" }
       }
     },
     {
@@ -63,7 +63,7 @@
           ],
           "next_cursor": null
         },
-        "meta": { "api_version": "12.0.0", "generation": "g1" }
+        "meta": { "api_version": "@api_version", "generation": "g1" }
       }
     },
     {
@@ -76,7 +76,7 @@
           "value_set": { "hash": "v1", "n_items": 2 },
           "next_cursor": "c1"
         },
-        "meta": { "api_version": "12.0.0", "generation": "g1" }
+        "meta": { "api_version": "@api_version", "generation": "g1" }
       }
     },
     {
@@ -89,7 +89,7 @@
           "value_set": { "hash": "v1", "n_items": 2 },
           "next_cursor": null
         },
-        "meta": { "api_version": "12.0.0", "generation": "g1" }
+        "meta": { "api_version": "@api_version", "generation": "g1" }
       }
     },
     {
@@ -100,7 +100,7 @@
           "classification": "class/icd/icd-10-se",
           "groups": [ { "parent": "F32", "codes": ["F32.1"] } ]
         },
-        "meta": { "api_version": "12.0.0", "generation": "g1" }
+        "meta": { "api_version": "@api_version", "generation": "g1" }
       }
     }
   ]

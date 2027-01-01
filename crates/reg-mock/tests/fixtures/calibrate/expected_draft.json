@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": "@mock_rules_version",
   "sources": {
     "pers": {
       "population": {},

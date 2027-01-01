@@ -35,7 +35,7 @@
     "next_cursor": null
   },
   "meta": {
-    "api_version": "12.0.0",
+    "api_version": "@api_version",
     "generation": "f8d2f8e6b7ac51882b119157d6a21d21296c674284a86811654a2cb9429d9a5c"
   }
 }

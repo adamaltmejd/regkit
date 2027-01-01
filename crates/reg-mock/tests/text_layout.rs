@@ -10,6 +10,8 @@
 //! date columns as ISO instead of `yyyymmdd`, or alters datetime columns away from ISO
 //! fails here.
 
+mod common;
+
 use std::path::Path;
 use std::process::Command;
 
@@ -17,7 +19,7 @@ use serde_json::Value;
 
 #[test]
 fn text_layout_writes_expected_bytes() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/text_layout");
+    let fixture = common::fixtures().join("text_layout");
     let out_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-text-layout");
     let _ = std::fs::remove_dir_all(&out_dir);
 

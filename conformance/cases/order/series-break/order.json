@@ -1,7 +1,7 @@
 {
   "catalog": {
     "catalog_version": "dev",
-    "schema_version": "26"
+    "schema_version": "@catalog_schema"
   },
   "clips": [],
   "entries": [
@@ -144,7 +144,7 @@
   "project": {
     "name": "Order case",
     "regkit_version": "0.64.0",
-    "schema_version": "11.0.0"
+    "schema_version": "@project_schema"
   },
   "school_year_tables": [],
   "row_keys": []

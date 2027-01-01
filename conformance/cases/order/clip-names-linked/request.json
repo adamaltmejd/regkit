@@ -2,7 +2,7 @@
   "note": "In `byt`, column `Ers` is `ers` for 2018-2019 and `ers-2` in 2020 (the same delivered column); `status` continues `ers` by an undated `continues` edge; `annan` is delivered in 2020 too but is not linked. `status` is delivered in 2017 too. Ordering `ers` over 2017..2020 clips 2017 and 2020 in one `period_clipped` with no `period`, which names the two linked variables, each with the days it has there, in prose and in `related_fqids` (#2616), not `Annan` (#2603). Fails if the years give a finding each, if a linked variable goes unnamed or gets the other's days, or if the unlinked one is named. Oracle: the fixture's JSONL and crates/DESIGN.md (order findings, #2603).",
   "fixture": "orders",
   "project": {
-    "schema_version": "11.0.0",
+    "schema_version": "@project_schema",
     "regkit_version": "0.92.0",
     "catalog": "global",
     "name": "Order case",

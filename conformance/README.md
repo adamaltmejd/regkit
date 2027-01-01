@@ -62,6 +62,22 @@ earlier) and requires no repeats and exactly the `equals` set.
   | materialize       | The MONA order file over HTTP                                     |
   | fixtures          | Readable sources, not independently executed cases                |
 
+## Version tokens
+
+A case names a current version by token, and the harness fills it in from
+`crates/reg-core/tests/versions.json` as it reads the file: `@project_schema` and
+`@catalog_schema` inside a string, `"@manifest_version"` for the whole number. A bump
+edits that hand-written table, never derived from the code, so a case still fails when
+the server's version and the table differ. A file that pins a version or its refusal
+holds the literal (`api/meta-keys`, `api/admission-*`,
+`api/validate-unsupported-schema-version`), and so do the two projects the browser
+journeys load as they stand (`fixtures/webapp-dev/project_data.json`,
+`holdings/order-key-requirements.json`). `reg-mock`'s fixtures (which add
+`@api_version`, `"@mock_rules_version"` and `"@mock_spec_version"`), `reg-core`'s
+structural corpus and the MONA runner's tests use the same table. A saved `reg-mock`
+answer also carries its project's hash, which a bump changes, as
+`"@project_hash:<project file, from the answer's folder>"`.
+
 ## Out-of-process runner
 
 The HTTP surfaces run over a real socket. The harness starts one server per artifact

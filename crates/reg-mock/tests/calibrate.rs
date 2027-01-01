@@ -10,6 +10,8 @@
 //! no gated `describe` export is read, or if the draft can be written over the rules or
 //! away from them.
 
+mod common;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -20,31 +22,12 @@ use parquet::arrow::ArrowWriter;
 use serde_json::{Value, json};
 
 fn fixture(rel: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/calibrate")
-        .join(rel)
+    common::fixtures().join("calibrate").join(rel)
 }
 
 fn read(path: &Path) -> Value {
     serde_json::from_slice(&fs::read(path).unwrap_or_else(|e| panic!("{}: {e}", path.display())))
         .expect("valid JSON")
-}
-
-/// The fixture's answers, with the hash of its project.
-fn write_answers(dir: &Path) {
-    let project = reg_core::project::check(&read(&fixture("project.json"))).expect("a project");
-    let hash = reg_core::project::project_hash(&project);
-    for rel in [
-        "order.json",
-        "segments/vard-0001.json",
-        "values/civil-0001.json",
-        "values/ssyk-0001.json",
-    ] {
-        let text = fs::read_to_string(fixture("answers").join(rel)).expect("an answer");
-        let path = dir.join(rel);
-        fs::create_dir_all(path.parent().expect("a folder")).expect("mkdir");
-        fs::write(path, text.replace("PROJECT_HASH", &hash)).expect("write");
-    }
 }
 
 fn write_parquet(path: &Path, columns: Vec<(&str, ArrayRef)>) {
@@ -127,7 +110,6 @@ impl Case {
     fn new(name: &str) -> Self {
         let tmp = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
         let _ = fs::remove_dir_all(&tmp);
-        write_answers(&tmp.join("answers"));
         let package = tmp.join("2026-01-02-describe");
         write_package(&package, &read(&fixture("package.json")));
         let rules = tmp.join("mock_rules.json");
@@ -141,7 +123,7 @@ impl Case {
 
     fn calibrate(&self, out: &Path, persons: Option<&str>) -> Output {
         let project = fixture("project.json");
-        let answers = self.tmp.join("answers");
+        let answers = fixture("answers");
         let mut flags = vec![
             "calibrate",
             "--project",
@@ -203,7 +185,7 @@ fn a_package_calibrates_to_the_expected_draft() {
         &[
             &fixture("project.json"),
             &draft,
-            &case.tmp.join("answers"),
+            &fixture("answers"),
             &case.tmp.join("spec.json"),
         ],
     ));

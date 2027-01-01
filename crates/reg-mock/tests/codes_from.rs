@@ -12,6 +12,8 @@
 //! with no encoding left unwarned, or a warning on a column whose codes, encoding or date
 //! quantiles the user has stated.
 
+mod common;
+
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -93,7 +95,7 @@ fn stage_refused_rules(fixture: &Path, out_dir: &Path) -> PathBuf {
 
 #[test]
 fn codes_from_compiles_allowed_lookup_and_refuses_violations() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/codes_from");
+    let fixture = common::fixtures().join("codes_from");
     let out_dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-codes-from");
     let _ = std::fs::remove_dir_all(&out_dir);
     std::fs::create_dir_all(&out_dir).expect("tmp dir");

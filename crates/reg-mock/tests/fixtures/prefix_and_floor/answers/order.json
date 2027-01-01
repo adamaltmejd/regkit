@@ -1,6 +1,6 @@
 {
   "data": {
-    "project": { "project_hash": "261725fc56e076edc2ff41ed21c49d72b141da85e269d62102d39b694272025f" },
+    "project": { "project_hash": "@project_hash:../project_data.json" },
     "entries": [
       {
         "source": "par",
@@ -41,5 +41,5 @@
       }
     ]
   },
-  "meta": { "api_version": "12.0.0", "generation": "g1" }
+  "meta": { "api_version": "@api_version", "generation": "g1" }
 }

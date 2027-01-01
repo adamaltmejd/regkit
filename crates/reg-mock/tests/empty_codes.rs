@@ -7,6 +7,8 @@
 //! value, lets a list of them alone block the column, writes a category or an oversized
 //! number as missing, or reports one column per run fails here.
 
+mod common;
+
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::{Command, Output};
@@ -38,7 +40,7 @@ fn compile(fixture: &Path, project: &str, dir: &Path) -> Output {
             "school_year_tables": [],
             "row_keys": []
         },
-        "meta": { "api_version": "12.0.0", "generation": "g1" }
+        "meta": { "api_version": common::versions::stamp("@api_version"), "generation": "g1" }
     });
     std::fs::write(dir.join("answers/order.json"), order.to_string()).expect("order");
     reg_mock(&[
@@ -56,7 +58,7 @@ fn compile(fixture: &Path, project: &str, dir: &Path) -> Output {
 
 #[test]
 fn empty_cell_codes_are_missing_and_other_codes_are_refused() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/empty_codes");
+    let fixture = common::fixtures().join("empty_codes");
     let expected = read(&fixture.join("expected.json"));
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("reg-mock-empty-codes");
     let _ = std::fs::remove_dir_all(&dir);
