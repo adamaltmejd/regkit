@@ -468,10 +468,13 @@ holder's, `PeOrgNr`), `workplace` (CFAR, a FAD workplace), `activity-unit`
 `dwelling` or `assessment-unit` (taxeringsenhet). It is a fact of the variable, stated on
 `var:<id>` by curation only (`set identifies`), and unstated wherever the sources leave it
 open: a name alone does not settle it (`lopnr` numbers a person on the FK registers,
-`lopnummer` a surveyed object on others). The list is closed, with no catch-all: cases and
-care contacts, vehicles, shipments, map objects, securities, buildings and addresses,
-enterprise units and survey record or respondent numbers stay unstated. A number whose
-definition says it numbers an individual is `person`, though a survey assigned it.
+`lopnummer` a surveyed object on others). The exception is a column the provider's export
+does not document whose delivered name is SCB's own name for one kind of number
+(`personnr`, `PersonNr`, `CfarLopNr`): there the name states it. The list is closed, with
+no catch-all: cases and care contacts, vehicles, shipments, map objects, securities,
+buildings and addresses, enterprise units and survey record or respondent numbers stay
+unstated. A number whose definition says it numbers an individual is `person`, though a
+survey assigned it.
 
 A table's `unit` (`show`) is what a project source of it is about, `person` or `firm`,
 served where every identifier in its `row_keys` identifies that one and absent otherwise,
