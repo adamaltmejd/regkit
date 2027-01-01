@@ -3,3 +3,9 @@ kind = "set"
 subject = "imp: var:lopnr"
 fields.row_key = true
 evidence = "Synthetic fixture: the column identifies the table's row."
+
+[[statement]]
+kind = "set"
+subject = "var:lopnr"
+fields.identifies = "person"
+evidence = "Synthetic fixture: what the identifier column numbers."

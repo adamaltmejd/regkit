@@ -1424,3 +1424,15 @@ kind = "set"
 subject = "var:namn-juridiska-enheten"
 fields.identifier = true
 evidence = "Identifier: Namn, juridiska enheten names a firm or other organisation (legal unit, employer, owner or respondent); a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Den juridiska enhetens officiella namn.\""
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

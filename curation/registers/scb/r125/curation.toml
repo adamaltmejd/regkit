@@ -888,3 +888,9 @@ kind = "set"
 subject = "var:sarskilt-utsedd-person-som-stottar-pa-arbetsplatsen"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Says whether the person's disability creates a need for a designated support person: asks \"Medför din funktionsnedsättning att du har behov av något av följande\", asked only of persons with a disability. SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:uenr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'UENR'. Definition: 'UENR - individuella id-nr'"

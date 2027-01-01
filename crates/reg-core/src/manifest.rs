@@ -318,6 +318,65 @@ impl CodeSpelling {
     }
 }
 
+/// What an identifier variable identifies, where curation states it (crates/DESIGN.md,
+/// "What an identifier identifies"). Absent means unstated.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "kebab-case")]
+pub enum Identifies {
+    Person,
+    Firm,
+    /// A person or an organisation, as the number's holder is (`PeOrgNr`).
+    PersonOrOrganisation,
+    /// A local unit of employment (CFAR, a FAD workplace).
+    Workplace,
+    /// A kind-of-activity unit (verksamhetsenhet), local ones included.
+    ActivityUnit,
+    HouseholdOrFamily,
+    School,
+    Property,
+    Dwelling,
+    /// A tax assessment unit (taxeringsenhet).
+    AssessmentUnit,
+}
+
+impl Identifies {
+    const ALL: [Self; 10] = [
+        Self::Person,
+        Self::Firm,
+        Self::PersonOrOrganisation,
+        Self::Workplace,
+        Self::ActivityUnit,
+        Self::HouseholdOrFamily,
+        Self::School,
+        Self::Property,
+        Self::Dwelling,
+        Self::AssessmentUnit,
+    ];
+
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Person => "person",
+            Self::Firm => "firm",
+            Self::PersonOrOrganisation => "person-or-organisation",
+            Self::Workplace => "workplace",
+            Self::ActivityUnit => "activity-unit",
+            Self::HouseholdOrFamily => "household-or-family",
+            Self::School => "school",
+            Self::Property => "property",
+            Self::Dwelling => "dwelling",
+            Self::AssessmentUnit => "assessment-unit",
+        }
+    }
+
+    /// The value the artifact's `identifies` column holds.
+    #[must_use]
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|value| value.as_str() == s)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "lowercase")]

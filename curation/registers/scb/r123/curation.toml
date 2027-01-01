@@ -16438,3 +16438,9 @@ kind = "set"
 subject = "arbetsmiljoundersokningen: husni2002_5"
 fields = { "classification" = "class/sni/sni2002" }
 evidence = "Column HuSNI2002_5, labelled \"näringsgren SNI2002 (femsifferkod) i huvudsysslan\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

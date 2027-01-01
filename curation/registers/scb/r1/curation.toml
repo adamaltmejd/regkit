@@ -2021,3 +2021,27 @@ kind = "set"
 subject = "verksamhetsenheter: VENr @1999..2025"
 fields = { "operational_definition" = "Identifikationsnummer för verksamhetsenheten, vilket är ett löpnummer som tillskrivs av SCB när verksamhetsenheten bildas." }
 evidence = "Maintainer ruling 2026-12-22 (#2431): where the texts of a column-year mean the same, state SCB's best wording; any doubt keeps all. The other row adds only that the number is the key of a database table.\ncatalog:variable_text:18241:10592:20454"
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:lokal-verksamhetsenhetsnummer"
+fields.identifies = "activity-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Lokal verksamhetsenhetsnummer'. Definition: 'Identitetsbegrepp för lokal verksamhetsenhet. Lokal verksamhetsenhet skapas genom en geografiskt uppdelning av en verksamhetsenhet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:verksamhetsenhetens-identitetsnummer"
+fields.identifies = "activity-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Verksamhetsenhetens identitetsnummer'. Definition: 'Identitetsbegrepp för verksamhetsenhet. Verksamhetsenhet är en uppdelning av företagsenheten baserad på näringsgren.'"

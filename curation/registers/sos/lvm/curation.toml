@@ -656,3 +656,9 @@ kind = "set"
 subject = "var:tillhem"
 fields = { "sensitive" = true }
 evidence = "COS answers 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The value names a home of compulsory LVM care, so a value states that care. Column label: \"Till hem\". Socialstyrelsen states no sensitivity."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Den omhändertagnas personnummer'"

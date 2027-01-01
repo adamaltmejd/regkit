@@ -72,3 +72,9 @@ kind = "assert"
 subject = "table:insiprov"
 fact = { entity = "table", fields = { description = "Inskrivningsprovet (G-faktor) vid mönstring 1997–2010: resultat från det skriftliga inskrivningsprovet, med allmän, spatial och verbal förmåga." } }
 evidence = "Registerbeskrivning (catalog/source/transcriptions/pliktverket/registers.csv: insiprov): \"Inskrivningsprovet (G-faktor) vid mönstring 1997–2010: resultat från det skriftliga inskrivningsprovet (allmän, spatial och verbal förmåga).\" Tabellen är registrets enda tabell, så beskrivningen återger registertexten."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Personnummer'"

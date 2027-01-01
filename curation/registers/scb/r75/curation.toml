@@ -923,3 +923,9 @@ kind = "set"
 subject = "set:varmvattenforbrukning"
 fields = { "description" = "Byggnadens förbrukning av varmvatten under året." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nAlla fyra medlemmarna har samma definition.\ncatalog:variable_text:15204:12784:13514"
+
+[[statement]]
+kind = "set"
+subject = "var:taxeringsid"
+fields.identifies = "assessment-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Taxeringsid'. Definition: 'Taxeringsid'"

@@ -6257,3 +6257,21 @@ kind = "set"
 subject = "var:gem3361"
 fields = { "facets" = { "tillgang" = { "value" = "mark", "label" = "Mark" }, "del" = { "value" = "totalt", "label" = "Totalt" } } }
 evidence = "Set fault from the #2513 set-description sweep (set-faults list, fixes requested by the Operator 2026-11-17). Axis rule: crates/DESIGN.md \"Sets and tags\" (maintainer 2026-11-13): axes only for a set of more than two members in which some axis value is shared by several members.\n\nEtiketten anger medlemmens värde: Årets anskaffningar av mark\ncatalog:variable_text:19963:9862:12053"
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:verksamhetsenhetens-lopnummer"
+fields.identifies = "activity-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Verksamhetsenhetens löpnummer'. Definition: 'Identitetsbegrepp för verksamhetsenhet. Verksamhetsenhet skapas genom en geografiskt uppdelning av en företagsenhet.'"

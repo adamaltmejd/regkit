@@ -18600,3 +18600,21 @@ kind = "set"
 subject = "lararforsorjningen: sun2000niva"
 fields = { "classification" = "class/sun/sun2000-niva" }
 evidence = "Column SUN2000Niva, labelled \"Utbildningsnivå (SUN 2000, 3-siffernivå)\": Svensk utbildningsnomenklatur 2000 — Utbildningsnivå; 50 of the 51 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnummer-for-eleven-personnr-2"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. The provider's export does not document this column; the delivered name is 'personnr', SCB's name for the personal number."

@@ -3036,3 +3036,9 @@ kind = "set"
 subject = "lova-examen: sun2020niva"
 fields = { "classification" = "class/sun/sun2020-niva" }
 evidence = "Column SUN2020NIVA, labelled \"Utbildningsnivå, högsta avslutade, SUN2020\": Svensk utbildningsnomenklatur 2020 — Utbildningsnivå; it delivers no value list."
+
+[[statement]]
+kind = "set"
+subject = "var:lopnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Löpnummer som ersätter personnummer'. Definition: 'Skapas av SCB'"

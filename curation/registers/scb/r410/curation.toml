@@ -264,3 +264,9 @@ kind = "set"
 subject = "var:lopnummer-urvalsenheter"
 fields.identifier = true
 evidence = "Identifier: Löpnummer, urvalsenheter is the löpnummer of a firm or authority; a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Löpnummer är identifikationen för företagen i urvalet.\""
+
+[[statement]]
+kind = "set"
+subject = "var:verksamhetsenhetens-identitetsnummer"
+fields.identifies = "activity-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Verksamhetsenhetens identitetsnummer'. Definition: 'Identitetsbegrepp för verksamhetsenhet. Verksamhetsenhet är en uppdelning av företagsenheten baserad på näringsgren.'"

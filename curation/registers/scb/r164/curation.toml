@@ -3060,3 +3060,9 @@ kind = "set"
 subject = "var:resultatkod"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Non-response codes include \"41=Förhindrad medverkan, sjukdom (tillfällig)\" and \"43=Förhindrad medverkan, fysiska/psykiska hinder\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:uppgiftslamnarens-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Uppgiftslämnarens personnummer'. Definition: 'Uppgiftslämnarens personnummer'"

@@ -2459,3 +2459,21 @@ kind = "set"
 subject = "var:sysselsattningsstatus-november"
 fields = { "sensitive" = false }
 evidence = "Not sensitive: Labour-market or work status; it states no illness. SCB's UnikaRegisterVariabler states KansligVariabel = 1 on SyssStat. Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive means GDPR articles 9 and 10, being in a health register does not make a variable sensitive, and where a source states the flag otherwise a statement quotes it."
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer-idnr"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

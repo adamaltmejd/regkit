@@ -794,3 +794,9 @@ kind = "set"
 subject = "set:tatortstillhorighet"
 fields = { "description" = "Regional indelning i tätorter, det vill säga sammanhängande bebyggelse med minst 200 invånare." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nAlla medlemmar delar tätortsdefinitionen; varianterna efter definitionsår framgår av etiketterna.\ncatalog:variable_text:14006:18628:20089\ncatalog:variable_text:14008:15706:16801"
+
+[[statement]]
+kind = "set"
+subject = "var:lagenhetsnyckel"
+fields.identifies = "dwelling"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Lägenhetsnyckel'. Definition: 'Unik identitet för lägenhet, bestående av riksnyckelprefix och riksnyckelid.'"

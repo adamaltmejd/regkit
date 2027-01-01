@@ -498,3 +498,9 @@ kind = "set"
 subject = "konkurser-offentliga-ackord: bransch @2022..2024"
 fields = { "classification" = "class/sni/sni2007" }
 evidence = "Column bransch, labelled \"Näringsgren SNI2007 (femsifferkod) i huvudsysslan\": Svensk standard för näringsgrensindelning 2007; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

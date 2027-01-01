@@ -754,3 +754,15 @@ kind = "set"
 subject = "var:lopnummer-for-individ"
 fields.identifier = true
 evidence = "Identifier: Löpnummer för individ is a person-level löpnummer, a pseudonymised personal key; a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Löpnumren används internt vid enkätutskick och avbockning etc.\""
+
+[[statement]]
+kind = "set"
+subject = "var:skolenhetskod"
+fields.identifies = "school"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Skolenhet'. Definition: 'Skolenhet är en administrativ enhet där lärare och/eller elever finns. Skolenheten speglar inte byggnad/fastighet utan avser en organisatorisk enhet på en adress.'"
+
+[[statement]]
+kind = "set"
+subject = "var:skolkod"
+fields.identifies = "school"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Skola'. Definition: 'Skola, dvs. en administrativ enhet där lärare och/eller elever finns. Skola speglar inte byggnad/fastighet utan avser en organisatorisk enhet på en adress.'"

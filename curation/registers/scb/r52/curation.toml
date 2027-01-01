@@ -1133,3 +1133,9 @@ kind = "set"
 subject = "var:lopnummer-anstallningar"
 fields.identifier = true
 evidence = "Identifier: Löpnummer, antal anställningar numbers a person's employments and with the person's key identifies one employment (maintainer ruling 2026-11-28, #2677: job and employment keys are identifiers; flag-more only). Provider definition: \"Om en individ har en post anges löpnummer till 1. Om en individ har flera anställningar anges löpnummer 1-9.\""
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

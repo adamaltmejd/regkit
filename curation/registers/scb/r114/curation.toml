@@ -881,3 +881,15 @@ kind = "set"
 subject = "var:namn"
 fields.identifier = true
 evidence = "Identifier: Namn names the publicly owned firm, beside its Organisationsnummer and Företagsenhetsnummer (maintainer ruling 2026-11-28, #2677: a generic Namn that names a unit (firm, workplace, establishment, person) is an identifier, checked per register; flag-more only). Provider definition: \"Övergripande begrepp för namnsättning av olika objekt\""
+
+[[statement]]
+kind = "set"
+subject = "var:organisationsnummer-10-siffror"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer 10 siffror'. Definition: 'Företagsenhetens organisationsnummer enl CFAR. 10 siffror används som kopplingsvariabel.'"
+
+[[statement]]
+kind = "set"
+subject = "var:orgnr"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer'. Definition: 'Myndighetens eller företagets organisationsnummer.'"

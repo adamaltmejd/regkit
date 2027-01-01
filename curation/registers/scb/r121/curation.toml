@@ -123610,3 +123610,45 @@ kind = "set"
 subject = "punktskatter-for-energi: bsni2002"
 fields = { "classification" = "class/sni/sni2002" }
 evidence = "Column BSNI2002, labelled \"Näringsgren, huvudsaklig (BSNI2002)\": Svensk standard för näringsgrensindelning 2002; it delivers no value list (length 5)."
+
+[[statement]]
+kind = "set"
+subject = "var:bidnr"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagets id-nummer'. Definition: 'Företagets id-nummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:eget-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:foretagets-id-nummer"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagets id-nummer'. Operational definition: 'Identitetsnummer för företaget'"
+
+[[statement]]
+kind = "set"
+subject = "var:handelsbolagets-organisationsnummer"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Handelsbolagets organisationsnummer'. Definition: 'Det handelsbolags organisationsnummer som den skattskyldige har andel i.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr-2"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr-bolag"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

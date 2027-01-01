@@ -804,3 +804,9 @@ kind = "set"
 subject = "var:lopnummer-myndighet-redovisningsenhet"
 fields.identifier = true
 evidence = "Identifier: Löpnummer för myndighet (redovisningsenhet) is the löpnummer of a firm or authority; a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Informationslöst löpnummer för myndighet.\""
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

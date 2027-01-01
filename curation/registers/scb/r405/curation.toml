@@ -7763,3 +7763,15 @@ kind = "set"
 subject = "var:relationer-pratar-skolskoterska"
 fields = { "sensitive" = true }
 evidence = "COS answers and review round 1, 2026-12-26 (sensitive marks, health sweep). Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The value states a contact with health care or a counsellor, or its form. Column label: \"Relationer: pratar med skolsköterska/kurator\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:barnid"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Bakgrund: identitet'. Definition: 'Avidentifierat löpnummer för respektive barn.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-bakgrund"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Bakgrund: personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

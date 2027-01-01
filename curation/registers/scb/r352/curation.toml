@@ -936,3 +936,9 @@ kind = "set"
 subject = "set:studiedeltagande-i-skolform"
 fields = { "description" = "Om personen finns registrerad i en formell skolform. Variablerna anger registrering i folkhögskola, högskola/universitet, Komvux, yrkeshögskola och gymnasieskola, samt en härledd uppgift om registrering i någon av dessa skolformer." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nAlla sju har samma övergripande text; skolformerna räknas upp enligt medlemmarnas egna texter.\ncatalog:variable_text:29810:16436:16801\ncatalog:variable_text:29817:16436:16801\ncatalog:variable_text:29841:16436:16801\ncatalog:variable_text:29845:16436:16801\ncatalog:variable_text:29849:16436:16801"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-urval"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Urvalspersonens personnummer'. Definition: 'SCB:s register över totalbefolkn. (RTB)'"

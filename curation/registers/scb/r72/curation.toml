@@ -1209,3 +1209,9 @@ kind = "set"
 subject = "rivning-av-flerbostadshus: HusKat @1999..2011"
 fields = { type = "text" }
 evidence = "COS decision 2026-12-24 (numeric columns with category codes, #3097). F (flerbostadshus) and S (småhus) are the only codes SCB gives this column in any year; tinyint cannot hold them."
+
+[[statement]]
+kind = "set"
+subject = "var:fastighetsbeteckning"
+fields.identifies = "property"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Fastighetsbeteckning'. Definition: 'Identitetsbegrepp som är uppbyggt med trakt, block och enhet. Ska kombineras med kommun för att identiteten ska vara unik.'"

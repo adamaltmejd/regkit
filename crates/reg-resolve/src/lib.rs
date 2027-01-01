@@ -49,7 +49,7 @@ mod owners;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use reg_core::manifest::{CodeSpelling, Encoding};
+use reg_core::manifest::{CodeSpelling, Encoding, Identifies};
 use reg_core::{
     Form, Interval, SpecialValue, fold_identity, intersect, label_key, merge, next_iso_day,
     prev_iso_day,
@@ -279,6 +279,8 @@ pub struct Variable {
     pub special_values: Vec<SpecialValue>,
     /// Curated; unstated means unknown.
     pub code_spelling: Option<CodeSpelling>,
+    /// Curated; unstated means unknown.
+    pub identifies: Option<Identifies>,
     /// GDPR article 9 or 10 data: set when any used occurrence states it, so a variable
     /// is marked in all its years and tables or in none.
     pub sensitive: Option<bool>,
@@ -1624,6 +1626,7 @@ fn resolve_pass(
             default_description: false,
             special_values: Vec::new(),
             code_spelling: None,
+            identifies: None,
             sensitive,
             identifier,
             slug: if *assigned {

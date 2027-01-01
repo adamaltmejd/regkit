@@ -6297,3 +6297,9 @@ kind = "set"
 subject = "kursdeltagare-vartermin: UTim @1988-01-01..1989-12-31,1990-07-01..1992-12-31,1993-07-01..1995-06-30,1996-01-01..1996-06-30,1997-01-01..1997-06-30"
 fields = { "type" = "integer" }
 evidence = "private:ev-3922"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

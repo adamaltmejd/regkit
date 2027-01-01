@@ -12,8 +12,9 @@ const UNITS: { id: Unit; name: string }[] = [
 ];
 
 /** What a table's rows are about, on its card. The order does not read it, but
- * mock data is refused without it (`unit_missing`), and nothing states it for the
- * reader: until one is chosen the card says it is needed. */
+ * mock data is refused without it (`unit_missing`). Where the table's row key does
+ * not settle it (`show`'s `unit`, which `ProjectEditor` fills in), the card says it
+ * is needed until one is chosen. */
 export function UnitChoice(props: {
   draft: ProjectData;
   sourceIndex: number;

@@ -26500,3 +26500,21 @@ kind = "set"
 subject = "set:organisationsnummer-forvarvskalla"
 fields = { "description" = "Organisationsnumret för företaget bakom personens största, näst största respektive tredje största förvärvskälla under året, från kontrolluppgifterna (KU) eller arbetsgivardeklarationerna på individnivå (AGI)." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nMedlemmarna anger organisationsnumret för företaget, per förvärvskälla och källa.\ncatalog:variable_text:44703:17897:20089\ncatalog:variable_text:44716:17897:20089\ncatalog:variable_text:44729:17897:20089\ncatalog:variable_text:45124:7305:17897\ncatalog:variable_text:45136:7305:17897\ncatalog:variable_text:45151:7305:17897"
+
+[[statement]]
+kind = "set"
+subject = "var:fad-arbetsstalle-id"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Arbetsställets identitet i FAD'. Definition: 'Arbetsställets identitet i FAD-systemet. Är skapat som ett löpnummer.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

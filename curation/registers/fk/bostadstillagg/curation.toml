@@ -36,3 +36,9 @@ kind = "set"
 subject = "var:utbetalningsmanad"
 fields = { "date_encoding" = "yyyymm" }
 evidence = "#2674 first pass (maintainer ruling 2026-12-21): the variable's own text states the encoding. Definition: \"Den månad (ÅÅÅÅMM) ersättningen betalades ut.\""
+
+[[statement]]
+kind = "set"
+subject = "var:lopnr-personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Person- eller samordningsnummer för mottagaren (levereras pseudonymiserat).'"

@@ -5519,3 +5519,21 @@ kind = "set"
 subject = "var:partner"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning a person's sexual orientation. The codes give a female or male partnership family: registered partnership was open only to couples of the same sex. SCB's UnikaRegisterVariabler states it not sensitive (neither KansligVariabel nor KansligVariabelIbland is set); that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:familjeidentitet"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Familjeidentitet'. Definition: 'Familjeidentitet avser den unika identitet som tilldelas samtliga personer inom samma familj.'"
+
+[[statement]]
+kind = "set"
+subject = "var:familjeidentitet-rtb"
+fields.identifies = "household-or-family"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Familjeidentitet (RTB-familj)'. Definition: 'Familjeidentitet är en härledd variabel som utgörs av personnumret för den äldste personen i en s.k. RTB-familj.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

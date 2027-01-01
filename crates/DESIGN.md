@@ -382,6 +382,31 @@ period) is an error, whether the provider or a reader rule states it: curation s
 `identifier = false` and cites what shows it. The exception is the child's two birth
 dates in `sos/mfr`, which stay flagged although they are not ids.
 
+**What an identifier identifies.** `identifies` says what kind of thing an identifier
+variable's values name: `person`, `firm`, `person-or-organisation` (the number is its
+holder's, `PeOrgNr`), `workplace` (CFAR, a FAD workplace), `activity-unit`
+(verksamhetsenhet, local ones included), `household-or-family`, `school`, `property`,
+`dwelling` or `assessment-unit` (taxeringsenhet). It is a fact of the variable, stated on
+`var:<id>` by curation only (`set identifies`), and unstated wherever the sources leave it
+open: a name alone does not settle it (`lopnr` numbers a person on the FK registers,
+`lopnummer` a surveyed object on others). The exception is a column the provider's export
+does not document whose delivered name is SCB's own name for one kind of number
+(`personnr`, `PersonNr`, `CfarLopNr`): there the name states it. The list is closed, with
+no catch-all: cases and care contacts, vehicles, shipments, map objects, securities,
+buildings and addresses, enterprise units and survey record or respondent numbers stay
+unstated. A number whose definition says it numbers an individual is `person`, though a
+survey assigned it.
+
+A table's `unit` (`show`) is what a project source of it is about, `person` or `firm`,
+served where every identifier in its `row_keys` identifies that one and absent otherwise,
+also for a table whose row is a school or a dwelling (maintainer 2026-12-31). An
+identifier here is a key variable flagged `identifier` or carrying `identifies`, so a
+period or category column of the key says nothing and an unmarked id leaves the table
+unsettled. Several person ids in one key (a parent and a child) are persons. It is derived
+when read, never stored, from the same `row_keys` the response lists, so a data holder's
+catalog answers from the holder's declared keys. The SPA writes it into a source that has
+no `unit`, and the `project-data` skill has an agent take it; neither overwrites one.
+
 **Sensitive flags.** `sensitive` marks personal data under GDPR articles 9 and 10
 (maintainer ruling, 2026-12-22). An id of a person, firm, case or record is not sensitive
 for being an id, and neither is a name, address or telephone number; these keep
@@ -812,17 +837,17 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   table moves. Dependencies are evidence, never extra rows selected for rewriting.
   Application and conflict detection always use full in-memory subjects.
 - Variable-level setters are `var:` setters containing only `sets`, `tags`, `facets`,
-  `label`, `description`, `definition`, `special_values` or `code_spelling`. Their locked
-  `subjects` record the variable slug, the number of distinct selected columns and the
-  SHA-256 of those columns' identities (table, release, source key, spelling, period).
-  Occurrence field values and container facts (register, table and release objects) are
+  `label`, `description`, `definition`, `special_values`, `code_spelling` or `identifies`.
+  Their locked `subjects` record the variable slug, the number of distinct selected
+  columns and the SHA-256 of those columns' identities (table, release, source key,
+  spelling, period). Occurrence field values and container facts (register, table and release objects) are
   not premises for them: these fields apply metadata to the matched variable without
   consuming either. `label`, `description` and `definition` replace the provider's texts,
   so those setters also hold one SHA-256 of the labels, definitions and operational
   definitions on the selected rows, each beside its column's identity, with a column-year
   whose rows disagree on one. A provider rewording what was replaced reopens them. Sets
-  and tags stay membership only, as do `special_values` and `code_spelling`: a changed
-  type or code list under them reopens nothing. None of these eight fields references a
+  and tags stay membership only, as do `special_values`, `code_spelling` and `identifies`: a
+  changed type or code list under them reopens nothing. None of these nine fields references a
   value set or classification: those dependencies arise from other setter fields, which
   retain full premises. A variable-level entry therefore has constant size. Every other
   statement, including mixed setters with occurrence-level fields, keeps the full
@@ -950,7 +975,8 @@ Kind-specific content is:
 "Date encodings"), `code_spelling` (a `var:` subject; see "Row filters by code"),
 `notice`, `coverage`, `classification`,
 `tags`, `sentinels`, `role`, `row_key`, `axes`, `facets`, `long_format`, `cumulative` (a
-`table:` subject, `true` only; see "Cumulative tables") and `series_break`
+`table:` subject, `true` only; see "Cumulative tables"), `identifies` (a `var:` subject; see
+"What an identifier identifies") and `series_break`
 (alone in its statement; see "Series breaks"). Source-shaped assertion fields have a
 separate closed schema: table `name`, `description` and `coverage`; occurrence `label`,
 `definition`, `unit`, `type`, `length`, `sensitive`, `identifier` and `spelling`. An

@@ -13,7 +13,8 @@ use super::shape::{self, DayPeriod, Definitions, Release, ValueSet, ValueSetName
 use super::show_evidence::{self, VariableEvidence};
 use reg_core::SpecialValue;
 use reg_core::days::Span;
-use reg_core::manifest::CodeSpelling;
+use reg_core::manifest::{CodeSpelling, Identifies};
+use reg_core::project::Unit;
 
 use super::{
     Cache, HeldClip, HeldSpace, HeldSpan, Operation, Param, Params, Period, Server, Type,
@@ -32,7 +33,9 @@ pub const OPERATIONS: &[Operation] = &[
         classifications with their versions. A register or a table lists its variables, and a \
         classification (`class/<family>`) or one of its versions the variables that use it, \
         `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use \
-        `search` with `register`. A classification's codes are in `values`. A set is found \
+        `search` with `register`. A table's `unit` (also on a register's `tables` rows) is what a project \
+        source of it is about, `person` or `firm`; absent where its row key does not settle it. \
+        A classification's codes are in `values`. A set is found \
         only by its id, `set/<provider>/<register>/<slug>`, and carries each member's \
         `segments`. A period ends the day before its `end`; with `yearly: true` it is one day \
         a year, the month and day of `start`. A release's `definition_index` is the place of its \
@@ -306,6 +309,12 @@ pub enum Show {
         #[serde(skip_serializing_if = "Vec::is_empty")]
         shared_release_days: Vec<ShowSharedDays>,
         row_keys: Vec<ShowRowKey>,
+        /// What a source of the table is about, `person` or `firm`, where every identifier in
+        /// `row_keys` identifies that one; absent otherwise, and the user says which. It is
+        /// the source's `unit` in `project_data.json`.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        #[schema(nullable = false)]
+        unit: Option<Unit>,
         /// The variables in this table in fqid order, each over the years it has here: the
         /// page asked for, or all without `limit`.
         variables: Vec<ShowTableVariable>,
@@ -366,6 +375,10 @@ pub enum Show {
         #[serde(skip_serializing_if = "Option::is_none")]
         #[schema(nullable = false)]
         identifier: Option<bool>,
+        /// What the identifier identifies, where curated.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        #[schema(nullable = false)]
+        identifies: Option<Identifies>,
         #[serde(skip_serializing_if = "Vec::is_empty")]
         sets: Vec<ShowMembership>,
         #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -647,6 +660,11 @@ pub struct ShowTable {
     /// the register's, which `show` answers with the register. Absent when none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     shared_release_days: Vec<ShowSharedDays>,
+    /// As the table's `show` has it; absent when the user says which. An implicit
+    /// table's only route, as `shared_release_days`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    unit: Option<Unit>,
     /// On a data holder's catalog, the files the holder holds this table in that no order
     /// can draw on yet, and why. Absent when none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1399,15 +1417,18 @@ fn register_tables(
                     cadence: row.get(5)?,
                     series_breaks: Vec::new(),
                     shared_release_days: Vec::new(),
+                    unit: None,
                 },
             ))
         },
     )?;
+    let origins = server.catalog.origins()?;
     tables
         .into_iter()
         .map(|(id, mut table)| {
             table.series_breaks = series_breaks(server, conn, "table", id)?;
             table.shared_release_days = shared_days(server, conn, id)?;
+            table.unit = row_unit(&origins, &row_keys(server, conn, &table.fqid)?)?;
             Ok(table)
         })
         .collect()
@@ -1516,6 +1537,7 @@ fn table(
         ),
     };
     let row_keys = row_keys(server, conn, &entity.pid)?;
+    let unit = row_unit(&server.catalog.origins()?, &row_keys)?;
     // simplify: every variable is built, then paged; a table has hundreds. Page the ids
     // first, as a register does, if one reaches thousands.
     let variables = table_variables(server, conn, &entity.pid)?;
@@ -1544,6 +1566,7 @@ fn table(
         // them too, unlike the releases themselves.
         shared_release_days: shared_days(server, conn, entity.id)?,
         row_keys,
+        unit,
         variables,
         variable_count,
         next_cursor,
@@ -2034,6 +2057,28 @@ fn row_keys(server: &Server, conn: &Connection, pid: &str) -> Result<Vec<ShowRow
     Ok(row_keys)
 }
 
+/// What a source of a table with `row_keys` is about (crates/DESIGN.md, "What an
+/// identifier identifies"): persons or firms where every identifier in the key identifies
+/// that one. A period or category column of the key is no identifier.
+fn row_unit(origins: &[Connection], row_keys: &[ShowRowKey]) -> Result<Option<Unit>, Error> {
+    let mut unit = None;
+    for variable in row_keys.iter().map(|k| &k.fqid).collect::<BTreeSet<_>>() {
+        let identified = match segments::identifies(origins, variable)? {
+            Some(Identifies::Person) => Unit::Person,
+            Some(Identifies::Firm) => Unit::Firm,
+            None if segments::flags(origins, variable)?.1 != Some(true) => continue,
+            _ => return Ok(None),
+        };
+        if unit
+            .replace(identified)
+            .is_some_and(|other| other != identified)
+        {
+            return Ok(None);
+        }
+    }
+    Ok(unit)
+}
+
 fn variable(
     server: &Server,
     conn: &Connection,
@@ -2062,6 +2107,7 @@ fn variable(
     let origins = server.catalog.origins()?;
     let special_values = segments::special_values(&origins, &entity.pid)?;
     let code_spelling = segments::code_spelling(&origins, &entity.pid)?;
+    let numbered = segments::identifies(&origins, &entity.pid)?;
     let (sensitive, identifier) = segments::flags(&origins, &entity.pid)?;
     Ok(Show::Variable {
         fqid: entity.pid.clone(),
@@ -2073,6 +2119,7 @@ fn variable(
         code_spelling,
         sensitive,
         identifier,
+        identifies: numbered,
         sets: memberships(conn, entity.id, "set")?
             .into_iter()
             .filter(|set| server.catalog.serves("set", &set.fqid))

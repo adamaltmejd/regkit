@@ -922,3 +922,9 @@ kind = "set"
 subject = "var:slutdatum"
 fields = { "date_encoding" = "yyyymmdd" }
 evidence = "#2674 first pass (maintainer ruling 2026-12-21): the variable's own text states the encoding. SCB export Variabelbeskrivning (not carried by the catalog text): \"Datum angivet i formen ÅÅÅÅMMDD. Informationen finns enbart för dem som har lämnat sitt uppdrag i förtid.\""
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

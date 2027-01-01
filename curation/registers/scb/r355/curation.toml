@@ -402,3 +402,9 @@ kind = "set"
 subject = "var:kostnad"
 fields = { "description" = "Total kostnad för förbrukat bränsle per kvartal, fritt mottagarens anläggning, det vill säga inklusive transport till förbrukaren och exklusive skatter och interna avgifter." }
 evidence = "Maintainer ruling 2026-12-22 (#2431): curate the automatic descriptions that keeping every SCB text removes. The row texts, which differ only in a space.\ncatalog:variable_text:53392:16071:18628\ncatalog:variable_text:53392:18628:18993\ncatalog:variable_text:53392:18993:20819"
+
+[[statement]]
+kind = "set"
+subject = "var:orgnr-2"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer'. Definition: 'Myndighetens eller företagets organisationsnummer.'"

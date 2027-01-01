@@ -312,3 +312,15 @@ kind = "set"
 subject = "utbetalningar-barn: var:utbetalningsmanad"
 fields.row_key = true
 evidence = "Row key: utbetalningsmanad (Utbetalningsmanad) is the period of a row; one delivered file holds several months, so the unit id repeats per period and the key is id plus time (maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:lopnr-barn"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'LOPNR_BARN'. Definition: 'Individspecifikt löpnummer för barn'"
+
+[[statement]]
+kind = "set"
+subject = "var:lopnr-bs"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'LOPNR_BS'. Definition: 'Individspecifikt löpnummer för bidragsskyldige'"

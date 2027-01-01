@@ -348,6 +348,7 @@
 "1de44524249f74ee9fa011592b4d1aa51ef2f840867d9c61fce9306a80f82268":{"objects":[],"subjects":{"count":5,"identities_sha256":"61afc0c869904955e3d3b8f41fbc3014eaceaf5b3ea11df36af16cf0b6f4b8b1","variable":"utbildningsatgard-ssv"}},
 "20c145e9ded0a73bb8b7cd4b2abf9f80345ca81cc54566762bb9ed1d1949e1ab":{"objects":[],"subjects":{"count":5,"identities_sha256":"0aad42aded7ff9ec67b5f926bb9cbbd4e80c8e537d3b1f37e11de01fdec35cad","variable":"niva-ssv"}},
 "222738743bf1dbe0bb546bf22b9d94f4802e60b893fe9b1a2d3d3a928911e431":{"objects":[],"subjects":{"count":20,"identities_sha256":"47416ee25541e62e2a621dee7d0cd0d8f96e81c94ab6004653b7708a8c41cb5a","variable":"sunniva"}},
+"259c0317de50568733fd01eb7109f1f24735cd7b6673b27f10f2a1ab15be95c1":{"objects":[],"subjects":{"count":20,"identities_sha256":"88fb39cda27dd1cdce47d546c9bcb395b9acafe6f91b91f138bbfea4e64b04c1","variable":"personnr"}},
 "25a72820a994c9c87985022d251f5f839cb271a0972f5dd68b38abcbeba055cf":{"objects":["744c315d68253d7cf801ea7ee1c48ee1fcf94210e352d6859802d7d81c6cb9a5"],"subjects":[]},
 "26e7706e4e3e3674d42da64d2aa910a68a790a2c1cd888d20d1de970b597b88f":{"objects":[],"subjects":{"count":5,"identities_sha256":"61afc0c869904955e3d3b8f41fbc3014eaceaf5b3ea11df36af16cf0b6f4b8b1","variable":"utbildningsatgard-ssv"}},
 "2d03e11a637ae8a4f12a20de85c70b4c2978bc2fb6ee2540cb38e4b84e586823":{"objects":[],"subjects":{"count":15,"identities_sha256":"0a864066269cd88f73ffdc5b048d730c8232712301d32f4f8272856b71f79eae","texts_sha256":"703e1f4f7b17d1cf71f70be93d34ed6ba92f2c18c94b3568b99c272203618309","variable":"datumavbrott"}},

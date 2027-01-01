@@ -876,3 +876,9 @@ kind = "set"
 subject = "set:imputeringsstatus"
 fields = { "description" = "Anger om värdet på densitet, vikt respektive volym är imputerat, det vill säga beräknat. Värdet är 1 om variabeln har imputerats och 0 annars." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nTre likadana indikatorer, en per variabel.\ncatalog:variable_text:46329:17532:19723\ncatalog:variable_text:46383:17532:19723\ncatalog:variable_text:46386:17532:19723"
+
+[[statement]]
+kind = "set"
+subject = "var:foretagets-id-nummer"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Företagets id-nummer'. Definition: 'Företagets id-nummer'"

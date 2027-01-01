@@ -2958,3 +2958,15 @@ kind = "set"
 subject = "gymnasieungdomars-studieintresse: Insamling @2021-07-01..2022-06-30"
 fields = { sentinels = ["-"] }
 evidence = "COS decision 2026-12-24 (numeric columns with category codes, #3097). - is labelled 'Ej svar', as 0 is in the same list: a missing marker."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-urval"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Urvalspersonens personnummer'. Definition: 'SCB:s register över totalbefolkn. (RTB)'"
+
+[[statement]]
+kind = "set"
+subject = "var:uenr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'UENR'. Definition: 'UENR - individuella id-nr'"

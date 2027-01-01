@@ -9100,3 +9100,9 @@ kind = "set"
 subject = "slutbetyg: ElevTim @1997-07-01..2001-06-30"
 fields = { "type" = "integer" }
 evidence = "private:ev-3921"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

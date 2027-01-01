@@ -552,3 +552,9 @@ kind = "set"
 subject = "bonus-och-andra-oregelbundna-ersattningar: var:personnr"
 fields.row_key = true
 evidence = "Row key: personnr identify a row: one row per employee in the sampled firms; firm ids are attributes (maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

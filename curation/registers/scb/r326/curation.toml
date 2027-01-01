@@ -1004,3 +1004,9 @@ kind = "set"
 subject = "var:senaste-invandringsdatum"
 fields = { "special_values" = [{ code = "0", label = "Inte invandrat eller uppgift saknas" }] }
 evidence = "Operationell definition: \"Värdet '0' och blank anger att personen inte har invandrat eller att uppgift saknas.\""
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

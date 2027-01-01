@@ -6,7 +6,7 @@
     "steward": "fixture",
     "catalog": {
       "release": "dev",
-      "schema": "25"
+      "schema": "26"
     },
     "holdings": {
       "owner": "fixture"

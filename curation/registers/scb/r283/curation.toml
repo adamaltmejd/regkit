@@ -102,3 +102,9 @@ kind = "set"
 subject = "elpriser-och-elavtal: var:referensmanad"
 fields.row_key = true
 evidence = "Row key: referensmanad (Manad) is the period of a row; one delivered file holds several months, so the unit id repeats per period and the key is id plus time (maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:orgnr-foretaget"
+fields.identifies = "firm"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Organisationsnummer för företaget'. Definition: 'Organisationsnummer för företaget'"

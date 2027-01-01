@@ -414,3 +414,15 @@ kind = "set"
 subject = "var:vard-av-barn"
 fields = { "sensitive" = true }
 evidence = "COS decision 2026-12-25 (what stays unmarked after #3112). Maintainer ruling 2026-12-22 (crates/DESIGN.md): `sensitive` marks personal data under GDPR articles 9 and 10, and a variable whose value itself says something sensitive keeps the mark. The value states benefit days for the care of a sick child. The holder's transcribed variable list states it not sensitive."
+
+[[statement]]
+kind = "set"
+subject = "var:lopnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'LOPNR'. Definition: 'Avidentifierat löpnummer för mottagaren'"
+
+[[statement]]
+kind = "set"
+subject = "var:lopnr-barn"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'LOPNR_BARN'. Definition: 'Individspecifikt löpnummer för barnet'"

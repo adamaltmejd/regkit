@@ -697,6 +697,9 @@ fn stage(mut catalog: Catalog, scratch: &Path, staged: &Path) -> Result<()> {
                     variable
                         .code_spelling
                         .map_or(Cell::Null, |s| Cell::Str(s.as_str().into())),
+                    variable
+                        .identifies
+                        .map_or(Cell::Null, |v| Cell::Str(v.as_str().into())),
                     flag(variable.sensitive),
                     flag(variable.identifier),
                     Cell::Int(start(&variable.hull.0)),

@@ -13590,3 +13590,21 @@ kind = "set"
 subject = "var:huvudsaklig-sysselsattning-hogskoleexaminerade-matveckan"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Main activity in the reference week; code 12 is \"Långtidssjukskriven (>3 månader)\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "var:scbid"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Identitetsnummer för SCB'. Definition: 'Identitetsnummer för SCB.'"
+
+[[statement]]
+kind = "set"
+subject = "var:uenr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'UENR'. Definition: 'UENR - individuella id-nr'"

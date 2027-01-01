@@ -869,11 +869,12 @@ fn specials(conn: &Connection) -> Result<Specials> {
     Ok(out)
 }
 
-/// Each variable's curated code spelling; none before schema 21.
-fn spellings(conn: &Connection) -> Result<BTreeMap<String, String>> {
+/// A curated `variable` column, by pid; none where the schema has no such column
+/// (`code_spelling` before 21, `identifies` before 26).
+fn curated(conn: &Connection, column: &str) -> Result<BTreeMap<String, String>> {
     let stated: bool = conn.query_row(
-        "SELECT count(*) = 1 FROM pragma_table_info('variable') WHERE name = 'code_spelling'",
-        [],
+        "SELECT count(*) = 1 FROM pragma_table_info('variable') WHERE name = ?",
+        [column],
         |r| r.get(0),
     )?;
     if !stated {
@@ -881,7 +882,7 @@ fn spellings(conn: &Connection) -> Result<BTreeMap<String, String>> {
     }
     let rows = query(
         conn,
-        "SELECT pid, code_spelling FROM variable WHERE code_spelling IS NOT NULL",
+        &format!("SELECT pid, {column} FROM variable WHERE {column} IS NOT NULL"),
         |r| Ok((r.get(0)?, r.get(1)?)),
     )?;
     Ok(rows.into_iter().collect())
@@ -938,7 +939,14 @@ fn variables(p: &Pair) -> Result<(Section, Vec<HashChange>)> {
     )?;
     let (old_descriptions, new_descriptions) = (descriptions(&p.old)?, descriptions(&p.new)?);
     let (old_specials, new_specials) = (specials(&p.old)?, specials(&p.new)?);
-    let (old_spellings, new_spellings) = (spellings(&p.old)?, spellings(&p.new)?);
+    let (old_spellings, new_spellings) = (
+        curated(&p.old, "code_spelling")?,
+        curated(&p.new, "code_spelling")?,
+    );
+    let (old_identifies, new_identifies) = (
+        curated(&p.old, "identifies")?,
+        curated(&p.new, "identifies")?,
+    );
     let (old_flags, new_flags) = (flags(&p.old)?, flags(&p.new)?);
     let rows = row_texts(&p.old)?.zip(row_texts(&p.new)?);
     let notes = quality_notes(&p.old)?.zip(quality_notes(&p.new)?);
@@ -1007,6 +1015,11 @@ fn variables(p: &Pair) -> Result<(Section, Vec<HashChange>)> {
         if old != new {
             facets.insert("code_spelling".into(), json!({"old": old, "new": new}));
             lines.push(format!("  code_spelling: {} → {}", show(old), show(new)));
+        }
+        let (old, new) = (old_identifies.get(pid), new_identifies.get(pid));
+        if old != new {
+            facets.insert("identifies".into(), json!({"old": old, "new": new}));
+            lines.push(format!("  identifies: {} → {}", show(old), show(new)));
         }
         let flag = |v: Option<i64>| v.map_or_else(|| "-".to_owned(), |v| v.to_string());
         let (old, new) = (

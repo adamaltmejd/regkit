@@ -1307,3 +1307,9 @@ kind = "set"
 subject = "var:kommande-arbetsvillkorets-kod"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Qualifying-condition code has its own code 22 'Schablon för långtidssjukskrivna § 3a ALF' (long-term sick-listed). The source states no mark."
+
+[[statement]]
+kind = "set"
+subject = "var:iafid"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'IAF ID-nummer'. Definition: 'Person ID-nummer. Unikt nummer för varje person i ASTAT.'"

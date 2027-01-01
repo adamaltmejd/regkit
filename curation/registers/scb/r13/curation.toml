@@ -1283,3 +1283,9 @@ kind = "set"
 subject = "momsdeklarationsregistret: sni2002"
 fields = { "classification" = "class/sni/sni2002" }
 evidence = "Column Sni2002, labelled \"Näringsgren (SNI 2002)\": Svensk standard för näringsgrensindelning 2002; 777 of the 889 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

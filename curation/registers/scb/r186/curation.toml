@@ -818,3 +818,9 @@ kind = "set"
 subject = "lonestrukturstatistik-hela-ekonomin: sun2000niva_old"
 fields = { "classification" = "class/sun/niva-oldv1" }
 evidence = "Column SUN2000Niva_old, Sun2000Niva_old, labelled \"Utbildningsnivå (aggregat Old)\" and \"Utbildningsnivå (SUN 2000, ensiffrig enligt gamla SUN)\": Utbildningsnivå – aggregat ”Old” (7 nivåer); 7 of the 9 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"

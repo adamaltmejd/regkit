@@ -1996,3 +1996,15 @@ kind = "set"
 subject = "fastighetspriser: TypBebyggNSma @2008..2012"
 fields = { value_set_drop = ["F", "K", "O", "R"] }
 evidence = "COS decision 2026-12-24 (#3107). The list holds a numeric coding (0-3, 99) and a letter coding (F, K, O, R) of the same categories; the tinyint column cannot hold a letter. The varchar(4) years keep the whole list."
+
+[[statement]]
+kind = "set"
+subject = "var:idegendom"
+fields.identifies = "property"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Fastighetens identitet'. Definition: 'Fastighetens unika identitet'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"

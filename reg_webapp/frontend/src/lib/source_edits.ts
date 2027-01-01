@@ -136,6 +136,24 @@ export function setSourceReleases(
   });
 }
 
+/** `project` with `unitOf` its table (`show`'s `unit`) written into each catalog
+ * source that states none, or null where there is none to write. A stated `unit`
+ * stays. */
+export function fillUnits(
+  project: ProjectData,
+  unitOf: (table: string) => ProjectSource["unit"],
+): ProjectData | null {
+  let filled = false;
+  const sources = project.sources.map((source) => {
+    if (!isCatalogSource(source) || source.unit) return source;
+    const unit = unitOf(source.table);
+    if (!unit) return source;
+    filled = true;
+    return { ...source, unit };
+  });
+  return filled ? { ...project, sources } : null;
+}
+
 /** What the source's rows are about. A `unit_key` the file names stays. */
 export function setSourceUnit(
   project: ProjectData,

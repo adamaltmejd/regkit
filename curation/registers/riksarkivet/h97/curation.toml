@@ -1013,3 +1013,9 @@ kind = "set"
 subject = "var:anmalningsnummer"
 fields.identifier = true
 evidence = "Identifier: the application number. A serial number or id of a person, firm, case, spell or household is an identifier, flag-more only (audit for #2984 finding 2). Provider definition: \"Anmälningsnummer. Se tabell Anmälan (02XX).\""
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Personnummer. Se tabell Anmälan (02XX).'"

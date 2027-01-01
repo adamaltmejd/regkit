@@ -9071,3 +9071,45 @@ kind = "set"
 subject = "var:anmalningsnummer-ansnr"
 fields.identifier = true
 evidence = "Identifier: the applicant's application number. A serial number or id of a person, firm, case, spell or household is an identifier, flag-more only (audit for #2984 finding 2). Provider definition: \"Den sökandes anmälningsnummer.\""
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-aenr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. The sources give no definition."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-alnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. The sources give no definition."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-arnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Sökandes personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-btnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. The sources give no definition."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-funr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. The sources give no definition."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-smnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. The sources give no definition."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-sonr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Eftersom vissa sökande saknar de fyra sista siffrorna i personnumret finns fler nr (dvs ÅÅMMDD) med mer än en gång.'"

@@ -666,3 +666,9 @@ kind = "set"
 subject = "set:utvalda-arbetsstallen"
 fields = { "description" = "Antalet utvalda arbetsställen i ett stratum, för kort respektive lång blankett." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nSamma definition; blankettyp skiljer.\ncatalog:variable_text:42107:11323:19358\ncatalog:variable_text:42108:11323:19358"
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"

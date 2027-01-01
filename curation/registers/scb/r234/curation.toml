@@ -906,3 +906,9 @@ kind = "set"
 subject = "set:naringsgren"
 fields = { "description" = "Klassificering av produktionsenhetens näringsgren (bransch) enligt SNI, på olika detaljeringsnivåer: SNI-avdelning (bokstav) samt 2, 3, 4 och 5 siffror." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nAlla medlemmar har samma definition; nivån framgår av etiketterna.\ncatalog:variable_text:43288:9862:10227"
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"

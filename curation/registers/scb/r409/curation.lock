@@ -32,6 +32,7 @@
 "432e052bb5d436b1945c15213572acc2be8a1d387f7cccc0ecaa01bf6f67db60":{"objects":[],"subjects":{"count":4,"identities_sha256":"3b401a60ef8a1460d003f93751a039284121b8ef6eb3efd68bfd9a85d4c881e3","variable":"prelim-a-skatt-inkl-soc"}},
 "435022f29bf475d81c9eea419fce58a5ddd97540bf477890bcdc770eefc38ed6":{"objects":[],"subjects":{"count":4,"identities_sha256":"b83e6b80122b8078301c4812c3fe2016ce32011d82079d2f9f6435d2d239b241","variable":"sateslan"}},
 "47c66138c9b777cde89b9ab8de3f51fb28c1e7383bf26874c45cbe94016933cc":{"objects":[],"subjects":{"count":4,"identities_sha256":"a1cb3afc15800c8f7776d58df94c5327633d40019a9399044279351410406d0a","variable":"svb"}},
+"545401c3af4657ae6b71c6df9df76a0bd3d4f3d6dc27c25925b510b53c832973":{"objects":[],"subjects":{"count":4,"identities_sha256":"29a51939ca39bd0ad364cdcf7a8c49f4ffcf6263ffdd77fc29d7fd1cd0c73aa1","variable":"person-samordnings-orgnr"}},
 "5b31bec6930094c456116c14799eb620c3f63a033dedd42b8390817cb7a439cd":{"objects":[],"subjects":{"count":4,"identities_sha256":"0d9ede252613c820a3b60844c850cb11581ccf8730e8587ecbcc315c1ecf5659","variable":"juridisk-form"}},
 "651eeb0a4a8fdf76d661115923277783555269ede4eb60b0acf1f6727cc4d8b7":{"objects":[],"subjects":{"count":4,"identities_sha256":"6143ecff1ac5ee72b77ec4a78c926ab083fc0cb1250242ea712fd13e64ec3549","variable":"je-status"}},
 "661fe35ff19b353bbac4400ed89e06854b245d3225c035620284316deb60a0e8":{"objects":[],"subjects":{"count":4,"identities_sha256":"b0e112252c453181bf7840d543b9f75f793be0e798cfb967e68bdc4863f3ff19","variable":"sektortillhorighet"}},

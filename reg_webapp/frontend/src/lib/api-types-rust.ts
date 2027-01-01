@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
+        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A table's `unit` (also on a register's `tables` rows) is what a project source of it is about, `person` or `firm`; absent where its row key does not settle it. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
         get: operations["show_without_ref"];
         put?: never;
         post?: never;
@@ -28,7 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
+        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A table's `unit` (also on a register's `tables` rows) is what a project source of it is about, `person` or `firm`; absent where its row key does not settle it. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
         get: operations["show"];
         put?: never;
         post?: never;
@@ -701,6 +701,12 @@ export interface components {
             generation: string;
             owner: string;
         };
+        /**
+         * @description What an identifier variable identifies, where curation states it (crates/DESIGN.md,
+         *     "What an identifier identifies"). Absent means unstated.
+         * @enum {string}
+         */
+        Identifies: "person" | "firm" | "person-or-organisation" | "workplace" | "activity-unit" | "household-or-family" | "school" | "property" | "dwelling" | "assessment-unit";
         /** @description A project issue or an order finding, located in the project. */
         Issue: {
             code: string;
@@ -1747,6 +1753,12 @@ export interface components {
             shared_release_days?: components["schemas"]["ShowSharedDays"][];
             spans: components["schemas"]["DayPeriod"][];
             timeless: boolean;
+            /**
+             * @description What a source of the table is about, `person` or `firm`, where every identifier in
+             *     `row_keys` identifies that one; absent otherwise, and the user says which. It is
+             *     the source's `unit` in `project_data.json`.
+             */
+            unit?: components["schemas"]["ProjectUnit"];
             /** @description How many variables the table has, over every page. */
             variable_count: number;
             /**
@@ -1782,6 +1794,8 @@ export interface components {
             fqid: string;
             /** @description Names a unit, as its `segments` rows have it. */
             identifier?: boolean;
+            /** @description What the identifier identifies, where curated. */
+            identifies?: components["schemas"]["Identifies"];
             /** @enum {string} */
             kind: "variable";
             name: string;
@@ -2077,6 +2091,11 @@ export interface components {
              */
             shared_release_days?: components["schemas"]["ShowSharedDays"][];
             timeless: boolean;
+            /**
+             * @description As the table's `show` has it; absent when the user says which. An implicit
+             *     table's only route, as `shared_release_days`.
+             */
+            unit?: components["schemas"]["ProjectUnit"];
         };
         /** @description A variable's periods in a table, in one of the data holder's databases. */
         ShowTableDatabase: {

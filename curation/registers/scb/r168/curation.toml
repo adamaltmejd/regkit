@@ -9019,3 +9019,21 @@ kind = "set"
 subject = "fek-slutdata: fgb368"
 fields = { "variable" = "egna-uttag-hb-kb" }
 evidence = "SCB's December 2026 export documents the FEK Slutdata (företagsenhet) columns fgb361–fgb368 from 2006 under other source keys (VarIDs) and labels than the same columns in FEK Preliminära data, which keep theirs (fgb361 Fondemission, fgb362 Utdelning, …); the same column cannot mean two things in the preliminary and final data of one statistic, so the export's slutdata keys are taken as a documentation shift. The column keeps its variable, as in the March 2026 export; the 1997–2005 column fgb03NN keeps its unchanged key and its variable."
+
+[[statement]]
+kind = "set"
+subject = "var:cfar-nummer"
+fields.identifies = "workplace"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer'. Definition: 'Identitetsbegrepp för arbetsställen, som används i SCB:s Företagsdatabas (FDB). Numret är helt informationslöst. CFAR-numret följer arbetsstället över tiden, även när företaget byter juridisk identitet.'"
+
+[[statement]]
+kind = "set"
+subject = "var:person-orgnr"
+fields.identifies = "person-or-organisation"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "var:velopnr"
+fields.identifies = "activity-unit"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Löpnummer för verksamhetsenhet'. Definition: 'Löpnummer på verksamhetsenhet inom ett organisationsnummer.'"

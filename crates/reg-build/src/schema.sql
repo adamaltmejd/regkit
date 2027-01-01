@@ -159,6 +159,7 @@ CREATE TABLE variable (
   definition_text INTEGER REFERENCES text(id),
   description_text INTEGER REFERENCES text(id),       -- one curated variable description
   code_spelling   TEXT CHECK (code_spelling = 'undotted'), -- curated; NULL: unknown
+  identifies      TEXT CHECK (identifies IN ('person','firm','person-or-organisation','workplace','activity-unit','household-or-family','school','property','dwelling','assessment-unit')), -- curated; NULL: unstated
   -- Facts of the variable, over all its occurrences; NULL: nothing states them.
   -- What each source said is on occurrence (and its override's source_value).
   sensitive       INTEGER CHECK (sensitive IN (0,1)),

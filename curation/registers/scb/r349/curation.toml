@@ -1349,3 +1349,45 @@ kind = "set"
 subject = "var:dodsorsak"
 fields = { "sensitive" = true }
 evidence = "COS decision 2026-12-24 (sensitive marks after the newcomer walk). Maintainer ruling 2026-12-22 (crates/DESIGN.md): `sensitive` marks personal data under GDPR articles 9 and 10, and a variable whose value itself says something sensitive keeps the mark. The value states a cause of death. SCB's UnikaRegisterVariabler states it not sensitive (neither KansligVariabel nor KansligVariabelIbland is set); that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:personnr"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-avliden"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer avliden person'. Definition: 'Personnummer för avliden person.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-barn"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer barn'. Definition: 'Personnummer för personens barn. Variabeln innehåller ej korrekta personnummer (de fyra sista siffrorna består av 0000).'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-far"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer far'. Definition: 'Personer som är folkbokförda registreras inom folkbokföringen med personnummer som identitetsbeteckning.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnr-mor"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer mor'. Definition: 'Personer som är folkbokförda registreras inom folkbokföringen med personnummer som identitetsbeteckning.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnrmake"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer maka/make'. Definition: 'Personnummer för maka/make.'"
+
+[[statement]]
+kind = "set"
+subject = "var:personnummer-foralder-2"
+fields.identifies = "person"
+evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer förälder 2'. Definition: 'Personnummer för den föräldern som personakten avser.'"
