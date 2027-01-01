@@ -3,7 +3,8 @@
 //!
 //! - The export gate: when anything that builds into `reg-export-gate` (the `src/`,
 //!   `Cargo.toml` and `build.rs` of it and of every workspace crate it depends on, normal
-//!   or build, the versions of its external dependencies in `Cargo.lock`, and the
+//!   or build, the `Cargo.lock` versions of the external dependencies, normal or build,
+//!   of the platforms `release.yml`'s `binaries` matrix builds it for, and the
 //!   toolchain in `rust-toolchain.toml`), the stock files it compiles in
 //!   (`reg_export_gate/schemas/`) or `reg_export_gate/export_gate.R` differs from the
 //!   previous release, the gate crate's version must be above that release's. Its
@@ -36,6 +37,8 @@ const GATE_SCHEMAS: &str = "reg_export_gate/schemas";
 /// What of a workspace crate builds into the binary: a crate's docs and tests do not.
 const CRATE_SOURCES: [&str; 3] = ["src", "Cargo.toml", "build.rs"];
 const TOOLCHAIN: &str = "rust-toolchain.toml";
+/// Its `binaries` matrix says which platforms the gate is built for.
+const RELEASE: &str = ".github/workflows/release.yml";
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -173,14 +176,67 @@ fn locked(text: &str) -> BTreeMap<String, BTreeSet<(String, String)>> {
     out
 }
 
-/// The gate's closure at the working tree: its workspace crates' directories and its
-/// external packages' names.
-fn gate_closure(root: &Path) -> (Vec<String>, BTreeSet<String>) {
-    let out = Command::new("cargo")
+/// The target triples of the legs of `release.yml`'s `binaries` matrix whose `bins` name
+/// the gate. A leg this cannot read fails, so the list is never partial.
+fn gate_platforms(workflow: &str) -> BTreeSet<String> {
+    let matrix = workflow
+        .split_once("\n  binaries:\n")
+        .and_then(|(_, job)| job.split_once("\n    runs-on:"))
+        .and_then(|(job, _)| job.split_once("\n      matrix:\n        include:\n"))
+        .unwrap_or_else(|| panic!("{RELEASE}: no `binaries` matrix before its `runs-on`"))
+        .1;
+    let mut legs: Vec<BTreeMap<&str, &str>> = Vec::new();
+    for line in matrix.lines().map(str::trim) {
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let pair = match line.strip_prefix("- ") {
+            Some(first) => {
+                legs.push(BTreeMap::new());
+                first
+            }
+            None => line,
+        };
+        let new_key = pair
+            .split_once(": ")
+            .zip(legs.last_mut())
+            .is_some_and(|((key, value), leg)| leg.insert(key, value).is_none());
+        assert!(new_key, "{RELEASE}: cannot read matrix line `{line}`");
+    }
+    let platforms: BTreeSet<String> = legs
+        .iter()
+        .filter_map(|leg| {
+            let (Some(target), Some(bins)) = (leg.get("target"), leg.get("bins")) else {
+                panic!("{RELEASE}: a matrix leg lacks `target` or `bins`: {leg:?}");
+            };
+            // A quoted or list value would hide the gate's name from the match.
+            assert!(
+                bins.split_whitespace().all(|bin| bin.starts_with("reg-")),
+                "{RELEASE}: `bins: {bins}` is not plain space-separated names"
+            );
+            bins.split_whitespace()
+                .any(|bin| bin == GATE)
+                .then(|| (*target).to_owned())
+        })
+        .collect();
+    assert!(
+        !platforms.is_empty(),
+        "{RELEASE}: no `binaries` leg builds {GATE}"
+    );
+    platforms
+}
+
+/// The gate's closure at the working tree, over every platform or for one: its workspace
+/// crates' directories and its external packages' names.
+fn gate_closure(root: &Path, platform: Option<&str>) -> (Vec<String>, BTreeSet<String>) {
+    let mut cargo = Command::new("cargo");
+    cargo
         .current_dir(root)
-        .args(["metadata", "--format-version", "1", "--locked"])
-        .output()
-        .expect("cargo runs");
+        .args(["metadata", "--format-version", "1", "--locked"]);
+    if let Some(platform) = platform {
+        cargo.args(["--filter-platform", platform]);
+    }
+    let out = cargo.output().expect("cargo runs");
     assert!(
         out.status.success(),
         "cargo metadata: {}",
@@ -252,7 +308,13 @@ fn gate_version_moves_with_the_gate() {
         Ok(found) => found,
         Err(reason) => return eprintln!("skipping the gate version check: {reason}"),
     };
-    let (dirs, externals) = gate_closure(&root);
+    // Sources count whatever platform uses them; an external only if a built gate has it.
+    // One resolve per platform, so no dependency path mixes two platforms' edges.
+    let (dirs, _) = gate_closure(&root, None);
+    let externals: BTreeSet<String> = gate_platforms(&read(&root, None, RELEASE))
+        .iter()
+        .flat_map(|platform| gate_closure(&root, Some(platform)).1)
+        .collect();
     let mut paths: Vec<String> = dirs
         .iter()
         .flat_map(|dir| CRATE_SOURCES.map(|source| format!("{dir}/{source}")))
