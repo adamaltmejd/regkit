@@ -32,7 +32,8 @@ bash /work/regkit/.local/regkit-buildvm/buildvm.sh run <out-dir> <worktree> \
   may be unpushed) at the inputs pin in `curation/inputs.toml`. Commit before the run.
 - `<out-dir>` must not exist: `/work/regkit/.local/<task>/buildvm-<UTC>`, new each run.
 - `build` is a `--release` build at the crate's version, then `reg-build compare` and
-  `diff` against the newest published release. A `lock` in the same run comes first.
+  `diff` against the newest published release. With `lock` in the same run the build is
+  one `build --lock … --strict` instead, which writes the locks and the catalog.
 - `holdings` needs `build` in the same run and runs `scripts/holdings-check.sh` against
   its base. The steward clone defaults to `/work/stewards/<steward>` and must be clean;
   `=<clone>` names another checkout of it.
@@ -43,7 +44,8 @@ review), 1 a check failed, 2 a setup or build error or a lost spot VM (rerun), 3
 run holds the lock) or no capacity.
 
 The out-dir holds `summary.txt` (read it first), `job.log`, one log per step
-(`cargo.log`, `lock.log`, `build.log`, `compare.log`, `holdings-<steward>.log`),
+(`cargo.log`, `build.log` (or `lock.log` for `lock` without `build`), `compare.log`,
+`holdings-<steward>.log`),
 `timings.tsv`, `build-report.json`, `findings.jsonl`, `base.sha256`,
 `catalog-diff.{txt,json}` and `holdings-<steward>/`. All of it is private evidence: keep it
 in `.local`, never in a PR.
@@ -81,8 +83,8 @@ error), report to OPS; do not run the build in the box.
   `build --lock <registers…>` to write them and the catalog in one run. Both refuse an
   invalid statement in those registers before writing any lock; `build --lock` checks
   every other register and skips and reports a stale one; with `--strict` it refuses what
-  `--release` refuses. `--release` itself refuses `--lock`, and the VM script runs `lock`
-  and its `--release` build as two steps.
+  `--release` refuses. `--release` itself refuses `--lock`, so a VM run with `lock` and
+  `build` is one `build --lock --strict`.
 - **One register alone.** `lock --alone <provider/register…>` and `build --alone …` (with
   `--lock` to write the locks too, `--strict` for a release's refusals) read only those
   registers' provider inputs, the registers their statements name and the classification
