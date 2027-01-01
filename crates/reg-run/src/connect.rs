@@ -15,13 +15,14 @@
 
 use std::collections::BTreeSet;
 use std::fs;
-use std::io::IsTerminal as _;
+use std::io::{IsTerminal as _, Write as _};
 use std::net::{IpAddr, UdpSocket};
 use std::os::unix::fs::DirBuilderExt as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 use tokio::signal::unix::SignalKind;
@@ -29,9 +30,9 @@ use tokio::signal::unix::SignalKind;
 use crate::client::{Client, ClientError};
 use crate::serve::BROWSER_HOST;
 use crate::sessions::{Kind, Minted};
-use crate::ssh::Failure;
+use crate::ssh::{self, Failure};
 use crate::tunnel::{Mux, Socket, Tunnel};
-use crate::{fsx, hold, signal};
+use crate::{fsx, hold, locked, signal};
 
 /// How often the runs that need a human are looked at: also how soon a connected
 /// laptop sees its session revoked.
@@ -305,6 +306,8 @@ pub(crate) fn ready(server: &str) -> Result<Option<(String, Tokens)>, String> {
 
 /// Replaces a laptop file whole, so a reader never finds it missing or part-written.
 fn keep(path: &Path, text: &str) -> Result<(), String> {
+    // Not while `end_now` removes the files, nor after.
+    let _groups = ssh::groups();
     fsx::write_private(path, text.as_bytes()).map_err(|e| format!("{}: {e}", path.display()))
 }
 
@@ -322,15 +325,33 @@ fn pause(time: Duration, stopped: &dyn Fn() -> bool) {
 
 /// `connect`'s lock on `server`, `<server>.lock`, held for its whole run (dropped with
 /// the file): one `connect` per server, and while it runs, the laptop's other commands
-/// use its listeners.
+/// use its listeners. It holds its holder's process id, which the refusal names.
 ///
 /// # Errors
-/// When another `connect` to `server` holds it, or the file cannot be opened.
+/// When another `connect` to `server` holds it, or the file cannot be opened or written.
 pub(crate) fn lock(server: &str) -> Result<fs::File, String> {
-    lock_file(
-        &laptop_dir(server)?.join(format!("{server}.lock")),
-        &format!("another reg-run connect to {server} is running: stop it first"),
-    )
+    let path = laptop_dir(server)?.join(format!("{server}.lock"));
+    let mut file = lock_file(&path, || busy(server, &path))?;
+    file.set_len(0)
+        .and_then(|()| write!(file, "{}", std::process::id()))
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(file)
+}
+
+/// Why a second `connect` to `server` does not start, with the running one's process
+/// id from its lock file at `path` and how to stop it.
+fn busy(server: &str, path: &Path) -> String {
+    let running = format!("another reg-run connect to {server} is running");
+    // Never 0, which `kill` takes as the caller's whole process group.
+    let holder = fs::read_to_string(path)
+        .ok()
+        .and_then(|text| text.parse::<std::num::NonZeroU32>().ok());
+    match holder {
+        Some(pid) => format!(
+            "{running} (process {pid}): stop it first, with Ctrl-C in its terminal or `kill {pid}` (a paused one also needs `kill -CONT {pid}`)"
+        ),
+        None => format!("{running}: stop it first"),
+    }
 }
 
 /// `packages`' lock on the runner (`<runner id>.packages-lock`), taken after reading
@@ -342,16 +363,15 @@ pub(crate) fn lock(server: &str) -> Result<fs::File, String> {
 /// # Errors
 /// When another `packages` to this runner holds it, or the file cannot be opened.
 fn packages_lock(dir: &Path, server: &str, runner: &str) -> Result<fs::File, String> {
-    lock_file(
-        &dir.join(format!("{runner}.packages-lock")),
-        &format!(
+    lock_file(&dir.join(format!("{runner}.packages-lock")), || {
+        format!(
             "another reg-run packages to {server} is installing on this laptop: run this one once it ends"
-        ),
-    )
+        )
+    })
 }
 
 /// The lock file at `path`, held: `busy` when another process holds it.
-fn lock_file(path: &Path, busy: &str) -> Result<fs::File, String> {
+fn lock_file(path: &Path, busy: impl FnOnce() -> String) -> Result<fs::File, String> {
     let file = fs::File::options()
         .create(true)
         .truncate(false)
@@ -360,7 +380,7 @@ fn lock_file(path: &Path, busy: &str) -> Result<fs::File, String> {
         .map_err(|e| format!("{}: {e}", path.display()))?;
     match file.try_lock() {
         Ok(()) => Ok(file),
-        Err(fs::TryLockError::WouldBlock) => Err(busy.to_owned()),
+        Err(fs::TryLockError::WouldBlock) => Err(busy()),
         Err(fs::TryLockError::Error(e)) => Err(format!("{}: {e}", path.display())),
     }
 }
@@ -372,8 +392,9 @@ fn lock_file(path: &Path, busy: &str) -> Result<fs::File, String> {
 /// `connect`'s, whose port another program may hold now.
 fn ready_lock(server: &str) -> Result<fs::File, String> {
     let path = laptop_dir(server)?.join(format!("{server}.ready"));
-    let busy = format!("{}: {}", path.display(), fs::TryLockError::WouldBlock);
-    lock_file(&path, &busy)
+    lock_file(&path, || {
+        format!("{}: {}", path.display(), fs::TryLockError::WouldBlock)
+    })
 }
 
 /// Whether a `connect` to `server` holds [`ready_lock`]. Only a lock held elsewhere
@@ -1021,9 +1042,10 @@ impl Watch<'_> {
 /// Runs until stopped by SIGINT, SIGTERM or SIGHUP, or until the tunnel fails in a
 /// way retrying cannot fix: a refused login, a taken address, a refused session, or
 /// [`ATTEMPTS`] failures in a row while the laptop has a network. On a clean stop it
-/// ends its session on the server; on any stop it deletes the token file and the
-/// login page, still holding its lock. A session it could not end (the tunnel was
-/// down) ends at this laptop's next `connect`.
+/// ends its session on the server; on any stop, a panic included, it deletes the token
+/// file and the login page, still holding its lock. A step that does not look at the
+/// stop flag cannot hold it: [`end_now`]. A session it could not end (the tunnel was
+/// down, or `end_now`) ends at this laptop's next `connect`.
 ///
 /// # Errors
 /// Why it stopped, and how to start it again.
@@ -1038,26 +1060,81 @@ pub fn connect(
     // Held until `connect` returns, across every reconnect; taken before the session
     // is minted, so a second `connect` refuses without ending the live session.
     let _lock = lock(server)?;
-    let files = [token_file(server)?, login_file(server)?];
-    let ran = run(server, port, agent, open);
-    for file in &files {
-        match fs::remove_file(file) {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
-                eprintln!("reg-run: {}: {e}: remove it by hand", file.display());
-            }
-            _ => {}
-        }
-    }
-    ran
+    // Declared after the lock, so dropped (and disarmed) before it is released.
+    let files = Files(Arc::new(Mutex::new(Some([
+        token_file(server)?,
+        login_file(server)?,
+    ]))));
+    let stop = signal::flag_or_end(
+        &[
+            SignalKind::interrupt(),
+            SignalKind::terminate(),
+            SignalKind::hangup(),
+        ],
+        {
+            let (server, files) = (server.to_owned(), Arc::clone(&files.0));
+            move || end_now(&server, &files)
+        },
+    );
+    run(server, port, agent, open, &stop)
 }
 
-/// [`connect`] under its lock.
-fn run(server: &str, port: u16, agent: &str, open: bool) -> Result<(), String> {
-    let stop = signal::flag_on(&[
-        SignalKind::interrupt(),
-        SignalKind::terminate(),
-        SignalKind::hangup(),
-    ]);
+/// A running `connect`'s token file and login page; `None` once it has removed them.
+type Kept = Mutex<Option<[PathBuf; 2]>>;
+
+/// Removes what [`Kept`] names when this drops, and empties it: the process may live on
+/// (an error line that blocks), and a later `connect`'s files are not [`end_now`]'s.
+struct Files(Arc<Kept>);
+
+impl Drop for Files {
+    fn drop(&mut self) {
+        // Not held while writing: `end_now` must not wait on a blocked line.
+        let left = locked(&self.0).take().map(|files| remove(&files));
+        // Not `eprintln!`, which panics on a terminal that is gone.
+        for line in left.into_iter().flatten() {
+            let _ = writeln!(std::io::stderr(), "{line}");
+        }
+    }
+}
+
+/// Removes `files`: what to say of each that stays.
+fn remove(files: &[PathBuf]) -> Vec<String> {
+    files
+        .iter()
+        .filter_map(|file| match fs::remove_file(file) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Some(format!(
+                "reg-run: {}: {e}: remove it by hand",
+                file.display()
+            )),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Ends `connect` whatever it is blocked in ([`signal::flag_or_end`]): its ssh groups
+/// killed and what `kept` still names removed, then an exit that runs no destructor.
+fn end_now(server: &str, kept: &Kept) {
+    // Held to the exit: no ssh starts and no file is written after this.
+    let _groups = ssh::kill_all();
+    // Held to the exit too: `connect`'s lock is not released halfway through.
+    let kept = locked(kept);
+    let mut lines = kept.as_ref().map_or_else(Vec::new, |files| remove(files));
+    lines.push(format!(
+        "reg-run: ended without finishing its last step: a session still open on {server} ends at the next reg-run connect here"
+    ));
+    // From a thread of its own: a terminal or pipe that takes no more (or whose lock
+    // the blocked step holds) must not hold the exit.
+    let (said, wait) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = writeln!(std::io::stderr(), "{}", lines.join("\n"));
+        let _ = said.send(());
+    });
+    let _ = wait.recv_timeout(SLICE);
+    std::process::exit(1);
+}
+
+/// [`connect`] under its lock, until `stop`.
+fn run(server: &str, port: u16, agent: &str, open: bool, stop: &AtomicBool) -> Result<(), String> {
     let stopped = || stop.load(Ordering::Relaxed);
     let url = format!("http://127.0.0.1:{port}");
     let mux = Mux::new()?;
