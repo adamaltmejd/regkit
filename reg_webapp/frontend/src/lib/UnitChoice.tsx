@@ -28,7 +28,7 @@ function idsNote(unit: Unit) {
   const joins =
     unit === "other"
       ? "They match no other table."
-      : "They match other tables about the same thing, not id columns in person or firm tables.";
+      : "They do not match id columns in person or firm tables, and match other tables about the same thing only where the project names the id column.";
   return `Mock data makes up these ids. ${joins}`;
 }
 
