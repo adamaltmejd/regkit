@@ -25,11 +25,9 @@ const UNITS = Object.entries(NAMES).map(([id, name]) => ({ id, name }));
  * do not join those of person or firm tables. */
 function idsNote(unit: Unit) {
   if (unit === "person" || unit === "firm") return null;
-  const joins =
-    unit === "other"
-      ? "They match no other table."
-      : "They do not match id columns in person or firm tables, and match other tables about the same thing only where the project names the id column.";
-  return `Mock data makes up these ids. ${joins}`;
+  const unmatched =
+    unit === "other" ? "no other table" : "no ids in person or firm tables";
+  return `Mock data makes up these ids, so they match ${unmatched}.`;
 }
 
 /** What a table's rows are about, on its card. The order does not read it, but

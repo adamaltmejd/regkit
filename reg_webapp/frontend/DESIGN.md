@@ -1680,10 +1680,9 @@ grow new visual language meanwhile.
   `unit`. The order does not read it, but mock data is refused without it, so until one is
   chosen the Select reads "Choose one" over "Needed to make mock data.". It is no finding
   and blocks no download (new rule, proposed by the implementer). Under a choice other than
-  Persons or Firms a note says what the ids mock data makes up match: "Mock data makes up
-  these ids. They do not match id columns in person or firm tables, and match other tables
-  about the same thing only where the project names the id column.", and for Other
-  "... They match no other table.". Where the table's row
+  Persons or Firms a note says what the ids mock data makes up do not match: "Mock data makes
+  up these ids, so they match no ids in person or firm tables.", and for Other "Mock data
+  makes up these ids, so they match no other table.". Where the table's row
   identifiers settle it (`show`'s `unit`, crates/DESIGN.md "What an identifier
   identifies"), the page fills it into a source that states none, added here or in an
   opened file, and it stays a choice like any other; it never replaces a stated value, and
