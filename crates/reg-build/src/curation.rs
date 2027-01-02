@@ -1093,16 +1093,17 @@ pub(super) struct Sentinels {
 /// Give each column-year of a declared variable the version its list names choose, as a
 /// claim of the declaring statement. A period statement's version or window stands; a claim
 /// on a windowed column-year would overlap it, so what lies outside the window is unlinked.
+/// A declaration that binds nothing leaves no statement row.
 fn bind_declared_versions(records: &mut [Record], applied: &mut Applied) -> Result<()> {
     let (declared, mut overrides): (Vec<_>, Vec<_>) = std::mem::take(&mut applied.overrides)
         .into_iter()
         .partition(|claim| claim.change.field == reg_resolve::curation::DECLARED);
+    // One locator can state several periods of a column, each with its own claim.
     let declaring = declared
         .iter()
         .filter_map(|claim| {
-            let row = claim.change.identity.as_ref()?;
-            let column = (&row.table, &row.release, &row.column, &row.source_key);
-            Some(((&claim.change.locator, column), claim))
+            let identity = claim.change.identity.clone()?;
+            Some(((claim.change.locator.clone(), identity), claim))
         })
         .collect::<BTreeMap<_, _>>();
     let chosen = {
@@ -1112,6 +1113,7 @@ fn bind_declared_versions(records: &mut [Record], applied: &mut Applied) -> Resu
             &sets,
             sentinel_codes(&applied.sentinels),
         );
+        let context = reg_resolve::OccurrenceContext::new(records.iter());
         let mut chosen = Vec::new();
         for (index, record) in records.iter().enumerate() {
             let Record::Occurrence(row) = record else {
@@ -1124,19 +1126,18 @@ fn bind_declared_versions(records: &mut [Record], applied: &mut Applied) -> Resu
                 continue;
             }
             if let Ok(version) = versions.choose(reference, row)?.version {
-                chosen.push((index, version));
+                let claim = declaring
+                    .get(&(row.locator.clone(), context.identity(row)))
+                    .ok_or("classification declaration without a claim")?;
+                chosen.push((index, version, *claim));
             }
         }
         chosen
     };
-    for (index, version) in chosen {
+    for (index, version, claim) in chosen {
         let Record::Occurrence(row) = &mut records[index] else {
             unreachable!("versions are chosen for occurrences")
         };
-        let column = (&row.table, &row.release, &row.column, &row.source_key);
-        let claim = declaring
-            .get(&(&row.locator, column))
-            .ok_or("classification declaration without a claim")?;
         overrides.push(reg_resolve::provenance::Claim {
             change: reg_resolve::curation::apply::Change {
                 field: "classification".into(),
@@ -1148,6 +1149,17 @@ fn bind_declared_versions(records: &mut [Record], applied: &mut Applied) -> Resu
         });
         row.classification = Some(version);
     }
+    let declarations = declared
+        .iter()
+        .map(|c| c.statement.as_str())
+        .collect::<BTreeSet<_>>();
+    let cited = overrides
+        .iter()
+        .map(|c| c.statement.as_str())
+        .collect::<BTreeSet<_>>();
+    applied
+        .statements
+        .retain(|s| !declarations.contains(s.hash.as_str()) || cited.contains(s.hash.as_str()));
     applied.overrides = overrides;
     Ok(())
 }
@@ -2044,6 +2056,10 @@ fn run_selected(
             result.delivered = delivered_names(&records);
         }
         let stage_start = std::time::Instant::now();
+        // Ahead of the relations, so a link's premise holds the version its column takes.
+        if stage == Phase::Relations {
+            bind_declared_versions(&mut records, &mut result)?;
+        }
         let shared = if statements.iter().any(|s| phase(&s.statement) == stage) {
             reg_resolve::curation::SharedSources::new(&records)
         } else {
@@ -2194,6 +2210,22 @@ fn run_selected(
                             continue;
                         }
                     };
+                    // A declaration must name something, also where period statements
+                    // bind every column-year.
+                    if let reg_frame::statement::Statement::Set {
+                        subject: reg_frame::address::Address::Variable(_),
+                        fields,
+                        ..
+                    } = &statement.statement
+                        && let Some(reference) = &fields.classification
+                        && let Err(e) =
+                            crate::versions::declared(&result.classifications, reference)
+                    {
+                        evaluation
+                            .refusals
+                            .push(Refusal::scoped(statement, format!("{at}: {e}")));
+                        continue;
+                    }
                     if fields_stage
                         && matches!(
                             statement.statement,
@@ -2604,7 +2636,6 @@ fn run_selected(
         }
         crate::timing::done(&format!("curation stage {stage:?}"), stage_start);
     }
-    bind_declared_versions(&mut records, &mut result)?;
     let t = std::time::Instant::now();
     if !result.links.is_empty() {
         let resolved = resolve_catalog(root, retired, &records, &result)

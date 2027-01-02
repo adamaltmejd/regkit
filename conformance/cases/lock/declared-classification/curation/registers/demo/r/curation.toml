@@ -1,0 +1,12 @@
+[[statement]]
+kind = "set"
+subject = "var:kod"
+fields.classification = "class/kind"
+evidence = "The variable holds the synthetic kinds."
+
+# Every column-year of this variable takes its version from a period statement.
+[[statement]]
+kind = "set"
+subject = "t: PIN @2010..2012"
+fields.classification = "class/kind/v1"
+evidence = "The column holds the first edition."

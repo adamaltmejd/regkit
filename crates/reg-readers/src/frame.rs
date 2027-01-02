@@ -49,6 +49,11 @@ pub fn read(root: &Path, rel: &str) -> Result<ReadOutput, ReadError> {
                     return Err(located(&format!("{field} is curated; use set {field}")));
                 }
             }
+            if object.contains_key("classification_declared") {
+                return Err(located(
+                    "classification_declared is curated; use set classification on a var: subject",
+                ));
+            }
             if object.contains_key("classification_windows") {
                 return Err(located(
                     "classification_windows is curated; use set classification on a dated selector",

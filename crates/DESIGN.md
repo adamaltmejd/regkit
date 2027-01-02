@@ -326,9 +326,10 @@ classification that ledger variable uses, in all its years and tables:
 column-year takes the version of that family that records one of the names the source
 gives its code lists (`list_names` in `classifications.toml`, exact; SCB's
 `Värdemängdsversion`). The declaration's own version speaks only for a column-year with no
-list name; one with a name no version records stays unlinked, since its codes fitting says
-nothing about what they mean. A name chooses only among the declared family's versions, and
-one family records a name once. The version is linked
+list name. One whose names are all unrecorded takes no version, also where its codes fit the
+declared one, since that says nothing about what they mean. An unrecorded name beside a
+recorded one is reported, and the recorded one chooses. A name chooses only among the
+declared family's versions, and one family records a name once. The version is linked
 only where every code of the column-year's lists is in it, that version's `sentinel_codes`
 and curated `set sentinels` aside. That check
 compares codes without their dots (SCB writes SNI both ways) and does not check a code

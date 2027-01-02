@@ -1,0 +1,14 @@
+{
+  "versions": [
+    ["demo/r/kod", "2010-01-01", "class/kind/v1"],
+    ["demo/r/kod", "2011-01-01", "class/kind/v2"],
+    ["demo/r/kod", "2012-01-01", null],
+    ["demo/r/pin", "2010-01-01", "class/kind/v1"],
+    ["demo/r/pin", "2011-01-01", "class/kind/v1"],
+    ["demo/r/pin", "2012-01-01", "class/kind/v1"]
+  ],
+  "refused": {
+    "family": "registers/demo/r/curation.toml:14: classification-reference-unresolved",
+    "version": "registers/demo/r/curation.toml:14: classification-reference-unresolved"
+  }
+}

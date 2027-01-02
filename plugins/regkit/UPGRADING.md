@@ -66,7 +66,7 @@ have their old meaning: leave the entry until that catalog moves.
 | a binding of a SUN level column named there                             | After 0.125.0: SUN levels typed as text  |
 | a binding `filter`                                                      | After 0.125.0: more filters are checked  |
 | `scb/oljeleveranser-kommunvis/bolag` in `project_data.json`             | After 0.125.0: oil company names are identifiers |
-| bindings listed there, in `project_data.json`                           | After 0.126.0: classification by variable |
+| listed bindings, a binding `filter`, `weights` in `mock_rules.json`     | After 0.126.0: classification by variable |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -1123,16 +1123,17 @@ These moved to the edition their code list is named for:
 | `rpu/skommunht`                                         | 2024  | `class/lkf/lkf2024` | `class/lkf/lkf2025` |
 | `yrkeshogskolan/folkbokforingskommun-kommun`            | 2024  | `class/lkf/lkf2025` | `class/lkf/lkf2024` |
 
-1. A binding pinned to a classification or edition the column is no longer linked to no longer covers
-   those years: a wider source is clipped (`period_clipped`), and one that holds only those years is
-   refused. Remove the pin, or split the source.
-2. A `filter` on a newly linked column passed with the warning `filter_codes_unchecked`; a code or
-   prefix the classification does not hold is now refused (`filter_code_unknown`,
-   `filter_prefix_unknown`). Correct or remove it. If the delivery does write that code, remove the
-   `filter` and select the rows in the analysis.
-3. Many more codes are marked as missing values (`values` says which). Where `compile` refuses
-   `weights` that name one (`weights_code_sentinel`), remove it there and use `null_rate`. Change
-   analysis code in `src/` that counts such a code as a category.
+1. A binding pinned to a classification or edition the column is no longer linked to no longer
+   covers those years: a wider source is clipped (`period_clipped`), and one that holds only those
+   years is refused. Remove the pin, or split the source.
+2. A `filter` on a newly linked column, listed here or not, passed with the warning
+   `filter_codes_unchecked`; a code or prefix the classification does not hold is now refused
+   (`filter_code_unknown`, `filter_prefix_unknown`). Run `validate`, then correct or remove it. If
+   the delivery does write that code, remove the `filter` and select the rows in the analysis.
+3. Many more codes are marked as missing values, on columns listed here and others (`values` says
+   which). Where `compile` refuses `weights` in `mock_rules.json` that name one
+   (`weights_code_sentinel`), remove it there and use `null_rate`. A `filter` may still list it.
+   Change analysis code in `src/` that counts such a code as a category.
 4. Newly linked columns can change published type. In 2024 to 2026 these are `text` where they were
    `integer`: `juridisk-form` in `annan-pedagogisk-verksamhet`, `anpassad-grundskola`,
    `anpassad-gymnasieskola`, `forskola`, `forskoleklass`, `fritidshem`, `grundskola-ak9`,
@@ -1141,10 +1142,24 @@ These moved to the edition their code list is named for:
    `specialskola`, and `gymnasieskola-sokande/juridisk-form-jurform`, `lararreg/jurform` and
    `frida/agarkontroll`. `foretagsreg/sektortillhorighet` is `integer` in 1999, the year it lost its
    link. If `validate` reports `binding_type_differs` on one of these or on a column named above,
-   remove `"type"` unless it records how your file stores the column.
-5. If a source holds one of the columns named here, run `reg-mock fetch`, `compile` and `generate`
-   again. An analysis that read lost codes as the classification's (a grouping by section or level, a
-   label join) may have read them wrong: tell the researcher.
+   remove `"type"` unless it records how your file stores the column (`stored.type`). Change code in
+   `src/` that reads one of these columns as the other type.
+5. If a source holds one of the columns named above, run `reg-mock fetch`, `compile` and `generate`
+   again. An analysis that read lost codes as the classification's (a grouping by section or level,
+   a label join) may have read them wrong: tell the researcher.
+6. These newly linked columns have no code list in some years, so the mock now draws the
+   classification's codes there (`codes_drawn`): `bonus-oregelbundna/naringsgren`, `fasit/bngr`,
+   `fek/naringsgren-3`, `frida/bngr`, `hek/naringsgren-for-individ`,
+   `hek/naringsgren-individ-storsta-anstallning-sni2002-sni2007`, `ireg/naringsgren`,
+   `klp/naringsgren-sni-92`, `kls/sni92`, `kommunalekonomisk-utjamning/lanskod-fyrstallig`,
+   `kust-strander-oar/kommunnamn`, `livsmedelsforsaljning/naringsgren-statistiken-fe`, `manel/ng`,
+   `moms/naringsgren-for-statistiken`, `moms/naringsgren-vid-momsdeklarationens-matchning-mot-fdb`,
+   `offentligt-agda-foretag/naringsgren-for-statistiken-huvudsaklig`, `pin/naringsgren-aktsni92`,
+   `slp/naringsgren-arbetsstalle`, and in `ksju/` `naringsgren-bgr98`, `naringsgren-bgr98n`,
+   `naringsgren-bgr98t`, `naringsgren-bgr98u`, `naringsgren-bgr98x`, `naringsgren-ng1`,
+   `naringsgren-nggr1`, `naringsgren-nggr2`, `naringsgren-ngs1`. If a source holds one, run
+   `reg-mock fetch`, `compile` and `generate` again, and where the analysis selects codes, state
+   them in `mock_rules.json` (`codes`, `codes_from` or `weights`).
 
 ## Smaller plugin install (optional)
 

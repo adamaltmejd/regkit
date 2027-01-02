@@ -52,19 +52,8 @@ impl<'a> Versions<'a> {
         reference: &str,
         row: &'r Occurrence,
     ) -> Result<Choice<'r>, String> {
-        let (family, own) = match reference.parse::<Fqid>() {
-            Ok(Fqid::Classification { classification }) => (classification, None),
-            Ok(Fqid::ClassVersion { family, version }) => (family, Some(version)),
-            _ => return Err(unresolved(reference)),
-        };
-        let versions: Vec<_> = self.classes.iter().filter(|c| c.family == family).collect();
-        if versions.is_empty()
-            || own
-                .as_ref()
-                .is_some_and(|own| versions.iter().all(|c| c.version != *own))
-        {
-            return Err(unresolved(reference));
-        }
+        let (versions, own) = declared(self.classes, reference)?;
+        let family = &versions[0].family;
         let unknown = row
             .value_set_names
             .iter()
@@ -75,7 +64,6 @@ impl<'a> Versions<'a> {
             .iter()
             .filter(|c| c.list_names.iter().any(|n| row.value_set_names.contains(n)))
             .collect();
-        let own = own.and_then(|own| versions.iter().find(|c| c.version == own).copied());
         // The declaration's version speaks only for a column-year the source gives no list
         // name: codes alone would link a different list that happens to use them.
         let (class, declared) = match (&named[..], own) {
@@ -117,7 +105,6 @@ impl<'a> Versions<'a> {
             .into_iter()
             .flat_map(|set| &set.items)
             .map(|item| undotted(&item.code))
-            .chain(class.sentinel_codes.iter().flatten().map(|c| undotted(c)))
             .chain(class.delivered_codes.iter().map(|c| undotted(c)))
             .collect();
         let outside: BTreeSet<&str> = row
@@ -131,7 +118,11 @@ impl<'a> Versions<'a> {
                     .into_iter()
                     .flat_map(|set| &set.items)
                     .map(|item| item.code.as_str())
-                    .filter(move |code| !curated.is_some_and(|s| s.contains(*code)))
+                    // Sentinels are literal codes, as where they are marked.
+                    .filter(move |code| {
+                        !curated.is_some_and(|s| s.contains(*code))
+                            && !class.sentinel_codes.iter().any(|s| s.contains(*code))
+                    })
             })
             .filter(|code| marks_a_class(code) && !canonical.contains(&undotted(code)))
             .collect();
@@ -144,6 +135,35 @@ impl<'a> Versions<'a> {
             outside.iter().take(5).collect::<Vec<_>>()
         ))
     }
+}
+
+/// The versions of the family a declaration names, and its own version where it names one.
+///
+/// # Errors
+/// The declaration names no inventory classification or version.
+pub(crate) fn declared<'a>(
+    classes: &'a [Classification],
+    reference: &str,
+) -> Result<(Vec<&'a Classification>, Option<&'a Classification>), String> {
+    let (family, own) = match reference.parse::<Fqid>() {
+        Ok(Fqid::Classification { classification }) => (classification, None),
+        Ok(Fqid::ClassVersion { family, version }) => (family, Some(version)),
+        _ => return Err(unresolved(reference)),
+    };
+    let versions: Vec<_> = classes.iter().filter(|c| c.family == family).collect();
+    let own = match own {
+        Some(own) => Some(
+            *versions
+                .iter()
+                .find(|c| c.version == own)
+                .ok_or_else(|| unresolved(reference))?,
+        ),
+        None => None,
+    };
+    if versions.is_empty() {
+        return Err(unresolved(reference));
+    }
+    Ok((versions, own))
 }
 
 pub(crate) fn undotted(code: &str) -> String {

@@ -144,6 +144,7 @@ pub fn load_classifications(root: &Path) -> Result<Vec<LocatedClassification>, R
                 ));
             }
         }
+        c.list_names.sort();
         c.succeeds.sort();
         c.succeeds.dedup();
         if let Some(codes) = &mut c.sentinel_codes {
@@ -174,6 +175,10 @@ pub fn load_classifications(root: &Path) -> Result<Vec<LocatedClassification>, R
 fn sort_delivered_codes(c: &mut Classification) -> Result<(), String> {
     c.delivered_codes
         .sort_by(|a, b| a.delivered.cmp(&b.delivered));
+    for code in &mut c.delivered_codes {
+        code.book.sort();
+        code.book.dedup();
+    }
     for code in &c.delivered_codes {
         if code.delivered.trim().is_empty()
             || code.book.is_empty()

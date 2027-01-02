@@ -203,8 +203,10 @@ fn sources(records: &[Record], ledger: &Ledger) -> Vec<Source> {
             // so no premise holds either.
             fields.remove("quality_note");
             fields.remove("source_sensitive");
-            // The version choice reads the list names after curation.
+            // The version choice reads the list names after curation, and a link's
+            // premise holds the version it chose, not the declaration.
             fields.remove("value_set_names");
+            fields.remove(DECLARED);
             let items = match record {
                 Record::ValueSet(v) => {
                     fields.remove("items");
@@ -2163,7 +2165,7 @@ pub fn resolve(
                 )?
             };
             let mut objects = objects;
-            // A declaration's reference is checked where the version is chosen.
+            // A declaration locks no inventory facts; the builder checks that it resolves.
             if let Statement::Set { fields: values, .. } = statement
                 && !matches!(address, Address::Variable(_))
                 && let Some(reference) = &values.classification
