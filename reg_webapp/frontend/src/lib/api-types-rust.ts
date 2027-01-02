@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A table's `unit` (also on a register's `tables` rows) is what a project source of it is about, `person` or `firm`; absent where its row key does not settle it. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
+        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A table's `unit` (also on a register's `tables` rows) is what a project source of it is about (`person`, `firm`, `workplace`, `school` and so on); absent where its row key does not settle it. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
         get: operations["show_without_ref"];
         put?: never;
         post?: never;
@@ -28,7 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A table's `unit` (also on a register's `tables` rows) is what a project source of it is about, `person` or `firm`; absent where its row key does not settle it. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
+        /** @description Describe a provider, register, table, variable, set or classification by id or name. No `ref` lists the providers and their registers; `class` lists the classifications with their versions. A register or a table lists its variables, and a classification (`class/<family>`) or one of its versions the variables that use it, `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use `search` with `register`. A table's `unit` (also on a register's `tables` rows) is what a project source of it is about (`person`, `firm`, `workplace`, `school` and so on); absent where its row key does not settle it. A classification's codes are in `values`. A set is found only by its id, `set/<provider>/<register>/<slug>`, and carries each member's `segments`. A period ends the day before its `end`; with `yearly: true` it is one day a year, the month and day of `start`. A release's `definition_index` is the place of its population in `population_definitions`. For a variable, `evidence=true` adds the provider's original texts, column names and linked documents. */
         get: operations["show"];
         put?: never;
         post?: never;
@@ -706,7 +706,7 @@ export interface components {
          *     "What an identifier identifies"). Absent means unstated.
          * @enum {string}
          */
-        Identifies: "person" | "firm" | "person-or-organisation" | "workplace" | "activity-unit" | "household-or-family" | "school" | "property" | "dwelling" | "assessment-unit";
+        Identifies: "person" | "firm" | "workplace" | "activity-unit" | "household-or-family" | "school" | "property" | "dwelling" | "assessment-unit" | "person-or-organisation";
         /** @description A project issue or an order finding, located in the project. */
         Issue: {
             code: string;
@@ -1114,7 +1114,10 @@ export interface components {
              *     else `<provider>/<register>/<table>`.
              */
             table: string;
-            /** @description What one row of this source describes (`person` or `firm`). */
+            /**
+             * @description What one row of this source describes: `person`, `firm`, another named kind of unit
+             *     or `other`.
+             */
             unit?: components["schemas"]["ProjectUnit"];
             /** @description The stored column name of the unit's key in the delivered file. */
             unit_key?: string;
@@ -1271,7 +1274,10 @@ export interface components {
             manual: components["schemas"]["ProjectManualOrigin"];
             name: string;
             period: components["schemas"]["ProjectSourcePeriod"];
-            /** @description What one row of this source describes (`person` or `firm`). */
+            /**
+             * @description What one row of this source describes: `person`, `firm`, another named kind of unit
+             *     or `other`.
+             */
             unit?: components["schemas"]["ProjectUnit"];
             /** @description The stored column name of the unit's key in the delivered file. */
             unit_key?: string;
@@ -1351,7 +1357,7 @@ export interface components {
         /** @enum {string} */
         ProjectTextExtension: "csv" | "txt" | "tsv" | "dat";
         /** @enum {string} */
-        ProjectUnit: "person" | "firm";
+        ProjectUnit: "person" | "firm" | "workplace" | "activity-unit" | "household-or-family" | "school" | "property" | "dwelling" | "assessment-unit" | "other";
         /** @description Which artifacts and which project the order binds. */
         Provenance: {
             /** @description The reference catalog's own `generation_id`. */
@@ -1754,9 +1760,10 @@ export interface components {
             spans: components["schemas"]["DayPeriod"][];
             timeless: boolean;
             /**
-             * @description What a source of the table is about, `person` or `firm`, where every identifier in
-             *     `row_keys` identifies that one; absent otherwise, and the user says which. It is
-             *     the source's `unit` in `project_data.json`.
+             * @description What a source of the table is about (`person`, `firm`, `workplace`, `school` and
+             *     so on), where every identifier in `row_keys` identifies that one; absent
+             *     otherwise, and the user says which. It is the source's `unit` in
+             *     `project_data.json`.
              */
             unit?: components["schemas"]["ProjectUnit"];
             /** @description How many variables the table has, over every page. */
