@@ -2301,12 +2301,6 @@ pub fn apply_metadata(
                     apply::MetadataValue::Facets { facets, at } => {
                         if let Some(variable) = occurrence.variable {
                             let target = &mut resolved.variables[variable];
-                            if !target.facets.is_empty() && target.facets != *facets {
-                                return Err(format!(
-                                    "{}:{}: set-facet-conflict: different facets reach variable {:?}",
-                                    at.input, at.at, target.slug
-                                ));
-                            }
                             target.facets.clone_from(facets);
                             target.facets_at = Some(at.clone());
                         }
