@@ -568,8 +568,9 @@ has one employer for life (a `simplify:`). Keys are synthetic and disjoint: pers
 900 000 001, firms from 800 000 001, any other identifier from 700 000 001, or from 1 where
 the column is too narrow for that (random, not repeating until the column has held every
 id it can, so
-it joins nothing; a rule marks a person or firm id as `person_key` or `firm_key`, and
-another unit's as `unit_key`), and
+it joins nothing by design, though a column too narrow for 700 000 001 draws from 1,
+where made-up unit ids also start, and can match them by chance; a rule marks a person or
+firm id as `person_key` or `firm_key`, and another unit's as `unit_key`), and
 key pools from 100 000 001 (disjoint from persons, firms, random ids and other pools,
 skipping 700M–999M if ever reached).
 
@@ -577,15 +578,17 @@ skipping 700M–999M if ever reached).
 `other` and so on) has made-up units and nothing else: as many as there are firms (one per
 20 persons), all present every year, each with `rows_per_unit` rows (`population` is
 ignored). Their id is all the mock knows of them, written where `unit_key`, or a rule's
-`"attribute": "unit_key"`, marks it, over any codes the column has (a school code).
+`"attribute": "unit_key"`, marks it, over any codes the column has (a school code), except
+that a column filtered by code keeps the filter's codes.
 Every source of one kind draws from one list, so two workplace tables match, and each
 `other` source has its own. No two lists share a number: with N units a list, list *k*
 holds *k*·N+1 to (*k*+1)·N, the named kinds in `Unit`'s order first and then the `other`
 sources by name, short enough for narrow columns. There is no person or firm to read, so
 an attribute of one (`person_key`, `firm_key`, `sex`, `county`, ...) is refused on such a
 file, as `unit_key` is on a person or firm file (`attribute_unit`), and so is a key pool
-of such a unit (`key_unit`). Person and firm tables draw no column from these lists: no
-joins from a person to their workplace, household or school (maintainer 2027-01-02).
+of such a unit (`key_unit`). Person and firm tables draw no column from these lists (a
+narrow unmarked id there can still match by chance): no joins from a person to their
+workplace, household or school (maintainer 2027-01-02).
 
 **Parents** (#2816). A person born in the window or resident at its start has a mother
 and a father: a woman and a man of the population 15–45 years older at the birth and alive

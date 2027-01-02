@@ -545,11 +545,8 @@ fn rows(
                     drawn_ids,
                 )?;
                 if !fits(column, &value) {
-                    return Err(not_numeric(format!(
-                        "{}/{}",
-                        file.display_stem(),
-                        column.name
-                    )));
+                    let at = format!("{}/{}", file.display_stem(), column.name);
+                    return Err(unfit(column, at));
                 }
                 if let Some((filter, i, integer)) = filtered
                     && i == row.len()
@@ -1111,8 +1108,8 @@ fn cell<'a>(
         return missing_cell(column, kind, pool, unit, rng).ok_or_else(|| not_numeric(at()));
     }
     if let Some(attribute) = column.attribute {
-        let value =
-            attribute_cell(column, kind, attribute, unit, rng).ok_or_else(|| not_numeric(at()))?;
+        let value = attribute_cell(column, kind, attribute, unit, rng)
+            .ok_or_else(|| unfit(column, at()))?;
         return Ok((value, None));
     }
     if let Some(separator) = &column.packed {
@@ -1284,6 +1281,21 @@ fn not_numeric(at: String) -> Refusal {
         at,
         "a code or mapped value does not fit the column's type (a number, a calendar date, a boolean, \
          the storage's precision or width): fix the codes or the map in the rules, or the column's type",
+    )
+}
+
+/// A value `column`'s type or width does not hold: a made-up unit id has no codes or map
+/// to fix.
+fn unfit(column: &SpecColumn, at: String) -> Refusal {
+    if column.attribute != Some(Attribute::UnitKey) {
+        return not_numeric(at);
+    }
+    Refusal::new(
+        "code_invalid",
+        at,
+        "the made-up unit id does not fit the column's type or width: generate with fewer \
+         `--persons`, or drop `unit_key` (in project_data.json, or the column's attribute in \
+         the rules)",
     )
 }
 

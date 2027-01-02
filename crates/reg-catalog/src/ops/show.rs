@@ -2060,8 +2060,8 @@ fn row_keys(server: &Server, conn: &Connection, pid: &str) -> Result<Vec<ShowRow
 }
 
 /// What a source of a table with `row_keys` is about (crates/DESIGN.md, "What an
-/// identifier identifies"): persons or firms where every identifier in the key identifies
-/// that one. A period or category column of the key is no identifier.
+/// identifier identifies"): a kind where every identifier in the key identifies that one.
+/// A period or category column of the key is no identifier.
 fn row_unit(origins: &[Connection], row_keys: &[ShowRowKey]) -> Result<Option<Unit>, Error> {
     let mut unit = None;
     for variable in row_keys.iter().map(|k| &k.fqid).collect::<BTreeSet<_>>() {

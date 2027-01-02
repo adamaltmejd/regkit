@@ -3101,6 +3101,15 @@ fn apply_rules(
                         "column attribute in mock_rules.json conflicts with the attribute set \
                          by project_data.json (unit_key or delivery.period) or the order file",
                     ));
+                } else if rule_attr == Attribute::UnitKey
+                    && !file.unit.is_person_or_firm()
+                    && file
+                        .code_filter
+                        .as_ref()
+                        .is_some_and(|f| f.column == column.name)
+                {
+                    // As for the project's `unit_key` above: the filter's codes win.
+                    filtered_keys.extend(sources.iter().cloned());
                 } else {
                     column.attribute = Some(rule_attr);
                 }

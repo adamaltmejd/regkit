@@ -159,9 +159,10 @@ These choices need judgment:
 - **Units other than persons and firms** (`unit` `workplace`, `school`, `other` and so on):
   the mock makes up one unit per 20 persons, writes its id in the `unit_key` column (over
   the column's codes, as a school code), and knows nothing else about it. Sources of one
-  kind share their ids; `other` sources share none. Those ids are **not** in person or firm
-  tables, so a join from a person's workplace, household or school column to such a table
-  returns nothing on mock data: do not write or test one against the mock.
+  kind share their ids; `other` sources share none. Person and firm tables
+  do **not** get those ids, so a join from a person's workplace, household or school column to
+  such a table finds nothing on mock data, except by chance where that column is a narrow
+  unmarked id: do not write or test one against the mock.
 - **Key columns**: mark the row's own person or firm id `person_key` or `firm_key` (another
   unit's id `unit_key`) in every file it should join across, unless the source's `unit_key`
   in `project_data.json` already names it; a parent's id is `mother_key` or `father_key`. Any other identifier is
@@ -250,8 +251,10 @@ rules needs only `compile` again. `compile` warns (`rows_per_person` on stdout, 
 expected rows per person across its years exceed 50; show the researcher that warning.
 It also warns (`person_keys`) of a file with more than one `person_key` column: fix the
 rules so only the row's own id is one; and (`key_unmarked`) of an unmarked column named
-like another file's `person_key` or `firm_key` (case ignored), which otherwise draws a
-random value and will not join.
+like another file's `person_key`, `firm_key` or `unit_key` (case ignored; a `unit_key` of
+the same kind, or of the same `other` source), which otherwise draws a random value and
+will not join. Each source about neither persons nor firms gets `unit_ids`: which tables its
+made-up ids match.
 
 Delete `.regkit/mock-data/` before generating again: `generate` leaves
 files from an earlier spec in place. Each file states it is mock data where the format
