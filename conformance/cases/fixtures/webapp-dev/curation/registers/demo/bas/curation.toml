@@ -7,60 +7,6 @@ evidence = "Synthetic income variants exercise presentation axes in authored ord
 
 [[statement]]
 kind = "set"
-subject = "var:inkomst"
-fields.sets = ["inkomst"]
-evidence = "Synthetic income variants form one picking unit."
-
-[[statement]]
-kind = "set"
-subject = "var:inkomst"
-fields.facets = { measure = { value = "net", label = "Efter skatt" }, unit = { value = "person" } }
-evidence = "Synthetic income variants differ by measure and unit."
-
-[[statement]]
-kind = "set"
-subject = "var:gross-household"
-fields.sets = ["inkomst"]
-evidence = "Synthetic income variants form one picking unit."
-
-[[statement]]
-kind = "set"
-subject = "var:gross-household"
-fields.facets = { measure = { value = "gross", label = "Före skatt" }, unit = { value = "household" } }
-evidence = "Synthetic income variants differ by measure and unit."
-
-[[statement]]
-kind = "set"
-subject = "var:gross-person"
-fields.sets = ["inkomst"]
-evidence = "Synthetic income variants form one picking unit."
-
-[[statement]]
-kind = "set"
-subject = "var:gross-person"
-fields.facets = { measure = { value = "gross", label = "Före skatt" }, unit = { value = "person" } }
-evidence = "Synthetic income variants differ by measure and unit."
-
-[[statement]]
-kind = "set"
-subject = "var:net-household"
-fields.sets = ["inkomst"]
-evidence = "Synthetic income variants form one picking unit."
-
-[[statement]]
-kind = "set"
-subject = "var:net-household"
-fields.facets = { measure = { value = "net", label = "Efter skatt" }, unit = { value = "household" } }
-evidence = "Synthetic income variants differ by measure and unit."
-
-[[statement]]
-kind = "set"
-subject = "var:inkomst"
-fields.tags = ["income"]
-evidence = "One tagged member supplies the set tag union and narrows search."
-
-[[statement]]
-kind = "set"
 subject = "var:gross-household"
 fields.description = "Inkomst före och efter skatt för personer och hushåll."
 evidence = "Three members repeat the set's description, so the set summary sends it once."
@@ -82,18 +28,6 @@ kind = "set"
 subject = "var:inkomst"
 fields.description = "Inkomst per person, före skatt till och med 2018."
 evidence = "One member's own description differs from the set's and stays on the member."
-
-[[statement]]
-kind = "set"
-subject = "var:alder"
-fields.sets = ["person"]
-evidence = "Ålder and Kommun form a set with no curated description."
-
-[[statement]]
-kind = "set"
-subject = "var:kommun"
-fields.sets = ["person"]
-evidence = "Ålder and Kommun form a set with no curated description."
 
 [[statement]]
 kind = "set"
@@ -141,38 +75,13 @@ fields.label = "Yrke"
 fields.axes = [{ id = "rank", label = "Förvärvskälla" }]
 evidence = "Synthetic ranked variants exercise number-aware member order."
 
-[[statement]]
-kind = "set"
-subject = "var:yrke-1"
-fields.sets = ["yrke"]
-evidence = "Synthetic ranked variants exercise number-aware member order."
-
-[[statement]]
-kind = "set"
-subject = "var:yrke-1"
-fields.facets = { rank = { value = "10", label = "tionde största" } }
-evidence = "Synthetic ranked variants exercise number-aware member order."
-
-[[statement]]
-kind = "set"
-subject = "var:yrke-2"
-fields.sets = ["yrke"]
-evidence = "Synthetic ranked variants exercise number-aware member order."
-
-[[statement]]
-kind = "set"
-subject = "var:yrke-2"
-fields.facets = { rank = { value = "2", label = "näst största" } }
-evidence = "Synthetic ranked variants exercise number-aware member order."
-
-[[statement]]
-kind = "set"
-subject = "var:yrke-10"
-fields.sets = ["yrke"]
-evidence = "Synthetic ranked variants exercise number-aware member order."
-
-[[statement]]
-kind = "set"
-subject = "var:yrke-10"
-fields.facets = { rank = { value = "2", label = "näst största" } }
-evidence = "Synthetic ranked variants exercise number-aware member order."
+[members]
+alder = { set = "person", evidence = "Ålder and Kommun form a set with no curated description." }
+gross-household = { set = "inkomst", facets = { measure = { value = "gross", label = "Före skatt" }, unit = { value = "household" } }, evidence = "Synthetic income variants form one picking unit.\n\nSynthetic income variants differ by measure and unit." }
+gross-person = { set = "inkomst", facets = { measure = { value = "gross", label = "Före skatt" }, unit = { value = "person" } }, evidence = "Synthetic income variants form one picking unit.\n\nSynthetic income variants differ by measure and unit." }
+inkomst = { set = "inkomst", tags = ["income"], facets = { measure = { value = "net", label = "Efter skatt" }, unit = { value = "person" } }, evidence = "Synthetic income variants form one picking unit.\n\nOne tagged member supplies the set tag union and narrows search.\n\nSynthetic income variants differ by measure and unit." }
+kommun = { set = "person", evidence = "Ålder and Kommun form a set with no curated description." }
+net-household = { set = "inkomst", facets = { measure = { value = "net", label = "Efter skatt" }, unit = { value = "household" } }, evidence = "Synthetic income variants form one picking unit.\n\nSynthetic income variants differ by measure and unit." }
+yrke-1 = { set = "yrke", facets = { rank = { value = "10", label = "tionde största" } }, evidence = "Synthetic ranked variants exercise number-aware member order." }
+yrke-10 = { set = "yrke", facets = { rank = { value = "2", label = "näst största" } }, evidence = "Synthetic ranked variants exercise number-aware member order." }
+yrke-2 = { set = "yrke", facets = { rank = { value = "2", label = "näst största" } }, evidence = "Synthetic ranked variants exercise number-aware member order." }

@@ -3,7 +3,8 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use reg_frame::statement::Statement;
+use reg_frame::address::Address;
+use reg_frame::statement::{MemberFacet, SetFields, Statement};
 use serde::{Deserialize, Serialize};
 
 use crate::{ReadError, error};
@@ -24,6 +25,55 @@ pub struct LocatedStatement {
 struct File {
     #[serde(default)]
     statement: Vec<toml::Spanned<toml::Table>>,
+    /// The membership table: one row per variable, by ledger id.
+    #[serde(default)]
+    members: BTreeMap<String, toml::Spanned<toml::Table>>,
+}
+
+/// One variable's row of the membership table. A cell left out states nothing.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Member {
+    /// The variable's one set; empty: it belongs to none.
+    set: Option<String>,
+    tags: Option<Vec<String>>,
+    facets: Option<BTreeMap<String, MemberFacet>>,
+    evidence: String,
+}
+
+impl Member {
+    /// One `set` statement per stated cell, so each is locked, refused and published on
+    /// its own.
+    fn statements(self, subject: &Address) -> Vec<Statement> {
+        let cells = [
+            self.set.map(|set| SetFields {
+                sets: Some(if set.is_empty() {
+                    Vec::new()
+                } else {
+                    vec![set]
+                }),
+                ..SetFields::default()
+            }),
+            self.tags.map(|tags| SetFields {
+                tags: Some(tags),
+                ..SetFields::default()
+            }),
+            self.facets.map(|facets| SetFields {
+                facets: Some(facets),
+                ..SetFields::default()
+            }),
+        ];
+        cells
+            .into_iter()
+            .flatten()
+            .map(|fields| Statement::Set {
+                subject: subject.clone(),
+                fields: Box::new(fields),
+                evidence: self.evidence.clone(),
+                caveat: None,
+            })
+            .collect()
+    }
 }
 
 /// Classification identity and metadata, independent of register applicability.
@@ -162,11 +212,13 @@ pub fn registers(root: &Path) -> Result<Vec<(String, String, PathBuf)>, ReadErro
     Ok(out)
 }
 
-/// Load every `registers/<provider>/<register>/curation.toml`, in path order.
+/// Load every `registers/<provider>/<register>/curation.toml`, in path order: its
+/// `[[statement]]` entries and the cells of its `[members]` rows.
 ///
 /// # Errors
-/// Unreadable files, invalid statements or duplicate normalized content in a register.
-/// Refusals include the file and statement's starting line.
+/// Unreadable files, invalid statements or rows, membership stated outside `[members]`,
+/// or duplicate normalized content in a register. Refusals include the file and the
+/// entry's starting line.
 pub fn load(root: &Path) -> Result<Vec<LocatedStatement>, ReadError> {
     let mut out = Vec::new();
     for (provider, register, directory) in registers(root)? {
@@ -184,13 +236,44 @@ pub fn load(root: &Path) -> Result<Vec<LocatedStatement>, ReadError> {
             error(&format!("{name}:{line}"), e.message())
         })?;
         let lines = Lines::new(&text);
-        let mut seen = BTreeMap::new();
+        let mut stated = Vec::new();
         for raw in parsed.statement {
             let line = lines.at(raw.span().start);
             let location = format!("{name}:{line}");
             let statement: Statement = toml::Value::Table(raw.into_inner())
                 .try_into()
                 .map_err(|e: toml::de::Error| error(&location, e.message()))?;
+            if let Statement::Set { fields, .. } = &statement
+                && (fields.sets.is_some() || fields.tags.is_some() || fields.facets.is_some())
+            {
+                return Err(error(
+                    &location,
+                    "members-table: sets, tags and facets are stated in the variable's row of [members]",
+                ));
+            }
+            stated.push((line, statement));
+        }
+        for (variable, raw) in parsed.members {
+            let line = lines.at(raw.span().start);
+            let location = format!("{name}:{line}");
+            let subject: Address = format!("var:{variable}")
+                .parse()
+                .map_err(|e| error(&location, format!("members row {variable:?}: {e}")))?;
+            let row: Member = toml::Value::Table(raw.into_inner())
+                .try_into()
+                .map_err(|e: toml::de::Error| error(&location, e.message()))?;
+            let cells = row.statements(&subject);
+            if cells.is_empty() {
+                return Err(error(
+                    &location,
+                    "members-table: a row states set, tags or facets",
+                ));
+            }
+            stated.extend(cells.into_iter().map(|statement| (line, statement)));
+        }
+        let mut seen = BTreeMap::new();
+        for (line, statement) in stated {
+            let location = format!("{name}:{line}");
             statement.validate().map_err(|e| error(&location, e))?;
             let identity = statement.identity();
             if let Some(previous) = seen.insert(identity.clone(), line) {

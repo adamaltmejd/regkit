@@ -564,8 +564,9 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   ledger names registers and tables; moving a row or assigning its variable is a field
   change.
 - Each register has one optional `curation.toml` beside `ids.toml`, containing
-  `[[statement]]` tables. Statements have no hand-written ids. Register-local locks hash
-  normalized typed content, including caveat but excluding evidence, file and line.
+  `[[statement]]` tables and a `[members]` table. Sets, tags and facets are stated only in
+  `[members]` ("Sets and tags"). Statements have no hand-written ids. Register-local locks
+  hash normalized typed content, including caveat but excluding evidence, file and line.
   Evidence is commentary, not a premise: rewording it moves no lock key, no asserted
   occurrence's `stmt:` source key and no ledger anchor (maintainer, 2026-11-04).
   Publication hashes also include provider and register, preserving separate authoring
@@ -647,13 +648,13 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   (maintainer, 2026-11-09). A selector matching overlapping occurrences that differ in
   source key or label is ambiguous and needs a `where` guard, except a pair of different
   keys already assigned one variable: default identity splits by key, so only curation
-  joins them, and later `var:`, tags and sets statements address the merged variable.
+  joins them, and later `var:` statements and `[members]` rows address the merged variable.
   The curator still sets the per-key labels so that the segment agrees. Like the fold
   test, this test is per release (maintainer, #2515): two occurrences in different
   releases of one table are not a choice, and a releaseless occurrence counts as in
-  every release whose days it meets. A subject that takes no guard (`var:`, `table:`,
-  `set:`, or a sets or tags statement, which reaches the whole variable) is refused
-  with the differing fields instead of a guard suggestion. A `var:` statement of
+  every release whose days it meets. A subject that takes no guard (`var:`, which every
+  `[members]` row has, `table:` or `set:`) is refused with the differing fields instead
+  of a guard suggestion. A `var:` statement of
   `sensitive` or `identifier` alone is the exception ("Variable flags").
 - `label`, `definition`, `operational_definition`, `unit`, `value_set`, `coded`,
   `spelling`, `identifier`, `sensitive`, `type` and `date_encoding` belong to occurrences; text
@@ -839,15 +840,23 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
 - Variable-level setters are `var:` setters containing only `sets`, `tags`, `facets`,
   `label`, `description`, `definition`, `special_values`, `code_spelling` or `identifies`.
   Their locked `subjects` record the variable slug, the number of distinct selected
-  columns and the SHA-256 of those columns' identities (table, release, source key,
-  spelling, period). Occurrence field values and container facts (register, table and release objects) are
-  not premises for them: these fields apply metadata to the matched variable without
-  consuming either. `label`, `description` and `definition` replace the provider's texts,
-  so those setters also hold one SHA-256 of the labels, definitions and operational
-  definitions on the selected rows, each beside its column's identity, with a column-year
-  whose rows disagree on one. A provider rewording what was replaced reopens them. Sets
-  and tags stay membership only, as do `special_values`, `code_spelling` and `identifies`: a
-  changed type or code list under them reopens nothing. None of these nine fields references a
+  columns and the SHA-256 of those columns' identities. Occurrence field values and
+  container facts (register, table and release objects) are not premises for them: these
+  fields apply metadata to the matched variable without consuming either. A column's
+  identity is its table, release, source key, spelling and period, except in a membership
+  statement (`sets`, `tags` or `facets`, a cell of `[members]`), where it is the catalog
+  table, the source key and the spelling ignoring letter case (maintainer, 2027-01-02). A
+  membership entry therefore does not reopen when a known column gets a new year, release
+  or period, loses some of its years and keeps others (to another variable too), moves
+  between releases or changes only in letter case, or when a source table is renamed into
+  the same catalog table. A new column, a column that leaves altogether, and another
+  catalog table, source key or spelling reopen it. `label`, `description` and `definition`
+  replace the provider's texts, so those setters also hold one SHA-256 of the labels,
+  definitions and operational definitions on the selected rows, each beside its column's
+  identity, with a column-year whose rows disagree on one. A provider rewording what was
+  replaced reopens them. Membership, `special_values`, `code_spelling` and `identifies`
+  hold the columns alone: a changed type or code list under them reopens nothing. None of
+  these nine fields references a
   value set or classification: those dependencies arise from other setter fields, which
   retain full premises. A variable-level entry therefore has constant size. Every other
   statement, including mixed setters with occurrence-level fields, keeps the full
@@ -855,7 +864,8 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   `definition` holds the same texts in its rows.
 - A `set:` statement's premise is its register and set. A `description` also speaks of
   the set's members, so it holds their number of columns and one SHA-256 of those
-  columns' identities, each beside its labels, definitions and operational definitions:
+  columns' identities (all five parts), each beside its labels, definitions and operational
+  definitions:
   a column that joins or leaves the set, or a provider text reworded on one, reopens it.
   Which member holds a column is not hashed. A set's `label` and `axes` are not pinned to
   its members.
@@ -959,7 +969,9 @@ its files at the git tag `python-builder-pre-cutover`:
 `python-builder-pre-cutover:curation/…` is a file under that builder's package
 directory, usually with a `:<line>` suffix, and
 `python-builder-pre-cutover:reg_webapp/…` a repository path (a file or, for the `series`
-directory, a directory), both at that tag. `caveat` is optional user-facing text.
+directory, a directory), both at that tag. Evidence that cites the catalog names a public
+id and the years read (`scb/lisa/kommun 1990..2020`), never a row id, which every build
+renumbers. `caveat` is optional user-facing text.
 Kind-specific content is:
 
 - `assert`: `subject` and a `fact` tagged by `entity`: `occurrence` or `table` with
@@ -977,7 +989,8 @@ Kind-specific content is:
 `tags`, `sentinels`, `role`, `row_key`, `axes`, `facets`, `long_format`, `cumulative` (a
 `table:` subject, `true` only; see "Cumulative tables"), `identifies` (a `var:` subject; see
 "What an identifier identifies") and `series_break`
-(alone in its statement; see "Series breaks"). Source-shaped assertion fields have a
+(alone in its statement; see "Series breaks"). `sets`, `tags` and `facets` are written in
+`[members]`, never in a `[[statement]]`. Source-shaped assertion fields have a
 separate closed schema: table `name`, `description` and `coverage`; occurrence `label`,
 `definition`, `unit`, `type`, `length`, `sensitive`, `identifier` and `spelling`. An
 asserted occurrence's column is its subject's folded spelling unless `spelling` states
@@ -4250,16 +4263,29 @@ segment in the period, and `varies` names those that differ between its segments
 <!-- 31,611 served evidence lines cite crates/DESIGN.md, "Sets and tags": keep the path and this heading. -->
 ## Sets and tags
 
-Variable membership is curated with `set sets` and `set tags` and emitted through the
-existing membership storage. A register's `set:<slug>` subject gives an existing set its
+Variable membership is curated in the register's `[members]` table, one row per variable
+by ledger id, and emitted through the membership storage:
+
+```toml
+[members]
+inkomst = { set = "inkomst", tags = ["income"], facets = { measure = { value = "net", label = "Efter skatt" } }, evidence = "..." }
+```
+
+`set` is the variable's one set, and `""` says it belongs to none; `tags = []` says it has
+no tags; a cell left out states nothing. A row states at least one of the three, and its
+`evidence` covers them all. The loader reads each stated cell as its own `set` statement
+on `var:<id>`, so a cell has its own hash, lock entry and catalog statement row. A
+`[[statement]]` that states `sets`, `tags` or `facets` is refused (`members-table`).
+
+A register's `set:<slug>` subject gives an existing set its
 `label`, optional `description` and ordered `axes = [{id, label}]`. These use the same
 statements, resolution, locks and provenance as other curated fields. Each may be its
 own statement with its own evidence, as a variable's description is (#2322): two
 statements stating one field of one set conflict at lock with both locations, and a
 blank label or description refuses. A set without a curated label is named by its slug. Set labels and
 descriptions occupy `var_set.name_text` and `description_text`; ordered axes occupy
-`var_set_axis`. A variable's `facets = {axis = {value, label}}` supplies its coordinate
-in its one set, in `var_set_member_facet`; omitted labels default to the value. Axes are
+`var_set_axis`. A row's `facets = {axis = {value, label}}` supplies the variable's
+coordinate in its set, in `var_set_member_facet`; omitted labels default to the value. Axes are
 optional (maintainer 2026-11-13) and have two uses (maintainer 2026-11-17):
 
 - A dimension the members vary along, curated where it helps a reader filter or group a
@@ -4271,12 +4297,11 @@ optional (maintainer 2026-11-13) and have two uses (maintainer 2026-11-17):
 An axis whose every value belongs to one member is allowed only as an ordering, and only
 where number-aware name order would be wrong: "Diagnoskod 1" to "Diagnoskod 12" need no
 axis. Otherwise the members' labels and descriptions are enough. A set's description says
-what ties its members together, naming axes only when the set has them. An
-undeclared axis or a variable outside the set refuses at its statement location.
+what ties its members together, naming axes only when the set has them.
 
-Facets do not name a set, so a faceted variable must belong to exactly one set;
-ambiguous membership refuses rather than choosing one alphabetically. Presentation
-refusals use the ordinary curation removal and rerun path. A stale set declaration
+Facets do not name a set: they speak of the set in the same row. An undeclared axis, or
+facets on a variable in no set, refuse at the row. Presentation refusals use the ordinary
+curation removal and rerun path. A stale set declaration
 withdraws dependent facets and their provenance: development builds continue with
 located warnings, while release builds collect the refusals in their report.
 

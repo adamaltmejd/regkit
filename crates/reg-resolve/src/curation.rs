@@ -69,6 +69,21 @@ pub fn variable_level_setter(statement: &Statement) -> Option<&str> {
 /// What names a selected column, whatever input row states it.
 pub const IDENTITY_FIELDS: [&str; 5] = ["table", "release", "key", "spelling", "period"];
 
+/// A column as a membership premise names it: the catalog table, the source key and the
+/// spelling, whose letter case does not count.
+pub const MEMBERSHIP_FIELDS: [&str; 3] = ["table_slug", "key", "spelling"];
+
+/// Whether the statement is a cell of the membership table (sets, tags or facets). Its
+/// premise holds its columns by [`MEMBERSHIP_FIELDS`], with no release and no period.
+#[must_use]
+pub fn states_membership(statement: &Statement) -> bool {
+    matches!(
+        statement,
+        Statement::Set { fields, .. }
+            if fields.sets.is_some() || fields.tags.is_some() || fields.facets.is_some()
+    )
+}
+
 /// The provider's texts on a row, which a variable's curated `label`, `definition` or
 /// `description` replaces.
 pub const PROVIDER_TEXT_FIELDS: [&str; 4] =
@@ -1917,11 +1932,6 @@ pub fn resolve(
             ) && let Err(error) = &variable_result
             {
                 return Err(format!("variable selector: {error}"));
-            }
-            if matches!(statement, Statement::Set { fields, .. } if fields.tags.is_some())
-                && !matches!(address, Address::Variable(_) | Address::Occurrence { .. })
-            {
-                return Err("set tags requires a variable or occurrence selector".into());
             }
             if matches.is_empty() && !matches!(statement, Statement::Assert { .. }) {
                 return Err("empty match".into());

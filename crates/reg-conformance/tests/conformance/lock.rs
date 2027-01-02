@@ -281,12 +281,9 @@ fn membership_refusals() {
     // Regression: source occurrences are counted as set members instead of final
     // variables, an unknown tag is accepted, or a retired var_set pid is accepted. The
     // singleton uses three nonconcurrent source occurrences resolving to one final
-    // variable; `lock` refuses it, so a relock cannot pass and the build then fail. The allowed twin has two distinct variables in different same-register
-    // tables. Multi-group: a variable selector and an occurrence selector put the same
-    // final variable in different groups; neither group's origin may be hidden, and
-    // its faceted member pins refusal before an unqualified facet map could choose
-    // the alphabetically first set.
-    for change in ["singleton", "unknown-tag", "retired-set", "multi-group"] {
+    // variable; `lock` refuses it, so a relock cannot pass and the build then fail. The
+    // allowed twin has two distinct variables in different same-register tables.
+    for change in ["singleton", "unknown-tag", "retired-set"] {
         let dir = scratch("membership");
         let (fixture, overlay, curation, expected) = membership_case(dir.path());
         let inputs = fixture.join(if change == "singleton" {
@@ -315,17 +312,10 @@ fn membership_refusals() {
         }
         let want = &expected[change];
         let text = |key: &str| want[key].as_str().unwrap().to_owned();
-        let refused = run(&text("command")).refused(&[
+        run(&text("command")).refused(&[
             &format!("{}: {}:", text("location"), text("code")),
             &text("pid"),
         ]);
-        if change == "multi-group" {
-            for (group, origin) in want["groups"].as_object().unwrap() {
-                let origin = curation.join(origin.as_str().unwrap());
-                let named = format!("{group} at {}", origin.display());
-                assert!(refused.stderr.contains(&named), "{}", refused.stderr);
-            }
-        }
     }
 }
 

@@ -1,13 +1,13 @@
 {
   "singleton": {
     "command": "lock",
-    "location": "registers/demo/r/curation.toml:1",
+    "location": "registers/demo/r/curation.toml:2",
     "code": "set-too-small",
     "pid": "set/demo/r/concept"
   },
   "unknown-tag": {
     "command": "lock",
-    "location": "registers/demo/r/curation.toml:1",
+    "location": "registers/demo/r/curation.toml:2",
     "code": "unknown-tag",
     "pid": "unknown"
   },
@@ -17,22 +17,14 @@
     "code": "retired-id-live",
     "pid": "set/demo/r/concept"
   },
-  "multi-group": {
-    "command": "lock",
-    "location": "registers/demo/r/curation.toml:1",
-    "code": "variable-multiple-groups",
-    "pid": "demo/r/published",
-    "groups": {
-      "set/demo/r/first": "registers/demo/r/curation.toml:1",
-      "set/demo/r/second": "registers/demo/r/curation.toml:7"
-    }
-  },
   "variable_premise": {
     "location": "registers/demo/r/curation.toml:1",
     "code": "premise-changed",
     "subject": "var:published",
     "original_count": 1,
-    "grown_count": 3
+    "grown_count": 3,
+    "membership_location": "registers/demo/r/curation.toml:8",
+    "new_year_count": 2
   },
   "shared_objects": {
     "locations": [

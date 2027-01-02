@@ -216,7 +216,7 @@
           "value": "[\"analysis\"]",
           "statement": {
             "file": "registers/demo/descriptions/curation.toml",
-            "line": 25
+            "line": 46
           },
           "caveat": null
         },
@@ -225,7 +225,7 @@
           "value": "[\"timing\"]",
           "statement": {
             "file": "registers/demo/descriptions/curation.toml",
-            "line": 50
+            "line": 46
           },
           "caveat": null
         }
