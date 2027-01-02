@@ -401,7 +401,7 @@ jobs:
         with:
           bun-version: "1.5.0"
       - run: rustup toolchain install
-      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+      - uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
         with:
           tool: wasm-bindgen@0.2.131
       # The SPA's regkit build, the worker's assets directory (reg_webapp/frontend/dist,
