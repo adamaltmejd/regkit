@@ -1,196 +1,3 @@
-
-[[statement]]
-kind = "set"
-subject = "adresser-fastigheter: {kommun,lan} @2018-01-01"
-fields = { "classification" = "class/lkf/lkf2018" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\n\nLegacy exact value-set label: 2018-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser-fastigheter: {kommun,lan} @2019-01-01"
-fields = { "classification" = "class/lkf/lkf2019" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser-fastigheter: {kommun,lan} @2020-01-01"
-fields = { "classification" = "class/lkf/lkf2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2020.toml:23\n\nLegacy exact value-set label: 2020-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser-fastigheter: {kommun,lan} @2021-01-01"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser-fastigheter: {kommun,lan} @2022-01-01"
-fields = { "classification" = "class/lkf/lkf2022" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser-fastigheter: {kommun,lan} @2023-01-01"
-fields = { "classification" = "class/lkf/lkf2023" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: fs_20000101"
-fields = { "classification" = "class/lkf/lkf2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2003-01-01"
-fields = { "classification" = "class/lkf/lkf2003" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2003.toml:24\n\nLegacy exact value-set label: LKF 2003-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2004-01-01"
-fields = { "classification" = "class/lkf/lkf2004" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:26\n\nLegacy exact value-set label: LKF 2004-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2005-01-01"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2006-01-01"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser: {forsamling,kommun,lan} @2007-01-01"
-fields = { "classification" = "class/lkf/lkf2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2007-01-01"
-fields = { "classification" = "class/lkf/lkf2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2008-01-01"
-fields = { "classification" = "class/lkf/lkf2008" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:29\n\nLegacy exact value-set label: LKF 2008-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser: {forsamling,kommun,lan} @2008-01-01,2009-01-01"
-fields = { "classification" = "class/lkf/lkf2009" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2009-01-01"
-fields = { "classification" = "class/lkf/lkf2009" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser: {forsamling,kommun,lan} @2010-01-01"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2010-01-01"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser: {forsamling,kommun,lan} @2011-01-01"
-fields = { "classification" = "class/lkf/lkf2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2011-01-01"
-fields = { "classification" = "class/lkf/lkf2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser: {forsamling,kommun,lan} @2012-01-01"
-fields = { "classification" = "class/lkf/lkf2012" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2012-01-01"
-fields = { "classification" = "class/lkf/lkf2012" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser: {forsamling,kommun,lan} @2013-01-01"
-fields = { "classification" = "class/lkf/lkf2013" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:27\n\nLegacy exact value-set label: LKF 2013-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2013-01-01"
-fields = { "classification" = "class/lkf/lkf2013" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:27\n\nLegacy exact value-set label: LKF 2013-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser: {forsamling,kommun,lan} @2014-01-01"
-fields = { "classification" = "class/lkf/lkf2014" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2014.toml:26\n\nLegacy exact value-set label: LKF 2014-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2014-01-01"
-fields = { "classification" = "class/lkf/lkf2014" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2014.toml:26\n\nLegacy exact value-set label: LKF 2014-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser: {forsamling,kommun,lan} @2015-01-01"
-fields = { "classification" = "class/lkf/lkf2015" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2015.toml:25\n\nLegacy exact value-set label: LKF 2015-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {forsamling,kommun,lan} @2015-01-01"
-fields = { "classification" = "class/lkf/lkf2015" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2015.toml:25\n\nLegacy exact value-set label: LKF 2015-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser: {kommun,lan} @2016-01-01"
-fields = { "classification" = "class/lkf/lkf2016" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {kommun,lan} @2016-01-01"
-fields = { "classification" = "class/lkf/lkf2016" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "adresser: {kommun,lan} @2017-01-01"
-fields = { "classification" = "class/lkf/lkf2017" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "fastigheter: {kommun,lan} @2017-01-01"
-fields = { "classification" = "class/lkf/lkf2017" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
-
 [[statement]]
 kind = "set"
 subject = "var:adressomrade"
@@ -767,7 +574,6 @@ subject = "var:ostlig-koordinat-sweref-fastighet"
 fields = { "tags" = ["geography"] }
 evidence = "Källmnemoniken och fastighetssuffixet är inte läsbara som etikettens ord; koordinaten hör till gruppen för geografiska koordinater.\ncatalog:occurrence-locators:variable:21580\ncatalog:occurrence:198239\ncatalog:variable_text:21580:19358:19359"
 
-
 [[statement]]
 kind = "set"
 subject = "var:antpers"
@@ -995,7 +801,6 @@ subject = "individer: var:personnr"
 fields.row_key = true
 evidence = "Row key: personnr is the table's only identifier and names its unit (K1 exact-name list; maintainer ruling 2026-11-14)."
 
-
 [[statement]]
 kind = "assert"
 subject = "table:arbetsstallen-deso"
@@ -1115,6 +920,30 @@ kind = "set"
 subject = "var:datumin"
 fields = { "date_encoding" = "yyyymmdd" }
 evidence = "#2674 first pass (maintainer ruling 2026-12-21): the variable's own text states the encoding. Operationell definition: \"ÅÅÅÅMMDD; ÅÅÅÅ=Årtal, MM=Månad, DD=Dag\""
+
+[[statement]]
+kind = "set"
+subject = "var:forsamling"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015)."
+
+[[statement]]
+kind = "set"
+subject = "var:forsamling-fryst-indelning-2000-01-01"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2003, lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2011, lkf/lkf2012, lkf/lkf2013, lkf/lkf2014, lkf/lkf2015, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2019, lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023)."
 
 [[statement]]
 kind = "set"

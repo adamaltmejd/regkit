@@ -1,16 +1,3 @@
-
-[[statement]]
-kind = "set"
-subject = "konjunkturstatistik-loner-for-privat-sektor: resni_2007"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "konjunkturstatistik-loner-for-privat-sektor: resni92 @2000..2003"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
-
 [[statement]]
 kind = "set"
 subject = "var:antal-imputerade-foretag-per-stratum-arbetare"
@@ -667,7 +654,6 @@ subject = "konjunkturstatistik-loner-for-privat-sektor: var:cfar-nummer"
 fields.row_key = true
 evidence = "Row key: cfar-nummer identifies a row: rows are workplaces of the sampled firms, and a workplace belongs to one firm, so the firm's orgnr is an attribute (maintainer ruling 2026-11-14; ambiguous-table review)."
 
-
 [[statement]]
 kind = "set"
 subject = "konjunkturstatistik-loner-for-privat-sektor: var:undersokningsmanad"
@@ -703,6 +689,24 @@ kind = "set"
 subject = "var:lopnummer-for-foretaget"
 fields.identifier = true
 evidence = "Identifier: Löpnummer för företaget is the löpnummer of a firm or authority; a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Löpnummer för företaget\""
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-sni-2007"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-sni-92"
+fields.classification = "class/sni/sni1992"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992)."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-privat-sektor: RESNI_2007 @2009-01-01..2009-12-31"
+fields = { sentinels = ["20101"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
 
 [[statement]]
 kind = "set"

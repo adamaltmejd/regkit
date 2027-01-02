@@ -206,6 +206,15 @@ pub struct Occurrence {
     pub date_encoding: Option<reg_core::manifest::Encoding>,
     /// The content hash of a value set stated in the same frame.
     pub valueset: Option<String>,
+    /// The names the source gives this column-year's code lists, which choose the
+    /// version of a declared classification
+    /// (`crates/DESIGN.md`, "Classifications by variable").
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub value_set_names: BTreeSet<String>,
+    /// Curated: the classification (`class/<family>`), or one version of it, that the
+    /// column's variable declares. Source readers leave this unset.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub classification_declared: Option<String>,
     /// Exact curated version; readers leave this unset. Existence is checked by curation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub classification: Option<String>,

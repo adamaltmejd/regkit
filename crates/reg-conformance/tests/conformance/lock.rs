@@ -670,3 +670,43 @@ fn flags_are_facts_of_the_variable() {
         curated("lock", &inputs, &curation, &[]).refused(&[refused.as_str().unwrap()]);
     }
 }
+
+#[test]
+fn a_declared_classification_takes_the_version_the_list_names() {
+    // A `var:` declaration takes the version whose list name the column-year has, and
+    // none where a code is outside it; one that names nothing in the inventory refuses,
+    // also over column-years a period statement already binds. Fails if the codes or the
+    // declaration's family choose the version, or an unresolved reference is dropped.
+    let case = cases().join("lock/declared-classification");
+    let expected = read_json(&case.join("expected.json")).unwrap();
+    let dir = scratch("declared-classification");
+    let curation = curation_copy(&case, dir.path());
+    let inputs = case.join("inputs");
+    let catalog = dir.path().join("catalog.db");
+    curated("lock", &inputs, &curation, &[]).ok();
+    curated(
+        "build",
+        &inputs,
+        &curation,
+        &["--out".as_ref(), catalog.as_os_str()],
+    )
+    .ok();
+    let versions: Value = column(
+        &catalog,
+        "SELECT json_array(v.pid, date(o.start*86400, 'unixepoch'), c.pid) FROM occurrence o \
+         JOIN variable v ON v.id=o.variable_id \
+         LEFT JOIN class_version c ON c.id=o.class_version_id ORDER BY v.pid, o.start",
+    )
+    .iter()
+    .map(|row| serde_json::from_str::<Value>(row).unwrap())
+    .collect();
+    assert_eq!(versions, expected["versions"]);
+
+    let statements = curation.join("registers/demo/r/curation.toml");
+    let allowed = read(&statements).unwrap();
+    for (name, refused) in expected["refused"].as_object().unwrap() {
+        let added = read(&case.join(format!("refused-{name}.toml"))).unwrap();
+        write(&statements, &(allowed.clone() + &added)).unwrap();
+        curated("lock", &inputs, &curation, &[]).refused(&[refused.as_str().unwrap()]);
+    }
+}

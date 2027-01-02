@@ -1,84 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "taxeringsutfallet: kommun @2019"
-fields = { "classification" = "class/lkf/lkf2018" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\n\nLegacy exact value-set label: 2018-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2020"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2005"
-fields = { "classification" = "class/lkf/lkf2004" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2004.toml:26\n\nLegacy exact value-set label: LKF 2004-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2006"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2007"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2008"
-fields = { "classification" = "class/lkf/lkf2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2009"
-fields = { "classification" = "class/lkf/lkf2008" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2008.toml:29\n\nLegacy exact value-set label: LKF 2008-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2010"
-fields = { "classification" = "class/lkf/lkf2009" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2011..2012"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2013"
-fields = { "classification" = "class/lkf/lkf2012" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2012.toml:26\n\nLegacy exact value-set label: LKF 2012-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2014..2016"
-fields = { "classification" = "class/lkf/lkf2013" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2013.toml:27\n\nLegacy exact value-set label: LKF 2013-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2017"
-fields = { "classification" = "class/lkf/lkf2016" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "taxeringsutfallet: kommun @2018"
-fields = { "classification" = "class/lkf/lkf2017" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
 subject = "var:alderspensionsavgift"
 fields = { "sets" = [] }
 evidence = "Avgift av skattekaraktär.\ncatalog:variable_text:44899:12784:18628"
@@ -3388,3 +3310,9 @@ kind = "set"
 subject = "taxeringsutfallet: UlagForaldraForsAvg where key = 'v16186'"
 fields = { "label" = "Underlag för föräldraförsäkringsavgift, totalt" }
 evidence = "crates/DESIGN.md (identity): column UlagForaldraForsAvg with the same definition is the whole basis in 2009-2013 (labelled totalt) and in 2014-2020, when no separate youth basis is delivered. The 2008 column UlagForaldraForsAvg220 stays apart: that year the youth basis has its own column.\ncatalog:variable_text:scb/taxeringsutfallet/ulagforaldraforsavg-tot:14245:16071\ncatalog:variable_text:scb/taxeringsutfallet/ulagforaldraforsavg-220:13879:18628"
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2004, lkf/lkf2005, lkf/lkf2006, lkf/lkf2007, lkf/lkf2008, lkf/lkf2009, lkf/lkf2010, lkf/lkf2012, lkf/lkf2013, lkf/lkf2016, lkf/lkf2017, lkf/lkf2018, lkf/lkf2021)."

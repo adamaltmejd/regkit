@@ -2,7 +2,7 @@
 //! catalog. One directory per provider; `NEW-PROVIDER.md` in this crate describes the
 //! files and their columns, and `template/` is a filled-in example.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use reg_frame::{Frame, Item, Locator, Occurrence, Record, Register, Table, ValueSet};
@@ -136,6 +136,8 @@ pub fn read(
                     length: None,
                     date_encoding: None,
                     valueset: valueset.clone(),
+                    value_set_names: BTreeSet::new(),
+                    classification_declared: None,
                     classification: None,
                     classification_windows: Vec::new(),
                     population_valuesets: Vec::new(),

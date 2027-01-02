@@ -1,0 +1,6 @@
+[tables]
+t = "t"
+
+[variables]
+kod = ["t: KOD"]
+pin = ["t: PIN"]

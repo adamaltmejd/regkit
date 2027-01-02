@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "landsting: fouutgkomar where key = 'v7743'"
@@ -9045,102 +9044,6 @@ fields = { "unit" = "Procent" }
 evidence = "python-builder-pre-cutover:curation/registers/scb/fou.toml:17290\n\nSame native109, exact EMPLOY_SCOPE_NET calendar-year delivery and source definition; another explicitly supplied source edition for this same year states Procent. Replace only the generic placeholder värde, antal eller % with that precise contemporaneous unit. Raw placeholder and all original metadata remain evidence; no stored magnitude or scaling is changed. Complete peer/family review: Batch52-domain42b-role-review.json."
 
 [[statement]]
-kind = "set"
-subject = "uoh-personal: mun_code @2019"
-fields = { "classification" = "class/lkf/lkf2019" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2019.toml:25\n\nLegacy exact value-set label: 2019-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "uoh-personal-mobilitet: mun_code @2021 where key = 'v36'"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "uoh-personal: mun_code where key = 'v49'"
-fields = { "classification" = "class/lkf/lkf2022" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2022.toml:28\n\nLegacy exact value-set label: 2022-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "uoh-personal-mobilitet: mun_code @2023"
-fields = { "classification" = "class/lkf/lkf2023" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2023.toml:27\n\nLegacy exact value-set label: 2023-01-01 /Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "uoh-personal: lan @2005"
-fields = { "classification" = "class/lkf/lkf2005" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2005.toml:27\n\nLegacy exact value-set label: LKF 2005-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "uoh-personal: lan @2007"
-fields = { "classification" = "class/lkf/lkf2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2007.toml:26\n\nLegacy exact value-set label: LKF 2007-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "uoh-personal: lan @2009"
-fields = { "classification" = "class/lkf/lkf2009" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2009.toml:29\n\nLegacy exact value-set label: LKF 2009-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "uoh-personal: lan @2011,2013,2015"
-fields = { "classification" = "class/lkf/lkf2011" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2011.toml:26\n\nLegacy exact value-set label: LKF 2011-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "uoh-personal: lan @2017"
-fields = { "classification" = "class/lkf/lkf2017" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "foretagssektorn: indu_main_act @2019"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "offentlig-sektor: indu_main_act"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "foretagssektorn: indu_main_act @2021,2023"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "pnp: {indu_main_act,indu_main_group}"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "uoh-personal: utbniva @2005,2007,2009,2011,2013,2015"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "pnp: type_legal_ent"
-fields = { "classification" = "class/jurform/jurform2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2020.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2020"
-
-[[statement]]
-kind = "set"
-subject = "foretagssektorn: ngs2"
-fields = { "classification" = "class/sni/sni2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2002.toml:28\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning, 2002, Aktiviteter"
-
-[[statement]]
 kind = "assert"
 subject = "foretagssektorn: v0201 @1999-01-01..1999-12-31 where key = 'v3331' and release = '1999'"
 fact = { "entity" = "occurrence", "fields" = { "label" = "övriga driftkostnader utom konsultarvoden", "definition" = "övriga driftkostnader utom konsultarvoden", "type" = "decimal", "sensitive" = false, "identifier" = false, "unit" = "1000-tal kronor (KSEK)" } }
@@ -18176,6 +18079,60 @@ kind = "set"
 subject = "pnp: FoUUtgKomAr @2007..2013"
 fields = { coded = false }
 evidence = "COS decision 2026-12-24 (numeric columns with category codes, #3097). The only item is SCB's marker 'Continuous value code' on an expenditure amount in kSEK."
+
+[[statement]]
+kind = "set"
+subject = "var:juridisk-form"
+fields.classification = "class/jurform"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2020)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2019, lkf/lkf2021, lkf/lkf2023)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2005, lkf/lkf2007, lkf/lkf2009, lkf/lkf2011, lkf/lkf2017)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan-mun-code"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2022)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-sni-5-siffer"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgrenskod-sni-2007-2-stallig"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgrenskod-sni-2007-5-stallig"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsniva"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"

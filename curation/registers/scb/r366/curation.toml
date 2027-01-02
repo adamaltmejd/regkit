@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "internationell-rorlighet: f3"
@@ -1126,36 +1125,6 @@ kind = "assert"
 subject = "distansundervisning-gymnasieskolan: PersonNr @2020..2022"
 fact = { "entity" = "occurrence", "fields" = { "type" = "integer", "label" = "Personnummer för eleven", "definition" = "Elevens personnummer, levererat som löpnummer.", "sensitive" = false, "identifier" = true } }
 evidence = "private:ev-3626"
-
-[[statement]]
-kind = "set"
-subject = "doktorsexaminerades-villkor: {kommun,lan}"
-fields = { "classification" = "class/lkf/lkf2018" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:27\n\nLegacy exact value-set label: 2018-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "sjukskoterskor-utanfor-yrket: astkommun"
-fields = { "classification" = "class/lkf/lkf2016" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2016.toml:31\n\nLegacy exact value-set label: LKF 2016-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "internationell-rorlighet: sun2000niva"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "lararforsorjningen-icke-aktiva: sun2000inr"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:26\n\nLegacy exact value-set label: SUN2000Inriktning"
-
-[[statement]]
-kind = "set"
-subject = "lararforsorjningen-icke-aktiva: sun2000niva"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:47\n\nLegacy exact value-set label: SUN2000Niva"
 
 [[statement]]
 kind = "set"
@@ -18600,6 +18569,42 @@ kind = "set"
 subject = "lararforsorjningen: sun2000niva"
 fields = { "classification" = "class/sun/sun2000-niva" }
 evidence = "Column SUN2000Niva, labelled \"Utbildningsnivå (SUN 2000, 3-siffernivå)\": Svensk utbildningsnomenklatur 2000 — Utbildningsnivå; 50 of the 51 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2018)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun-for-arbetsstalle"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2016)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2018)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsinriktning-3-positioner"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsniva-hogsta-avslutade-sun2000-3-sifferniva"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsniva-sun2000"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
 
 [[statement]]
 kind = "set"

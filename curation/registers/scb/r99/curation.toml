@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "arbetskraftsbarometern: Sektor where key = 'v1819' and type = 'decimal' and release = 'r11618'"
@@ -142,18 +141,6 @@ kind = "set"
 subject = "arbetskraftsbarometern: Sektor where key = 'v1819' and type = 'decimal' and release = 'r9887'"
 fields = { type = "integer" }
 evidence = "value set: 10 integer codes"
-
-[[statement]]
-kind = "set"
-subject = "arbetskraftsbarometern: astsni @2010..2020"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "arbetskraftsbarometern: astsni @1999..2003"
-fields = { "classification" = "class/sni/sni1992" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI92.toml:21\n\nLegacy exact value-set label: Svensk standard för näringsgrensindelning, SNI 92, Aktiviteter"
 
 [[statement]]
 kind = "set"
@@ -570,6 +557,12 @@ kind = "set"
 subject = "var:lopnr"
 fields.identifier = true
 evidence = "Identifier: Löpnummer identifies the survey respondent (provider operational definition: \"Löpnumren används internt vid enkätutskick och avbockning etc.\") (maintainer ruling 2026-11-28, #2677: a bare Löpnummer with the unit unstated is an identifier unless it is a plain row number; flag-more only)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-arbetsstalle"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni1992, sni/sni2007)."
 
 [[statement]]
 kind = "set"

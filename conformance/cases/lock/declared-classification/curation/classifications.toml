@@ -1,0 +1,19 @@
+[[classification]]
+family = "kind"
+version = "v1"
+name = "First synthetic edition"
+family_name = "Synthetic kinds"
+publisher = "Fixture publisher"
+value_set = "codes/kind.csv"
+list_names = ["Kinds, first edition"]
+evidence = "Synthetic first edition."
+
+[[classification]]
+family = "kind"
+version = "v2"
+name = "Second synthetic edition"
+family_name = "Synthetic kinds"
+publisher = "Fixture publisher"
+value_set = "codes/kind.csv"
+list_names = ["Kinds, second edition"]
+evidence = "Synthetic second edition with the same codes."

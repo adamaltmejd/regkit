@@ -1,76 +1,3 @@
-
-[[statement]]
-kind = "set"
-subject = "individ: {arbstkom,arbstlan,forsamling,kommun,lan} @1980"
-fields = { "classification" = "class/lkf/lkf1981" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1981.toml:18\n\nLegacy exact value-set label: LKF 1981-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "lagenhet-och-hushall: {forsamling,kommun,lan} @1980"
-fields = { "classification" = "class/lkf/lkf1981" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1981.toml:18\n\nLegacy exact value-set label: LKF 1981-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "vy-fob: {arbstkom,arbstlan,forsamling,kommun,lan} where release = 'r19241'"
-fields = { "classification" = "class/lkf/lkf1981" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1981.toml:18\n\nLegacy exact value-set label: LKF 1981-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individ: {arbstkom,arbstlan,forsamling,kommun,lan} @1985"
-fields = { "classification" = "class/lkf/lkf1986" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1986.toml:20\n\nLegacy exact value-set label: LKF 1986-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "lagenhet-och-hushall: {forsamling,kommun,lan} @1985"
-fields = { "classification" = "class/lkf/lkf1986" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1986.toml:20\n\nLegacy exact value-set label: LKF 1986-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "vy-fob: {arbstkom,arbstlan,forsamling,kommun,lan} where release = 'r18279'"
-fields = { "classification" = "class/lkf/lkf1986" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1986.toml:20\n\nLegacy exact value-set label: LKF 1986-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "familj: {forsamling,kommun,lan}"
-fields = { "classification" = "class/lkf/lkf1991" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\n\nLegacy exact value-set label: LKF 1991-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individ: {arbstkom,arbstlan,forsamling,kommun,lan} @1990"
-fields = { "classification" = "class/lkf/lkf1991" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\n\nLegacy exact value-set label: LKF 1991-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individ: {kyrkbofors,kyrkbokom,kyrkbolan}"
-fields = { "classification" = "class/lkf/lkf1991" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\n\nLegacy exact value-set label: LKF 1991-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "lagenhet-och-hushall: {forsamling,kommun,lan} @1990"
-fields = { "classification" = "class/lkf/lkf1991" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\n\nLegacy exact value-set label: LKF 1991-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "vy-fob: {arbstkom,arbstlan,forsamling,kommun,lan} where release = 'r18614'"
-fields = { "classification" = "class/lkf/lkf1991" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\n\nLegacy exact value-set label: LKF 1991-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "vy-fob: {kyrkbofors,kyrkbokom,kyrkbolan}"
-fields = { "classification" = "class/lkf/lkf1991" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF1991.toml:20\n\nLegacy exact value-set label: LKF 1991-01-01/ Län, kommuner och församlingar"
-
 [[statement]]
 kind = "set"
 subject = "var:a-region"
@@ -5147,13 +5074,11 @@ subject = "var:antsamrakinkhh"
 fields = { "description" = "Anger antal personer med sammanräknad inkomst i hushållet. Inkomsten summerar tjänst, kapital, annan fastighet, tillfällig förvärvsverksamhet, jordbruksfastighet och rörelse med uppgifter från FoB-blanketten och IoF." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nBeskrivningen anger inkomstbelopp men variabeln räknar personer.\ncatalog:variable_text:11115:7305:7670\n\nDescription measurement review 2026-11-02: rel070-base/reg_meta.db:occurrence:97927:opdef_text. One variable, one description."
 
-
 [[statement]]
 kind = "set"
 subject = "var:famfkon"
 fields = { "description" = "Anger familjeföreståndarens kön. Familjens äldsta person väljs till familjeföreståndare och kön härleds ur personnumret med uppgifter från FoB-blanketten och RTB." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar stavningen utan att ändra betydelsen.\ncatalog:variable_text:11219:7305:7670\n\nDescription measurement review 2026-11-02: rel070-base/reg_meta.db:occurrence:96914:opdef_text. One variable, one description."
-
 
 [[statement]]
 kind = "set"
@@ -6614,6 +6539,66 @@ kind = "set"
 subject = "var:sysselsattning-bostadsforestandarens-maka-bfmakasyss"
 fields = { "sensitive" = true }
 evidence = "COS answer of 2026-12-26 (sensitive marks) and maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR articles 9 and 10, which include data concerning health. The 1960 codes include interruption for sickness and invalidity; the other censuses, now a variable of their own, are not marked. Column label: \"Sysselsättning - bostadsföreståndarens maka\". SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:folkbokforingsforsamling"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991)."
+
+[[statement]]
+kind = "set"
+subject = "var:folkbokforingskommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991)."
+
+[[statement]]
+kind = "set"
+subject = "var:forsamling"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1981, lkf/lkf1986, lkf/lkf1991)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1981, lkf/lkf1986, lkf/lkf1991)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun-for-arbetsstalle"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1981, lkf/lkf1986, lkf/lkf1991)."
+
+[[statement]]
+kind = "set"
+subject = "var:kyrkbolan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1991)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1981, lkf/lkf1986, lkf/lkf1991)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan-arbetsstalle"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf1981, lkf/lkf1986, lkf/lkf1991)."
+
+[[statement]]
+kind = "set"
+subject = "individ: ArbStLan @1990-01-01..1990-12-31"
+fields = { sentinels = ["99"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "vy-fob: ArbStLan @1990-01-01..1990-12-31"
+fields = { sentinels = ["99"] }
+evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
 
 [[statement]]
 kind = "set"

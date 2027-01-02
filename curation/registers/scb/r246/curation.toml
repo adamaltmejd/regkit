@@ -1,18 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "individer-i-privat-sektor: b23"
-fields = { "classification" = "class/ssyk/ssyk1996" }
-evidence = "python-builder-pre-cutover:curation/classifications/SSYK96.toml:9\n\nLegacy exact value-set label: Standard för svensk yrkesklassificering 1996"
-
-[[statement]]
-kind = "set"
-subject = "individer: b23"
-fields = { "classification" = "class/ssyk/ssyk1996" }
-evidence = "python-builder-pre-cutover:curation/classifications/SSYK96.toml:9\n\nLegacy exact value-set label: Standard för svensk yrkesklassificering 1996"
-
-[[statement]]
-kind = "set"
 subject = "var:agarkontroll"
 fields = { "sets" = [] }
 evidence = "Ägarkontroll beskriver företagsstruktur.\ncatalog:variable_text:41910:13149:13514"
@@ -407,3 +395,9 @@ kind = "set"
 subject = "var:nyckel-key-l"
 fields.identifier = true
 evidence = "Identifier: Nyckel is a key between individuals and firms (maintainer ruling 2026-11-28, #2677: job and employment keys are identifiers; flag-more only). Provider definition: \"Uppgiften är en nyckel mellan individer och företag.\""
+
+[[statement]]
+kind = "set"
+subject = "var:yrkesuppgift"
+fields.classification = "class/ssyk"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: ssyk/ssyk1996)."

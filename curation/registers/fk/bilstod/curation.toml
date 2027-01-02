@@ -1,16 +1,3 @@
-
-[[statement]]
-kind = "set"
-subject = "ansokningar-beslut: diagnos_1"
-fields = { "classification" = "class/icd/icd-10-se" }
-evidence = "python-builder-pre-cutover:curation/providers/fk.toml:969\n\nExplicit provider declaration: ICD-10-SE"
-
-[[statement]]
-kind = "set"
-subject = "ansokningar-beslut: diagnos_2"
-fields = { "classification" = "class/icd/icd-10-se" }
-evidence = "python-builder-pre-cutover:curation/providers/fk.toml:979\n\nExplicit provider declaration: ICD-10-SE"
-
 [[statement]]
 kind = "set"
 subject = "var:alder-barn"
@@ -325,7 +312,6 @@ subject = "utbetalningar: var:lopnr-sokande"
 fields.row_key = true
 evidence = "Row key: lopnr-sokande, the payment recipient, identifies a row; no payment id, so rows are not unique; the child id is an attribute, empty for adults paid for themselves (maintainer ruling 2026-11-14; ambiguous-table review)."
 
-
 [[statement]]
 kind = "set"
 subject = "var:anpassningskategori"
@@ -397,6 +383,18 @@ kind = "set"
 subject = "var:sokande"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. States whether the car support application concerns the applicant, the child or both, i.e. who has the disability. The holder's transcribed variable list states it not sensitive."
+
+[[statement]]
+kind = "set"
+subject = "var:diagnos-1"
+fields.classification = "class/icd/icd-10-se"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: icd/icd-10-se)."
+
+[[statement]]
+kind = "set"
+subject = "var:diagnos-2"
+fields.classification = "class/icd/icd-10-se"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: icd/icd-10-se)."
 
 [[statement]]
 kind = "set"

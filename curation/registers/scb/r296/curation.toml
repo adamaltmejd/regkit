@@ -116,12 +116,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/prisindex.toml:597
 
 [[statement]]
 kind = "set"
-subject = "tjansteprisindex-tpi: sni"
-fields = { "classification" = "class/sni/sni2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2002.toml:28\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning, 2002, Aktiviteter"
-
-[[statement]]
-kind = "set"
 subject = "var:ararindex"
 fields = { "sets" = ["prisindexniva"] }
 evidence = "Indexnivå med årsbunden bas.\ncatalog:variable_text:40785:16071:20819"
@@ -2014,6 +2008,12 @@ kind = "set"
 subject = "var:uppgiftslamnarens-efternamn"
 fields.identifier = true
 evidence = "Identifier: Uppgiftslämnarens efternamn is part of a person's name (maintainer ruling 2026-11-28, #2677: partial person names (förnamn, efternamn, tilltalsnamn alone) are identifiers; flag-more only). Provider definition: \"Företagets uppgiftslämnares efternamn\""
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-sni2002-5siffer"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
 
 [[statement]]
 kind = "set"

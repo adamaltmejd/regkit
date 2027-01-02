@@ -1,45 +1,8 @@
-
 [[statement]]
 kind = "assert"
 subject = "sus: Id @2024..2024"
 fact = { "entity" = "occurrence", "fields" = { "label" = "Löpnummer för sjukfall", "definition" = "Unikt löpnummer för varje sjukfall.", "type" = "integer", "identifier" = true, "sensitive" = false } }
 evidence = "private:ev-3664"
-
-[[statement]]
-kind = "set"
-subject = "anstallningar-grund: jengs1"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "anstallningar-laps: jengs1"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "anstallningar-period: jengs1"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "sus: ngs1"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "anstallningar-laps: jurform"
-fields = { "classification" = "class/jurform/jurform2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/JURFORM2020.toml:4\n\nLegacy exact value-set label: Standard för indelning efter juridisk form 2020"
-
-[[statement]]
-kind = "set"
-subject = "anstallningar-laps: agkat"
-fields = { "classification" = "class/agarkat/agarkat2020" }
-evidence = "python-builder-pre-cutover:curation/classifications/AGARKAT2020.toml:5\n\nLegacy exact value-set label: Standard för indelning efter ägarkategori 2020"
 
 [[statement]]
 kind = "set"
@@ -1367,13 +1330,11 @@ subject = "var:ersdagar"
 fields = { "description" = "Antal ersättningsdagar" }
 evidence = "private:ev-3665"
 
-
 [[statement]]
 kind = "set"
 subject = "var:imp-ind-anst"
 fields = { "description" = "Anger om antal anställningar är imputerat eller inte." }
 evidence = "private:ev-3666"
-
 
 [[statement]]
 kind = "set"
@@ -2176,6 +2137,30 @@ kind = "set"
 subject = "var:anstallningar"
 fields = { "sensitive" = false }
 evidence = "Not sensitive: Labour-market or work status; it states no illness. SCB's UnikaRegisterVariabler states KansligVariabel = 1 on anstallningar. Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive means GDPR articles 9 and 10, being in a health register does not make a variable sensitive, and where a source states the flag otherwise a statement quotes it."
+
+[[statement]]
+kind = "set"
+subject = "var:agarkontroll"
+fields.classification = "class/agarkat"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: agarkat/agarkat2020)."
+
+[[statement]]
+kind = "set"
+subject = "var:juridisk-form"
+fields.classification = "class/jurform"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: jurform/jurform2020)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-foretag"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
 kind = "set"

@@ -123,14 +123,15 @@ impl OccurrenceKey {
     }
 }
 
-pub(crate) struct OccurrenceContext<'a> {
+/// The containers that place an occurrence in time, and so complete its identity.
+pub struct OccurrenceContext<'a> {
     registers: BTreeMap<(&'a str, &'a str), &'a Register>,
     tables: BTreeMap<(&'a str, &'a str, &'a str), &'a Table>,
     releases: BTreeMap<(&'a str, &'a str, &'a str, &'a str), &'a Release>,
 }
 
 impl<'a> OccurrenceContext<'a> {
-    pub(crate) fn new(records: impl IntoIterator<Item = &'a Record>) -> Self {
+    pub fn new(records: impl IntoIterator<Item = &'a Record>) -> Self {
         let mut context = Self {
             registers: BTreeMap::new(),
             tables: BTreeMap::new(),
@@ -200,7 +201,8 @@ impl<'a> OccurrenceContext<'a> {
         ))
     }
 
-    pub(crate) fn identity(&self, row: &Occurrence) -> OccurrenceIdentity {
+    #[must_use]
+    pub fn identity(&self, row: &Occurrence) -> OccurrenceIdentity {
         OccurrenceIdentity::new(row, self.period(row))
     }
 

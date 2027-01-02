@@ -851,6 +851,8 @@ fn inventory(root: &Path, records: &[Record]) -> Result<Applied> {
         class.part.clone_from(&c.part);
         class.publisher.clone_from(&c.publisher);
         class.succeeds.clone_from(&c.succeeds);
+        class.list_names.clone_from(&c.list_names);
+        class.delivered_codes = delivered_codes(c, set).map_err(located)?;
         class.current_codes_only = c.current_codes_only;
         class.sentinel_codes = c
             .sentinel_codes
@@ -1088,6 +1090,80 @@ pub(super) struct Sentinels {
     pub inventory: Option<reg_frame::Locator>,
 }
 
+/// Give each column-year of a declared variable the version its list names choose, as a
+/// claim of the declaring statement. A period statement's version or window stands; a claim
+/// on a windowed column-year would overlap it, so what lies outside the window is unlinked.
+/// A declaration that binds nothing leaves no statement row.
+fn bind_declared_versions(records: &mut [Record], applied: &mut Applied) -> Result<()> {
+    let (declared, mut overrides): (Vec<_>, Vec<_>) = std::mem::take(&mut applied.overrides)
+        .into_iter()
+        .partition(|claim| claim.change.field == reg_resolve::curation::DECLARED);
+    // One locator can state several periods of a column, each with its own claim.
+    let declaring = declared
+        .iter()
+        .filter_map(|claim| {
+            let identity = claim.change.identity.clone()?;
+            Some(((claim.change.locator.clone(), identity), claim))
+        })
+        .collect::<BTreeMap<_, _>>();
+    let chosen = {
+        let sets = value_sets(records);
+        let versions = crate::versions::Versions::new(
+            &applied.classifications,
+            &sets,
+            sentinel_codes(&applied.sentinels),
+        );
+        let context = reg_resolve::OccurrenceContext::new(records.iter());
+        let mut chosen = Vec::new();
+        for (index, record) in records.iter().enumerate() {
+            let Record::Occurrence(row) = record else {
+                continue;
+            };
+            let Some(reference) = &row.classification_declared else {
+                continue;
+            };
+            if row.classification.is_some() || !row.classification_windows.is_empty() {
+                continue;
+            }
+            if let Ok(version) = versions.choose(reference, row)?.version {
+                let claim = declaring
+                    .get(&(row.locator.clone(), context.identity(row)))
+                    .ok_or("classification declaration without a claim")?;
+                chosen.push((index, version, *claim));
+            }
+        }
+        chosen
+    };
+    for (index, version, claim) in chosen {
+        let Record::Occurrence(row) = &mut records[index] else {
+            unreachable!("versions are chosen for occurrences")
+        };
+        overrides.push(reg_resolve::provenance::Claim {
+            change: reg_resolve::curation::apply::Change {
+                field: "classification".into(),
+                value: Some(version.clone()),
+                source_value: None,
+                ..claim.change.clone()
+            },
+            statement: claim.statement.clone(),
+        });
+        row.classification = Some(version);
+    }
+    let declarations = declared
+        .iter()
+        .map(|c| c.statement.as_str())
+        .collect::<BTreeSet<_>>();
+    let cited = overrides
+        .iter()
+        .map(|c| c.statement.as_str())
+        .collect::<BTreeSet<_>>();
+    applied
+        .statements
+        .retain(|s| !declarations.contains(s.hash.as_str()) || cited.contains(s.hash.as_str()));
+    applied.overrides = overrides;
+    Ok(())
+}
+
 /// Each value set by its hash; of several records with one hash the last stands.
 fn value_sets(records: &[Record]) -> BTreeMap<&str, &reg_frame::ValueSet> {
     records
@@ -1095,6 +1171,33 @@ fn value_sets(records: &[Record]) -> BTreeMap<&str, &reg_frame::ValueSet> {
         .filter_map(|record| match record {
             Record::ValueSet(set) => Some((set.hash.as_str(), set)),
             _ => None,
+        })
+        .collect()
+}
+
+/// The delivered codes of an inventory entry, each standing for codes the version has.
+fn delivered_codes(
+    class: &reg_readers::curation::Classification,
+    set: &reg_frame::ValueSet,
+) -> std::result::Result<BTreeSet<String>, String> {
+    let book: BTreeSet<&str> = set.items.iter().map(|i| i.code.as_str()).collect();
+    let plain: BTreeSet<String> = book.iter().map(|c| crate::versions::undotted(c)).collect();
+    class
+        .delivered_codes
+        .iter()
+        .map(|code| {
+            let delivered = &code.delivered;
+            if let Some(absent) = code.book.iter().find(|b| !book.contains(b.as_str())) {
+                Err(format!(
+                    "classification-delivered-code: {delivered:?} stands for {absent:?}, which is not a code of the version"
+                ))
+            } else if plain.contains(&crate::versions::undotted(delivered)) {
+                Err(format!(
+                    "classification-delivered-code: {delivered:?} is already a code of the version"
+                ))
+            } else {
+                Ok(delivered.clone())
+            }
         })
         .collect()
 }
@@ -1221,11 +1324,13 @@ fn sentinel_conflicts(
                 ),
             )
         })?;
+        // An accepted delivered code is a category too, so no version may mark it.
         canonical.insert(
             *at,
             set.items
                 .iter()
                 .map(|item| item.code.as_str())
+                .chain(class.delivered_codes.iter().map(String::as_str))
                 .collect::<BTreeSet<_>>(),
         );
     }
@@ -1951,6 +2056,10 @@ fn run_selected(
             result.delivered = delivered_names(&records);
         }
         let stage_start = std::time::Instant::now();
+        // Ahead of the relations, so a link's premise holds the version its column takes.
+        if stage == Phase::Relations {
+            bind_declared_versions(&mut records, &mut result)?;
+        }
         let shared = if statements.iter().any(|s| phase(&s.statement) == stage) {
             reg_resolve::curation::SharedSources::new(&records)
         } else {
@@ -2101,6 +2210,22 @@ fn run_selected(
                             continue;
                         }
                     };
+                    // A declaration must name something, also where period statements
+                    // bind every column-year.
+                    if let reg_frame::statement::Statement::Set {
+                        subject: reg_frame::address::Address::Variable(_),
+                        fields,
+                        ..
+                    } = &statement.statement
+                        && let Some(reference) = &fields.classification
+                        && let Err(e) =
+                            crate::versions::declared(&result.classifications, reference)
+                    {
+                        evaluation
+                            .refusals
+                            .push(Refusal::scoped(statement, format!("{at}: {e}")));
+                        continue;
+                    }
                     if fields_stage
                         && matches!(
                             statement.statement,
@@ -2817,7 +2942,20 @@ pub(super) fn complete_findings(
     }
     crate::timing::done("findings: curate links", t);
     let t = std::time::Instant::now();
-    crate::proposals::generate(&mut resolved, &applied.classifications, &sets, &linked)?;
+    // What the version was chosen with: the exemptions bound for one version since say
+    // nothing about another.
+    let versions = crate::versions::Versions::new(
+        &applied.classifications,
+        &sets,
+        sentinel_codes(applied.sentinels.iter().filter(|s| s.inventory.is_none())),
+    );
+    crate::proposals::generate(
+        &mut resolved,
+        &applied.classifications,
+        &sets,
+        &versions,
+        &linked,
+    )?;
     crate::timing::done("findings: proposals", t);
     Ok(resolved)
 }

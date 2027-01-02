@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: nfedistol2"
@@ -1534,18 +1533,6 @@ kind = "set"
 subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: hatfield @2022"
 fields = { "classification" = "class/isced/isced-f2013" }
 evidence = "python-builder-pre-cutover:curation/classifications/ISCED-F2013.toml:18\n\nLegacy exact value-set label: ISCED F 2013"
-
-[[statement]]
-kind = "set"
-subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: fedfield @2011-07-01..2012-06-30"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
-
-[[statement]]
-kind = "set"
-subject = "undersokningen-om-vuxnas-deltagande-i-utbildning-aes: {finr1,finr2,ifinr1,ifinr2,ifinr3,inffield1,inffield2,infinr1,infinr2,infinr3}"
-fields = { "classification" = "class/sun/sun2000-inriktning" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-INRIKTNING.toml:25\n\nLegacy exact value-set label: SUN 2000 - Utbildningsinriktning"
 
 [[statement]]
 kind = "set"
@@ -6971,13 +6958,11 @@ subject = "var:langused"
 fields = { "description" = "Antal språk, förutom modersmål, som personen kan använda. Antalet härleds från de språk som intervjupersonen uppger." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nVariabeln mäter antal språk under samtliga perioder, medan den befintliga beskrivningen anger språk utan att ange antal.\ncatalog:variable_text:1078:15156:15522\ncatalog:variable_text:1078:16801:17167\ncatalog:variable_text:1078:18993:19358\n\nDescription measurement review 2026-11-02: rel070-base/reg_meta.db:occurrence:1456:opdef_text; rel070-base/reg_meta.db:occurrence:1725:opdef_text. One variable, one description."
 
-
 [[statement]]
 kind = "set"
 subject = "var:utbildningsniva-far"
 fields = { "description" = "Faderns högsta utbildningsnivå enligt Svensk utbildningsnomenklatur." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nBeskrivningen avser högsta nivån bland båda föräldrarna, men variabeln avser fadern i alla perioder.\ncatalog:valueset:10790\ncatalog:variable_text:1327:18993:19358"
-
 
 [[statement]]
 kind = "set"
@@ -8984,6 +8969,60 @@ kind = "set"
 subject = "var:upplevd-halsa"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. Self-rated health: 'Hur tycker du att din hälsa är i allmänhet?'. SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:fedfield"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:finr"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:finr2"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:inffield"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:inffield2"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:infinr3"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:inriktning-icke-formell-andra-slumpvalda-aktivitet"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:inriktning-icke-formell-forsta-slumpvalda-aktivitet"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
+
+[[statement]]
+kind = "set"
+subject = "var:nfefield3"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-inriktning)."
 
 [[statement]]
 kind = "set"

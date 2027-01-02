@@ -1,0 +1,10 @@
+{"kind":"register","provider":"demo","register":"r","name":"Declared classifications"}
+{"kind":"table","provider":"demo","register":"r","table":"t","name":"T"}
+{"kind":"value_set","items":[{"code":"1","label":"First"},{"code":"2","label":"Second"}],"names":["both"]}
+{"kind":"value_set","items":[{"code":"1","label":"First"},{"code":"9","label":"Not in any edition"}],"names":["outside"]}
+{"kind":"occurrence","provider":"demo","register":"r","table":"t","column":"KOD","source_key":"kod","label":"Kind","dtype":"char","valueset":"both","value_set_names":["Kinds, first edition"],"from":"2010-01-01","to":"2010-12-31"}
+{"kind":"occurrence","provider":"demo","register":"r","table":"t","column":"KOD","source_key":"kod","label":"Kind","dtype":"char","valueset":"both","value_set_names":["Kinds, second edition"],"from":"2011-01-01","to":"2011-12-31"}
+{"kind":"occurrence","provider":"demo","register":"r","table":"t","column":"KOD","source_key":"kod","label":"Kind","dtype":"char","valueset":"outside","value_set_names":["Kinds, second edition"],"from":"2012-01-01","to":"2012-12-31"}
+{"kind":"occurrence","provider":"demo","register":"r","table":"t","column":"PIN","source_key":"pin","label":"Pinned kind","dtype":"char","valueset":"both","from":"2010-01-01","to":"2010-12-31"}
+{"kind":"occurrence","provider":"demo","register":"r","table":"t","column":"PIN","source_key":"pin","label":"Pinned kind","dtype":"char","valueset":"both","from":"2011-01-01","to":"2011-12-31"}
+{"kind":"occurrence","provider":"demo","register":"r","table":"t","column":"PIN","source_key":"pin","label":"Pinned kind","dtype":"char","valueset":"both","from":"2012-01-01","to":"2012-12-31"}

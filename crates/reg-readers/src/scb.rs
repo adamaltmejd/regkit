@@ -353,6 +353,8 @@ pub fn read(
                 .filter(|&l: &i64| l > 0),
             date_encoding: None,
             valueset: None,
+            value_set_names: BTreeSet::new(),
+            classification_declared: None,
             classification: None,
             classification_windows: Vec::new(),
             population_valuesets: Vec::new(),
@@ -497,6 +499,7 @@ pub fn read(
         let period = release.from.as_ref().zip(release.to.as_ref());
         let mut hashes: Vec<(Option<usize>, Option<String>)> = Vec::new();
         let mut uncoded = true;
+        let mut value_set_names = BTreeSet::new();
         for &(population, c) in rows {
             let members = lists.cvids.get(&c).map_or(&[][..], Vec::as_slice);
             let marks_no_codes = !members.is_empty()
@@ -573,6 +576,14 @@ pub fn read(
                 Some(set)
             });
             hashes.push((population, set.as_ref().map(|s| s.hash.clone())));
+            // Per column-year, not per value set: identical lists of two years are one
+            // value set, and only the column's own names tell them apart.
+            value_set_names.extend(
+                valid
+                    .iter()
+                    .map(|&m| lists.items[m as usize].version.clone())
+                    .filter(|name| !name.is_empty()),
+            );
         }
         let o = occurrences
             .get_mut(k)
@@ -581,6 +592,7 @@ pub fn read(
             o.coded = Some(false);
             continue;
         }
+        o.value_set_names = value_set_names;
         // Rows that name different sets give their populations alternatives (F6),
         // a population with several rows possibly more than one.
         // Within one population, a marker row beside a coded row is not a second set.

@@ -1,11 +1,119 @@
-//! V1 ranks inventory evidence without making classification bindings.
+//! V1 ranks inventory evidence without making classification bindings, and reports where
+//! a declaration left a column-year without one.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use reg_frame::ValueSet;
+use reg_frame::address::Address;
 use reg_frame::statement::{SetFields, Statement};
 use reg_resolve::curation::apply::Classification;
 use reg_resolve::{Finding, Resolved, Subject};
+
+use crate::versions::Versions;
+
+pub(super) fn declarations(
+    registers: &mut [Resolved],
+    versions: &Versions<'_>,
+) -> Result<(), String> {
+    for register in registers {
+        let mut findings = Vec::new();
+        let mut declared = BTreeSet::new();
+        let mut known: BTreeMap<usize, BTreeMap<&str, BTreeSet<&str>>> = BTreeMap::new();
+        for (index, occurrence) in register.occurrences.iter().enumerate() {
+            let row = &occurrence.occurrence;
+            if occurrence.status != "used" {
+                continue;
+            }
+            let Some(reference) = &row.classification_declared else {
+                if let Some(variable) = occurrence.variable
+                    && row.classification.is_none()
+                {
+                    for family in versions.families(&row.value_set_names) {
+                        known
+                            .entry(variable)
+                            .or_default()
+                            .entry(family)
+                            .or_default()
+                            .extend(row.value_set_names.iter().map(String::as_str));
+                    }
+                }
+                continue;
+            };
+            declared.extend(occurrence.variable);
+            let choice = versions.choose(reference, row)?;
+            let mut report = |code, severity, message| {
+                findings.push(Finding {
+                    code,
+                    severity,
+                    subject: Subject::Occurrence(index),
+                    period: occurrence.period.clone(),
+                    message,
+                });
+            };
+            if !choice.unknown.is_empty() {
+                report(
+                    "V1:classification-name-unknown",
+                    "review",
+                    format!(
+                        "no version of {reference} records the list names {:?}",
+                        choice.unknown
+                    ),
+                );
+            }
+            match &row.classification {
+                None => report(
+                    "V1:classification-unlinked",
+                    "review",
+                    match choice.version {
+                        // Only a window cuts an occurrence whose choice succeeded: resolve
+                        // has cleared the window itself from the parts.
+                        Ok(_) if occurrence.whole.is_some() => {
+                            "a period statement binds only part of it".to_owned()
+                        }
+                        Err(reason) => reason,
+                        Ok(version) => {
+                            return Err(format!("declared version {version} was not bound"));
+                        }
+                    },
+                ),
+                Some(bound) if choice.declared && choice.version.as_ref() == Ok(bound) => report(
+                    "V1:classification-from-declaration",
+                    "notice",
+                    format!("no list name; the declaration states {bound}"),
+                ),
+                Some(_) => {}
+            }
+        }
+        for (variable, families) in known {
+            if declared.contains(&variable) || !register.variables[variable].pinned {
+                continue;
+            }
+            for (family, names) in families {
+                let statement = Statement::Set {
+                    subject: Address::Variable(register.variables[variable].slug.clone()),
+                    fields: Box::new(SetFields {
+                        classification: Some(format!("class/{family}")),
+                        ..SetFields::default()
+                    }),
+                    evidence: format!("V1: list names {names:?}"),
+                    caveat: None,
+                };
+                findings.push(Finding {
+                    code: "V1:classification-declaration",
+                    severity: "review",
+                    subject: Subject::Variable(variable),
+                    period: None,
+                    message: format!(
+                        "A list name is a class/{family} version's; review whether the variable uses it.\n\n{}",
+                        super::statement_toml(&statement)?
+                    ),
+                });
+            }
+        }
+        register.findings.extend(findings);
+    }
+    Ok(())
+}
 
 struct Candidate {
     reference: String,

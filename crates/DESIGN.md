@@ -307,8 +307,8 @@ classification bindings. Accepting one requires reviewed curation and a premise 
   predecessor also needs a ledger id so the link can address it.
 - V1 compares unbound coded occurrences with inventory versions by value-set agreement
   (codes and labels), ranking exact matches before partial agreement. It proposes
-  `set classification` for whole occurrences. Source code-system text and historic label
-  rules remain evidence only; neither creates a binding. Inventory book periods do not
+  `set classification` for whole occurrences. Source code-system text stays evidence
+  only; a list name binds only under a declaration (below). Inventory book periods do not
   imply occurrence applicability.
 - K1 reviews row-key coverage per data table (`reg-build/src/proposals/row_keys.rs`).
   `K1:row-key`: identifier columns and no row key; when exactly one identifier is a unit
@@ -319,6 +319,33 @@ classification bindings. Accepting one requires reviewed curation and a premise 
   keyed period column does not cover it).
   `K1:row-key-partial`: a segment of a key variable that is not a key, which the
   variable-wide statement rules out; it should stay empty.
+
+**Classifications by variable.** `set classification` on a `var:<id>` declares the
+classification that ledger variable uses, in all its years and tables:
+`class/<family>`, or `class/<family>/<version>` where its lists do not name one. Each
+column-year takes the version of that family that records one of the names the source
+gives its code lists (`list_names` in `classifications.toml`, exact; SCB's
+`Värdemängdsversion`). The declaration's own version speaks only for a column-year with no
+list name. One whose names are all unrecorded takes no version, also where its codes fit the
+declared one, since that says nothing about what they mean. An unrecorded name beside a
+recorded one is reported, and the recorded one chooses. A name chooses only among the
+declared family's versions, and one family records a name once. The version is linked
+only where every code of the column-year's lists is in it, that version's `sentinel_codes`
+and curated `set sentinels` aside. That check
+compares codes without their dots (SCB writes SNI both ways) and does not check a code
+with no letter and no digit but zero, which marks a missing value or is a placeholder
+(`.`, `*`, `00000`). A version's `delivered_codes` name, one by one, codes delivered in
+place of its own, in another form (`01250` for `0125`) or coarser (`KL` for `K` and
+`L`), each with the version's code or codes it stands for; they count as its codes. There
+is no padding rule, so no code is accepted that no entry names. An entry changes no code
+or label, and a value set holding one takes no classification link of its own, as a list
+written without dots takes none. A period statement wins and is not held to the codes check:
+it is for a real exception, and its evidence says which. What its window leaves of a column-year
+stays unlinked. Nothing is linked by name for an undeclared variable, for which V1
+proposes a declaration where a list name is recorded. A declared column-year left
+unlinked, a list name no version of the family records and a version no name chose are
+findings. Which of two differently labelled occurrences a declaration means is no
+question, so it takes no `where` guard.
 
 **Row keys.** A table's row keys are the smallest set of delivered columns that makes a
 row unique within one delivered file (maintainer 2026-11-14): the unit's id (a person,
@@ -788,7 +815,8 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   `edition_disagreement` info reads it, and re-deriving it would repeat resolve's
   edition comparison (over shadowed occurrences, with types before the integer-codes
   rule) in the reader.
-- `classification` selects an exact curated `class/<family>/<version>` for whole
+- `classification` on a `var:` subject declares ("Classifications by variable"). On any
+  other it selects an exact curated `class/<family>/<version>` for whole
   occurrences. The curated frame carries this optional version through resolution;
   readers leave it unset, and the source JSONL reader refuses it. Referenced inventory
   facts are locked premises; missing references are located refusals. The selected
@@ -842,17 +870,17 @@ both. The list is not complete, so an unmarked variable can still be sensitive.
   table moves. Dependencies are evidence, never extra rows selected for rewriting.
   Application and conflict detection always use full in-memory subjects.
 - Variable-level setters are `var:` setters containing only `sets`, `tags`, `facets`,
-  `label`, `description`, `definition`, `special_values`, `code_spelling` or `identifies`.
-  Their locked `subjects` record the variable slug, the number of distinct selected
-  columns and the SHA-256 of those columns' identities (table, release, source key,
-  spelling, period). Occurrence field values and container facts (register, table and release objects) are
-  not premises for them: these fields apply metadata to the matched variable without
+  `label`, `description`, `definition`, `special_values`, `code_spelling`, `identifies` or
+  `classification`. Their locked `subjects` record the variable slug, the number of distinct
+  selected columns and the SHA-256 of those columns' identities (table, release, source key,
+  spelling, period). Occurrence field values and container facts (register, table and release
+  objects) are not premises for them: these fields apply metadata to the matched variable without
   consuming either. `label`, `description` and `definition` replace the provider's texts,
   so those setters also hold one SHA-256 of the labels, definitions and operational
   definitions on the selected rows, each beside its column's identity, with a column-year
   whose rows disagree on one. A provider rewording what was replaced reopens them. Sets
   and tags stay membership only, as do `special_values`, `code_spelling` and `identifies`: a
-  changed type or code list under them reopens nothing. None of these nine fields references a
+  changed type or code list under them reopens nothing. None of these ten fields locks a
   value set or classification: those dependencies arise from other setter fields, which
   retain full premises. A variable-level entry therefore has constant size. Every other
   statement, including mixed setters with occurrence-level fields, keeps the full
@@ -4125,7 +4153,9 @@ items, so segments that deliver the same codes share one set, and a segment with
 value set has `value_set: null`. `values` reads a set by its hash, or lists the sets
 holding a code and label. The blank code `""` is an item like any other. Classifications
 (versions, codes) use curated identities. `curation/classifications.toml` holds
-family/version metadata, served names, publisher, existence periods, sentinel codes,
+family/version metadata, served names, publisher, existence periods, sentinel codes, the
+names the source gives a version's code lists and its delivered codes ("Classifications by
+variable"; neither is a catalog fact),
 `current_codes_only` ("Row filters by code") and explicit succession edges. A family is one classification as a researcher knows it (SUN,
 with its level, field, group and aggregate codes; ICD with KS87-P), so its versions can
 run side by side. Each version of a family with several lines states its `part` (SUN's
@@ -4139,18 +4169,19 @@ construction and emission path. Inline `items` remain available for genuinely
 hand-authored assertions.
 
 Book periods describe existence only. They are neither inferred nor truncated, and
-versions of one family may overlap. Applicability comes exclusively from occurrence
-`set classification` statements naming exact versions. An order classification pin
+versions of one family may overlap. Applicability comes only from curation: a variable's
+declared classification with the names of its code lists ("Classifications by variable"), or a
+`set classification` statement naming an exact version for its occurrences. An order classification pin
 selects only compatible curated version windows, preserving coverage clipping and
 refusing an unrelated version at the binding's classification field. A pin never
 substitutes a version or reinterprets codes.
 
-A `set classification` statement says the column's codes are the version's codes at one of
+A link to a version says the column's codes are the version's codes at one of
 its published levels, dots aside and setting aside the codes that stand outside the
 classification: an unknown value, or a state it has no code for (never attended school).
 Such a code does not unbind a list: it is marked a sentinel, by the version's
-`sentinel_codes` or, where the version uses the same digits for something else, by
-`set sentinels` on the list. A column that holds another list (a reporting grouping, a
+`sentinel_codes` or, where the version or another of its lists uses the same code for
+something else, by `set sentinels` on the list. A column that holds another list (a reporting grouping, a
 survey's own numbering, a list whose other codes mean something else) is not bound, however
 close its label. A column may be linked to a list marked as current-only
 (`current_codes_only`), also over earlier years, and its filters then warn of a code the list

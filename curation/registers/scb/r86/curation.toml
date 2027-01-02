@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "set"
 subject = "hushall-2003-2012: BKVZ where key = 'v3222' and type = 'int' and release = 'r2941'"
@@ -10,42 +9,6 @@ kind = "set"
 subject = "hushall-2003-2012: BKVZ where key = 'v3222' and type = 'int' and release = 'r5174'"
 fields = { type = "decimal" }
 evidence = "value set: 8 codes, including non-integer codes"
-
-[[statement]]
-kind = "set"
-subject = "individ-2021: kommun"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "hushall-1999-2001: komkod @1999..2000"
-fields = { "classification" = "class/lkf/lkf2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "hushall-1999-2001: laen"
-fields = { "classification" = "class/lkf/lkf2000" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:26\n\nLegacy exact value-set label: LKF 2000-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "hushall-1999-2001: komkod @2001"
-fields = { "classification" = "class/lkf/lkf2001" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2001.toml:27\n\nLegacy exact value-set label: LKF 2001-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "individ-2003-2012: bsunniv"
-fields = { "classification" = "class/sun/sun2000-niva" }
-evidence = "python-builder-pre-cutover:curation/classifications/SUN2000-NIVA.toml:45\n\nLegacy exact value-set label: SUN 2000 - Utbildningsnivå"
-
-[[statement]]
-kind = "set"
-subject = "hushall-1999-2001: {utbp1,utbp2,utbp3,utbp4,utbp5,utbp6,utbp7,utbp8}"
-fields = { "classification" = "class/sun/niva-oldv1" }
-evidence = "python-builder-pre-cutover:curation/classifications/NIVA-OLD.toml:34\n\nLegacy exact value-set label: SUN 2000 NivaOld"
 
 [[statement]]
 kind = "set"
@@ -10247,13 +10210,11 @@ subject = "var:antal-personer-saknar-inkomstuppgift"
 fields = { "description" = "Antal personer som saknar inkomstuppgift." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nDefinitionen anger familjens personantal men variabeln räknar personer som saknar inkomstuppgift.\ncatalog:variable_text:26728:10592:11688"
 
-
 [[statement]]
 kind = "set"
 subject = "var:hushallsel-utgift"
 fields = { "description" = "Utgift för hushållsel." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nDefinitionen saknar att variabeln mäter en utgift.\ncatalog:variable_text:26570:10957:11688"
-
 
 [[statement]]
 kind = "set"
@@ -10261,13 +10222,11 @@ subject = "var:utgift-for-boende-andrabostad"
 fields = { "description" = "Utgift för boende, andrabostad." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar ett skrivfel med stöd av etiketten.\ncatalog:variable_text:26797:18628:18993"
 
-
 [[statement]]
 kind = "set"
 subject = "var:utgift-for-damsugare"
 fields = { "description" = "Utgift för dammsugare." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar stavningen utan att ändra innebörden.\ncatalog:variable_text:27272:10592:11688"
-
 
 [[statement]]
 kind = "set"
@@ -10275,13 +10234,11 @@ subject = "var:utgift-for-element-flakt-luftkonditionering"
 fields = { "description" = "Utgift för värmeelement, fläkt eller luftkonditionering." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar stavfel utan att ändra innebörden.\ncatalog:variable_text:26878:18628:18993"
 
-
 [[statement]]
 kind = "set"
 subject = "var:utgift-for-fiskprodukter"
 fields = { "description" = "Utgift för fiskprodukter." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nEtiketten visar att definitionens stavning saknar ett k.\ncatalog:variable_text:26759:18628:18993"
-
 
 [[statement]]
 kind = "set"
@@ -10289,13 +10246,11 @@ subject = "var:utgift-for-forsakring-och-finansiella-tjanster"
 fields = { "description" = "Utgift för försäkring och finansiella tjänster. Summan omfattar sjuk-, olycksfalls-, tandvårds-, bostads-, fordons- och övriga försäkringar samt finansiella tjänster." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar ett skrivfel utan att ändra betydelsen.\ncatalog:variable_text:27051:18628:18993\n\nDescription measurement review 2026-11-02: rel070-base/reg_meta.db:occurrence:242077:opdef_text. One variable, one description."
 
-
 [[statement]]
 kind = "set"
 subject = "var:utgift-for-hushallsel-imputerad"
 fields = { "description" = "Markör för om utgift för hushållsel har imputerats. Imputeringen görs vid beräkning av bostadens nyttjandevärde." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nVärdena visar en markör för imputering, inte ett utgiftsbelopp.\ncatalog:valueset:6894\ncatalog:variable_text:26611:10957:11688\n\nDescription measurement review 2026-11-02: rel070-base/reg_meta.db:occurrence:240795:opdef_text. One variable, one description."
-
 
 [[statement]]
 kind = "set"
@@ -10303,13 +10258,11 @@ subject = "var:utgift-for-kasetter"
 fields = { "description" = "Utgift för kassetter" }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar stavningen utan att ändra betydelsen.\ncatalog:variable_text:27342:10592:11688"
 
-
 [[statement]]
 kind = "set"
 subject = "var:utgift-for-mattor"
 fields = { "description" = "Utgift för mattor" }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar ett uppenbart skrivfel.\ncatalog:variable_text:27261:10592:11688"
-
 
 [[statement]]
 kind = "set"
@@ -10317,13 +10270,11 @@ subject = "var:utgift-for-microvagsugn"
 fields = { "description" = "Utgift för mikrovågsugn." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar stavningen utan att ändra innebörden.\ncatalog:variable_text:27270:10592:11688"
 
-
 [[statement]]
 kind = "set"
 subject = "var:utgift-for-smycken"
 fields = { "description" = "Utgift för smycken" }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nEtiketten anger utgift för smycken; den extra formuleringen avgift saknar stöd.\ncatalog:variable_text:27366:10592:11688"
-
 
 [[statement]]
 kind = "set"
@@ -10331,13 +10282,11 @@ subject = "var:utgift-for-tillfallig-hyra-t-ex-barn-pa-studieort"
 fields = { "description" = "Utgift för tillfällig hyra, till exempel för barn på studieort." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nKompletterar en avhuggen parentes utan att lägga till betydelse.\ncatalog:variable_text:27246:10592:11688"
 
-
 [[statement]]
 kind = "set"
 subject = "var:utgift-for-tval-shampo"
 fields = { "description" = "Utgift för tvål och schampo." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar stavningen utan att ändra innebörden.\ncatalog:variable_text:27201:10592:11688"
-
 
 [[statement]]
 kind = "set"
@@ -10345,20 +10294,17 @@ subject = "var:utgift-for-utgift-for-skolresa"
 fields = { "description" = "Utgift för skolresa" }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nDen upprepade frasen är en språklig dubblering i samma betydelse.\ncatalog:variable_text:27358:10592:11688"
 
-
 [[statement]]
 kind = "set"
 subject = "var:utgift-forfritidsbostad-rantor-brutto"
 fields = { "description" = "Utgift för fritidsbostad: räntor (brutto)." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar mellanrum i källtexten utan att ändra betydelsen.\ncatalog:variable_text:27247:10592:11688"
 
-
 [[statement]]
 kind = "set"
 subject = "var:utgift-formotordrivet-tradgardsredskap"
 fields = { "description" = "Utgift för motordrivet trädgårdsredskap." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar mellanrum i källtexten utan att ändra betydelsen.\ncatalog:variable_text:27275:10592:11688"
-
 
 [[statement]]
 kind = "set"
@@ -13427,6 +13373,78 @@ kind = "set"
 subject = "var:utgift-for-tandvard"
 fields = { "sensitive" = true }
 evidence = "Maintainer ruling 2026-12-22 (crates/DESIGN.md, \"Sensitive flags\"): sensitive marks personal data under GDPR article 9, which includes data concerning health. The household's \"Utgift för Tandvård\", so a positive value states that dental care was received. SCB's export states it not sensitive; that flag answers a different question."
+
+[[statement]]
+kind = "set"
+subject = "var:kommun"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2021)."
+
+[[statement]]
+kind = "set"
+subject = "var:kommunkod"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000, lkf/lkf2001)."
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2000)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbildningsniva-1-position"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/sun2000-niva)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbp"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbp-person-2"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbp-person-3"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbp-person-4"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbp-person-5"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbp-person-6"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbp-person-7"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
+
+[[statement]]
+kind = "set"
+subject = "var:utbp-person-8"
+fields.classification = "class/sun"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sun/niva-oldv1)."
 
 [[statement]]
 kind = "set"

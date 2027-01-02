@@ -35,30 +35,6 @@ evidence = "python-builder-pre-cutover:curation/registers/scb/vaxtskyddsmedel.to
 
 [[statement]]
 kind = "set"
-subject = "vaxtskyddsmedelsundersokningen: lan @2021"
-fields = { "classification" = "class/lkf/lkf2021" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:28\n\nLegacy exact value-set label: 2021-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "vaxtskyddsmedelsundersokningen: lan @2006"
-fields = { "classification" = "class/lkf/lkf2006" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2006.toml:32\n\nLegacy exact value-set label: LKF 2006-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "vaxtskyddsmedelsundersokningen: lan @2010"
-fields = { "classification" = "class/lkf/lkf2010" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2010.toml:28\n\nLegacy exact value-set label: LKF 2010-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
-subject = "vaxtskyddsmedelsundersokningen: lan @2017"
-fields = { "classification" = "class/lkf/lkf2017" }
-evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:26\n\nLegacy exact value-set label: LKF 2017-01-01/ Län, kommuner och församlingar"
-
-[[statement]]
-kind = "set"
 subject = "var:andakt"
 fields = { "sets" = [] }
 evidence = "Andel aktiv substans avser växtskyddsmedel.\ncatalog:occurrence:515489"
@@ -2385,6 +2361,12 @@ kind = "set"
 subject = "set:vindanpassat-skyddsavstand"
 fields = { "description" = "Hur vindanpassat skyddsavstånd till omgivningen har beräknats. Varje variabel är ett svarsalternativ: vindmätare, vindriktningsvisare, termometer, tabeller, annat sätt eller inte alls." }
 evidence = "Maintainer ruling 2026-11-17 (#2513, relayed by the Operator): one curated set-level description covers a set; a member gets a short addition only where it really differs; set members get no generated default description.\n\nSamma fråga; varje variabel är ett svarsalternativ.\ncatalog:variable_text:62564:13149:13514\ncatalog:variable_text:62567:13149:13514"
+
+[[statement]]
+kind = "set"
+subject = "var:lan"
+fields.classification = "class/lkf"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2006, lkf/lkf2010, lkf/lkf2017, lkf/lkf2021)."
 
 [[statement]]
 kind = "set"

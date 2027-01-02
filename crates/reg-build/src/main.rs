@@ -43,6 +43,7 @@ mod sets;
 mod steward_names;
 mod timing;
 mod verify;
+mod versions;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;

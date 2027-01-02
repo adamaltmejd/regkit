@@ -1,16 +1,3 @@
-
-[[statement]]
-kind = "set"
-subject = "innovation-arbetsstalleenheter: indu_main_act"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "innovation-juridiska: indu_main_act"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
 [[statement]]
 kind = "set"
 subject = "var:anledning-inga-innovationsakt"
@@ -1223,13 +1210,11 @@ subject = "var:upprakningsvikt"
 fields = { "tags" = ["methods"] }
 evidence = "Uppräkningsvikten är ett undersökningsmått.\ncatalog:occurrence:248792"
 
-
 [[statement]]
 kind = "set"
 subject = "var:innovationsaktiviteter-prototyper"
 fields = { "description" = "Objektet designade, tog fram prototyper av eller testade nya eller väsentligt förbättrade produkter eller processer. Aktiviteten avser att möjliggöra arbetsplatsens mest betydelsefulla innovation." }
 evidence = "Maintainer ruling 2026-11-02: one variable, one description.\n\nRättar ett uppenbart skrivfel utan att ändra innebörden.\ncatalog:occurrence:248692\ncatalog:variable_text:29237:18628:19358\n\nDescription measurement review 2026-11-02: rel070-base/reg_meta.db:occurrence:248692:opdef_text. One variable, one description."
-
 
 [[statement]]
 kind = "set"
@@ -1424,6 +1409,12 @@ kind = "set"
 subject = "var:namn-juridiska-enheten"
 fields.identifier = true
 evidence = "Identifier: Namn, juridiska enheten names a firm or other organisation (legal unit, employer, owner or respondent); a variable naming a unit is an identifier (maintainer ruling 2026-11-27, #2677: flag every unit-naming variable, flag-more only). Provider definition: \"Den juridiska enhetens officiella namn.\""
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
 
 [[statement]]
 kind = "set"

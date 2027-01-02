@@ -60,11 +60,15 @@ pub fn variable_level_setter(statement: &Statement) -> Option<&str> {
                     | "definition"
                     | "special_values"
                     | "code_spelling"
+                    | "classification"
                     | "identifies"
             )
         }))
     .then_some(variable)
 }
+
+/// The field a `var:` `set classification` states: the variable's declaration.
+pub const DECLARED: &str = "classification_declared";
 
 /// What names a selected column, whatever input row states it.
 pub const IDENTITY_FIELDS: [&str; 5] = ["table", "release", "key", "spelling", "period"];
@@ -199,6 +203,10 @@ fn sources(records: &[Record], ledger: &Ledger) -> Vec<Source> {
             // so no premise holds either.
             fields.remove("quality_note");
             fields.remove("source_sensitive");
+            // The version choice reads the list names after curation, and a link's
+            // premise holds the version it chose, not the declaration.
+            fields.remove("value_set_names");
+            fields.remove(DECLARED);
             let items = match record {
                 Record::ValueSet(v) => {
                     fields.remove("items");
@@ -888,15 +896,15 @@ fn states_value_set(
     })
 }
 
-/// A `var:` `set` of `sensitive` and `identifier` alone. Every occurrence takes such a fact,
-/// so which of two differently labelled ones it means is no question.
-fn states_variable_flags(statement: &Statement) -> bool {
+/// A `var:` `set` of `sensitive`, `identifier` and `classification` alone. Every occurrence
+/// takes such a fact, so which of two differently labelled ones it means is no question.
+fn states_variable_facts(statement: &Statement) -> bool {
     matches!(
         statement,
         Statement::Set { subject: Address::Variable(_), fields, .. }
-            if stated_fields(fields)
-                .keys()
-                .all(|field| matches!(field.as_str(), "sensitive" | "identifier"))
+            if stated_fields(fields).keys().all(|field| {
+                matches!(field.as_str(), "sensitive" | "identifier" | "classification")
+            })
     )
 }
 
@@ -930,7 +938,17 @@ fn effects(statement: &Statement) -> BTreeSet<String> {
         Statement::Set { fields, .. } if fields.value_set_drop.is_some() => {
             BTreeSet::from(["value_set".into()])
         }
-        Statement::Set { fields, .. } => stated_fields(fields).into_keys().collect(),
+        // A variable's declaration and an occurrence's version are two facts: the
+        // latter wins where both speak.
+        Statement::Set {
+            subject, fields, ..
+        } => stated_fields(fields)
+            .into_keys()
+            .map(|field| match field.as_str() {
+                "classification" if matches!(subject, Address::Variable(_)) => DECLARED.to_owned(),
+                _ => field,
+            })
+            .collect(),
         Statement::Assert { fact, .. } => match fact {
             AssertFact::Occurrence { fields } | AssertFact::Table { fields } => {
                 stated_fields(fields).into_keys().collect()
@@ -1932,7 +1950,7 @@ pub fn resolve(
                     subject: Address::Variable(_),
                     ..
                 }
-            ) && !states_variable_flags(statement)
+            ) && !states_variable_facts(statement)
             {
                 let addresses_variable = matches!(
                     address,
@@ -2147,7 +2165,9 @@ pub fn resolve(
                 )?
             };
             let mut objects = objects;
+            // A declaration locks no inventory facts; the builder checks that it resolves.
             if let Statement::Set { fields: values, .. } = statement
+                && !matches!(address, Address::Variable(_))
                 && let Some(reference) = &values.classification
             {
                 let facts = references

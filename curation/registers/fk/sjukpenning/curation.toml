@@ -1,28 +1,3 @@
-
-[[statement]]
-kind = "set"
-subject = "delfall-4-1: diagnos_kod"
-fields = { "classification" = "class/icd/icd-10-se" }
-evidence = "python-builder-pre-cutover:curation/providers/fk.toml:1842\n\nExplicit provider declaration: ICD-10-SE"
-
-[[statement]]
-kind = "set"
-subject = "delfall-4-1: diagnos_kod_fullstandig"
-fields = { "classification" = "class/icd/icd-10-se" }
-evidence = "python-builder-pre-cutover:curation/providers/fk.toml:1859\n\nExplicit provider declaration: ICD-10-SE"
-
-[[statement]]
-kind = "set"
-subject = "fall-1: diagnos_kod"
-fields = { "classification" = "class/icd/icd-10-se" }
-evidence = "python-builder-pre-cutover:curation/providers/fk.toml:1842\n\nExplicit provider declaration: ICD-10-SE"
-
-[[statement]]
-kind = "set"
-subject = "fall-1: diagnos_kod_fullstandig"
-fields = { "classification" = "class/icd/icd-10-se" }
-evidence = "python-builder-pre-cutover:curation/providers/fk.toml:1859\n\nExplicit provider declaration: ICD-10-SE"
-
 [[statement]]
 kind = "set"
 subject = "var:arbetsskadesjukpenning"
@@ -3570,6 +3545,18 @@ kind = "set"
 subject = "var:utflode-dag30"
 fields = { "sensitive" = true }
 evidence = "COS decision 2026-12-24 (sensitive marks after the newcomer walk). Maintainer ruling 2026-12-22 (crates/DESIGN.md): `sensitive` marks personal data under GDPR articles 9 and 10, and a variable whose value itself says something sensitive keeps the mark. The value states sickness absence. The holder's transcribed variable list states it not sensitive."
+
+[[statement]]
+kind = "set"
+subject = "var:diagnos-kod"
+fields.classification = "class/icd/icd-10-se"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: icd/icd-10-se)."
+
+[[statement]]
+kind = "set"
+subject = "var:diagnos-kod-fullstandig"
+fields.classification = "class/icd/icd-10-se"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: icd/icd-10-se)."
 
 [[statement]]
 kind = "set"

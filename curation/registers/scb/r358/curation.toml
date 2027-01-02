@@ -1,12 +1,6 @@
 
 [[statement]]
 kind = "set"
-subject = "oforadlat-tradbransle: {ng1,ng2007}"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:29\n\nLegacy exact value-set label: SNI 2007, Aktiviteter, alternativ"
-
-[[statement]]
-kind = "set"
 subject = "var:bransleslag"
 fields = { "sets" = [] }
 evidence = "Bränsleslag klassificerar trädbränslet.\ncatalog:register:261\ncatalog:valueset:5733\ncatalog:variable_text:45798:15706:19723"
@@ -502,3 +496,15 @@ kind = "set"
 subject = "oforadlat-tradbransle: var:manad"
 fields.row_key = true
 evidence = "Row key: manad (Sald_Manad) is the period of a row; one delivered file holds several months, so the unit id repeats per period and the key is id plus time (maintainer ruling 2026-11-14)."
+
+[[statement]]
+kind = "set"
+subject = "var:ng1"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:ng2007"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."

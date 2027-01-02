@@ -1,4 +1,3 @@
-
 [[statement]]
 kind = "assert"
 subject = "release:industrins-varuproduktion/1996"
@@ -46,36 +45,6 @@ kind = "assert"
 subject = "industrins-varuproduktion: KvantText @1996..2021"
 fact = { "entity" = "occurrence", "fields" = { "type" = "text", "label" = "Anger vilken kvantitetsenhet som gäller för levererad och totalt producerad kvantitet.", "definition" = "Anger vilken kvantitetsenhet som gäller för levererad och totalt producerad kvantitet." } }
 evidence = "private:ev-0118"
-
-[[statement]]
-kind = "set"
-subject = "industrins-varuproduktion: {asni,vengs,vsni} @2008..2024"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "returravara: ng1"
-fields = { "classification" = "class/sni/sni2007" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2007.toml:30\n\nLegacy exact value-set label: SNI 2007, Branscher, alternativ"
-
-[[statement]]
-kind = "set"
-subject = "industrins-varuproduktion: asni where key = 'v1641'"
-fields = { "classification" = "class/sni/sni2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2002.toml:27\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning, 2002 Branscher"
-
-[[statement]]
-kind = "set"
-subject = "industrins-varuproduktion: vengs @2005..2007"
-fields = { "classification" = "class/sni/sni2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2002.toml:27\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning, 2002 Branscher"
-
-[[statement]]
-kind = "set"
-subject = "industrins-varuproduktion: {asni,vsni} @2003..2007"
-fields = { "classification" = "class/sni/sni2002" }
-evidence = "python-builder-pre-cutover:curation/classifications/SNI2002.toml:27\n\nLegacy exact value-set label: Standard för svensk näringsgrensindelning, 2002 Branscher"
 
 [[statement]]
 kind = "set"
@@ -1058,6 +1027,36 @@ kind = "set"
 subject = "industrins-varuproduktion: vsni_2025"
 fields = { "classification" = "class/sni/sni2025" }
 evidence = "Column Vsni_2025, labelled \"Näringsgren\": Svensk standard för näringsgrensindelning 2025; 835 of the 835 codes in its delivered value lists are codes of that version."
+
+[[statement]]
+kind = "set"
+subject = "var:asni"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002, sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-arbetsstalle"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-huvudsaklig"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:naringsgren-verksamhetsenhet"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002, sni/sni2007)."
+
+[[statement]]
+kind = "set"
+subject = "var:vsni-4027"
+fields.classification = "class/sni"
+evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: sni/sni2002, sni/sni2007)."
 
 [[statement]]
 kind = "set"

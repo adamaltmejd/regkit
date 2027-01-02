@@ -3,7 +3,7 @@ name: curate
 description: >-
   Catalog curation. Use for any pass that writes `[[statement]]` entries in
   `curation/registers/` (descriptions, splits, merges, occurrence corrections, set
-  membership), alone or as parallel lanes. Not for real-seed builds (build-db) or
+  membership, classifications), alone or as parallel lanes. Not for real-seed builds (build-db) or
   releases (release).
 ---
 
@@ -111,6 +111,30 @@ delegation. Without one, stop at the review gate and ask.
 - Identity commits (`ids.toml`, `set variable`, occurrence corrections) are separate from
   description-only commits.
 - Unsure after checking the sources: leave the item open with a located reason. Never guess.
+
+## Classifications
+
+A variable says once which classification it uses; `crates/DESIGN.md`, "Classifications by
+variable", has the rule. No link is made for a variable without a declaration.
+
+- Declare it with `set classification = "class/<family>"` on `var:<id>`. Name a version
+  (`class/<family>/<version>`) only where its column-years carry no list name.
+- The source's exact list name goes once in that version's `list_names`
+  (`curation/classifications.toml`). The name picks the version; the data year does not.
+- A `set classification` on an occurrence address is for a real exception only. It wins and
+  is not held to the codes check, so its evidence says why.
+- A code outside the version, decided code by code from its label:
+  - Unknown, missing or a state the classification has no code for: a marker, in the
+    version's `sentinel_codes`; `set sentinels` on the list where the version or another of
+    its lists uses the code as a category.
+  - A code of the version in another form or coarser: one `delivered_codes` entry. No padding
+    rule.
+  - A real code missing from our list: add it after checking the official source.
+  - Unclear, another edition's, or a survey's own grouping: leave the column unlinked and
+    list it. Never guess and never link a near match.
+- A declared column-year left unlinked and an unrecorded list name are findings. Read them
+  after the build, and compare the links with the previous release's: a link that goes is
+  named in the PR and in `plugins/regkit/UPGRADING.md`.
 
 ## Adding occurrences or years
 
