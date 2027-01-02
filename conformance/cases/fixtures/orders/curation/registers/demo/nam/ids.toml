@@ -1,2 +1,4 @@
 [variables]
+lghnr = ["d: LghNr"]
 lopnr = ["a: Lopnr"]
+skolkod = ["c: Skolkod", "d: Skolkod"]

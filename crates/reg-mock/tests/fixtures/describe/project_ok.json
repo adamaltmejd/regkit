@@ -74,6 +74,23 @@
           }
         }
       ]
+    },
+    {
+      "name": "sites",
+      "manual": { "provider": "SCB", "register": "Demo" },
+      "period": 2021,
+      "unit": "workplace",
+      "unit_key": "CfarNr",
+      "bindings": [
+        { "manual": { "column": "CfarNr", "type": "identifier" } },
+        {
+          "manual": {
+            "column": "Vardform",
+            "type": "integer",
+            "codes": [{ "code": "1" }, { "code": "2" }]
+          }
+        }
+      ]
     }
   ]
 }

@@ -79,10 +79,7 @@ fn pool_memory_bytes(spec: &Spec, population: &Population, last: i32) -> u64 {
     let mut total: u64 = 0;
     for (pool_name, years) in used {
         let pool = &spec.keys[pool_name];
-        let unit_count = match pool.unit {
-            Unit::Person => population.persons.len() as u64,
-            Unit::Firm => population.firms.len() as u64,
-        };
+        let unit_count = population.count(pool.unit) as u64;
         let index_bytes = (years.len() as u64)
             .saturating_mul(unit_count)
             .saturating_mul(std::mem::size_of::<std::ops::Range<usize>>() as u64);
@@ -97,7 +94,7 @@ fn pool_memory_bytes(spec: &Spec, population: &Population, last: i32) -> u64 {
                         .count() as u64
                 })
                 .fold(0, u64::saturating_add),
-            Unit::Firm => (years.len() as u64).saturating_mul(unit_count),
+            _ => (years.len() as u64).saturating_mul(unit_count),
         };
         #[allow(clippy::cast_precision_loss)]
         let expected = (resident_units as f64) * pool.mean;
@@ -140,7 +137,7 @@ pub fn estimate(spec: &Spec, population: &Population, last: i32) -> Estimate {
                                 && (file.per_key.is_none() || p.resident(year))
                         })
                         .count() as u64,
-                    Unit::Firm => population.firms.len() as u64,
+                    _ => population.count(file.unit) as u64,
                 })
                 .fold(0, u64::saturating_add);
             let pool_mean = file

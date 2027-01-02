@@ -149,7 +149,7 @@
         },
         "unit": {
           "$ref": "#/$defs/ProjectUnit",
-          "description": "What one row of this source describes (`person` or `firm`)."
+          "description": "What one row of this source describes: `person`, `firm`, another named kind of unit\nor `other`."
         },
         "unit_key": {
           "type": "string",
@@ -443,7 +443,7 @@
         },
         "unit": {
           "$ref": "#/$defs/ProjectUnit",
-          "description": "What one row of this source describes (`person` or `firm`)."
+          "description": "What one row of this source describes: `person`, `firm`, another named kind of unit\nor `other`."
         },
         "unit_key": {
           "type": "string",
@@ -669,7 +669,15 @@
       "type": "string",
       "enum": [
         "person",
-        "firm"
+        "firm",
+        "workplace",
+        "activity-unit",
+        "household-or-family",
+        "school",
+        "property",
+        "dwelling",
+        "assessment-unit",
+        "other"
       ]
     },
     "SpecialValue": {

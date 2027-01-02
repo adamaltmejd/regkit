@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import versions from "../../../../crates/reg-core/tests/versions.json";
 import type { TablePeriodMetadata } from "./add_columns";
 import type { CatalogSegment } from "./api";
 import { type CoverageInput, coverageModel } from "./coverage_model";
@@ -86,7 +87,7 @@ function press(
     successions: [],
     sharedDays: new Map([[TABLE, shared(releases)]]),
     draft: {
-      schema_version: "11.0.0",
+      schema_version: versions.project_schema,
       regkit_version: "0.0.0-dev",
       catalog: "global",
       name: "Order",

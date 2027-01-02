@@ -57,9 +57,9 @@
     "manual": [],
     "project": {
       "name": "reference-income-by-sex",
-      "project_hash": "754d7c430ea2d59da8664f6f0509dd11d30f631e57b44a2b37f1c9fb9d4dd8b5",
+      "project_hash": "28c2899ec146fc09f51e7c2c738eafd10977fce9c6e3f0c3c46e0a3a494abf40",
       "regkit_version": "0.125.0",
-      "schema_version": "11.0.0"
+      "schema_version": "11.1.0"
     },
     "school_year_tables": [],
     "row_keys": [
@@ -87,6 +87,6 @@
     "api_version": "12.0.0",
     "catalog_version": "0.110.0",
     "generation": "5e7b00cc9c42bce692471b4a63beb29676cca3ad72dcce4dd1f6cdadc1e7986a",
-    "project_schema_version": "11.0.0"
+    "project_schema_version": "11.1.0"
   }
 }

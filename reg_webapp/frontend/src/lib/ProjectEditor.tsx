@@ -757,7 +757,7 @@ function Sources(props: {
       bounds(),
     ),
   );
-  // Where a table's row key settles persons or firms, the card does not ask. A
+  // Where a table's row key settles the kind of unit, the card does not ask. A
   // project drafted on another catalog is left as it is.
   createEffect(
     () =>

@@ -1,0 +1,16 @@
+{
+  "version": "@mock_rules_version",
+  "keys": { "visits": { "unit": "workplace", "mean": 1, "reason": "visits" } },
+  "sources": {
+    "shops": {
+      "rows_per_unit": { "mean": 1, "reason": "one row per workplace" },
+      "columns": { "Extra": { "attribute": "sex" } }
+    },
+    "staff": { "rows_per_unit": { "mean": 1, "reason": "one row per workplace" } },
+    "trees": { "rows_per_unit": { "mean": 1, "reason": "one row per tree" } },
+    "people": {
+      "rows_per_unit": { "mean": 1, "reason": "one row per person" },
+      "columns": { "Extra": { "attribute": "unit_key" } }
+    }
+  }
+}

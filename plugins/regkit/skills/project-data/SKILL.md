@@ -23,7 +23,7 @@ the `catalog-search` skill. `reg-mock`, used below, is a local tool at the lates
 
 1. **Order from the catalog the data comes from, and record it.**
    - Read `meta.project_schema_version` from one of its responses. This skill writes
-     project schema `11.0.0`. If the server advertises another version, stop and draft
+     project schema `11.1.0`. If the server advertises another version, stop and draft
      nothing: tell the user the catalog (a steward's, usually) has to move to the current
      toolkit release first. Otherwise set `schema_version` to it.
    - In a steward's project that is the project's `steward-catalog` server, for the
@@ -99,12 +99,18 @@ the `catalog-search` skill. `reg-mock`, used below, is a local tool at the lates
 6. **Set `extract_format` (required), the format of each delivered file**: `parquet`,
    unless the user asks for `dta` (Stata) or `csv`. The `project-setup` pipeline reads
    Parquet.
-   - **Set `unit` on every source**, `"person"` or `"firm"`: what its rows are about.
+   - **Set `unit` on every source**, what its rows are about: `"person"`, `"firm"`,
+     `"workplace"`, `"activity-unit"`, `"household-or-family"`, `"school"`, `"property"`,
+     `"dwelling"`, `"assessment-unit"` (taxeringsenhet), or `"other"` for none of these. Never
+     state `person` or `firm` for rows about something else: only `person` is treated as
+     persons.
      Ordering does not need it, but `reg-mock compile` refuses a source without it
      (`unit_missing`). Take the `unit` of the source's table where `show <table>` gives one
      (for a register's only table, `show <register>` gives it on that `tables` row). Where
      it gives none, ask the user; never guess from the table's name. A source entered by
      hand has no table to show, so ask. Keep a `unit` the file already states.
+     Mock data makes up the ids of a unit other than a person or firm: they match other
+     sources of the same kind (none, for `other`), not id columns in person or firm tables.
    - **Set `unit_key` too**: the column holding that unit's id, spelled as delivered. It
      marks the id that mock files join on. It is usually a row key (`PersonNr` on SCB's
      registers, `LopNr` on a steward's catalog), which `order` lists in `row_keys` once
@@ -202,7 +208,7 @@ A minimal document on the global catalog (set `schema_version`, `regkit_version`
 
 ```json
 {
-  "schema_version": "11.0.0",
+  "schema_version": "11.1.0",
   "regkit_version": "X.Y.Z",
   "catalog": "global",
   "name": "example",

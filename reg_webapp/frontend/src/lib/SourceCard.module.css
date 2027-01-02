@@ -62,6 +62,7 @@
   min-width: 0;
 }
 .choice .note {
+  max-width: 60ch;
   margin: 0;
 }
 /* A choice from short names, not a sentence: it need not span the card. */

@@ -15,9 +15,14 @@ The file holds `"version": 3`, `sources` (one entry per project source), optiona
 | `rows_per_unit` | `mean` per eligible unit and year in each file of the source, those without a row included (below 1, the share with a row; above 1, the mean count), and `reason`; `per_key: "<pool>"` draws `mean` rows per pool instance instead of per unit and year | |
 | `columns` | rules by column name (below) | |
 
-The source's `unit` (`"person"` or `"firm"`, required) and `unit_key` live in
-`project_data.json`. `unit_key` marks the file's own `person_key` or `firm_key` column,
-which then needs no column rule.
+The source's `unit` (required: `"person"`, `"firm"`, another named kind or `"other"`; the
+`project-data` skill) and `unit_key` live in `project_data.json`. `unit_key` marks the
+file's own `person_key`, `firm_key` or, for any other unit, `unit_key` column, which then
+needs no column rule. Units that are neither persons nor firms are made up, one per 20
+persons, all present every year: `population` is ignored, and a column takes no attribute
+but `unit_key` and `year` and no key pool (`attribute_unit`, `key_unit`). Their ids match
+other sources of the same kind (none, for `other`), never a column of a person or firm
+table.
 
 ## Column rules
 
@@ -28,7 +33,7 @@ between years, one entry covers them all; an entry written exactly wins.
 
 | Field | Meaning | Constraint |
 | --- | --- | --- |
-| `attribute` | `person_key`, `mother_key`, `father_key`, `firm_key`, `sex`, `birth_year`, `birth_date`, `age`, `county`, `municipality`, `death_date` or `year` | |
+| `attribute` | `person_key`, `mother_key`, `father_key`, `firm_key`, `sex`, `birth_year`, `birth_date`, `age`, `county`, `municipality`, `death_date` or `year`; `unit_key` for the id of a unit that is neither a person nor a firm | only `unit_key` and `year` on a file of such a unit |
 | `key` | the instance id of a pool | the source's `rows_per_unit.per_key` names that pool |
 | `key_attribute` | `<pool>.<attribute>` | the same |
 | `map` | from a unit attribute's or a `code` pool attribute's value to the delivered code (`male`/`female` for sex) | not on a `date` pool attribute |
@@ -171,8 +176,8 @@ Instances are scoped to one year: a stay crossing New Year is two.
 Constraints:
 
 - Pool and attribute names are non-empty, without `.` or `/`.
-- A referencing source has the pool's `unit`, and the pool covers every file year the
-  source writes.
+- A pool's `unit` is `person` or `firm`. A referencing source has the pool's `unit`, and
+  the pool covers every file year the source writes.
 - An attribute's type and codes fit the column's storage precision. A pool key is not
   stored as Parquet `real`.
 - `after` names another date attribute without a cycle, and a `code` attribute has codes
