@@ -320,6 +320,26 @@ fn membership_refusals() {
 }
 
 #[test]
+fn members_table_refusals() {
+    // Regression: membership is accepted outside a variable's one row (a `[[statement]]`,
+    // or a second key that trims to the same variable), or a row that states nothing
+    // passes as curation. Each entry is appended to the allowed table, as its line 4.
+    for entry in [
+        "[[statement]]\nkind = \"set\"\nsubject = \"var:other\"\nfields = { tags = [] }\nevidence = \"x\"",
+        "unstated = { evidence = \"x\" }",
+        "\"other \" = { tags = [], evidence = \"x\" }",
+    ] {
+        let dir = scratch("members-table");
+        let (fixture, _, curation, _) = membership_case(dir.path());
+        let path = curation.join("registers/demo/r/curation.toml");
+        let rows = fs::read_to_string(&path).unwrap();
+        fs::write(&path, format!("{rows}{entry}\n")).unwrap();
+        curated("lock", &fixture.join("inputs"), &curation, &[])
+            .refused(&["registers/demo/r/curation.toml:4: members-table:"]);
+    }
+}
+
+#[test]
 fn vocabulary_wording_needs_no_relock() {
     // Regression: vocabulary text becomes a premise dependency (a reworded definition
     // then needs a relock), or is omitted from the build's curation digest.

@@ -4354,10 +4354,8 @@ than two distinct final member variables (`set-too-small`) at the originating cu
 statement, after all memberships resolve; `reg-build lock` checks every register, not
 only the ones it relocks, and refuses before writing any lock. Repeated occurrences of
 one variable never supply a second member. Artifact verification also checks this
-minimum and that every member belongs to the set's register. Lock and build refuse a
-variable assigned to more than one set, naming every set and originating
-statement after identity resolution and before membership setters apply; tags are
-exempt.
+minimum and that every member belongs to the set's register. A row has one `set`, so a
+variable is in at most one set; it may carry several tags.
 
 **A tag** is a curated thematic vocabulary across providers and registers, so a
 researcher can find "a measure of income" without knowing the register. A tag is broad:

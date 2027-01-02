@@ -2184,25 +2184,6 @@ fn run_selected(
                     };
                     evaluation.accepted.push((statement, premise));
                 }
-                if stage == Phase::Fields {
-                    crate::sets::memberships(
-                        provider,
-                        ledger.public_name(register),
-                        &result.variables,
-                        statements.iter().copied().flat_map(|statement| {
-                            evaluation
-                                .applications
-                                .get(&publication_identity(statement))
-                                .into_iter()
-                                .flat_map(move |(_, _, applied)| {
-                                    applied
-                                        .metadata
-                                        .iter()
-                                        .map(move |metadata| (statement, metadata))
-                                })
-                        }),
-                    )?;
-                }
                 drop((source, references));
                 Ok(evaluation)
             },

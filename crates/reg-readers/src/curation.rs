@@ -256,9 +256,13 @@ pub fn load(root: &Path) -> Result<Vec<LocatedStatement>, ReadError> {
         for (variable, raw) in parsed.members {
             let line = lines.at(raw.span().start);
             let location = format!("{name}:{line}");
-            let subject: Address = format!("var:{variable}")
-                .parse()
-                .map_err(|e| error(&location, format!("members row {variable:?}: {e}")))?;
+            if !reg_core::is_slug(&variable) {
+                return Err(error(
+                    &location,
+                    format!("members-table: a row's key is a ledger variable id, not {variable:?}"),
+                ));
+            }
+            let subject = Address::Variable(variable);
             let row: Member = toml::Value::Table(raw.into_inner())
                 .try_into()
                 .map_err(|e: toml::de::Error| error(&location, e.message()))?;
