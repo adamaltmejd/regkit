@@ -4178,12 +4178,17 @@ substitutes a version or reinterprets codes.
 
 A link to a version says the column's codes are the version's codes at one of
 its published levels, dots aside and setting aside the codes that stand outside the
-classification: an unknown value, or a state it has no code for (never attended school).
-Such a code does not unbind a list: it is marked a sentinel, by the version's
-`sentinel_codes` or, where the version or another of its lists uses the same code for
-something else, by `set sentinels` on the list. A column that holds another list (a reporting grouping, a
-survey's own numbering, a list whose other codes mean something else) is not bound, however
-close its label. A column may be linked to a list marked as current-only
+classification. Such a code does not unbind a list: it is marked a sentinel, by the
+version's `sentinel_codes` or, where the version or another of its lists uses the same
+code for something else, by `set sentinels` on the list. A mark means the row has no
+value of the classification: unknown, missing, not applicable, or a state it has no code
+for (never attended school; abroad or not Swedish in a list of Swedish regions,
+`9999 Utlandet`, `0199 Ej svensk hemortskommun`). The code's label stays as the source
+gives it and is served beside the mark. A code or name of a particular country is a value
+and is never marked, also where the source labels it `Okänt värde`; a column-year that
+holds one is linked by a period statement or left unlinked. A column that holds another
+list (a reporting grouping, a survey's own numbering, a list whose other codes mean
+something else) is not bound, however close its label. A column may be linked to a list marked as current-only
 (`current_codes_only`), also over earlier years, and its filters then warn of a code the list
 lacks ("Row filters by code").
 
