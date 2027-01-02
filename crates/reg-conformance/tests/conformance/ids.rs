@@ -152,7 +152,7 @@ fn removed_membership_id_requires_retirement() {
     locked_build(&previous, "1.0.0");
     let statements = curation.join("registers/demo/r/curation.toml");
     let original = read(&statements).unwrap();
-    edit(&statements, "sets = [\"concept\"]", "sets = []", true).unwrap();
+    edit(&statements, "set = \"concept\"", "set = \"\"", true).unwrap();
     let removed = read(&statements).unwrap();
     locked_build(&current, "dev");
     let pid = "set/demo/r/concept";

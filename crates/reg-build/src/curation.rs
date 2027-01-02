@@ -6,10 +6,11 @@ use std::sync::{Arc, Mutex};
 
 use crate::error::Result;
 use reg_frame::Record;
+use reg_frame::address::Address;
 use reg_readers::curation::LocatedStatement;
 use reg_resolve::curation::{
-    IDENTITY_FIELDS, PROVIDER_TEXT_FIELDS, Premise, SourcePremise, replaces_provider_text,
-    variable_level_setter,
+    IDENTITY_FIELDS, MEMBERSHIP_FIELDS, PROVIDER_TEXT_FIELDS, Premise, SourcePremise,
+    replaces_provider_text, states_membership, variable_level_setter,
 };
 use serde::{Deserialize, Serialize};
 
@@ -271,11 +272,12 @@ impl LockedPremise {
     fn new(statement: &LocatedStatement, premise: &Premise) -> Self {
         let variable = variable_level_setter(&statement.statement);
         let subjects = if let Some(variable) = variable {
-            let identities = premise
-                .subjects
-                .iter()
-                .map(identity)
-                .collect::<BTreeSet<_>>();
+            let column = if states_membership(&statement.statement) {
+                membership_identity
+            } else {
+                identity
+            };
+            let identities = premise.subjects.iter().map(column).collect::<BTreeSet<_>>();
             LockedSubjects::Variable {
                 variable: variable.to_owned(),
                 count: identities.len(),
@@ -347,6 +349,15 @@ fn locked_row(row: &SourcePremise) -> LockedRow {
 
 fn identity(row: &SourcePremise) -> String {
     reg_frame::canonical_line(&IDENTITY_FIELDS.map(|field| row.fields.get(field)))
+}
+
+fn membership_identity(row: &SourcePremise) -> String {
+    reg_frame::canonical_line(&MEMBERSHIP_FIELDS.map(|field| {
+        row.fields.get(field).map(|value| match value.as_str() {
+            Some(text) if field == "spelling" => reg_core::fold_identity(text).into(),
+            _ => value.clone(),
+        })
+    }))
 }
 
 /// One row's provider texts beside its identity: each text field, and whether the source
@@ -2173,25 +2184,6 @@ fn run_selected(
                     };
                     evaluation.accepted.push((statement, premise));
                 }
-                if stage == Phase::Fields {
-                    crate::sets::memberships(
-                        provider,
-                        ledger.public_name(register),
-                        &result.variables,
-                        statements.iter().copied().flat_map(|statement| {
-                            evaluation
-                                .applications
-                                .get(&publication_identity(statement))
-                                .into_iter()
-                                .flat_map(move |(_, _, applied)| {
-                                    applied
-                                        .metadata
-                                        .iter()
-                                        .map(move |metadata| (statement, metadata))
-                                })
-                        }),
-                    )?;
-                }
                 drop((source, references));
                 Ok(evaluation)
             },
@@ -2659,8 +2651,17 @@ fn run_selected(
         result.resolved = Some(resolved);
         crate::timing::done("curation set presentation", t);
         if !invalid.is_empty() {
+            // A presentation refusal comes from a `set:` statement or a facets cell,
+            // which shares its row's line with the variable's sets and tags cells.
             let by_location = evaluated
                 .iter()
+                .filter(|(statement, _)| {
+                    matches!(
+                        &statement.statement,
+                        reg_frame::statement::Statement::Set { subject, fields, .. }
+                            if matches!(subject, Address::Set(_)) || fields.facets.is_some()
+                    )
+                })
                 .map(|(statement, _)| statement_locator(root, statement).map(|at| (at, *statement)))
                 .collect::<Result<BTreeMap<_, _>, _>>()?;
             let mut refused = BTreeSet::new();

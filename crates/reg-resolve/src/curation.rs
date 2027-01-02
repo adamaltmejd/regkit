@@ -69,6 +69,24 @@ pub fn variable_level_setter(statement: &Statement) -> Option<&str> {
 /// What names a selected column, whatever input row states it.
 pub const IDENTITY_FIELDS: [&str; 5] = ["table", "release", "key", "spelling", "period"];
 
+/// A column as a membership premise names it: the catalog table, the source key and the
+/// spelling, whose letter case does not count.
+pub const MEMBERSHIP_FIELDS: [&str; 3] = ["table_slug", "key", "spelling"];
+
+/// Whether the statement is a cell of the membership table (sets, tags or facets). Its
+/// premise holds its columns by [`MEMBERSHIP_FIELDS`], with no release and no period.
+#[must_use]
+pub fn states_membership(statement: &Statement) -> bool {
+    let Statement::Set { fields, .. } = statement else {
+        return false;
+    };
+    let fields = stated_fields(fields);
+    !fields.is_empty()
+        && fields
+            .keys()
+            .all(|field| matches!(field.as_str(), "sets" | "tags" | "facets"))
+}
+
 /// The provider's texts on a row, which a variable's curated `label`, `definition` or
 /// `description` replaces.
 pub const PROVIDER_TEXT_FIELDS: [&str; 4] =
@@ -608,7 +626,7 @@ fn same_subject(a: &Source, b: &Source) -> bool {
 /// placed on one variable: default identity splits by source key (`crate::resolve`), so
 /// only that statement can join them, and once joined they are one variable rather than
 /// a choice. Same-key pairs keep the check. Only statements that address the variable
-/// (`var:` subjects, sets and tags) pass `source_variables`; the rest pass `&[]`, so an
+/// (`var:` subjects) pass `source_variables`; the rest pass `&[]`, so an
 /// occurrence selector still needs its guard, whatever other statements in the batch
 /// load memberships. `guardable` is false where the subject cannot take a guard, and the
 /// refusal then points at the occurrences instead.
@@ -972,24 +990,8 @@ fn premise_source(premise: &SourcePremise) -> Source {
     }
 }
 
-fn variable_membership_field(statement: &Statement) -> Option<&'static str> {
-    let Statement::Set { fields, .. } = statement else {
-        return None;
-    };
-    if fields.sets.is_some() {
-        Some("sets")
-    } else if fields.tags.is_some() {
-        Some("tags")
-    } else {
-        None
-    }
-}
-
 fn subject_spans(statement: &Statement, source: &Source) -> Vec<Interval> {
     let span = source.period.clone().unwrap_or_else(|| bounds(None, None));
-    if variable_membership_field(statement).is_some() {
-        return vec![span];
-    }
     let mut selected = match subject(statement) {
         Address::Occurrence {
             periods: Some(scope),
@@ -1810,7 +1812,7 @@ pub fn resolve(
         }
     }
     let needs_variables = statements.iter().any(|statement| {
-        variable_membership_field(statement).is_some() || matches!(subject(statement), Address::Variable(_) | Address::TableVariable { .. }) || matches!(statement, Statement::Link { object, .. } if matches!(object.parse::<Address>(), Ok(Address::Variable(_))))
+        matches!(subject(statement), Address::Variable(_) | Address::TableVariable { .. }) || matches!(statement, Statement::Link { object, .. } if matches!(object.parse::<Address>(), Ok(Address::Variable(_))))
     });
     let variable_result = if needs_variables {
         variable_members(records, ledger, assignments)
@@ -1882,9 +1884,6 @@ pub fn resolve(
         } else {
             whole_occurrences(&matches, &view)
         };
-        if variable_membership_field(statement).is_some() {
-            matches = whole_variables(&matches);
-        }
 
         if let Statement::Link {
             at: Some(scope), ..
@@ -1918,11 +1917,6 @@ pub fn resolve(
             {
                 return Err(format!("variable selector: {error}"));
             }
-            if matches!(statement, Statement::Set { fields, .. } if fields.tags.is_some())
-                && !matches!(address, Address::Variable(_) | Address::Occurrence { .. })
-            {
-                return Err("set tags requires a variable or occurrence selector".into());
-            }
             if matches.is_empty() && !matches!(statement, Statement::Assert { .. }) {
                 return Err("empty match".into());
             }
@@ -1937,7 +1931,7 @@ pub fn resolve(
                 let addresses_variable = matches!(
                     address,
                     Address::Variable(_) | Address::TableVariable { .. }
-                ) || variable_membership_field(statement).is_some();
+                );
                 ambiguity(
                     &matches,
                     &view,
@@ -1946,8 +1940,7 @@ pub fn resolve(
                     } else {
                         &[]
                     },
-                    matches!(address, Address::Occurrence { .. })
-                        && variable_membership_field(statement).is_none(),
+                    matches!(address, Address::Occurrence { .. }),
                 )?;
             }
             whole?;
@@ -1989,13 +1982,6 @@ pub fn resolve(
                     }
                     if values.coverage.is_some() && !matches!(address, Address::Table(_)) {
                         return Err("set coverage requires a table selector".into());
-                    }
-                    if let Some(field) = variable_membership_field(statement)
-                        && stated_fields(values).len() != 1
-                    {
-                        return Err(format!(
-                            "set {field} with other fields requires separate statements"
-                        ));
                     }
                     if values.sentinels.is_some() && stated_fields(values).len() != 1 {
                         return Err(
@@ -2315,12 +2301,6 @@ pub fn apply_metadata(
                     apply::MetadataValue::Facets { facets, at } => {
                         if let Some(variable) = occurrence.variable {
                             let target = &mut resolved.variables[variable];
-                            if !target.facets.is_empty() && target.facets != *facets {
-                                return Err(format!(
-                                    "{}:{}: set-facet-conflict: different facets reach variable {:?}",
-                                    at.input, at.at, target.slug
-                                ));
-                            }
                             target.facets.clone_from(facets);
                             target.facets_at = Some(at.clone());
                         }
@@ -2511,29 +2491,16 @@ pub fn validate_set_presentation(
             let Some(at) = &variable.facets_at else {
                 continue;
             };
-            let mut memberships = variable.sets.iter();
-            let name = match (memberships.next(), memberships.next()) {
-                (Some(name), None) => name,
-                (None, _) => {
-                    refusals.push(PresentationRefusal {
-                        at: at.clone(),
-                        message: format!(
-                            "set-facet-nonmember: variable {:?} is not a set member",
-                            variable.slug
-                        ),
-                    });
-                    continue;
-                }
-                (_, Some(_)) => {
-                    refusals.push(PresentationRefusal {
-                        at: at.clone(),
-                        message: format!(
-                            "set-facet-multiple-sets: facets require one set for variable {:?}",
-                            variable.slug
-                        ),
-                    });
-                    continue;
-                }
+            // A variable's one row of `[members]` holds one `set`.
+            let Some(name) = variable.sets.iter().next() else {
+                refusals.push(PresentationRefusal {
+                    at: at.clone(),
+                    message: format!(
+                        "set-facet-nonmember: variable {:?} is not a set member",
+                        variable.slug
+                    ),
+                });
+                continue;
             };
             let axes = sets
                 .iter()

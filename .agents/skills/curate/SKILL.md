@@ -1,16 +1,16 @@
 ---
 name: curate
 description: >-
-  Catalog curation. Use for any pass that writes `[[statement]]` entries in
-  `curation/registers/` (descriptions, splits, merges, occurrence corrections, set
+  Catalog curation. Use for any pass that writes `[[statement]]` entries or `[members]`
+  rows in `curation/registers/` (descriptions, splits, merges, occurrence corrections, set
   membership), alone or as parallel lanes. Not for real-seed builds (build-db) or
   releases (release).
 ---
 
 # Curate
 
-Curation writes `[[statement]]` entries in `curation/registers/<provider>/<register>/curation.toml`
-and refreshes `curation.lock`. The object model (statements, `set variable`, candidate
+Curation writes `[[statement]]` entries and `[members]` rows (sets, tags, facets) in
+`curation/registers/<provider>/<register>/curation.toml` and refreshes `curation.lock`. The object model (statements, `set variable`, candidate
 splits, `continues`, sets, the lock) is in `crates/DESIGN.md`; read its curation sections
 before writing. This skill is the workflow and the pitfalls. Real-seed builds and
 diffs are [build-db](../build-db/SKILL.md); releases are [release](../release/SKILL.md).
@@ -71,7 +71,9 @@ delegation. Without one, stop at the review gate and ask.
 - In the language of the provider's own labels (Swedish for most holders, English for GU's UGU),
   plain, in the style of the existing curated descriptions.
 - Evidence form: the ruling line, a one-line reason, then one
-  `catalog:variable_text:<variable>:<start>:<end>` line per run that carries a wording.
+  `<provider>/<register>/<id> <years>` line per variable cited (`scb/lisa/kommun
+  1990..2020`), with the years of the wordings used, or a document. No catalog row ids:
+  every build renumbers them. The same form holds for `[members]` rows.
 - A set description says what ties the members together, and names axes only when the
   set has them. It restates no member's text.
 - A writer has three outcomes per item: a description, `open` (texts too thin or
@@ -89,7 +91,8 @@ delegation. Without one, stop at the review gate and ask.
   are a candidate split without a succession edge.
 - Do not split on a lone contradicting row (open it), on differing row texts of one
   column-year alone, or on a historical recoding within one column.
-- Set membership and the axis bar follow `crates/DESIGN.md`, "Sets and tags": a set is
+- Set membership is the variable's one row in `[members]`: change the row, never add a
+  second. Set membership and the axis bar follow `crates/DESIGN.md`, "Sets and tags": a set is
   closely related variables of one register, not necessarily one measure; inputs stay
   out. When a variable is split by level of aggregation, each resulting variable stays
   in the set. Axes are optional and have two uses: a dimension, for a set of more
@@ -134,8 +137,8 @@ Run all of it before the PR is ready.
 
 1. Mechanical check, scripted and run on every batch: each subject is on the worklist or
    is a split half you created; not a set member; no earlier curated description;
-   exactly one description statement; every cited `variable_text` id exists in the
-   catalog; no documentation-narration phrases; the provider's label language.
+   exactly one description statement; every cited public id exists in the catalog and
+   holds the cited years; no documentation-narration phrases; the provider's label language.
 2. Fresh-agent audit. A subagent that did not write the text gets only the provider
    wordings per year (every raw row) and the written description, not your reasons.
    Per item: which claims the wordings do not support; what important content is

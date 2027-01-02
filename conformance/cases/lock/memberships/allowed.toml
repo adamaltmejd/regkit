@@ -1,17 +1,3 @@
-[[statement]]
-kind = "set"
-subject = "var:published"
-fields = { sets = ["concept"] }
-evidence = "Two final variables measure the same concept in different tables."
-
-[[statement]]
-kind = "set"
-subject = "var:other"
-fields = { sets = ["concept"] }
-evidence = "The second final member belongs to the same register."
-
-[[statement]]
-kind = "set"
-subject = "var:published"
-fields = { tags = ["income"] }
-evidence = "The concept describes income."
+[members]
+other = { set = "concept", evidence = "The second final member belongs to the same register." }
+published = { set = "concept", tags = ["income"], evidence = "Two final variables measure the same concept in different tables.\n\nThe concept describes income." }

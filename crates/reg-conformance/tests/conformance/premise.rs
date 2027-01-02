@@ -18,9 +18,11 @@ use crate::lock::{curation_copy, membership_case, report_details, scratch};
 #[allow(clippy::too_many_lines)]
 fn variable_premise_tracks_matches_not_occurrence_fields() {
     // Regression: variable metadata locks occurrence/container field values, or keeps
-    // only a match count and misses a column replaced by another key. Source overlays
-    // and expected JSON supply the allowed field drift, matched-row counts and the
-    // located refusal.
+    // only a match count and misses a column replaced by another key. A membership row
+    // pins its columns by catalog table, source key and spelling alone (maintainer,
+    // 2027-01-02): a new year of a known column, in another letter case, must not reopen
+    // it, while the text setters beside it still do. Source overlays and expected JSON
+    // supply the allowed field drift, matched-row counts and the located refusal.
     let dir = scratch("variable-premise");
     let (fixture, overlay, curation, expectations) = membership_case(dir.path());
     let expected = &expectations["variable_premise"];
@@ -63,6 +65,23 @@ fn variable_premise_tracks_matches_not_occurrence_fields() {
     set_source(&overlay.join("fields-changed.jsonl"));
     build().ok();
     let count = &expected["original_count"];
+    let row = format!(
+        "{}: {}:",
+        text(&expected["membership_location"]),
+        text(&expected["code"])
+    );
+    set_source(&overlay.join("new-year.jsonl"));
+    build().refused(&[]);
+    let details = report_details(&report);
+    let counts = format!(
+        "old count {count}, new count {}",
+        expected["new_year_count"]
+    );
+    assert!(
+        details.contains(&premise) && details.contains(&counts),
+        "{details}"
+    );
+    assert!(!details.contains(&row), "the row reopened: {details}");
     for (from, new_count) in [
         (overlay.join("match-replaced.jsonl"), count),
         (
@@ -75,6 +94,7 @@ fn variable_premise_tracks_matches_not_occurrence_fields() {
         let details = report_details(&report);
         for needle in [
             premise.clone(),
+            row.clone(),
             text(&expected["subject"]),
             format!("old count {count}, new count {new_count}"),
         ] {

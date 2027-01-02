@@ -281,12 +281,9 @@ fn membership_refusals() {
     // Regression: source occurrences are counted as set members instead of final
     // variables, an unknown tag is accepted, or a retired var_set pid is accepted. The
     // singleton uses three nonconcurrent source occurrences resolving to one final
-    // variable; `lock` refuses it, so a relock cannot pass and the build then fail. The allowed twin has two distinct variables in different same-register
-    // tables. Multi-group: a variable selector and an occurrence selector put the same
-    // final variable in different groups; neither group's origin may be hidden, and
-    // its faceted member pins refusal before an unqualified facet map could choose
-    // the alphabetically first set.
-    for change in ["singleton", "unknown-tag", "retired-set", "multi-group"] {
+    // variable; `lock` refuses it, so a relock cannot pass and the build then fail. The
+    // allowed twin has two distinct variables in different same-register tables.
+    for change in ["singleton", "unknown-tag", "retired-set"] {
         let dir = scratch("membership");
         let (fixture, overlay, curation, expected) = membership_case(dir.path());
         let inputs = fixture.join(if change == "singleton" {
@@ -315,17 +312,30 @@ fn membership_refusals() {
         }
         let want = &expected[change];
         let text = |key: &str| want[key].as_str().unwrap().to_owned();
-        let refused = run(&text("command")).refused(&[
+        run(&text("command")).refused(&[
             &format!("{}: {}:", text("location"), text("code")),
             &text("pid"),
         ]);
-        if change == "multi-group" {
-            for (group, origin) in want["groups"].as_object().unwrap() {
-                let origin = curation.join(origin.as_str().unwrap());
-                let named = format!("{group} at {}", origin.display());
-                assert!(refused.stderr.contains(&named), "{}", refused.stderr);
-            }
-        }
+    }
+}
+
+#[test]
+fn members_table_refusals() {
+    // Regression: membership is accepted outside a variable's one row (a `[[statement]]`,
+    // or a second key that trims to the same variable), or a row that states nothing
+    // passes as curation. Each entry is appended to the allowed table, as its line 4.
+    for entry in [
+        "[[statement]]\nkind = \"set\"\nsubject = \"var:other\"\nfields = { tags = [] }\nevidence = \"x\"",
+        "unstated = { evidence = \"x\" }",
+        "\"other \" = { tags = [], evidence = \"x\" }",
+    ] {
+        let dir = scratch("members-table");
+        let (fixture, _, curation, _) = membership_case(dir.path());
+        let path = curation.join("registers/demo/r/curation.toml");
+        let rows = fs::read_to_string(&path).unwrap();
+        fs::write(&path, format!("{rows}{entry}\n")).unwrap();
+        curated("lock", &fixture.join("inputs"), &curation, &[])
+            .refused(&["registers/demo/r/curation.toml:4: members-table:"]);
     }
 }
 

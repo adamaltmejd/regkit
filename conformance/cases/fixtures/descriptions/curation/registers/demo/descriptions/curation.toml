@@ -24,19 +24,6 @@ evidence = "The explicit identity decision remains attributable to its statement
 
 [[statement]]
 kind = "set"
-subject = "var:measure"
-fields.sets = ["analysis"]
-# Tag membership is authored separately from the picking set.
-evidence = "Measure and Comparator form the analysis picking unit; Measure has the timing tag."
-
-[[statement]]
-kind = "set"
-subject = "var:comparator"
-fields.sets = ["analysis"]
-evidence = "Measure and Comparator form the analysis picking unit."
-
-[[statement]]
-kind = "set"
 subject = "main: Comparator @2020"
 fields.definition = "Corrected scope"
 evidence = "The fallback must restore the provider wording rather than relabel this correction as source."
@@ -49,18 +36,11 @@ evidence = "The provider is silent in 2022; a later source correction must not b
 
 [[statement]]
 kind = "set"
-subject = "var:measure"
-fields.tags = ["timing"]
-evidence = "The timing tag is independent of the analysis picking unit."
-
-[[statement]]
-kind = "set"
-subject = "var:grouped"
-fields.sets = ["analysis"]
-evidence = "A group member whose wordings fold keeps no default description."
-
-[[statement]]
-kind = "set"
 subject = "main: Forms @2016"
 fields.operational_definition = "Refund to any vehicle or farm."
 evidence = "One text for the two forms; the provider's list stays as evidence."
+
+[members]
+comparator = { set = "analysis", evidence = "Measure and Comparator form the analysis picking unit." }
+grouped = { set = "analysis", evidence = "A group member whose wordings fold keeps no default description." }
+measure = { set = "analysis", tags = ["timing"], evidence = "Measure and Comparator form the analysis picking unit; Measure has the timing tag.\n\nThe timing tag is independent of the analysis picking unit." }

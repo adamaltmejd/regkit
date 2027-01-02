@@ -13,20 +13,16 @@ use crate::lock::{curation_copy, occurrences, scratch};
 fn set_facets_refuse_invalid_membership() {
     // Regression: publish facets on an undeclared axis or on a nonmember. The HTTP
     // show-set case covers the allowed twin with two ordered axes; lock must locate
-    // the offending variable statement.
+    // the offending variable's row.
     let fixture = cases().join("fixtures/webapp-dev");
     let expected = read_json(&cases().join("lock/set-facets/expected.json")).unwrap();
     for (scenario, from, to) in [
         (
             "undeclared",
-            "fields.facets = { measure =",
-            "fields.facets = { undeclared =",
+            "facets = { measure =",
+            "facets = { undeclared =",
         ),
-        (
-            "nonmember",
-            "fields.sets = [\"inkomst\"]",
-            "fields.label = \"Inkomst före skatt\"",
-        ),
+        ("nonmember", "set = \"inkomst\", facets", "facets"),
     ] {
         let dir = scratch("set-facets");
         let curation = curation_copy(&fixture, dir.path());
