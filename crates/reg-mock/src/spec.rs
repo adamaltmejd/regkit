@@ -631,6 +631,9 @@ pub enum Attribute {
     MotherKey,
     FatherKey,
     FirmKey,
+    /// The made-up id of a unit that is neither a person nor a firm (a workplace, a
+    /// school), as `unit_key` marks it.
+    UnitKey,
     Sex,
     BirthYear,
     BirthDate,
@@ -651,7 +654,29 @@ impl Attribute {
     pub fn is_key(self) -> bool {
         matches!(
             self,
-            Self::PersonKey | Self::MotherKey | Self::FatherKey | Self::FirmKey
+            Self::PersonKey | Self::MotherKey | Self::FatherKey | Self::FirmKey | Self::UnitKey
         )
+    }
+
+    /// The id of a row's own unit.
+    #[must_use]
+    pub fn key_of(unit: Unit) -> Self {
+        match unit {
+            Unit::Person => Self::PersonKey,
+            Unit::Firm => Self::FirmKey,
+            _ => Self::UnitKey,
+        }
+    }
+
+    /// Whether a file whose rows are about `unit` may take the attribute: a person or
+    /// firm file reads the person, their employer or the firm; another kind has only its
+    /// ids and the row's year.
+    #[must_use]
+    pub fn allowed_on(self, unit: Unit) -> bool {
+        match self {
+            Self::Year | Self::YearEnd => true,
+            Self::UnitKey => !unit.is_person_or_firm(),
+            _ => unit.is_person_or_firm(),
+        }
     }
 }

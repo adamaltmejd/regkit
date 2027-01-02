@@ -317,10 +317,7 @@ fn draw_pools<'a>(
             .iter()
             .map(|&name| Rng::new(seed, &format!("key/{pool_name}/{name}")))
             .collect();
-        let unit_count = match pool_spec.unit {
-            Unit::Person => population.persons.len(),
-            Unit::Firm => population.firms.len(),
-        };
+        let unit_count = population.count(pool_spec.unit);
         let mut instances = Vec::new();
         let mut by_year = BTreeMap::new();
         // simplify: one year per pool instance (a stay crossing New Year is two); give
@@ -459,6 +456,8 @@ struct Unit_<'a> {
     year: i32,
     person: Option<&'a crate::population::Person>,
     firm: Option<&'a crate::population::Firm>,
+    /// The made-up id of a unit that is neither.
+    id: Option<i64>,
     instance: Option<(&'a DrawnPool<'a>, &'a PoolInstance<'a>)>,
 }
 
@@ -578,6 +577,7 @@ fn rows(
                     year,
                     person: Some(p),
                     firm: Some(&population.firms[firm_of(p.key, population.firms.len())]),
+                    id: None,
                     instance: None,
                 })
                 .collect(),
@@ -592,9 +592,25 @@ fn rows(
                     year,
                     person: None,
                     firm: Some(f),
+                    id: None,
                     instance: None,
                 })
                 .collect(),
+            _ => {
+                let first = first_unit_id(spec, file, population.count(file.unit));
+                (0..population.count(file.unit))
+                    .map(|idx| Unit_ {
+                        idx,
+                        seed,
+                        municipalities,
+                        year,
+                        person: None,
+                        firm: None,
+                        id: Some(first + i64::try_from(idx).expect("fits")),
+                        instance: None,
+                    })
+                    .collect()
+            }
         };
         for unit in &units {
             if let Some(drawn_pool) = key_pool {
@@ -617,6 +633,35 @@ fn rows(
         }
     }
     Ok(rows)
+}
+
+/// The first id of the list `file`'s units are numbered on (crates/reg-mock/DESIGN.md,
+/// "Population"): lists of `count` ids each, one per kind that is neither persons nor
+/// firms and then one per `other` source, so that no two share a number.
+fn first_unit_id(spec: &Spec, file: &SpecFile, count: usize) -> i64 {
+    let list = if file.unit == Unit::Other {
+        // simplify: keyed by the file's first source; two `other` sources sharing some
+        // files and not others get two lists. Group them as `calibrate` does if so.
+        let others: BTreeSet<&str> = (spec.files.iter())
+            .filter(|f| f.unit == Unit::Other)
+            .map(|f| f.source.as_str())
+            .collect();
+        let before = others.range(..file.source.as_str()).count();
+        kinds().count() + before
+    } else {
+        kinds()
+            .position(|kind| kind == file.unit)
+            .expect("a named kind")
+    };
+    i64::try_from(list * count + 1).expect("fits")
+}
+
+/// The named kinds that are neither persons nor firms, in `Unit`'s order.
+fn kinds() -> impl Iterator<Item = Unit> {
+    Unit::ALL
+        .iter()
+        .copied()
+        .filter(|&u| !u.is_person_or_firm() && u != Unit::Other)
 }
 
 pub(crate) fn eligible(file: &SpecFile, person: &crate::population::Person, year: i32) -> bool {
@@ -1314,6 +1359,7 @@ fn attribute_cell(
             None => Cell::Null,
         },
         Attribute::FirmKey => from_int(unit.firm?.key, kind)?,
+        Attribute::UnitKey => from_int(unit.id?, kind)?,
         Attribute::Sex => {
             let sex = if person?.sex == 1 { "male" } else { "female" };
             let code = column

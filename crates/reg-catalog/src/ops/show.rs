@@ -34,7 +34,8 @@ pub const OPERATIONS: &[Operation] = &[
         classification (`class/<family>`) or one of its versions the variables that use it, \
         `limit` at a time: pass `next_cursor` as `cursor`. To find a variable by name, use \
         `search` with `register`. A table's `unit` (also on a register's `tables` rows) is what a project \
-        source of it is about, `person` or `firm`; absent where its row key does not settle it. \
+        source of it is about (`person`, `firm`, `workplace`, `school` and so on); absent where \
+        its row key does not settle it. \
         A classification's codes are in `values`. A set is found \
         only by its id, `set/<provider>/<register>/<slug>`, and carries each member's \
         `segments`. A period ends the day before its `end`; with `yearly: true` it is one day \
@@ -309,9 +310,10 @@ pub enum Show {
         #[serde(skip_serializing_if = "Vec::is_empty")]
         shared_release_days: Vec<ShowSharedDays>,
         row_keys: Vec<ShowRowKey>,
-        /// What a source of the table is about, `person` or `firm`, where every identifier in
-        /// `row_keys` identifies that one; absent otherwise, and the user says which. It is
-        /// the source's `unit` in `project_data.json`.
+        /// What a source of the table is about (`person`, `firm`, `workplace`, `school` and
+        /// so on), where every identifier in `row_keys` identifies that one; absent
+        /// otherwise, and the user says which. It is the source's `unit` in
+        /// `project_data.json`.
         #[serde(skip_serializing_if = "Option::is_none")]
         #[schema(nullable = false)]
         unit: Option<Unit>,
@@ -2064,10 +2066,12 @@ fn row_unit(origins: &[Connection], row_keys: &[ShowRowKey]) -> Result<Option<Un
     let mut unit = None;
     for variable in row_keys.iter().map(|k| &k.fqid).collect::<BTreeSet<_>>() {
         let identified = match segments::identifies(origins, variable)? {
-            Some(Identifies::Person) => Unit::Person,
-            Some(Identifies::Firm) => Unit::Firm,
             None if segments::flags(origins, variable)?.1 != Some(true) => continue,
-            _ => return Ok(None),
+            // The kind of the same name; `person-or-organisation` is none.
+            identified => identified.and_then(|kind| Unit::parse(kind.as_str())),
+        };
+        let Some(identified) = identified else {
+            return Ok(None);
         };
         if unit
             .replace(identified)

@@ -9,3 +9,33 @@ kind = "set"
 subject = "var:lopnr"
 fields.identifies = "firm"
 evidence = "Synthetic fixture: what the identifier column numbers."
+
+[[statement]]
+kind = "set"
+subject = "c: var:skolkod"
+fields.row_key = true
+evidence = "Synthetic fixture: the column identifies the table's row."
+
+[[statement]]
+kind = "set"
+subject = "d: var:skolkod"
+fields.row_key = true
+evidence = "Synthetic fixture: the column identifies the table's row."
+
+[[statement]]
+kind = "set"
+subject = "d: var:lghnr"
+fields.row_key = true
+evidence = "Synthetic fixture: the column identifies the table's row."
+
+[[statement]]
+kind = "set"
+subject = "var:skolkod"
+fields.identifies = "school"
+evidence = "Synthetic fixture: the column numbers a school."
+
+[[statement]]
+kind = "set"
+subject = "var:lghnr"
+fields.identifies = "dwelling"
+evidence = "Synthetic fixture: the column numbers a dwelling."

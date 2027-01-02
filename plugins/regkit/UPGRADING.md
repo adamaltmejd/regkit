@@ -66,6 +66,7 @@ have their old meaning: leave the entry until that catalog moves.
 | a binding of a SUN level column named there                             | After 0.125.0: SUN levels typed as text  |
 | a binding `filter`                                                      | After 0.125.0: more filters are checked  |
 | `scb/oljeleveranser-kommunvis/bolag` in `project_data.json`             | After 0.125.0: oil company names are identifiers |
+| `schema_version` `11.0.0` or older in `project_data.json`               | After 0.126.0: project 11.1.0            |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
 Apply the entries that match in two passes. `reg-mock` refuses a project with an old
@@ -73,8 +74,9 @@ Apply the entries that match in two passes. `reg-mock` refuses a project with an
 between two entries, also where an entry says to run one:
 
 1. **Edit**, entry by entry in the order below, except that steps 1 and 2 of
-   "After 0.124.0: project 11.0.0" (the `schema_version`) come first. A source an entry
-   splits in two needs its own entry in `mock_rules.json` (`rules_source_missing`).
+   "After 0.124.0: project 11.0.0" and "After 0.126.0: project 11.1.0" (the `schema_version`) come
+   first. A source an entry splits in two needs its own entry in `mock_rules.json`
+   (`rules_source_missing`).
 2. **Run**, once for all of them: validate and order the project, `reg-mock fetch`,
    `compile` and `generate`, review the column rules in
    `mock_rules.json` where the compiled columns change, `reg-mock describe` where an entry
@@ -1016,6 +1018,26 @@ A mock of such a column with no codes of its own now draws the classification's 
 source orders it over 2004–2023, remove `codes_from` (`identifier_codes`) and `weights`
 (`weights_not_coded`) from the column in `mock_rules.json`, then run `reg-mock fetch`, `compile` and
 `generate` again: the mock draws ids there.
+
+## After 0.126.0: project 11.1.0
+
+`project_data.json` is read at `11.1.0` only. A source's `unit` now also takes `workplace`,
+`activity-unit`, `household-or-family`, `school`, `property`, `dwelling`, `assessment-unit` and
+`other`.
+
+1. Check that the serving catalog answers `meta.project_schema_version` `11.1.0`. If it does not,
+   stop and tell the user, and change nothing: a steward's server on an older toolkit reads an
+   older version only.
+2. Set `schema_version` to `11.1.0`. The project's hash changes.
+3. A source that states `person` or `firm` for rows about something else, as a table with one row
+   per workplace or school: set `unit` to that kind (`show <table>` gives it where the row key
+   settles it; else ask the user). In its `mock_rules.json` entry, remove any attribute of a person
+   or firm (`person_key`, `firm_key`, `sex`, `county`, ...; `attribute_unit`) and a
+   `rows_per_unit.per_key` (`key_unit`). Where it stated `person` with a `unit_key`, its
+   `describe_data.R` counted those ids as persons: **tell the user** before a package it made is
+   used or shared further, and make the script again.
+4. Run `reg-mock fetch`, `compile` and `generate` again. Commit the answers and `mock_spec.json`.
+   Mock ids of such a source no longer join person or firm tables.
 
 ## Smaller plugin install (optional)
 

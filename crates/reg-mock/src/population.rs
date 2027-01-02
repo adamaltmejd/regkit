@@ -6,6 +6,8 @@
 
 use std::collections::BTreeMap;
 
+use reg_core::project::Unit;
+
 use crate::rng::Rng;
 
 const DEMOGRAPHY: &str = include_str!("../data/demography.csv");
@@ -157,9 +159,19 @@ pub struct Population {
 }
 
 impl Population {
+    /// The units of a kind: the persons, else as many as the firms.
+    #[must_use]
+    pub fn count(&self, unit: Unit) -> usize {
+        match unit {
+            Unit::Person => self.persons.len(),
+            _ => self.firms.len(),
+        }
+    }
+
     /// About `size` persons resident at the start of `first`, then each year's births,
     /// immigrants, deaths and emigrants through `last`, scaled from Sweden's numbers.
-    /// One firm per 20 persons.
+    /// One firm per 20 persons; a kind of unit that is neither person nor firm, and an
+    /// `other` source, have as many units as there are firms.
     ///
     /// # Panics
     ///

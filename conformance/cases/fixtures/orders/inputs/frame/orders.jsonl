@@ -32,6 +32,13 @@
 {"kind":"occurrence","provider":"demo","register":"nam","table":"a","release":"a2019","column":"Flagga","source_key":"k3","label":"Flagga","dtype":"int","sensitive":false}
 {"kind":"occurrence","provider":"demo","register":"nam","table":"a","release":"a2020","column":"Flagga","source_key":"k3","label":"Flagga","dtype":"int","sensitive":true}
 {"kind":"occurrence","provider":"demo","register":"nam","table":"b","release":"b2020","column":"Annan","source_key":"k4","label":"Annan","dtype":"int"}
+{"kind":"table","provider":"demo","register":"nam","table":"c","name":"Tabell C"}
+{"kind":"table","provider":"demo","register":"nam","table":"d","name":"Tabell D"}
+{"kind":"release","provider":"demo","register":"nam","table":"c","release":"c2020","name":"C 2020","from":"2020-01-01","to":"2020-12-31","grain":"year","edition":"final"}
+{"kind":"release","provider":"demo","register":"nam","table":"d","release":"d2020","name":"D 2020","from":"2020-01-01","to":"2020-12-31","grain":"year","edition":"final"}
+{"kind":"occurrence","provider":"demo","register":"nam","table":"c","release":"c2020","column":"Skolkod","source_key":"k5","label":"Skolkod","dtype":"int","identifier":true}
+{"kind":"occurrence","provider":"demo","register":"nam","table":"d","release":"d2020","column":"Skolkod","source_key":"k5","label":"Skolkod","dtype":"int","identifier":true}
+{"kind":"occurrence","provider":"demo","register":"nam","table":"d","release":"d2020","column":"LghNr","source_key":"k6","label":"Lägenhetsnummer","dtype":"int","identifier":true}
 {"kind":"register","provider":"demo","register":"amb","name":"Tvetydiga registret"}
 {"kind":"release","provider":"demo","register":"amb","table":"","release":"m2018","name":"Amb 2018","from":"2018-01-01","to":"2018-12-31","grain":"year","edition":"final"}
 {"kind":"release","provider":"demo","register":"amb","table":"","release":"m2019","name":"Amb 2019","from":"2019-01-01","to":"2019-12-31","grain":"year","edition":"final"}

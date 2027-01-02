@@ -6,10 +6,31 @@ import { Select } from "./ui/Select";
 
 type Unit = NonNullable<ProjectSource["unit"]>;
 
-const UNITS: { id: Unit; name: string }[] = [
-  { id: "person", name: "Persons" },
-  { id: "firm", name: "Firms" },
-];
+// A `Record`, so a value the schema adds fails the type check until it is named.
+const NAMES: Record<Unit, string> = {
+  person: "Persons",
+  firm: "Firms",
+  workplace: "Workplaces",
+  "activity-unit": "Activity units",
+  "household-or-family": "Households or families",
+  school: "Schools",
+  property: "Properties",
+  dwelling: "Dwellings",
+  "assessment-unit": "Tax assessment units",
+  other: "Other",
+};
+const UNITS = Object.entries(NAMES).map(([id, name]) => ({ id, name }));
+
+/** What mock data makes of a choice that is neither persons nor firms, whose ids
+ * do not join those of person or firm tables. */
+function idsNote(unit: Unit) {
+  if (unit === "person" || unit === "firm") return null;
+  const joins =
+    unit === "other"
+      ? "They match no other table."
+      : "They match other tables about the same thing, not id columns in person or firm tables.";
+  return `Mock data makes up these ids. ${joins}`;
+}
 
 /** What a table's rows are about, on its card. The order does not read it, but
  * mock data is refused without it (`unit_missing`). Where the table's row key does
@@ -23,13 +44,17 @@ export function UnitChoice(props: {
   edit: (candidate: ProjectData) => boolean;
 }) {
   const unit = () => props.draft.sources[props.sourceIndex]?.unit ?? null;
+  const note = () => {
+    const chosen = unit();
+    return chosen ? idsNote(chosen) : "Needed to make mock data.";
+  };
   return (
     <div class={styles.choice}>
       <div class={styles.controls}>
         <Select
           label="Rows are about"
           aria-label={`Rows are about, in ${props.table}`}
-          placeholder="Choose persons or firms"
+          placeholder="Choose one"
           value={unit()}
           options={UNITS}
           onChange={(value) =>
@@ -39,9 +64,7 @@ export function UnitChoice(props: {
           }
         />
       </div>
-      <Show when={!unit()}>
-        <p class={styles.note}>Needed to make mock data.</p>
-      </Show>
+      <Show when={note()}>{(text) => <p class={styles.note}>{text()}</p>}</Show>
     </div>
   );
 }

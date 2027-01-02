@@ -112,7 +112,9 @@ disposable income by sex and year. Read it as a pattern: `src/q001.R`, `src/pipe
    The key step, `cell_keys` (`prepare_keys()`), takes the person ids of every input
    whose persons a table counts (a small `<input>_ids` target each, so the step, which
    runs every time, never loads a whole input), and, named by unit, the ids of any
-   other unit a table counts (`school = school_ids`). It is the only step that writes
+   other unit a table counts (`school = school_ids`). The ids of a source whose `unit` is
+   not `person` go in under the kind's name (`workplace = workplace_ids`), never as person
+   ids: as persons they would pass the person floor. It is the only step that writes
    the key file: add a new input's ids to it, never a second key step. Then one target per
    analysis and per disclosed result, each result taking `cell_keys` and named in
    `release_tables()`. `staged` stays the last target.

@@ -2757,17 +2757,18 @@ fn resolve_source_units(
     let mut resolved = BTreeMap::new();
     for source in &project.sources {
         let name = source.name();
-        match source.unit() {
-            Some(u) => {
-                resolved.insert(name.to_owned(), u);
-            }
-            None => {
-                refusals.push(Refusal::new(
-                    "unit_missing",
-                    format!("/sources/{name}/unit"),
-                    "state the source's unit ('person' or 'firm') in project_data.json",
-                ));
-            }
+        if let Some(u) = source.unit() {
+            resolved.insert(name.to_owned(), u);
+        } else {
+            let values: Vec<&str> = Unit::ALL.iter().map(|u| u.as_str()).collect();
+            refusals.push(Refusal::new(
+                "unit_missing",
+                format!("/sources/{name}/unit"),
+                format!(
+                    "state the source's unit, what its rows are about, in project_data.json: '{}'",
+                    values.join("', '")
+                ),
+            ));
         }
     }
     resolved
@@ -2915,6 +2916,8 @@ fn apply_rules(
     let mut dotted_rules = BTreeSet::new();
     // (source, column) → the prefixes any of its files draws as written.
     let mut unlisted_prefixes: BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
+    // Sources whose `unit_key` column a code filter keeps from made-up ids.
+    let mut filtered_keys: BTreeSet<String> = BTreeSet::new();
     let mut matched_unit_key: BTreeSet<String> = BTreeSet::new();
     let mut matched_delivery_files: BTreeSet<(String, String)> = BTreeSet::new();
     let mut matched_period_col: BTreeSet<String> = BTreeSet::new();
@@ -3004,17 +3007,24 @@ fn apply_rules(
             }
             if let Some(key_col) = unit_key {
                 let file_at = file.display_stem();
-                let key_attr = match file.unit {
-                    Unit::Person => Attribute::PersonKey,
-                    Unit::Firm => Attribute::FirmKey,
-                };
+                let key_attr = Attribute::key_of(file.unit);
                 let keyed: BTreeSet<usize> = project_sources
                     .iter()
                     .flat_map(|s| names.unit_key(s.name(), key_col, &file.columns, column_origins))
                     .collect();
                 for (i, column) in file.columns.iter_mut().enumerate() {
                     if keyed.contains(&i) {
-                        if let Some(existing) = column.attribute
+                        // A made-up id passes no code filter: a filtered one draws the
+                        // filter's codes, as it would without `unit_key`.
+                        if key_attr == Attribute::UnitKey
+                            && file
+                                .code_filter
+                                .as_ref()
+                                .is_some_and(|f| f.column == column.name)
+                        {
+                            filtered_keys
+                                .extend(project_sources.iter().map(|s| s.name().to_owned()));
+                        } else if let Some(existing) = column.attribute
                             && existing != key_attr
                         {
                             refusals.push(Refusal::new(
@@ -3247,6 +3257,13 @@ fn apply_rules(
             &matched_period_end,
             refusals,
         );
+        if let Some(unit) = source.unit().filter(|u| !u.is_person_or_firm()) {
+            warnings.push(unit_ids_warning(
+                source,
+                unit,
+                filtered_keys.contains(source.name()),
+            ));
+        }
     }
     for (source, source_rules) in &rules.sources {
         for name in source_rules.columns.keys() {
@@ -3258,6 +3275,33 @@ fn apply_rules(
                 ));
             }
         }
+    }
+}
+
+/// `unit_ids`: which columns the made-up ids of a source about neither persons nor firms
+/// join (crates/reg-mock/DESIGN.md, "Population").
+fn unit_ids_warning(source: &Source, unit: Unit, filtered: bool) -> Warning {
+    let joins = if unit == Unit::Other {
+        "They match no other table"
+    } else {
+        "They match other tables about the same thing, not id columns in person or firm tables"
+    };
+    let message = if filtered {
+        "its `unit_key` column is filtered by code, so it draws the filter's codes, not \
+         made-up ids"
+            .to_owned()
+    } else if source.unit_key().is_some() {
+        format!("mock data makes up the ids in its `unit_key` column. {joins}")
+    } else {
+        format!(
+            "set `unit_key` in project_data.json to keep one id per unit across years: mock \
+             data makes those ids up. {joins}"
+        )
+    };
+    Warning {
+        code: "unit_ids",
+        at: format!("/sources/{}", source.name()),
+        message,
     }
 }
 
@@ -3956,7 +4000,7 @@ fn fixed_role(column: &SpecColumn) -> Option<&'static str> {
     if is_protected_column(column) {
         Some("is an identifier or a key column")
     } else if column.attribute.is_some() {
-        Some("takes its values from the person or company it describes (`attribute`)")
+        Some("takes its values from what its row is about (`attribute`)")
     } else if column.key.is_some() || column.key_attribute.is_some() {
         Some("takes its values from a key pool (`key` or `key_attribute`)")
     } else {
@@ -4527,10 +4571,7 @@ fn row_key_warnings(
     let mut repeating: BTreeMap<(&str, Vec<&str>), Vec<String>> = BTreeMap::new();
     for b in built {
         let file = &b.file;
-        let unit_key = match file.unit {
-            Unit::Person => Attribute::PersonKey,
-            Unit::Firm => Attribute::FirmKey,
-        };
+        let unit_key = Attribute::key_of(file.unit);
         let mut key: Vec<&SpecColumn> = file
             .columns
             .iter()
@@ -4638,18 +4679,27 @@ pub fn key_warnings(spec: &Spec) -> Vec<Warning> {
             })
         })
         .collect();
-    // (firm key, folded column name) → the files whose column of that name is that key.
-    let mut key_files: BTreeMap<(bool, String), Vec<(usize, String)>> = BTreeMap::new();
+    // (id list, folded column name) → the files whose column of that name holds its ids.
+    let list = |file: &SpecFile, key: Attribute| -> (&'static str, String) {
+        match key {
+            Attribute::PersonKey => (Unit::Person.as_str(), String::new()),
+            Attribute::FirmKey => (Unit::Firm.as_str(), String::new()),
+            // One list for a kind; one for each `other` source.
+            _ if file.unit == Unit::Other => (file.unit.as_str(), file.source.clone()),
+            _ => (file.unit.as_str(), String::new()),
+        }
+    };
+    let mut key_files = BTreeMap::<_, Vec<(usize, String)>>::new();
     for (i, file) in spec.files.iter().enumerate() {
         let stem = file.display_stem();
         for column in &file.columns {
-            let firm = match column.attribute {
-                Some(Attribute::PersonKey) => false,
-                Some(Attribute::FirmKey) => true,
-                _ => continue,
+            let Some(key @ (Attribute::PersonKey | Attribute::FirmKey | Attribute::UnitKey)) =
+                column.attribute
+            else {
+                continue;
             };
             key_files
-                .entry((firm, reg_core::fold_identity(&column.name)))
+                .entry((list(file, key), reg_core::fold_identity(&column.name)))
                 .or_default()
                 .push((i, stem.clone()));
         }
@@ -4662,13 +4712,24 @@ pub fn key_warnings(spec: &Spec) -> Vec<Warning> {
                 continue;
             }
             let folded = reg_core::fold_identity(&column.name);
-            let elsewhere = |firm| {
+            let elsewhere = |key| {
                 key_files
-                    .get(&(firm, folded.clone()))
+                    .get(&(list(file, key), folded.clone()))
                     .and_then(|v| v.iter().find(|(other, _)| *other != i))
             };
-            if let Some((_, other_file)) = elsewhere(false) {
-                let message = if file.unit == Unit::Person {
+            let own = (!file.unit.is_person_or_firm())
+                .then(|| elsewhere(Attribute::UnitKey))
+                .flatten();
+            let message = if let Some((_, other_file)) = own {
+                format!(
+                    "{} has the same name as a unit_key column in {other_file} but is unmarked, \
+                     so it draws a random value and will not join: set `unit_key` in \
+                     project_data.json (or \"attribute\": \"unit_key\" in the rules) if it is \
+                     that id",
+                    column.name
+                )
+            } else if let Some((_, other_file)) = elsewhere(Attribute::PersonKey) {
+                if file.unit == Unit::Person {
                     format!(
                         "{} has the same name as a person_key column in {other_file} but is \
                          unmarked, so it draws a random value and will not join: set \
@@ -4679,41 +4740,46 @@ pub fn key_warnings(spec: &Spec) -> Vec<Warning> {
                 } else {
                     format!(
                         "{} has the same name as a person_key column in {other_file} but is \
-                         unmarked, and this file's unit is firm: check the source's `unit` in \
+                         unmarked, and this file's unit is {}: check the source's `unit` in \
                          project_data.json, and set `unit_key` (or \"attribute\": \"person_key\" \
                          in the rules) if this source should be a person source",
-                        column.name
+                        column.name,
+                        file.unit.as_str()
                     )
-                };
-                warnings.push(Warning {
-                    code: "key_unmarked",
-                    at: format!("{stem}/{}", column.name),
-                    message,
-                });
-            } else if let Some((_, other_file)) = elsewhere(true) {
-                let message = if file.unit == Unit::Firm {
-                    format!(
+                }
+            } else if let Some((_, other_file)) = elsewhere(Attribute::FirmKey) {
+                match file.unit {
+                    Unit::Firm => format!(
                         "{} has the same name as a firm_key column in {other_file} but is \
                          unmarked, so it draws a random value and will not join: set `unit_key` \
                          in project_data.json (or \"attribute\": \"firm_key\" in the rules) if \
                          it is a firm id",
                         column.name
-                    )
-                } else {
-                    format!(
+                    ),
+                    Unit::Person => format!(
                         "{} has the same name as a firm_key column in {other_file} but is \
                          unmarked, so it draws a random value and will not join: set \
                          \"attribute\": \"firm_key\" in the rules if it is the person's \
                          employer id",
                         column.name
-                    )
-                };
-                warnings.push(Warning {
-                    code: "key_unmarked",
-                    at: format!("{stem}/{}", column.name),
-                    message,
-                });
-            }
+                    ),
+                    unit => format!(
+                        "{} has the same name as a firm_key column in {other_file} but is \
+                         unmarked, and this file's unit is {}: check the source's `unit` in \
+                         project_data.json, and set `unit_key` (or \"attribute\": \"firm_key\" \
+                         in the rules) if this source should be a firm source",
+                        column.name,
+                        unit.as_str()
+                    ),
+                }
+            } else {
+                continue;
+            };
+            warnings.push(Warning {
+                code: "key_unmarked",
+                at: format!("{stem}/{}", column.name),
+                message,
+            });
         }
     }
     warnings
@@ -4728,6 +4794,13 @@ fn check_keys(
     refusals: &mut Vec<Refusal>,
 ) {
     for (pool_name, pool) in keys {
+        if !pool.unit.is_person_or_firm() {
+            refusals.push(Refusal::new(
+                "key_unit",
+                format!("/keys/{pool_name}"),
+                "a key pool hangs off persons or firms: give it the unit 'person' or 'firm'",
+            ));
+        }
         if pool_name.is_empty() || pool_name.contains(['.', '/']) {
             refusals.push(Refusal::new(
                 "key_name_invalid",
@@ -4933,8 +5006,9 @@ fn check_files(
                     "key_unit",
                     file_at.clone(),
                     format!(
-                        "key pool {pool_name:?} is for a different unit than this file: give \
-                         them the same unit"
+                        "key pool {pool_name:?} is for a different unit than this file, and a \
+                         pool is for persons or firms: give a person or firm file the pool's \
+                         unit, or drop the reference"
                     ),
                 )),
                 Some(_) => {}
@@ -4968,6 +5042,19 @@ fn check_files(
         let emitted_years = crate::spec::file_years(file, last);
         for column in &file.columns {
             let at = format!("{file_at}/{}", column.name);
+            if let Some(attribute) = column.attribute
+                && !attribute.allowed_on(file.unit)
+            {
+                let message = if attribute == Attribute::UnitKey {
+                    "`unit_key` is for rows about neither persons nor firms: mark a person's \
+                     id `person_key` and a firm's `firm_key`"
+                } else {
+                    "the attribute reads a person or a firm, and this file's rows are about \
+                     neither: remove it, or set the source's `unit` in project_data.json to \
+                     'person' or 'firm' if its rows are persons or firms"
+                };
+                refusals.push(Refusal::new("attribute_unit", at.clone(), message));
+            }
             if column.attribute.is_none()
                 && column.key_attribute.is_none()
                 && !column.map.is_empty()

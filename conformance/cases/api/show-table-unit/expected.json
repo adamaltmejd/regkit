@@ -16,5 +16,15 @@
   {
     "status": 200,
     "json": { "/data/kind": "variable", "/data/identifies": "person" }
+  },
+  {
+    "status": 200,
+    "json": { "/data/kind": "table", "/data/unit": "school" }
+  },
+  {
+    "status": 200,
+    "keys": {
+      "/data": ["cadence", "description", "fqid", "implicit", "kind", "name", "next_cursor", "register", "releases", "role", "row_keys", "spans", "timeless", "variable_count", "variables"]
+    }
   }
 ]

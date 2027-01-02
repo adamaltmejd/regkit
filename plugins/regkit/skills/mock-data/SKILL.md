@@ -154,11 +154,17 @@ These choices need judgment:
 - **`rows_per_unit`**: `mean` and `reason`. `mean` counts rows per eligible person (or
   firm) and year in each of the source's files, those without a row included: below 1, the
   share with a row; above 1, the mean count. Eligible is everyone the source's `population`
-  admits that year. `population` does not apply to a firm source: every mock firm is
-  eligible, every year.
-- **Key columns**: mark the row's own person or firm id `person_key` or `firm_key` in
-  every file it should join across, unless the source's `unit_key` in `project_data.json`
-  already names it; a parent's id is `mother_key` or `father_key`. Any other identifier is
+  admits that year. `population` applies to person sources only: every mock firm, and every
+  made-up unit of another kind, is eligible every year.
+- **Units other than persons and firms** (`unit` `workplace`, `school`, `other` and so on):
+  the mock makes up one unit per 20 persons, writes its id in the `unit_key` column (over
+  the column's codes, as a school code), and knows nothing else about it. Sources of one
+  kind share their ids; `other` sources share none. Those ids are **not** in person or firm
+  tables, so a join from a person's workplace, household or school column to such a table
+  returns nothing on mock data: do not write or test one against the mock.
+- **Key columns**: mark the row's own person or firm id `person_key` or `firm_key` (another
+  unit's id `unit_key`) in every file it should join across, unless the source's `unit_key`
+  in `project_data.json` already names it; a parent's id is `mother_key` or `father_key`. Any other identifier is
   random, and does not repeat within a file while the column holds enough ids.
 - **Row keys**: no part of a row key is missing unless a rule states its `null_rate`.
   `compile` warns `row_key_repeats` where the mock can still repeat one (two jobs at one

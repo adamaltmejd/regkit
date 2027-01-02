@@ -31,7 +31,7 @@ drives it lives in `plugins/regkit`.
   lookup file supplying them). Delivery facts
   (`unit`, `unit_key`, delivered file names and subfolders `delivery.{path,file,files}`,
   delimited text `delivery.layout`, `delivery.period`, and per-binding `stored` names and
-  types and date facts) live in `project_data.json` (schema 11.0.0), not in `mock_rules.json`; source
+  types and date facts) live in `project_data.json` (schema 11.1.0), not in `mock_rules.json`; source
   `unit`, `rename` and `layout` were removed in rules version 3 (#2597).
 - `mock_spec.json` (`spec.rs`, version 4): everything `generate` reads, compiled. Committed in the
   project so a reviewer sees exactly what is generated. Each distinct code list is written
@@ -395,7 +395,8 @@ original physical column group, including unbound row keys across sources sharin
 file, `type` setting the column's physical storage, and `date_encoding` and
 `special_values`, "Dates"). On any project, `source.unit`
 (required at compile; `SourceRules` has no `unit`) and `source.unit_key` set the file's
-unit and mark its `person_key`/`firm_key` column; the catalog renames a column between
+unit and mark its `person_key`/`firm_key` column (`unit_key` for a unit that is neither;
+"Population"); the catalog renames a column between
 years, so a file without a column of the `unit_key` name marks the one holding that column's
 variable (`ColumnNames::unit_key`, which `describe` asks too). In a steward's delivery layout, catalog
 sources' `delivery.{path,file,files,layout}`, `binding.stored`, and `delivery.period` on
@@ -475,9 +476,11 @@ column).
 key stays `ordered` in an order file, and a person id that is no row key (a carried key,
 an event table's) may be a file's one `person_key`. It also warns (`key_unmarked`,
 stdout, exit 0) of an unmarked column named like another file's `person_key` or
-`firm_key` column (case ignored, across units: when a firm file appears to carry a person
-key, the warning advises checking the source's unit), since an unmarked id draws a random
-value and will not join (#2961).
+`firm_key` column (case ignored, across units: when a file of another unit appears to
+carry a person or firm key, the warning advises checking the source's unit), or like the
+`unit_key` column of another file of its kind (of its own source, for `other`), since an
+unmarked id draws a random value and will not join (#2961). Each source whose rows are
+neither persons nor firms is warned (`unit_ids`) which tables its ids can match.
 
 **Row keys.** The catalog states a table's row key as what makes a row unique, and the mock
 draws each column on its own. No part of a key is missing at the spec's rate (`compile`
@@ -565,9 +568,24 @@ has one employer for life (a `simplify:`). Keys are synthetic and disjoint: pers
 900 000 001, firms from 800 000 001, any other identifier from 700 000 001, or from 1 where
 the column is too narrow for that (random, not repeating until the column has held every
 id it can, so
-it joins nothing; a rule marks a person or firm id as `person_key` or `firm_key`), and
+it joins nothing; a rule marks a person or firm id as `person_key` or `firm_key`, and
+another unit's as `unit_key`), and
 key pools from 100 000 001 (disjoint from persons, firms, random ids and other pools,
 skipping 700M–999M if ever reached).
+
+**Other units.** A source about neither persons nor firms (`unit` `workplace`, `school`,
+`other` and so on) has made-up units and nothing else: as many as there are firms (one per
+20 persons), all present every year, each with `rows_per_unit` rows (`population` is
+ignored). Their id is all the mock knows of them, written where `unit_key`, or a rule's
+`"attribute": "unit_key"`, marks it, over any codes the column has (a school code).
+Every source of one kind draws from one list, so two workplace tables match, and each
+`other` source has its own. No two lists share a number: with N units a list, list *k*
+holds *k*·N+1 to (*k*+1)·N, the named kinds in `Unit`'s order first and then the `other`
+sources by name, short enough for narrow columns. There is no person or firm to read, so
+an attribute of one (`person_key`, `firm_key`, `sex`, `county`, ...) is refused on such a
+file, as `unit_key` is on a person or firm file (`attribute_unit`), and so is a key pool
+of such a unit (`key_unit`). Person and firm tables draw no column from these lists: no
+joins from a person to their workplace, household or school (maintainer 2027-01-02).
 
 **Parents** (#2816). A person born in the window or resident at its start has a mother
 and a father: a woman and a man of the population 15–45 years older at the birth and alive
@@ -1014,7 +1032,8 @@ the current value and nothing is reconstructed.
   eligible persons from a population of 100 000 simulated with seed 1, admitted by
   `generate::eligible` and scaled to SCB's yearly totals, or to the stated number of
   persons in every year. A source with one row per person in every file is capped at 1.
-  `per_key` and firm sources, and a source with a failed or suppressed file, are left. Two
+  `per_key` sources, sources whose unit is not `person`, and a source with a failed or
+  suppressed file, are left. Two
   limits are printed and not solved: the rules cannot state the share with a row apart from
   their rows, and a stated number of persons is taken to have Sweden's age structure, so
   for a cohort of one age the means are set by hand.

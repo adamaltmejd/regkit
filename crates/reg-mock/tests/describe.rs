@@ -154,6 +154,7 @@ fn assert_gated_export(export_dir: &Path, review_dir: &Path) {
             "care_2022.csv: PersonNr,Vardform",
             "care_2023.csv: PersonNr,Vardform",
             "lisa_2021.csv: PERSONNR,k\u{00f6}n,INKOMST,startdat,FRITEXT,kommentar,atglopnr",
+            "sites_2021.csv: CfarNr,Vardform",
             "visits_2021.csv: PersonNr,Vardform",
         ]
     );
@@ -200,7 +201,7 @@ fn assert_sources_withheld(export_dir: &Path) {
         let [tbl, g1, g2, g4] =
             ["table", "group_1", "group_2", "group_4"].map(|name| string_col(&batch, name));
         for i in 0..batch.num_rows() {
-            let withheld = |source| ["care", "visits"].contains(&source);
+            let withheld = |source| ["care", "sites", "visits"].contains(&source);
             assert!(!withheld(g1.value(i)), "figures in {}", tbl.value(i));
             if tbl.value(i) == "describe_files" && withheld(g2.value(i)) {
                 files.push((g1.value(i).to_owned(), g4.value(i).to_owned()));
@@ -214,6 +215,7 @@ fn assert_sources_withheld(export_dir: &Path) {
             ("care_2021.csv".to_owned(), "unit_key_spellings".to_owned()),
             ("care_2022.csv".to_owned(), "unit_key_spellings".to_owned()),
             ("care_2023.csv".to_owned(), "not_selected".to_owned()),
+            ("sites_2021.csv".to_owned(), String::new()),
             ("visits_2021.csv".to_owned(), "source_incomplete".to_owned()),
             ("visits_2022.csv".to_owned(), "headerless".to_owned()),
             ("visits_2023.csv".to_owned(), "read_failed".to_owned()),
@@ -446,7 +448,7 @@ fn describe_gates_synthetic_csv_delivery() {
         &fixture("project_ok.json"),
         &fixture("answers_ok"),
         &script,
-        &["lisa", "visits", "care=2021,2022"],
+        &["lisa", "sites", "visits", "care=2021,2022"],
     );
     assert!(
         res.status.success(),
@@ -461,6 +463,7 @@ fn describe_gates_synthetic_csv_delivery() {
         "care_2022.csv",
         "care_2023.csv",
         "lisa_2021.csv",
+        "sites_2021.csv",
         "unlisted_headerless.csv",
         "visits_2021.csv",
         "visits_2022.csv",
@@ -482,9 +485,10 @@ fn describe_gates_synthetic_csv_delivery() {
     );
     assert_sources_withheld(&proj.join("output/mock/describe/export"));
     // `care`'s 2023 file, with persons of its own, was not chosen: it is not read, so they
-    // get no record key.
+    // get no record key. Nor do `sites`' workplaces: their ids are no persons.
     let keys = fs::read_to_string(proj.join(".regkit/mock-run/keys/cell_keys.csv")).unwrap();
     assert!(keys.contains("900000001") && !keys.contains("900000101"));
+    assert!(!keys.contains("600000001"));
 
     let _ = fs::remove_dir_all(&dir);
 }

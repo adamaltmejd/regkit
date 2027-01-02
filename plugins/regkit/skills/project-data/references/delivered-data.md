@@ -11,9 +11,11 @@ Once a delivery's files, column spellings, physical storage types or text layout
 known, record them directly in `project_data.json` (not in `mock_rules.json`, which keeps
 only mock choices):
 
-- **Source unit and key:** `unit` (`"person"` or `"firm"`) and `unit_key` (the delivered
-  column name holding the unit's key, e.g. `"LopNr"` or `"lopnr"`; requires `unit`).
-  `reg-mock` reads both directly.
+- **Source unit and key:** `unit` (what a row is about; the values are in the skill's step
+  that sets it) and `unit_key` (the delivered column name holding the unit's key, e.g.
+  `"LopNr"` or `"lopnr"`; requires `unit`). `reg-mock` reads both directly. One column: of a
+  composite id (property and dwelling number), name one part. Only a `person` source gets
+  value figures from `describe`; every other `unit` gets column structure.
 - **Source `delivery`:** optional object with any of:
   - `path`: relative subfolder inside the data folder (e.g. `"raw/scb"`), no leading `/`
     or `..`. Absent means files sit directly in the data folder.
@@ -91,7 +93,7 @@ export gate (`aggregates` schema 6, one policy, same key store as research runs)
 
    ```json
    {
-     "schema_version": "11.0.0",
+     "schema_version": "11.1.0",
      "regkit_version": "X.Y.Z",
      "catalog": "global",
      "name": "my-project",

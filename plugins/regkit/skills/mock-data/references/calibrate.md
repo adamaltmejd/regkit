@@ -66,9 +66,9 @@ the user first, and never on free text (notes, names, addresses).
      those `--persons` states. A number of persons is taken to have Sweden's age structure
      every year: for a cohort that does not (one age, or only the old), set `mean` = rows /
      (eligible persons × years) from what the user says about it. Below 1, `mean` is the
-     share with a row and nobody gets two in a year; from 1 up, everybody has a row. A firm
-     source is left as it is: `mean` = rows / (firms the delivery covers × years), from a
-     number the user states. A `per_key` source is left too: its `mean` is per pool
+     share with a row and nobody gets two in a year; from 1 up, everybody has a row. A source
+     of any other unit than `person` is left as it is. For a firm source, `mean` = rows
+     / (firms the delivery covers × years), from a number the user states. A `per_key` source is left too: its `mean` is per pool
      instance, which the package does not count. Never guess a number of persons or firms.
 4. **Show the user how the draft differs** from the rules. Once they accept, move the
    draft over `.regkit/mock/mock_rules.json`, compile and regenerate

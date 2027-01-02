@@ -1,0 +1,47 @@
+{
+  "schema_version": "@project_schema",
+  "regkit_version": "0.126.0",
+  "catalog": "global",
+  "name": "Units that are neither persons nor firms",
+  "extract_format": "csv",
+  "sources": [
+    {
+      "name": "shops",
+      "manual": { "provider": "uni", "register": "shops" },
+      "period": { "from": 2021, "to": 2022 },
+      "unit": "workplace",
+      "unit_key": "CfarNr",
+      "bindings": [
+        { "manual": { "column": "CfarNr", "type": "identifier" } },
+        { "manual": { "column": "Extra", "type": "integer" } }
+      ]
+    },
+    {
+      "name": "staff",
+      "manual": { "provider": "uni", "register": "staff" },
+      "period": 2021,
+      "unit": "workplace",
+      "unit_key": "cfar",
+      "bindings": [{ "manual": { "column": "cfar", "type": "identifier" } }]
+    },
+    {
+      "name": "trees",
+      "manual": { "provider": "uni", "register": "trees" },
+      "period": 2021,
+      "unit": "other",
+      "unit_key": "Id",
+      "bindings": [{ "manual": { "column": "Id", "type": "identifier" } }]
+    },
+    {
+      "name": "people",
+      "manual": { "provider": "uni", "register": "people" },
+      "period": 2021,
+      "unit": "person",
+      "unit_key": "LopNr",
+      "bindings": [
+        { "manual": { "column": "LopNr", "type": "identifier" } },
+        { "manual": { "column": "Extra", "type": "integer" } }
+      ]
+    }
+  ]
+}
