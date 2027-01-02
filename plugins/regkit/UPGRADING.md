@@ -1133,8 +1133,15 @@ These moved to the edition their code list is named for:
 3. Many more codes are marked as missing values (`values` says which). Where `compile` refuses
    `weights` that name one (`weights_code_sentinel`), remove it there and use `null_rate`. Change
    analysis code in `src/` that counts such a code as a category.
-4. If `validate` reports `binding_type_differs` on a column named here, remove `"type"` unless it
-   records how your file stores the column.
+4. Newly linked columns can change published type. In 2024 to 2026 these are `text` where they were
+   `integer`: `juridisk-form` in `annan-pedagogisk-verksamhet`, `anpassad-grundskola`,
+   `anpassad-gymnasieskola`, `forskola`, `forskoleklass`, `fritidshem`, `grundskola-ak9`,
+   `grundskola-betyg-ak6`, `grundskola-elever`, `grundskola-prov-ak3`, `grundskola-prov-ak6`,
+   `grundskola-prov-ak9`, `gymnasieskola-betyg`, `gymnasieskola-elever`, `komvux-sfi`,
+   `specialskola`, and `gymnasieskola-sokande/juridisk-form-jurform`, `lararreg/jurform` and
+   `frida/agarkontroll`. `foretagsreg/sektortillhorighet` is `integer` in 1999, the year it lost its
+   link. If `validate` reports `binding_type_differs` on one of these or on a column named above,
+   remove `"type"` unless it records how your file stores the column.
 5. If a source holds one of the columns named here, run `reg-mock fetch`, `compile` and `generate`
    again. An analysis that read lost codes as the classification's (a grouping by section or level, a
    label join) may have read them wrong: tell the researcher.
