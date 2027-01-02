@@ -474,7 +474,7 @@ family = "lkf"
 version = "lkf2000"
 list_names = ["LKF 2000-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2000.csv"
-sentinel_codes = ["00", "0000", "000000", "0199", "80", "8000", "9800", "99", "9900", "9999", "01FK", "02", "0900", "1400", "1560", "1585", "1800", "2100", "22FK", "2300", "24FK", "52", "54", "55", "56", "60", "8888", "AR", "AT", "AU", "BE", "BO", "CA", "CH", "CL", "CN", "DE", "DK", "EE", "ES", "ET", "FI", "FR", "GB", "GR", "HK", "HU", "IE", "IN", "IS", "IT", "JM", "JP", "KE", "KR", "LV", "MO", "MX", "MY", "NL", "NO", "NZ", "PH", "PL", "PT", "RU", "SG", "SN", "TH", "TR", "TW", "US", "UY", "VE", "ZA", "ZZ"]
+sentinel_codes = ["00", "0000", "000000", "0199", "80", "8000", "9800", "99", "9900", "9999", "01FK", "02", "0900", "1400", "1560", "1585", "1800", "2100", "22FK", "2300", "24FK", "52", "54", "55", "56", "60", "8888", "AR", "AT", "AU", "BE", "BO", "CA", "CH", "CL", "CN", "DE", "DK", "EE", "ES", "ET", "FI", "FR", "GB", "GR", "HK", "HU", "IE", "IN", "IS", "IT", "JM", "JP", "KE", "KR", "LV", "MO", "MX", "MY", "NL", "NO", "NZ", "PH", "PL", "PT", "RU", "SG", "SN", "TH", "TR", "TW", "US", "UY", "VE", "ZA", "ZZ", "CZ"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2000.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2000"
 family_name = "Län, kommuner och församlingar"
@@ -500,7 +500,7 @@ family = "lkf"
 version = "lkf2002"
 list_names = ["LKF 2002-01-01/ Län, kommuner och församlingar"]
 value_set = "catalog/source/classifications/lkf2002.csv"
-sentinel_codes = ["0", "00", "0000", "000000", "0199", "9800", "99", "9900", "9999", "0300", "0400", "1200", "1400", "1800", "1900", "2100", "2300", "80", "8000"]
+sentinel_codes = ["0", "00", "0000", "000000", "0199", "9800", "99", "9900", "9999", "0300", "0400", "1200", "1400", "1800", "1900", "2100", "2300", "80", "8000", "Sydyemen"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2002.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2002"
 family_name = "Län, kommuner och församlingar"
@@ -794,7 +794,7 @@ delivered_codes = [
   { delivered = "2200", book = ["22"] },
   { delivered = "2500", book = ["25"] },
 ]
-sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "0143", "0144", "0146", "0148", "0149", "0178", "0218", "0241", "0248", "1410", "80", "8000"]
+sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "0143", "0144", "0146", "0148", "0149", "0178", "0218", "0241", "0248", "1410", "80", "8000", "0197"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2017.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2017"
 family_name = "Län, kommuner och församlingar"
@@ -824,7 +824,7 @@ delivered_codes = [
   { delivered = "2200", book = ["22"] },
   { delivered = "2300", book = ["23"] },
 ]
-sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "NULL", "0144", "0146", "0149", "0178", "0218", "0241", "0248"]
+sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "NULL", "0144", "0146", "0149", "0178", "0218", "0241", "0248", "0197"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2018.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2018"
 family_name = "Län, kommuner och församlingar"
@@ -909,7 +909,7 @@ delivered_codes = [
   { delivered = "0024", book = ["24"] },
   { delivered = "0025", book = ["25"] },
 ]
-sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "058411", "126004", "128207", "128314", "128509", "144501", "144702", "148808", "149007", "149008", "176202", "1917", "232605", "580", "781", "80", "8000", "88"]
+sentinel_codes = ["0", "00", "0000", "0097", "0098", "0099", "0199", "99", "9900", "9999", "058411", "126004", "128207", "128314", "128509", "144501", "144702", "148808", "149007", "149008", "176202", "1917", "232605", "580", "781", "80", "8000", "88", "0197"]
 evidence = "python-builder-pre-cutover:curation/classifications/LKF2021.toml:1; reviewed D-9 family/version mapping"
 name = "Län, kommuner och församlingar 2021"
 family_name = "Län, kommuner och församlingar"

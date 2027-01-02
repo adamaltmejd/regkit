@@ -3695,3 +3695,9 @@ kind = "set"
 subject = "traktorer: SNI92 @1993-12-31..1993-12-31,1994-12-31..1994-12-31"
 fields = { sentinels = ["01250", "02010"] }
 evidence = "These codes are labelled as unknown or missing on this list and as categories on other lists of the version, so the column's list marks them, not the version."
+
+[[statement]]
+kind = "set"
+subject = "slapvagnar: Kom @1980-12-31"
+fields = { classification = "class/lkf/lkf1981" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 1981-01-01. It holds every LKF 1981 municipality and one later one, 0140 Nykvarn (from LKF 1999)."

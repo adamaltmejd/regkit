@@ -8505,3 +8505,21 @@ kind = "set"
 subject = "var:personnr"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "avgangna-sent-inkomna: Hkom @1996-07-01..1998-06-30"
+fields = { classification = "class/lkf/lkf1999" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). The list holds 0140 Nykvarn, which LKF 1999 adds and LKF 1998 lacks. Every municipality code of the list is in LKF 1999."
+
+[[statement]]
+kind = "set"
+subject = "slutbetyg: hkom @1990-07-01..1991-06-30"
+fields = { classification = "class/lkf/lkf1992" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). The list holds 0461 Gnesta and 0488 Trosa, which LKF 1992 adds and LKF 1991 lacks. Every municipality code of the list is in LKF 1992."
+
+[[statement]]
+kind = "set"
+subject = "slutbetyg: hkom @1993-07-01..1994-06-30"
+fields = { classification = "class/lkf/lkf1995" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). The list holds 1535 Bollebygd and 1814 Lekeberg, which LKF 1995 adds and LKF 1994 lacks. Every municipality code of the list is in LKF 1995."

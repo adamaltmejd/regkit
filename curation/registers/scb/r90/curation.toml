@@ -504,3 +504,105 @@ kind = "set"
 subject = "var:region"
 fields.classification = "class/lkf"
 evidence = "Declares the classification of the python-builder label rule's statements (bound in 0.125.0: lkf/lkf2020, lkf/lkf2021, lkf/lkf2022, lkf/lkf2023, lkf/lkf2024, lkf/lkf2025)."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2002"
+fields = { classification = "class/lkf/lkf2002" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2002-01-01. It holds LKF 2002's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2003"
+fields = { classification = "class/lkf/lkf2003" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2003-01-01. It holds LKF 2003's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2005"
+fields = { classification = "class/lkf/lkf2005" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2005-01-01. It holds LKF 2005's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2006"
+fields = { classification = "class/lkf/lkf2006" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2006-01-01. It holds LKF 2006's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2007"
+fields = { classification = "class/lkf/lkf2007" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2007-01-01. It holds LKF 2007's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2008"
+fields = { classification = "class/lkf/lkf2008" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2008-01-01. It holds LKF 2008's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2009"
+fields = { classification = "class/lkf/lkf2009" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2009-01-01. It holds LKF 2009's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2010"
+fields = { classification = "class/lkf/lkf2010" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2010-01-01. It holds LKF 2010's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2011"
+fields = { classification = "class/lkf/lkf2011" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2011-01-01. It holds LKF 2011's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2012"
+fields = { classification = "class/lkf/lkf2012" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2012-01-01. It holds LKF 2012's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2013"
+fields = { classification = "class/lkf/lkf2013" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2013-01-01. It holds LKF 2013's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2016"
+fields = { classification = "class/lkf/lkf2016" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2016-01-01. It holds LKF 2016's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2017"
+fields = { classification = "class/lkf/lkf2017" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2017-01-01. It holds LKF 2017's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2019"
+fields = { classification = "class/lkf/lkf2019" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2019-01-01. It holds LKF 2019's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2022"
+fields = { classification = "class/lkf/lkf2022" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2022-01-01. It holds LKF 2022's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2024"
+fields = { classification = "class/lkf/lkf2024" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2024-01-01. It holds LKF 2024's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."
+
+[[statement]]
+kind = "set"
+subject = "konjunkturstatistik-loner-for-regioner: LtKod @2025"
+fields = { classification = "class/lkf/lkf2025" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2025-01-01. It holds LKF 2025's county codes and one more row, 11, labelled Skåne like 12: the same county under a second code of this column. The column's 2014, 2015, 2018, 2020, 2021 and 2023 lists hold 12 only and take their LKF version."

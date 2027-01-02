@@ -850,3 +850,9 @@ kind = "set"
 subject = "var:identitet-for-uppgiftslamnare"
 fields.identifies = "firm"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Identitet för uppgiftslämnare'. Definition: 'Kontrollnummer för uppgiftslämnande företag.'"
+
+[[statement]]
+kind = "set"
+subject = "register-over-manatlig-elstatistik: Kommun @2006"
+fields = { classification = "class/lkf/lkf2006" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2006-01-01. The list holds Heby twice, as 0331 (its code from LKF 2007) and 1917 (up to LKF 2006); every other municipality or county code is in LKF 2006."

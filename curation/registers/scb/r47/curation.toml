@@ -4458,3 +4458,9 @@ kind = "set"
 subject = "var:personnr-samord"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer/samordningsnummer'. Definition: 'Personer som är folkbokförda registreras inom folkbokföringen med personnummer som identitetsbeteckning. Samordningsnummer tilldelas av högskola eller SCB.'"
+
+[[statement]]
+kind = "set"
+subject = "sokande-grund-avancerad: Kommun @2007-01-01..2007-06-30"
+fields = { classification = "class/lkf/lkf2007" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). The list holds Heby as 0331 only, its code from LKF 2007, where SCB also names it LKF 2006. Every municipality code of the list is in LKF 2007."

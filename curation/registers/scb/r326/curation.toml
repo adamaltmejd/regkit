@@ -883,3 +883,9 @@ kind = "set"
 subject = "var:personnr"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "deltagare-2001-2011: Kommun @2011"
+fields = { classification = "class/lkf/lkf2011" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2011-01-01. It holds every LKF 2011 municipality and one more row, 0917 labelled Heby, which no LKF version holds."

@@ -29289,3 +29289,9 @@ kind = "set"
 subject = "var:scbid"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Identitetsnummer för SCB'. Definition: 'Identitetsnummer för SCB.'"
+
+[[statement]]
+kind = "set"
+subject = "individregister: BLK @2009"
+fields = { classification = "class/lkf/lkf2009" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 1999-01-01, but it holds 0330 Knivsta (from LKF 2003) and Heby as 0331 (from LKF 2007). Every municipality code is in LKF 2009, the data year's version, which the column's 2008 and 2010 lists name."
