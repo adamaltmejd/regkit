@@ -2786,3 +2786,9 @@ kind = "set"
 subject = "kursdeltagare-vartermin: Hemkommun @1997-07-01..1998-06-30"
 fields = { classification = "class/lkf/lkf1999" }
 evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). The list holds 0140 Nykvarn, which LKF 1999 adds and LKF 1998 lacks. Every municipality code of the list is in LKF 1999."
+
+[[statement]]
+kind = "set"
+subject = "elever-kalenderar: SkolKommun @2002"
+fields = { classification = "class/lkf/lkf2002" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2002-01-01. It holds every LKF 2002 municipality and one more row, the country name Sydyemen as its own code, which no LKF version holds and which states no missing value."
