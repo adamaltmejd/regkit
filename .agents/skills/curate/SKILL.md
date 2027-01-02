@@ -124,9 +124,13 @@ variable", has the rule. No link is made for a variable without a declaration.
 - A `set classification` on an occurrence address is for a real exception only. It wins and
   is not held to the codes check, so its evidence says why.
 - A code outside the version, decided code by code from its label:
-  - Unknown, missing or a state the classification has no code for: a marker, in the
+  - No value of the classification (unknown, missing, not applicable, or a state it has no
+    code for, abroad or not Swedish in a list of Swedish regions included): a marker, in the
     version's `sentinel_codes`; `set sentinels` on the list where the version or another of
-    its lists uses the code as a category.
+    its lists uses the code as a category. The code's label stays visible beside the mark.
+  - A code or name of a particular country: a value, never marked, also where the source
+    labels it `Okänt värde`. Link the column-year by a period statement or leave it
+    unlinked.
   - A code of the version in another form or coarser: one `delivered_codes` entry. No padding
     rule.
   - A real code missing from our list: add it after checking the official source.

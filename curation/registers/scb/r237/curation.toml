@@ -145655,3 +145655,9 @@ kind = "set"
 subject = "var:pnr"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Pnr'. Definition: 'Variabeln anger personnummer för respektive individ i undersökningen.'"
+
+[[statement]]
+kind = "set"
+subject = "individer-16plus-ulf: BA0040 @2014"
+fields = { classification = "class/lkf/lkf2013" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2013-01-01. It holds LKF 2013's parishes (all but 018101) and two later ones, 198024 Viksäng and 198025 Gideonsberg (from LKF 2014); it is not the LKF 2014 division."

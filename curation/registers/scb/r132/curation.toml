@@ -1339,3 +1339,9 @@ kind = "set"
 subject = "var:cfar-nummer-arbetsstalle"
 fields.identifies = "workplace"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'CFAR-Nummer för arbetsstället'. Definition: 'CFAR-Nummer för arbetsstället'"
+
+[[statement]]
+kind = "set"
+subject = "industrins-energianvandning: Kommun @2006"
+fields = { classification = "class/lkf/lkf2006" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2006-01-01. The list holds Heby twice, as 0331 (its code from LKF 2007) and 1917 (up to LKF 2006); every other municipality or county code is in LKF 2006."

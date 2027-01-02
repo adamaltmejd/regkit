@@ -2102,3 +2102,9 @@ kind = "set"
 subject = "var:personnr"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "amne-sv-eng-ma: Kommun @2005-01-01..2005-06-30"
+fields = { classification = "class/lkf/lkf2005" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2005-01-01. It holds every LKF 2005 municipality and one more row, 2383 labelled Helsingborg (1283), which no LKF version holds."

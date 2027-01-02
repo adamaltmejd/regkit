@@ -2476,3 +2476,15 @@ kind = "set"
 subject = "var:personnr"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "grundskolan-betyg-ak9: Kommun @1997-07-01..1998-06-30"
+fields = { classification = "class/lkf/lkf1998" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 1998-01-01. It holds every LKF 1998 municipality, and Tranemo and Gullspång also under their codes up to LKF 1997 (1552, 1643), before their counties became Västra Götaland."
+
+[[statement]]
+kind = "set"
+subject = "grundskolan-betyg-ak9: Hkom @1997-07-01..1998-06-30"
+fields = { classification = "class/lkf/lkf1999" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). The list holds 0140 Nykvarn, which LKF 1999 adds and LKF 1998 lacks. Every municipality code of the list is in LKF 1999."

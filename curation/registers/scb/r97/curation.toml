@@ -33632,3 +33632,9 @@ kind = "set"
 subject = "var:eget-personnr"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Eget personnummer'. Definition: 'Eget personnummer'"
+
+[[statement]]
+kind = "set"
+subject = "individregister: FORS @2005"
+fields = { classification = "class/lkf/lkf2005" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 2005-01-01. It holds every LKF 2005 parish and one later one, 058037 Gottfridsberg (from LKF 2006)."

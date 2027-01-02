@@ -1533,3 +1533,9 @@ kind = "set"
 subject = "var:person-orgnr"
 fields.identifies = "person-or-organisation"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Person-/organisationsnummer'. Definition: 'Identitetsbegrepp för juridiska enheter. För juridiska personer tilldelas organisationsnummer av Bolagsverket, Skatteverket, Kammarkollegiet, Lantmäteriet, Länsstyrelse eller SCB, beroende på bolagsform. För fysiska personer med näringsverksamhet används personnumret.'"
+
+[[statement]]
+kind = "set"
+subject = "juridiska-enheter: KommunSate @1999"
+fields = { classification = "class/lkf/lkf1999" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). SCB names this column-year's list LKF 1999-01-01. It holds every LKF 1999 municipality and one former one, 1483 Marstrand, which SCB's municipality lists of the 1960s hold (scb/fob/kommun, scb/rtb/kommun)."

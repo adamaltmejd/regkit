@@ -467,3 +467,21 @@ kind = "set"
 subject = "var:personnr"
 fields.identifies = "person"
 evidence = "Maintainer ruling, 2026-12-31: state what each identifier identifies. Provider label 'Personnummer'. Definition: 'Identitetsbegrepp för personer. Tilldelas av Skattemyndigheten.'"
+
+[[statement]]
+kind = "set"
+subject = "elever: HemKommun @1997-07-01..1998-06-30"
+fields = { classification = "class/lkf/lkf1999" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). The list holds 0140 Nykvarn, which LKF 1999 adds and LKF 1998 lacks. Every municipality code of the list is in LKF 1999."
+
+[[statement]]
+kind = "set"
+subject = "kursdeltagare-lasar: HemKommun @1997-07-01..1998-06-30"
+fields = { classification = "class/lkf/lkf1999" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). The list holds 0140 Nykvarn, which LKF 1999 adds and LKF 1998 lacks. Every municipality code of the list is in LKF 1999."
+
+[[statement]]
+kind = "set"
+subject = "kursdeltagare-vartermin: HemKommun @1997-07-01..1998-06-30"
+fields = { classification = "class/lkf/lkf1999" }
+evidence = "Restored region-code link (maintainer ruling 2027-01-02, after #3255). The list holds 0140 Nykvarn, which LKF 1999 adds and LKF 1998 lacks. Every municipality code of the list is in LKF 1999."
