@@ -97,7 +97,12 @@ impl Alone {
                     }
                     // A version a register asserts is defined nowhere else, and states
                     // facts of its whole family.
-                    Some(reg_core::Fqid::ClassVersion { family, .. }) => statements
+                    Some(
+                        reg_core::Fqid::ClassVersion { family, .. }
+                        | reg_core::Fqid::Classification {
+                            classification: family,
+                        },
+                    ) => statements
                         .iter()
                         .filter(|s| {
                             matches!(&s.statement, Statement::Assert {
