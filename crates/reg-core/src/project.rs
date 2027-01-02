@@ -24,7 +24,7 @@ use crate::{
 };
 
 /// The `project_data.json` contract this runtime reads, exactly.
-pub const SCHEMA_VERSION: &str = "11.0.0";
+pub const SCHEMA_VERSION: &str = "11.1.0";
 
 /// The project in `raw`, or the issues that reject it without a catalog: the single
 /// entry point the server's validate and order operations share.
@@ -72,7 +72,7 @@ fn version_issue(raw: &Value) -> Option<ValidationIssue> {
 /// What to do to a document of an older version whose only changes are removed binding
 /// fields, naming those it has; for any other version, only that it must be re-authored.
 fn update_steps(raw: &Value, version: &str) -> String {
-    if !["9.0.0", "10.0.0", "10.1.0"].contains(&version) {
+    if !["9.0.0", "10.0.0", "10.1.0", "11.0.0"].contains(&version) {
         return "Re-author the project against the current schema.".to_owned();
     }
     let bindings = || {
@@ -112,7 +112,7 @@ macro_rules! str_enum {
 
         impl $name {
             /// Every value, in declaration order.
-            pub(crate) const ALL: &[Self] = &[$(Self::$variant),+];
+            pub const ALL: &[Self] = &[$(Self::$variant),+];
 
             /// The wire spelling.
             #[must_use]
@@ -206,13 +206,45 @@ str_enum!(
     ExtractFormat { Dta = "dta", Parquet = "parquet", Csv = "csv" }
 );
 
-str_enum!(
-    /// What one row of a source describes.
-    Unit {
-        Person = "person",
-        Firm = "firm",
+/// The kinds of unit, written once for [`Unit`] and [`crate::manifest::Identifies`]: calls
+/// `$define` with `$head { <the kinds>, <extra> }`.
+macro_rules! unit_kinds {
+    ($define:ident! { $($head:tt)* } plus { $($extra:tt)* }) => {
+        $define! {
+            $($head)* {
+                Person = "person",
+                Firm = "firm",
+                /// A local unit of employment (CFAR, a FAD workplace).
+                Workplace = "workplace",
+                /// A kind-of-activity unit (verksamhetsenhet), local ones included.
+                ActivityUnit = "activity-unit",
+                HouseholdOrFamily = "household-or-family",
+                School = "school",
+                Property = "property",
+                Dwelling = "dwelling",
+                /// A tax assessment unit (taxeringsenhet).
+                AssessmentUnit = "assessment-unit",
+                $($extra)*
+            }
+        }
+    };
+}
+pub(crate) use unit_kinds;
+
+unit_kinds!(str_enum! {
+    /// What one row of a source describes; `other` is none of the named kinds.
+    Unit
+} plus {
+    Other = "other",
+});
+
+impl Unit {
+    /// Whether the rows are about persons or firms, the units mock data simulates.
+    #[must_use]
+    pub fn is_person_or_firm(self) -> bool {
+        matches!(self, Self::Person | Self::Firm)
     }
-);
+}
 
 str_enum!(
     /// Override for the statistics class `describe_data.R` computes on a column.
@@ -731,7 +763,8 @@ pub struct CatalogSource {
     /// order (`release_ambiguous`). An explicit `null` is `invalid_field_type`.
     #[cfg_attr(feature = "openapi", schema(nullable = false))]
     pub releases: Option<Vec<String>>,
-    /// What one row of this source describes (`person` or `firm`).
+    /// What one row of this source describes: `person`, `firm`, another named kind of unit
+    /// or `other`.
     #[cfg_attr(feature = "openapi", schema(nullable = false))]
     pub unit: Option<Unit>,
     /// The stored column name of the unit's key in the delivered file.
@@ -833,7 +866,8 @@ pub struct ManualSource {
     pub name: String,
     pub manual: ManualOrigin,
     pub period: SourcePeriod,
-    /// What one row of this source describes (`person` or `firm`).
+    /// What one row of this source describes: `person`, `firm`, another named kind of unit
+    /// or `other`.
     #[cfg_attr(feature = "openapi", schema(nullable = false))]
     pub unit: Option<Unit>,
     /// The stored column name of the unit's key in the delivered file.

@@ -18,7 +18,8 @@ literal kind namespaces; malformed forms cannot resolve as another kind.
 
 - **Delivery facts** live in `project_data.json`, so `mock_rules.json` holds only mock
   choices:
-  - **`Source.unit`** (`person` or `firm`) and **`Source.unit_key`** (stored column name
+  - **`Source.unit`** (`person`, `firm`, another named kind of unit or `other`;
+    [../DESIGN.md](../DESIGN.md), "What a source is about") and **`Source.unit_key`** (stored column name
     of the unit key; requires `unit`, refused as `unit_key_without_unit`).
   - **`Source.delivery`**: optional closed object (`delivery_empty` when `{}`) with
     subfolder **`path`** (relative `/`-separated segments passing `safe_file_name`,

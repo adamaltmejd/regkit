@@ -28,7 +28,7 @@
       "level": "error",
       "code": "invalid_enum_value",
       "path": "/sources/1/unit",
-      "message": "source unit must be one of ['firm', 'person']; got 'household'"
+      "message": "source unit must be one of ['activity-unit', 'assessment-unit', 'dwelling', 'firm', 'household-or-family', 'other', 'person', 'property', 'school', 'workplace']; got 'household'"
     },
     {
       "level": "error",

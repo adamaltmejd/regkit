@@ -268,7 +268,7 @@ instructions come from `/api/context`, never from code.
   | Classification, version                                           | class family, vintage                  |
   | Data holder                                                       | provider, data provider                |
   | Table (in a project)                                              | source                                 |
-  | Rows are about (Persons, Firms)                                   | unit, unit of analysis                 |
+  | Rows are about (Persons, Firms, Workplaces, Schools, ..., Other)  | unit, unit of analysis                 |
   | Column, variable                                                  | binding                                |
   | Check                                                             | draft check, catalog check             |
   | Years not available                                               | period adjustments, clips              |
@@ -1675,10 +1675,14 @@ grow new visual language meanwhile.
   last section is headed "Data in this project", with a note under a row identifier that is a
   personal identity number (a variable named `personnr`, or `personnr-` and whose it is):
   these are normally delivered as serial numbers. Every card, of a table entered by hand
-  too, has a **Rows are about** `Select` (Persons, Firms) that writes its `unit`. The order
-  does not read it, but mock data is refused without it, so until one is chosen the Select
-  reads "Choose persons or firms" over "Needed to make mock data.". It is no finding and
-  blocks no download (new rule, proposed by the implementer). Where the table's row
+  too, has a **Rows are about** `Select` (Persons, Firms, Workplaces, Activity units, Households
+  or families, Schools, Properties, Dwellings, Tax assessment units, Other) that writes its
+  `unit`. The order does not read it, but mock data is refused without it, so until one is
+  chosen the Select reads "Choose one" over "Needed to make mock data.". It is no finding
+  and blocks no download (new rule, proposed by the implementer). Under a choice other than
+  Persons or Firms a note says what the ids mock data makes up do not match: "Mock data makes
+  up these ids, so they match no ids in person or firm tables.", and for Other "Mock data
+  makes up these ids, so they match no other table.". Where the table's row
   identifiers settle it (`show`'s `unit`, crates/DESIGN.md "What an identifier
   identifies"), the page fills it into a source that states none, added here or in an
   opened file, and it stays a choice like any other; it never replaces a stated value, and

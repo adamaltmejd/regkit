@@ -1166,6 +1166,12 @@ fn rows_per_unit(
                 Err("its rows hang off a key pool, which the package does not count".to_owned())
             } else if source.unit() == Some(Unit::Firm) {
                 Err("a firm source: the package does not say how many firms it covers".to_owned())
+            } else if source.unit() != Some(Unit::Person) {
+                Err(
+                    "not a person or firm source: mock data makes up its units, and the package \
+                     does not say how many it covers"
+                        .to_owned(),
+                )
             } else if let Some(eligibility) = &eligibility {
                 source_rows(spec, built, project, package, eligibility, name)
             } else {

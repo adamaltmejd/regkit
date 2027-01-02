@@ -20,7 +20,7 @@
       "/data/issues/*/code": ["unsupported_schema_version"],
       "/data/issues/*/path": ["/schema_version"],
       "/data/issues/*/message": [
-        "project schema_version '10.1.0' is not supported: this version of regkit reads project_data.json schema 11.0.0 exactly. To update the file: delete follow_successor and display_name, set schema_version to 11.0.0. UPGRADING.md in the regkit plugin (plugins/regkit/UPGRADING.md) says what to change. No tool converts it."
+        "project schema_version '10.1.0' is not supported: this version of regkit reads project_data.json schema 11.1.0 exactly. To update the file: delete follow_successor and display_name, set schema_version to 11.1.0. UPGRADING.md in the regkit plugin (plugins/regkit/UPGRADING.md) says what to change. No tool converts it."
       ]
     }
   }

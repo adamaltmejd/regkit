@@ -424,15 +424,20 @@ buildings and addresses, enterprise units and survey record or respondent number
 unstated. A number whose definition says it numbers an individual is `person`, though a
 survey assigned it.
 
-A table's `unit` (`show`) is what a project source of it is about, `person` or `firm`,
-served where every identifier in its `row_keys` identifies that one and absent otherwise,
-also for a table whose row is a school or a dwelling (maintainer 2026-12-31). An
-identifier here is a key variable flagged `identifier` or carrying `identifies`, so a
-period or category column of the key says nothing and an unmarked id leaves the table
+**What a source is about.** A project source's `unit` is one of the kinds `identifies`
+lists, less `person-or-organisation`, or `other` (maintainer 2027-01-02); `reg-core` writes
+the shared kinds once for both. A table's `unit` (`show`) is the kind every identifier in
+its `row_keys` identifies. It is absent where they identify more than one kind, where one
+is `person-or-organisation` or unmarked, and where the key has no identifier: the user
+chooses, and `show` never answers `other`, which would claim the rows are none of the
+kinds. An identifier here is a key variable flagged `identifier` or carrying `identifies`,
+so a period or category column of the key says nothing and an unmarked id leaves the table
 unsettled. Several person ids in one key (a parent and a child) are persons. It is derived
 when read, never stored, from the same `row_keys` the response lists, so a data holder's
 catalog answers from the holder's declared keys. The SPA writes it into a source that has
-no `unit`, and the `project-data` skill has an agent take it; neither overwrites one.
+no `unit`, and the `project-data` skill has an agent take it; neither overwrites one. Only
+`person` is ever treated as persons: every other value gets column structure only from
+`describe` and `calibrate`.
 
 **Sensitive flags.** `sensitive` marks personal data under GDPR articles 9 and 10
 (maintainer ruling, 2026-12-22). An id of a person, firm, case or record is not sensitive
@@ -1822,7 +1827,7 @@ with `--catalog <steward>` ("Holdings").
 
 ## The logical order
 
-`order` runs the order check on an 11.0.0 project and returns the logical order as
+`order` runs the order check on an 11.1.0 project and returns the logical order as
 `data`, or the error `order_blocked`. `validate` runs the same check and returns the
 same findings as issues. Both transports call the one implementation in `reg-catalog`,
 which is what makes their results identical, except for two notes only a successful
@@ -3062,7 +3067,7 @@ holdings pair come from startup configuration, with no request owner override. T
 order file is written in the project's `extract_format` (`dta`, `parquet` or `csv`),
 a required project field (reg-core DESIGN.md, "Scope"), so materialization resolves no
 default. `project.rs::SCHEMA_VERSION` admits
-11.0.0 exactly; every other version is `unsupported_schema_version`. Older projects are
+11.1.0 exactly; every other version is `unsupported_schema_version`. Older projects are
 re-authored, not migrated or admitted by a compatibility path (AGENTS.md, "Maturity and
 compatibility"; ARCHITECTURE.md, "Project schema version"). A project that states no
 format is refused with `missing_required_field` at `/extract_format`. The manifest
@@ -3640,7 +3645,8 @@ far less than extracting it.
 file holds passes its filter: the spec carries the file's `code_filter`, and the
 generator drops a row whose value in the column the filter does not admit (a value from
 a unit attribute, or a missing one in a year the column is not held), as the runner
-would. So that few rows are dropped, a filtered column is never missing and draws only
+would. A made-up unit id would pass no filter, so a filtered `unit_key` column of rows
+that are neither persons nor firms draws the filter's codes like any other. So that few rows are dropped, a filtered column is never missing and draws only
 codes its filter admits. With a value set, it draws from the codes the filter admits; a
 value set with no such code gets the entries passed on as `filter_code_unlisted`, and
 without any is left as it is, so the file has no rows; without a value set

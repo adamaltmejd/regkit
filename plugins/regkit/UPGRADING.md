@@ -66,6 +66,7 @@ have their old meaning: leave the entry until that catalog moves.
 | a binding of a SUN level column named there                             | After 0.125.0: SUN levels typed as text  |
 | a binding `filter`                                                      | After 0.125.0: more filters are checked  |
 | `scb/oljeleveranser-kommunvis/bolag` in `project_data.json`             | After 0.125.0: oil company names are identifiers |
+| `schema_version` `11.0.0` or older in `project_data.json`               | After 0.126.0: project 11.1.0            |
 | listed bindings, a binding `filter`, `weights` in `mock_rules.json`     | After 0.126.0: classification by variable |
 | the plugin added without `--sparse`                                     | Smaller plugin install (optional)        |
 
@@ -74,8 +75,8 @@ Apply the entries that match in two passes. `reg-mock` refuses a project with an
 between two entries, also where an entry says to run one:
 
 1. **Edit**, entry by entry in the order below, except that steps 1 and 2 of
-   "After 0.124.0: project 11.0.0" (the `schema_version`) come first. A source an entry
-   splits in two needs its own entry in `mock_rules.json` (`rules_source_missing`).
+   "After 0.126.0: project 11.1.0" (the `schema_version`) come first. A source an entry splits
+   in two needs its own entry in `mock_rules.json` (`rules_source_missing`).
 2. **Run**, once for all of them: validate and order the project, `reg-mock fetch`,
    `compile` and `generate`, review the column rules in
    `mock_rules.json` where the compiled columns change, `reg-mock describe` where an entry
@@ -362,22 +363,19 @@ cell: `scb/arbetsorsakade-besvar/kontaktl`, `scb/gyst/insamlingsmetod`,
 
 ## After 0.124.0: project 11.0.0
 
-`project_data.json` is read at `11.0.0` only.
+The version check and `schema_version` are steps 1 and 2 of "After 0.126.0: project 11.1.0",
+which every such project also gets.
 
-1. Check that the serving catalog answers `meta.project_schema_version` `11.0.0`. If it
-   does not, stop and tell the user, and change nothing: a steward's server on an older
-   toolkit reads an older version only.
-2. Set `schema_version` to `11.0.0`. Delete every `follow_successor` and `display_name`,
-   on catalog columns and on columns entered by hand. The site wrote
-   `follow_successor: false` on every column it added, so nearly every project made there
-   has it. The project's hash changes.
-3. Where `follow_successor` was `true`, the order no longer runs on into the variable's
+1. Delete every `follow_successor` and `display_name`, on catalog columns and on columns
+   entered by hand. The site wrote `follow_successor: false` on every column it added, so
+   nearly every project made there has it. The project's hash changes.
+2. Where `follow_successor` was `true`, the order no longer runs on into the variable's
    successor. `validate` warns `variable_replaced` and names it: order the successor as
    its own column, in a source on the successor's table. **Report the added column to the
    researcher**: it changes the order.
-4. A `{from, to}` period that runs backward and a `window` year outside 1900–2099 are now
+3. A `{from, to}` period that runs backward and a `window` year outside 1900–2099 are now
    refused: put `from` first, and correct a mistyped year.
-5. Run `reg-mock fetch` again, then `reg-mock compile` and `reg-mock generate`, as in the
+4. Run `reg-mock fetch` again, then `reg-mock compile` and `reg-mock generate`, as in the
    [mock-data](skills/mock-data/SKILL.md) skill. Commit the answers and `mock_spec.json`.
    A school-year table's mock files (the order lists it in `school_year_tables`) now run
    from 1 July: `_2019` is 2019/20, so their names and content change.
@@ -1017,6 +1015,31 @@ A mock of such a column with no codes of its own now draws the classification's 
 source orders it over 2004–2023, remove `codes_from` (`identifier_codes`) and `weights`
 (`weights_not_coded`) from the column in `mock_rules.json`, then run `reg-mock fetch`, `compile` and
 `generate` again: the mock draws ids there.
+
+## After 0.126.0: project 11.1.0
+
+`project_data.json` is read at `11.1.0` only. A source's `unit` now also takes `workplace`,
+`activity-unit`, `household-or-family`, `school`, `property`, `dwelling`, `assessment-unit` and
+`other`.
+
+1. Check that the serving catalog answers `meta.project_schema_version` `11.1.0`. If it does not,
+   stop and tell the user, and change nothing: a steward's server on an older toolkit reads an
+   older version only.
+2. Set `schema_version` to `11.1.0`. The project's hash changes.
+3. A source that states `person` or `firm` for rows about something else, as a table with one row
+   per workplace or school: set `unit` to that kind (`show <table>` gives it where the row key
+   settles it; else ask the user). In its `mock_rules.json` entry, remove any attribute of a person
+   or firm (`person_key`, `firm_key`, `sex`, `county`, ...; `attribute_unit`), a
+   `rows_per_unit.per_key` (`key_unit`) with every column rule's `key` and `key_attribute`
+   (`key_without_rows`), and that pool under `keys` if nothing else uses it. Where it stated
+   `person`:
+   - With a `unit_key`, its `describe_data.R` counted those ids as persons: **tell the user**
+     before a package it made is used or shared further, and make the script again.
+   - Check that `src/pipeline.R` did not pass its ids to `prepare_keys()` as person ids, where
+     they pass the person floor. If it did, pass them under the kind's name (the `research`
+     skill) and **tell the user** which results counted them as persons.
+4. Run `reg-mock fetch`, `compile` and `generate` again. Commit the answers and `mock_spec.json`.
+   Mock ids of such a source no longer join person or firm tables.
 
 ## After 0.126.0: classification by variable
 

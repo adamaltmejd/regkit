@@ -7,7 +7,7 @@ use sha2::{Digest, Sha256};
 
 use crate::is_letter;
 use crate::issue::{Issue, Period};
-use crate::project::ExtractFormat;
+use crate::project::{ExtractFormat, unit_kinds};
 
 /// The manifest `version` this crate writes; the runner refuses every other.
 pub const MANIFEST_VERSION: u32 = 9;
@@ -318,64 +318,37 @@ impl CodeSpelling {
     }
 }
 
-/// What an identifier variable identifies, where curation states it (crates/DESIGN.md,
-/// "What an identifier identifies"). Absent means unstated.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
-#[serde(rename_all = "kebab-case")]
-pub enum Identifies {
-    Person,
-    Firm,
-    /// A person or an organisation, as the number's holder is (`PeOrgNr`).
-    PersonOrOrganisation,
-    /// A local unit of employment (CFAR, a FAD workplace).
-    Workplace,
-    /// A kind-of-activity unit (verksamhetsenhet), local ones included.
-    ActivityUnit,
-    HouseholdOrFamily,
-    School,
-    Property,
-    Dwelling,
-    /// A tax assessment unit (taxeringsenhet).
-    AssessmentUnit,
-}
+macro_rules! identifies_enum {
+    ($(#[$meta:meta])* $name:ident { $($(#[$vmeta:meta])* $variant:ident = $wire:literal),+ $(,)? }) => {
+        $(#[$meta])*
+        pub enum $name { $($(#[$vmeta])* $variant),+ }
 
-impl Identifies {
-    const ALL: [Self; 10] = [
-        Self::Person,
-        Self::Firm,
-        Self::PersonOrOrganisation,
-        Self::Workplace,
-        Self::ActivityUnit,
-        Self::HouseholdOrFamily,
-        Self::School,
-        Self::Property,
-        Self::Dwelling,
-        Self::AssessmentUnit,
-    ];
+        impl $name {
+            #[must_use]
+            pub const fn as_str(self) -> &'static str {
+                match self { $(Self::$variant => $wire),+ }
+            }
 
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Person => "person",
-            Self::Firm => "firm",
-            Self::PersonOrOrganisation => "person-or-organisation",
-            Self::Workplace => "workplace",
-            Self::ActivityUnit => "activity-unit",
-            Self::HouseholdOrFamily => "household-or-family",
-            Self::School => "school",
-            Self::Property => "property",
-            Self::Dwelling => "dwelling",
-            Self::AssessmentUnit => "assessment-unit",
+            /// The value the artifact's `identifies` column holds.
+            #[must_use]
+            pub fn parse(s: &str) -> Option<Self> {
+                [$(Self::$variant),+].into_iter().find(|value| value.as_str() == s)
+            }
         }
-    }
-
-    /// The value the artifact's `identifies` column holds.
-    #[must_use]
-    pub fn parse(s: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|value| value.as_str() == s)
-    }
+    };
 }
+
+unit_kinds!(identifies_enum! {
+    /// What an identifier variable identifies, where curation states it (crates/DESIGN.md,
+    /// "What an identifier identifies"). Absent means unstated.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+    #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+    #[serde(rename_all = "kebab-case")]
+    Identifies
+} plus {
+    /// A person or an organisation, as the number's holder is (`PeOrgNr`).
+    PersonOrOrganisation = "person-or-organisation",
+});
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
